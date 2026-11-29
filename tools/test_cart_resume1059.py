@@ -9,7 +9,7 @@ from prepare_nes_carts1056 import ROOT
 from check_ff3_checkpoint_rtl import BIN
 
 
-def run(m, castle_slot=None, geometry_output=None, *, zelda=None, opening=False, sxrom=False, title_fix=False, user_slot=None, mixed_boot=False, metal_title=None, metal_memory=False, slot_route=None, slot_edge=False, cpu_board=None, bombliss=False, tenchi=None, tenchi2=False):
+def run(m, castle_slot=None, geometry_output=None, *, zelda=None, opening=False, sxrom=False, title_fix=False, user_slot=None, mixed_boot=False, metal_title=None, metal_memory=False, slot_route=None, slot_edge=False, cpu_board=None, bombliss=False, tenchi=None, tenchi2=False, voyage=False):
     board=OUT/f"board-{m}"
     names={5:"Dragon Quest IV (K1.2)",7:"Battletoads v1.0 (K)",21:"WaiwaiWorld 2 (K)"}
     checksums={5:0x9ac62bb9,7:0xca40be7e,21:0x20f150ff}
@@ -69,6 +69,13 @@ def run(m, castle_slot=None, geometry_output=None, *, zelda=None, opening=False,
             board=(current if cpu_board=="candidate" else PREVIOUS)/"board-192"
             output=current/(("cpu-" if slot_edge else "slot-")+cpu_board)
         output.mkdir(exist_ok=True)
+    if voyage:
+        from probe_exrom1072 import GAMES
+        assert m==5
+        output=ROOT.parent/"probes/nes-exrom1073"
+        board=output/"board"
+        name,checksums[m]=GAMES["voyage"]
+        names[m]=Path(name).stem
     if tenchi2:
         from probe_exrom1072 import OUT as output, GAMES
         assert m==5
@@ -99,7 +106,11 @@ def run(m, castle_slot=None, geometry_output=None, *, zelda=None, opening=False,
         chr_rom_size=len(raw)-16-prg_bytes
         tb=tb.replace("reg [7:0] prg[",f"reg [7:0] pattern[0:{chr_rom_size-1}]; reg [7:0] prg[")
         tb=tb.replace(".external_ppu_data(8'hff)",f".external_ppu_data(pattern[pa[{chr_rom_size.bit_length()-2}:0]])")
-    ex="core.core.multi_mapper.cartridge.exram"
+    if voyage:
+        tb=tb.replace("reg [7:0] prg[","reg [7:0] pattern[0:262143]; reg [7:0] prg[")
+        tb=tb.replace(".external_ppu_data(8'hff)",".external_ppu_data(pattern[pa[17:0]])")
+        tb=tb.replace("nes_probe core(", "nes_probe core(.cart_cpu_ready(1'b1),.cart_ppu_ready(1'b1),")
+    ex="core.core.multi_mapper."+("extension" if voyage else "cartridge")+".exram"
     tb+="""
  initial begin
   fd=$fopen("prg.bin","rb");n=$fread(prg,fd);$fclose(fd);if(n!=$size(prg))$fatal;
@@ -124,6 +135,8 @@ endmodule
 """
     tb=tb.replace("@INIT@",f"for(int i=0;i<1024;i++){ex}[i]=8'(i*19^(i>>8));" if m==5 else 'fd=$fopen("chr.bin","rb");n=$fread(pattern,fd);$fclose(fd);' if m==21 or mixed else "")
     tb=tb.replace("@SAVED@",f"for(int i=0;i<1024;i++)if($isunknown({ex}[i]) || {ex}[i]!==checkpoint[97+i/8][8*(i%8)+:8])$fatal(1,\"exram %0d\",i);" if m==5 else "").replace("@CLEAR@",f"for(int i=0;i<1024;i++){ex}[i]=0;" if m==5 else "")
+    if voyage:
+        tb=tb.replace('  fd=$fopen("prg.bin"', '  fd=$fopen("chr.bin","rb");n=$fread(pattern,fd);$fclose(fd);if(n!=$size(pattern))$fatal;\n  fd=$fopen("prg.bin"')
     if m==1:
         tb=tb.replace("repeat(300000)@(negedge clk);", "wait(mapper_writes>=12); repeat(128)@(negedge clk);")
         tb=tb.replace('if(loads!=WORDS)', 'if(core.core.multi_mapper.mapper_state!==checkpoint[33][25:0])$fatal(1,"MMC1 registers after restore");\n  if(loads!=WORDS)')
@@ -222,7 +235,7 @@ endmodule
             from replay_metal_slot1069 import payload
             (tmp/"slot.hex").write_text("".join(f"{w:016x}\n" for w, in struct.iter_unpack("<Q",payload())))
         (tmp/"prg.bin").write_bytes(raw[16:16+prg_bytes])
-        if m==21 or mixed:(tmp/"chr.bin").write_bytes(raw[16+prg_bytes:])
+        if m==21 or mixed or voyage:(tmp/"chr.bin").write_bytes(raw[16+prg_bytes:])
         if castle_slot:
             import struct
             from prepare_cart_debug1060 import OUT as output
@@ -325,6 +338,7 @@ endmodule
         tool("vcom","-2008",*[board/n for n in re.findall(r"^set_global_assignment -name VHDL_FILE (rtl/\S+)",qsf,re.M)])
         files=re.findall(r"^set_global_assignment -name SYSTEMVERILOG_FILE ((?:rtl|sys)/\S+)",qsf,re.M)
         files += ["cart_nrom.sv","nes_probe.sv","nes_local_memory.sv","nes_native_ciram165.sv","nes_checkpoint_memory.sv"]
+        if voyage:files.append("nes_exrom_voyage1073.sv")
         if castle_slot or opening or metal_title:
             files += ["nes_native_compact181.sv","nes_native_planes165.sv","nes_native_raster181.sv","nes_patch_capture181.sv","nes_patch_rows181.sv","nes_native_frame201.sv"]
         if mixed_boot:files+=["nes_rom_service.sv","nes_native_arbiter165.sv","nes_rom_physical.sv"]

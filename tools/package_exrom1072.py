@@ -38,11 +38,11 @@ def reference(key):
                 reads={s.split()[1]:int(s.split()[2]) for s in lines if s.startswith("READ ")},trace_sha256=digest(trace))
 
 
-def debug_crc(data):
-    m=Machine(OUT/"debug/link/src",drive(data))
+def debug_crc(data, root=OUT, board=0x84):
+    m=Machine(root/"debug/link/src",drive(data))
     m.rom(zlib.crc32(data));u=m.u
-    u.mem_write(m.sym["nes_board_id"],b"\x84")
-    u.mem_write(m.sym["nes_cart_bytes"],struct.pack("<I",0x100000))
+    u.mem_write(m.sym["nes_board_id"],bytes([board]))
+    u.mem_write(m.sym["nes_cart_bytes"],struct.pack("<I",len(data)-16))
     u.mem_write(m.sym["ff3_next_slot"],b"\1")
     u.mem_write(0x0807fc00,b"0:/test.nes\0")
     u.mem_map(0x21000000,0x2000)
@@ -55,7 +55,7 @@ def debug_crc(data):
     pc=m.sym["nes_diag_progress"]&~1
     u.hook_add(UC_HOOK_CODE,progress,None,pc,pc)
     result=m.call("prepare_rom893.constprop.0",0x0807fc00,0x0807fc00,0,0x21000000,instructions=220000000)
-    assert steps==list(range(256,1048577,256)),len(steps)
+    assert steps==list(range(256,len(data)-15,256)),len(steps)
     return result
 
 
