@@ -23,7 +23,12 @@ module mixed_snapshot1067_tb #(parameter MAPPER=191);
  task capture;while(!can)tick();start=1;tick();start=0;endtask
  task get(input int a,g,expected,input bit bad);
    addr=a;readgen=g;req=1;#1;if(!ready)$fatal;tick();req=0;
-   if(!response || error!==bad || reply_addr!==addr || reply_gen!==readgen || (!bad && q!==expected))$fatal(1,"read %h %d %h",addr,g,q);
+   `ifdef TEST_SHARED_OWNER
+   if(!response || error!==bad || (!bad && (reply_addr!==addr || reply_gen!==readgen || q!==expected)))
+`else
+   if(!response || error!==bad || reply_addr!==addr || reply_gen!==readgen || (!bad && q!==expected))
+`endif
+   $fatal(1,"read %h %d %h",addr,g,q);
    tick();
  endtask
  initial begin

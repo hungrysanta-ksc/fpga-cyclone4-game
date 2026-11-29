@@ -9,7 +9,7 @@ from prepare_nes_carts1056 import ROOT
 from check_ff3_checkpoint_rtl import BIN
 
 
-def run(m, castle_slot=None, geometry_output=None, *, zelda=None, opening=False, sxrom=False, title_fix=False, user_slot=None):
+def run(m, castle_slot=None, geometry_output=None, *, zelda=None, opening=False, sxrom=False, title_fix=False, user_slot=None, mixed_boot=False):
     board=OUT/f"board-{m}"
     names={5:"Dragon Quest IV (K1.2)",7:"Battletoads v1.0 (K)",21:"WaiwaiWorld 2 (K)"}
     checksums={5:0x9ac62bb9,7:0xca40be7e,21:0x20f150ff}
@@ -34,6 +34,10 @@ def run(m, castle_slot=None, geometry_output=None, *, zelda=None, opening=False,
         output.mkdir(exist_ok=True)
         names[1]=f"Zelda no Densetsu {zelda} (K)"
         checksums[1]=(0xdf472057,0x5696ba15)[zelda-1]
+    if mixed_boot:
+        from prepare_mixed_owner1068 import OUT as output
+        assert mixed
+        board=output/f"lanes-{m}"
     raw=(Path.home()/"Downloads/test"/(names[m]+".nes")).read_bytes()
     assert zlib.crc32(raw)==checksums[m]
     prg_bytes=16384*raw[4]
@@ -106,6 +110,15 @@ endmodule
       $fatal(1,"CHR mismatch offset=%0d RAM=%h file=%h",i,scan_byte,checkpoint[98+i/8][8*(i%8)+:8]);
   end"""
         tb=tb.replace('  @(negedge clk);pause_req=0;wait(!paused);check_resumed_cpu',compare+'\n  @(negedge clk);pause_req=0;wait(!paused);check_resumed_cpu')
+    if mixed_boot:
+        section=(ROOT/"tests/nes-functional/mixed_boot1068.svh").read_text()
+        section=section.replace("RAM_BASE",hex(0x220000 if m==191 else 0x202000).replace("0x","22'h")).replace("RAM_SIZE",str(chr_bytes))
+        tb=tb[:tb.index(" initial begin\n  fd=")]+section+"\nendmodule\n"
+        tb=tb.replace("always #5 clk", "always #22.727 clk")
+        tb=tb.replace(" nes_probe core(", " wire [7:0] cpu_rom_data,ppu_rom_data;\n nes_probe core(")
+        tb=tb.replace("wire [7:0] cpu_rom_data,ppu_rom_data;\nwire [21:0]", "wire [21:0]")
+        tb=re.sub(r"\.external_cpu_data\(prg\[.*?\]\),\.external_ppu_data\(pattern\[.*?\]\)", ".external_cpu_data(cpu_rom_data),.external_ppu_data(ppu_rom_data)",tb)
+        assert ".external_cpu_data(cpu_rom_data)" in tb
     if sxrom:
         assert m==1 and not opening and not castle_slot
         memory=(ROOT/"tests/nes-functional/sxrom_sram1065.svh").read_text()
@@ -188,9 +201,10 @@ endmodule
         files += ["cart_nrom.sv","nes_probe.sv","nes_local_memory.sv","nes_native_ciram165.sv","nes_checkpoint_memory.sv"]
         if castle_slot or opening:
             files += ["nes_native_compact181.sv","nes_native_planes165.sv","nes_native_raster181.sv","nes_patch_capture181.sv","nes_patch_rows181.sv","nes_native_frame201.sv"]
+        if mixed_boot:files+=["nes_rom_service.sv","nes_native_arbiter165.sv","nes_rom_physical.sv"]
         if user_slot:files.append("nes_checkpoint_spi.sv")
         tool("vlog","-mfcu","-sv","+define+FF3_FITTED",board/files[0],"imports.sv",*[board/n for n in files[1:]],"tb.sv")
-        expected="# PASS physical slot" if user_slot else "# PASS opening" if opening else "# PASS castle" if castle_slot else "# PASS cartridge CPU resume"
+        expected="# PASS mixed boot" if mixed_boot else "# PASS physical slot" if user_slot else "# PASS opening" if opening else "# PASS castle" if castle_slot else "# PASS cartridge CPU resume"
         assert expected in tool("vsim","-c","-L","altera_mf_ver","-suppress","3009","ff3_checkpoint_tb",*(["+walk_down"] if castle_slot else []),"-do","onerror {quit -code 1}; run -all; quit -f")
 
 

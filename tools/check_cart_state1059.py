@@ -32,10 +32,10 @@ def traces():
     return result
 
 
-def state(board,crc,rom_size,size,root=None,battery_bytes=8192):
+def state(board,crc,rom_size,size,root=None,battery_bytes=8192,mode="release"):
     disk=fat16()
     def boot():
-        machine=Machine((root or OUT)/"release/link/src",disk)
+        machine=Machine((root or OUT)/mode/"link/src",disk)
         from unicorn import UC_HOOK_CODE
         from unicorn.arm_const import UC_ARM_REG_PC, UC_ARM_REG_LR
         delay=machine.sym["delay_us"] & ~1
@@ -53,7 +53,7 @@ def state(board,crc,rom_size,size,root=None,battery_bytes=8192):
     m.state[:]=payload
     assert m.call("nes_menu_state_io",1,0,live=True)==1 and m.writes>0
     assert m.call("nes_menu_state_resume")==1
-    if board in (0x83,0x84,0x85,0x86):
+    if board in (0x83,0x84,0x85,0x86,0x87,0x88):
         battery=bytes((i*11+i//128+i//8192)&255 for i in range(battery_bytes))
         m.battery[:]=battery
         assert m.call("nes_menu_state_io",0,0,live=True,instructions=120000000*(battery_bytes//8192))==1
