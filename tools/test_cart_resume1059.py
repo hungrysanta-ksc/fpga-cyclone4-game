@@ -9,7 +9,7 @@ from prepare_nes_carts1056 import ROOT
 from check_ff3_checkpoint_rtl import BIN
 
 
-def run(m, castle_slot=None, geometry_output=None, *, zelda=None, opening=False, sxrom=False, title_fix=False):
+def run(m, castle_slot=None, geometry_output=None, *, zelda=None, opening=False, sxrom=False, title_fix=False, user_slot=None):
     board=OUT/f"board-{m}"
     names={5:"Dragon Quest IV (K1.2)",7:"Battletoads v1.0 (K)",21:"WaiwaiWorld 2 (K)"}
     checksums={5:0x9ac62bb9,7:0xca40be7e,21:0x20f150ff}
@@ -127,6 +127,23 @@ endmodule
             tb=tb.replace("integer changes=0", check+"\ninteger changes=0")
             tb=tb.replace("wait(field1060==32)", "wait(field1060==24)")
             tb=tb.replace('$display("PASS opening capture trace")', 'if(!accepted_titles || rejected_titles)$fatal(1,"title fields valid=%0d rejected=%0d",accepted_titles,rejected_titles); $display("PASS opening capture trace")')
+        if user_slot:
+            import struct
+            from prepare_ff12_1066 import OUT as output
+            assert sxrom
+            data=user_slot.read_bytes()
+            h=struct.unpack_from("<9I",data)
+            assert h[:6]==(0x5353454e,1,checksums[1],prg_bytes,1,words*8)
+            assert len(data)==36+h[5] and h[7:]==(zlib.crc32(data[36:]),zlib.crc32(data[:32]))
+            (tmp/"user.hex").write_text("".join(f"{v:016x}\n" for v, in struct.iter_unpack("<Q",data[36:])))
+            spi=(ROOT/"tests/nes-functional/ff3_spi_tb.sv").read_text()
+            packet=spi[spi.index(" reg [7:0] tx[13]"):spi.index(" endtask",spi.index("task automatic packet"))+8]
+            packet=packet.replace("if(j>0 && !selected)", "if(checking && j>0 && !selected)").replace("if(rx[12]!==crc)", "if(checking && rx[12]!==crc)")
+            task=original[original.index(" task automatic check_resumed_cpu"):original.index(" reg [5:0] reference_pixels")]
+            tb=tb[:tb.index(" always @(posedge clk) begin\n   ack<=0;")]+task+(ROOT/"tests/nes-functional/sxrom_slot1066.svh").read_text().replace("@PACKET@",packet)+"\nendmodule"
+            tb=tb.replace("reg reset=1, pause_req=0, save_req=0, load_req=0;", "reg reset=1; wire pause_req,save_req,load_req,boot_hold;")
+            tb=tb.replace("wire selected,miso,boot_hold;", "wire selected,miso;").replace("reg [63:0] get;", "wire [63:0] get;").replace("reg ack=0;", "wire ack;")
+            tb=tb.replace(".reset_nes(core_reset)",".reset_nes(core_reset||boot_hold)").replace(".cold_reset(core_reset)",".cold_reset(core_reset||boot_hold)")
         (tmp/"tb.sv").write_text(tb)
         (tmp/"imports.sv").write_text("import regs_savestates::*;")
         def tool(name,*args):
@@ -143,8 +160,9 @@ endmodule
         files += ["cart_nrom.sv","nes_probe.sv","nes_local_memory.sv","nes_native_ciram165.sv","nes_checkpoint_memory.sv"]
         if castle_slot or opening:
             files += ["nes_native_compact181.sv","nes_native_planes165.sv","nes_native_raster181.sv","nes_patch_capture181.sv","nes_patch_rows181.sv","nes_native_frame201.sv"]
+        if user_slot:files.append("nes_checkpoint_spi.sv")
         tool("vlog","-mfcu","-sv","+define+FF3_FITTED",board/files[0],"imports.sv",*[board/n for n in files[1:]],"tb.sv")
-        expected="# PASS opening" if opening else "# PASS castle" if castle_slot else "# PASS cartridge CPU resume"
+        expected="# PASS physical slot" if user_slot else "# PASS opening" if opening else "# PASS castle" if castle_slot else "# PASS cartridge CPU resume"
         assert expected in tool("vsim","-c","-L","altera_mf_ver","-suppress","3009","ff3_checkpoint_tb",*(["+walk_down"] if castle_slot else []),"-do","onerror {quit -code 1}; run -all; quit -f")
 
 
