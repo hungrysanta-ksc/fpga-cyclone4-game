@@ -9,7 +9,7 @@ from prepare_nes_carts1056 import ROOT
 from check_ff3_checkpoint_rtl import BIN
 
 
-def run(m, castle_slot=None, geometry_output=None, *, zelda=None, opening=False, sxrom=False, title_fix=False, user_slot=None, mixed_boot=False, metal_title=None, metal_memory=False, slot_route=None, slot_edge=False, cpu_board=None, bombliss=False):
+def run(m, castle_slot=None, geometry_output=None, *, zelda=None, opening=False, sxrom=False, title_fix=False, user_slot=None, mixed_boot=False, metal_title=None, metal_memory=False, slot_route=None, slot_edge=False, cpu_board=None, bombliss=False, tenchi=None):
     board=OUT/f"board-{m}"
     names={5:"Dragon Quest IV (K1.2)",7:"Battletoads v1.0 (K)",21:"WaiwaiWorld 2 (K)"}
     checksums={5:0x9ac62bb9,7:0xca40be7e,21:0x20f150ff}
@@ -68,6 +68,14 @@ def run(m, castle_slot=None, geometry_output=None, *, zelda=None, opening=False,
             assert cpu_board in ("base","candidate") and slot_route
             board=(current if cpu_board=="candidate" else PREVIOUS)/"board-192"
             output=current/(("cpu-" if slot_edge else "slot-")+cpu_board)
+        output.mkdir(exist_ok=True)
+    if tenchi:
+        from prepare_compat1071 import OUT as current, TENCHI
+        assert sxrom and opening and tenchi in ("base","candidate","rows")
+        names[1],checksums[1]=Path(TENCHI[0]).stem,TENCHI[1]
+        if tenchi in ("candidate","rows"):
+            board=current/"board-sx"
+        output=current/("tenchi-"+tenchi)
         output.mkdir(exist_ok=True)
     raw=(Path.home()/"Downloads/test"/(names[m]+".nes")).read_bytes()
     assert zlib.crc32(raw)==checksums[m]
@@ -192,7 +200,7 @@ endmodule
  repeat(8)@(negedge clk);""")
         tb=tb[:tb.index(" initial begin\n  fd=")]+collector+scene+"\nendmodule"
     if sxrom:
-        assert m==1 and not opening and not castle_slot
+        assert m==1 and (not opening or tenchi) and not castle_slot
         memory=(ROOT/"tests/nes-functional/sxrom_sram1065.svh").read_text()
         tb=tb.replace(" nes_checkpoint_memory #",memory+"\n nes_checkpoint_memory #").replace("mem(.clk(clk)", "mem(.sx_addr(sx_addr),.sx_oe(sx_oe),.sx_we(sx_we),.sx_data(sx_data),.clk(clk)")
         tb=tb.replace("wait(paused);@(negedge clk);save_req=1;", """wait(paused);@(negedge clk);
@@ -227,8 +235,8 @@ endmodule
                 dump=original[start:end].replace('proof_frame','field1060')
                 tb=tb.replace(' if(valid_capture)for', ' if(valid_capture)begin\n'+dump+' end\n if(valid_capture)for')
         if opening:
-            assert m==1 and zelda==2 and not castle_slot
-            output=candidate.parent/"nes-mmc1-1065"
+            assert m==1 and (zelda==2 or tenchi) and not castle_slot
+            if not tenchi: output=candidate.parent/"nes-mmc1-1065"
             output.mkdir(exist_ok=True)
             collector=(ROOT/"tests/nes-functional/dq4_castle1060.svh").read_text().split("always @(posedge clk) if(measuring1060 && ce && line_no>=7")[0]
             if title_fix:
@@ -236,6 +244,26 @@ endmodule
                 output.mkdir(exist_ok=True)
                 collector=collector.replace(".ppu_read(pr)",".address_change(core.native_addr_write),.pattern_data(pq),.ppu_read(pr)")
             tb=tb[:tb.index(" integer mapper_writes=")]+collector + (ROOT/"tests/nes-functional/zelda2_opening1065.svh").read_text()+"\nendmodule"
+        if tenchi:
+            tb=tb.replace("wait(field1060==32)", "wait(field1060==19)")
+            if "input wire address_change" in (board/"nes_native_planes165.sv").read_text():
+                tb=tb.replace(".ppu_read(pr),.ppu_valid(init_done", ".address_change(core.native_addr_write),.pattern_data(pq),.ppu_read(pr),.ppu_valid(init_done")
+            if tenchi in ("candidate","rows"):
+                # Replay the same core on both collectors with identical release/ownership.
+                old_inst=collector[collector.index("nes_native_frame201 #"):collector.index("always @(posedge clk)")]
+                old_inst=old_inst.replace("nes_native_frame201 #","base_nes_native_frame201 #").replace(" collector("," old_capture(")
+                old_inst=old_inst.replace(".release_frame(captured)",".release_frame(old_owned)").replace(".owned(captured)",".owned(old_owned)").replace(".geometry_valid(valid_capture)",".geometry_valid(old_valid)").replace(".errors(errors)",".errors(old_errors)").replace(".active(collector_active)",".active()")
+                observe='wire old_owned,old_valid;wire [24:0] old_errors;\n'+old_inst
+                tb=tb.replace("integer changes=0",observe+"\ninteger changes=0")
+                tb=tb.replace("  colors<=0;", '  $display("CONTROL %0d %0d %h %h",field1060,old_valid,old_errors,old_capture.patch_errors);\n  colors<=0;')
+                tb=tb.replace("field1060==19","fields1071>=8 || field1060==50")
+                tb=tb.replace("integer changes=0","integer fields1071=0; integer changes=0")
+                tb=tb.replace("  colors<=0;","  if($countones(colors)>=3)fields1071++;\n  colors<=0;")
+                pixel_check=(ROOT/"tests/nes-functional/tenchi_title1071.svh").read_text()
+                tb=tb.replace('reg [7:0] mask_sample;', 'reg [7:0] mask_sample;\n'+pixel_check)
+            start=original.index('    $display("GEOMETRY ')
+            dump=original[start:original.index('   end',start)].replace("proof_frame","field1060")
+            tb=tb.replace("  colors<=0;", "  if(valid_capture && $countones(colors)>1)begin\n"+dump+" end\n  colors<=0;")
         if bombliss:
             output=current/"opening"
             tb=tb.replace("wait(field1060==32)", "wait(field1060==18)")
@@ -276,7 +304,7 @@ endmodule
         def tool(name,*args):
             p=output/f"resume-{'sxrom' if sxrom else m}-{name}.log"
             with p.open("w") as out:
-                result=subprocess.run([BIN/(name+".exe"),*args],cwd=tmp,stdout=out,stderr=subprocess.STDOUT,timeout=1800 if metal_title or slot_route else 900)
+                result=subprocess.run([BIN/(name+".exe"),*args],cwd=tmp,stdout=out,stderr=subprocess.STDOUT,timeout=1800 if metal_title or slot_route or tenchi else 900)
             log=p.read_text(errors="replace")
             if result.returncode or "** Error" in log or "** Fatal" in log:raise RuntimeError(log[-1500:])
             return log
@@ -289,6 +317,14 @@ endmodule
             files += ["nes_native_compact181.sv","nes_native_planes165.sv","nes_native_raster181.sv","nes_patch_capture181.sv","nes_patch_rows181.sv","nes_native_frame201.sv"]
         if mixed_boot:files+=["nes_rom_service.sv","nes_native_arbiter165.sv","nes_rom_physical.sv"]
         if user_slot:files.append("nes_checkpoint_spi.sv")
+        if tenchi in ("candidate","rows"):
+            from prepare_sxrom1065 import BOARD as control
+            modules=[n[:-3] for n in files if n.startswith(("nes_native_compact","nes_native_planes","nes_native_raster","nes_patch_capture","nes_patch_rows","nes_native_frame"))]
+            pattern=re.compile(r"\b(?:"+"|".join(modules)+r")\b")
+            for module in modules:
+                base=tmp/("base_"+module+".sv")
+                base.write_text(pattern.sub(lambda v:"base_"+v.group(),(control/(module+".sv")).read_text()))
+                files.append(base)
         tool("vlog","-mfcu","-sv","+define+FF3_FITTED",board/files[0],"imports.sv",*[board/n for n in files[1:]],"tb.sv")
         expected="# PASS slot edge" if slot_edge else "# PASS metal slot" if slot_route else "# PASS mixed boot" if mixed_boot else "# PASS physical slot" if user_slot else "# PASS opening" if opening or metal_title else "# PASS castle" if castle_slot else "# PASS cartridge CPU resume"
         assert expected in tool("vsim","-c","-L","altera_mf_ver","-suppress","3009","ff3_checkpoint_tb",*(["+walk_down"] if castle_slot else []),"-do","onerror {quit -code 1}; run -all; quit -f")

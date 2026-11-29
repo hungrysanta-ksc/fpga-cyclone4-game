@@ -46,7 +46,7 @@ def captured(log):
         yield frame,fields
 
 
-def check(src, bands, records=(), *, fold_backdrop=False, board=None, expected_window=None):
+def check(src, bands, records=(), *, fold_backdrop=False, board=None, expected_window=None, inspect_frame=None):
     counts = {}
     rx,video,resident = layouts(src)
     for start,end,geometry in [(a,b,None) for a,b in bands]+[(f,f,data) for f,data in records]:
@@ -108,6 +108,7 @@ def check(src, bands, records=(), *, fold_backdrop=False, board=None, expected_w
             u.mem_write(receiver+rx['palette'],bytes(palette))
             put(receiver+rx['patch_count'],'B',len(pixels)//256)
             if pixels:u.mem_write(receiver+rx['tiles']+1024,bytes(pixels))
+        finish = inspect_frame(start,m,writer,out,video) if inspect_frame and geometry else None
         ok=m.call('nes_native_video211_plan',receiver,lut,out,res)
         assert ok,(start,end,get(out+video['error'],'B'))
         assert get(out+video['cgram'],'H')==(0x2108 if not geometry or palette[0]==15 else 0)
@@ -177,6 +178,8 @@ def check(src, bands, records=(), *, fold_backdrop=False, board=None, expected_w
                 assert (tile==0)==hidden,(y,screen_x,tile)
         if geometry:
             counts[start] = dict(objects=get(out+video['objects'],'B'), raw_lines=len(retained) if pixels else 0)
+            if finish:
+                counts[start].update(finish(scanlines,geometry))
             print('PASS captured frame',start,'blank rows',sum((v>>36)&255==0 and not (v>>49)&1 for v in rasters))
     print('PASS linked Cortex-M4 planner: blank slot, nonblank BG and backdrop palette at every pixel of',len(bands),'frames')
     return counts
