@@ -29,12 +29,13 @@ def colors(rgb):
     return result
 
 
-def inspect_plans(expected):
+def inspect_plans(expected, pattern=None):
     import struct
     from unicorn import UC_HOOK_CODE
     from unicorn.arm_const import UC_ARM_REG_R2
-    chr_ram=(OUT/"tenchi-title.chr").read_bytes()
-    assert len(chr_ram)==8192
+    if pattern is None:
+        pattern=(OUT/"tenchi-title.chr").read_bytes()
+        assert len(pattern)==8192
     def attach(frame,m,writer,out,video):
         tiles={}
         def capture(u,pc,size,unused):
@@ -46,8 +47,8 @@ def inspect_plans(expected):
                     if not mask & (1<<y):continue
                     lo_tag=rest[16+y]
                     if lo_tag==65535:lo_tag=tag
-                    lo=chr_ram[lo_tag*16+rest[2*y]]
-                    hi=chr_ram[tag*16+8+rest[2*y+1]]
+                    lo=pattern[lo_tag*16+rest[2*y]]
+                    hi=pattern[tag*16+8+rest[2*y+1]]
                     for x in range(8):
                         bitmap[y*8+x]=((lo>>(7-x))&1)+2*((hi>>(7-x))&1)
             tiles[kind==1,slot]=bitmap

@@ -253,8 +253,11 @@ endmodule
                 dump=original[start:end].replace('proof_frame','field1060')
                 tb=tb.replace(' if(valid_capture)for', ' if(valid_capture)begin\n'+dump+' end\n if(valid_capture)for')
         if opening:
-            assert ((m==1 and (zelda==2 or tenchi)) or tenchi2) and not castle_slot
+            assert ((m==1 and (zelda==2 or tenchi)) or tenchi2 or voyage) and not castle_slot
             if tenchi2: output=output/"opening"
+            elif voyage:
+                board=ROOT.parent/"probes/nes-exrom1074/board"
+                output=ROOT.parent/"probes/nes-exrom1075"
             elif not tenchi: output=candidate.parent/"nes-mmc1-1065"
             output.mkdir(exist_ok=True)
             collector=(ROOT/"tests/nes-functional/dq4_castle1060.svh").read_text().split("always @(posedge clk) if(measuring1060 && ce && line_no>=7")[0]
@@ -262,13 +265,35 @@ endmodule
                 output=output/"title-fix"
                 output.mkdir(exist_ok=True)
                 collector=collector.replace(".ppu_read(pr)",".address_change(core.native_addr_write),.pattern_data(pq),.ppu_read(pr)")
-            tb=tb[:tb.index(" initial begin\n  fd=" if tenchi2 else " integer mapper_writes=")]+collector + (ROOT/"tests/nes-functional/zelda2_opening1065.svh").read_text()+"\nendmodule"
-        if tenchi2 and opening:
+            tb=tb[:tb.index(" initial begin\n  fd=" if tenchi2 or voyage else " integer mapper_writes=")]+collector + (ROOT/"tests/nes-functional/zelda2_opening1065.svh").read_text()+"\nendmodule"
+            if voyage:
+                tb=tb.replace("init_done && pa[21:13]==9'h100","init_done && pa[21:18]==4'h8")
+                tb=tb.replace(' fd=$fopen("prg.bin"', ' fd=$fopen("chr.bin","rb");n=$fread(pattern,fd);$fclose(fd);if(n!=$size(pattern))$fatal;\n fd=$fopen("prg.bin"')
+        if (tenchi2 or voyage) and opening:
             start=original.index('    $display("GEOMETRY ')
             dump=original[start:original.index('   end',start)].replace("proof_frame","field1060")
             tb=tb.replace("integer changes=0","integer visible1072=0; integer changes=0")
             tb=tb.replace("  colors<=0;","  if(valid_capture && $countones(colors)>=3)begin visible1072++;\n"+dump+" end\n  colors<=0;")
             tb=tb.replace("wait(field1060==32);", 'wait(visible1072>=2 || field1060==64); if(visible1072<2)$fatal(1,"no visible opening");')
+            if voyage:
+                tb=tb.replace("if(valid_capture && $countones(colors)>=3)begin visible1072++;",
+                              "if(valid_capture && (field1060<=3 || $countones(colors)>=3))begin if($countones(colors)>=3)visible1072++;")
+                # Capture settled pixels alongside geometry for the exact same field.
+                # This port samples the registered output one master clock after CE.
+                tb=tb.replace("reg [63:0] colors=0;", """reg [63:0] colors=0;
+ reg sampled_ppu=0;
+ reg [5:0] frame_pixels[0:57343];
+ always @(posedge clk) begin
+   sampled_ppu<=ce;
+   if(measuring1060 && sampled_ppu && line_no>=8 && line_no<232 && dot>=2 && dot<=257)
+     frame_pixels[(line_no-8)*256+dot-2]<=color;
+ end""")
+                tb=tb.replace("  colors<=0;", """  if(valid_capture && (field1060<=3 || $countones(colors)>=3))begin
+    $write("VOYAGE_PIXELS %0d ",field1060);
+    for(int i=0;i<57344;i++)$write("%02h",frame_pixels[i]);
+    $display("");
+  end
+  colors<=0;""")
         if tenchi:
             tb=tb.replace("wait(field1060==32)", "wait(field1060==19)")
             if "input wire address_change" in (board/"nes_native_planes165.sv").read_text():
@@ -329,7 +354,8 @@ endmodule
         def tool(name,*args):
             p=output/f"resume-{'sxrom' if sxrom else m}-{name}.log"
             with p.open("w") as out:
-                result=subprocess.run([BIN/(name+".exe"),*args],cwd=tmp,stdout=out,stderr=subprocess.STDOUT,timeout=1800 if metal_title or slot_route or tenchi else 900)
+                timeout=2400 if voyage and opening else 1800 if metal_title or slot_route or tenchi else 900
+                result=subprocess.run([BIN/(name+".exe"),*args],cwd=tmp,stdout=out,stderr=subprocess.STDOUT,timeout=timeout)
             log=p.read_text(errors="replace")
             if result.returncode or "** Error" in log or "** Fatal" in log:raise RuntimeError(log[-1500:])
             return log
