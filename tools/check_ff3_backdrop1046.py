@@ -46,7 +46,7 @@ def captured(log):
         yield frame,fields
 
 
-def check(src, bands, records=(), *, fold_backdrop=False, board=None):
+def check(src, bands, records=(), *, fold_backdrop=False, board=None, expected_window=None):
     counts = {}
     rx,video,resident = layouts(src)
     for start,end,geometry in [(a,b,None) for a,b in bands]+[(f,f,data) for f,data in records]:
@@ -111,6 +111,19 @@ def check(src, bands, records=(), *, fold_backdrop=False, board=None):
         ok=m.call('nes_native_video211_plan',receiver,lut,out,res)
         assert ok,(start,end,get(out+video['error'],'B'))
         assert get(out+video['cgram'],'H')==(0x2108 if not geometry or palette[0]==15 else 0)
+        if expected_window is not None:
+            mask,window=expected_window
+            assert get(out+video['display_mask'],'B')==mask
+            if pixels and get(out+video['patch_count'],'B'):
+                enable=u.mem_read(out+2048+162,81)
+                rows=[]
+                for at in range(0,80,5):
+                    count=enable[at]
+                    if count==0:break
+                    rows.extend([enable[at+1:at+5]]*count)
+                assert len(rows)==224
+                for y,row in enumerate(rows):
+                    assert list(row)==([1,0,0,0] if rasters[y]>>49&1 else [17,0,window,0])
         if start!=end:assert get(out+video['map_dirty'],'Q')&(1<<31)
         # Decode the actual SNES scroll table independently of the planner's
         # per-row working arrays. The table must terminate after exactly 224 lines.

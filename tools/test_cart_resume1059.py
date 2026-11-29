@@ -9,7 +9,7 @@ from prepare_nes_carts1056 import ROOT
 from check_ff3_checkpoint_rtl import BIN
 
 
-def run(m, castle_slot=None, geometry_output=None, *, zelda=None, opening=False, sxrom=False, title_fix=False, user_slot=None, mixed_boot=False, metal_title=None, metal_memory=False, slot_route=None, slot_edge=False):
+def run(m, castle_slot=None, geometry_output=None, *, zelda=None, opening=False, sxrom=False, title_fix=False, user_slot=None, mixed_boot=False, metal_title=None, metal_memory=False, slot_route=None, slot_edge=False, cpu_board=None, bombliss=False):
     board=OUT/f"board-{m}"
     names={5:"Dragon Quest IV (K1.2)",7:"Battletoads v1.0 (K)",21:"WaiwaiWorld 2 (K)"}
     checksums={5:0x9ac62bb9,7:0xca40be7e,21:0x20f150ff}
@@ -56,6 +56,19 @@ def run(m, castle_slot=None, geometry_output=None, *, zelda=None, opening=False,
         board=PREV/"lanes-192" if metal_title=="base" else current/"board-192"
         output=current/("title-"+metal_title)
         output.mkdir(parents=True,exist_ok=True)
+    if cpu_board or bombliss:
+        from prepare_compat1070 import OUT as current, PREVIOUS
+        if bombliss:
+            from probe_mixed1067 import CASES
+            names[1]=Path(CASES[1][0]).stem
+            checksums[1]=CASES[1][1]
+            board=current/"board-1"
+            output=current/"opening"
+        else:
+            assert cpu_board in ("base","candidate") and slot_route
+            board=(current if cpu_board=="candidate" else PREVIOUS)/"board-192"
+            output=current/(("cpu-" if slot_edge else "slot-")+cpu_board)
+        output.mkdir(exist_ok=True)
     raw=(Path.home()/"Downloads/test"/(names[m]+".nes")).read_bytes()
     assert zlib.crc32(raw)==checksums[m]
     prg_bytes=16384*raw[4]
@@ -140,7 +153,9 @@ endmodule
     if slot_edge:
         assert slot_route
         part=(ROOT/"tests/nes-functional/metal_slot_edge1069.svh").read_text()
-        accepted=slot_route=="candidate"
+        if cpu_board:
+            part=(ROOT/"tests/nes-functional/metal_cpu1070.svh").read_text()
+        accepted=(cpu_board or slot_route)=="candidate"
         part=part.replace("HIGH_KEY","22'h2197ff" if accepted else "22'h209fff").replace("EXPECT_GOOD","1'b1" if accepted else "1'b0")
         tb=tb[:tb.index("integer cpu_samples=0")]+part+"\nendmodule"
     elif slot_route:
@@ -154,6 +169,8 @@ endmodule
     if metal_memory:
         tb=tb.replace(" nes_probe core(", " wire reply_ready1069; nes_probe core(.cart_ppu_ready(reply_ready1069),")
         tb=tb.replace("wire ram_hit=", "assign reply_ready1069=ppu_valid || (init_done && pa[21:12]==10'h202);\nwire ram_hit=")
+    if cpu_board=="candidate":
+        tb=tb.replace("wire reply_ready1069;", "wire reply_cpu1070,reply_ready1069;").replace(".cart_ppu_ready(reply_ready1069),",".cart_ppu_ready(reply_ready1069),.cart_cpu_ready(reply_cpu1070),").replace("assign reply_ready1069=", "assign reply_cpu1070=cpu_valid;\nassign reply_ready1069=")
     if metal_title:
         testdir=ROOT/"tests/nes-functional"
         collector=(testdir/"dq4_castle1060.svh").read_text().split("always @(posedge clk) if(measuring1060 && ce && line_no>=7")[0]
@@ -219,7 +236,17 @@ endmodule
                 output.mkdir(exist_ok=True)
                 collector=collector.replace(".ppu_read(pr)",".address_change(core.native_addr_write),.pattern_data(pq),.ppu_read(pr)")
             tb=tb[:tb.index(" integer mapper_writes=")]+collector + (ROOT/"tests/nes-functional/zelda2_opening1065.svh").read_text()+"\nendmodule"
-        if title_fix:
+        if bombliss:
+            output=current/"opening"
+            tb=tb.replace("wait(field1060==32)", "wait(field1060==18)")
+            tb=tb.replace("integer changes=0", "integer colored=0; integer changes=0")
+            tb=tb.replace("  colors<=0;", """  if($countones(colors)>1 && mask_sample==8'h1a)begin
+    if(valid_capture!==1 || errors!==0 || collector.patch_errors!==0)$fatal(1,"colored field not captured");
+    colored++;
+  end
+  colors<=0;""")
+            tb=tb.replace('$display("PASS opening capture trace")','if(colored<2)$fatal(1,"missing rendered fields"); $display("PASS opening captured %0d colored fields",colored)')
+        if title_fix and not bombliss:
             check=(ROOT/"tests/nes-functional/zelda2_title_check1065.svh").read_text()
             start=original.index('    $display("GEOMETRY ')
             dump=original[start:original.index('   end',start)].replace("proof_frame","field1060")
