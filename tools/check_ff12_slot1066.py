@@ -50,12 +50,12 @@ def mount_file(m,path,mode):
     m.u.mem_write(RAM,path.encode()+b'\0')
     return m.call('f_open',FIL,RAM,mode)
 
-def install(m,image):
+def install(m,image,filename=LEGACY):
     m.u.mem_write(m.sym['ff3_writing_save'],b'\1')
     for name in ('/sd2snes','/sd2snes/nesstate'):
         m.u.mem_write(RAM,name.encode()+b'\0')
         assert m.call('f_mkdir',RAM)==0
-    assert mount_file(m,ROOT_DIR+LEGACY,10)==0
+    assert mount_file(m,ROOT_DIR+filename,10)==0
     m.u.mem_write(BUF,image)
     assert m.call('f_write',FIL,BUF,len(image),RAM+256)==0
     assert struct.unpack('<I',m.u.mem_read(RAM+256,4))[0]==len(image)

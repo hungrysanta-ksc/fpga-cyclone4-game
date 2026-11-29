@@ -9,7 +9,7 @@ from prepare_nes_carts1056 import ROOT
 from check_ff3_checkpoint_rtl import BIN
 
 
-def run(m, castle_slot=None, geometry_output=None, *, zelda=None, opening=False, sxrom=False, title_fix=False, user_slot=None, mixed_boot=False):
+def run(m, castle_slot=None, geometry_output=None, *, zelda=None, opening=False, sxrom=False, title_fix=False, user_slot=None, mixed_boot=False, metal_title=None, metal_memory=False, slot_route=None, slot_edge=False):
     board=OUT/f"board-{m}"
     names={5:"Dragon Quest IV (K1.2)",7:"Battletoads v1.0 (K)",21:"WaiwaiWorld 2 (K)"}
     checksums={5:0x9ac62bb9,7:0xca40be7e,21:0x20f150ff}
@@ -38,6 +38,24 @@ def run(m, castle_slot=None, geometry_output=None, *, zelda=None, opening=False,
         from prepare_mixed_owner1068 import OUT as output
         assert mixed
         board=output/f"lanes-{m}"
+    if metal_memory:
+        from prepare_compat1069 import OUT as current
+        assert mixed_boot and m==192
+        board=current/"board-192"
+        output=current/"metal-boot"
+        output.mkdir(exist_ok=True)
+    if slot_route:
+        from prepare_compat1069 import PREV, OUT as current
+        assert mixed_boot and m==192 and slot_route in ("base","candidate")
+        board=PREV/"lanes-192" if slot_route=="base" else current/"board-192"
+        output=current/(("edge-" if slot_edge else "slot-")+slot_route)
+        output.mkdir(exist_ok=True)
+    if metal_title is not None:
+        from prepare_compat1069 import PREV, OUT as current
+        assert m==192 and metal_title in ("base","candidate")
+        board=PREV/"lanes-192" if metal_title=="base" else current/"board-192"
+        output=current/("title-"+metal_title)
+        output.mkdir(parents=True,exist_ok=True)
     raw=(Path.home()/"Downloads/test"/(names[m]+".nes")).read_bytes()
     assert zlib.crc32(raw)==checksums[m]
     prg_bytes=16384*raw[4]
@@ -119,6 +137,43 @@ endmodule
         tb=tb.replace("wire [7:0] cpu_rom_data,ppu_rom_data;\nwire [21:0]", "wire [21:0]")
         tb=re.sub(r"\.external_cpu_data\(prg\[.*?\]\),\.external_ppu_data\(pattern\[.*?\]\)", ".external_cpu_data(cpu_rom_data),.external_ppu_data(ppu_rom_data)",tb)
         assert ".external_cpu_data(cpu_rom_data)" in tb
+    if slot_edge:
+        assert slot_route
+        part=(ROOT/"tests/nes-functional/metal_slot_edge1069.svh").read_text()
+        accepted=slot_route=="candidate"
+        part=part.replace("HIGH_KEY","22'h2197ff" if accepted else "22'h209fff").replace("EXPECT_GOOD","1'b1" if accepted else "1'b0")
+        tb=tb[:tb.index("integer cpu_samples=0")]+part+"\nendmodule"
+    elif slot_route:
+        part=(ROOT/"tests/nes-functional/metal_slot1069.svh").read_text()
+        tb=tb[:tb.index('initial begin\n fd=$fopen("prg.bin"')]+part+"\nendmodule"
+        start=tb.index(' wire [7:0] buttons=$test$plusargs')
+        end=tb.index(' always @(posedge clk)',start)
+        tb=tb[:start]+" wire [7:0] buttons;\n"+tb[end:]
+        tb=tb.replace("reg [31:0] route_hash=0;", "reg [31:0] route_hash=0; assign buttons={7'd0,route_running && route_field>=5 && route_field<9};")
+        tb=tb.replace("ROM deadline code=%d cpu=%h ppu=%h line=%d dot=%d", "ROM deadline code=%d cpu=%h ppu=%h line=%d dot=%d route=%0d").replace("code,ca,pa,line_no,dot);","code,ca,pa,line_no,dot,route_running);")
+    if metal_memory:
+        tb=tb.replace(" nes_probe core(", " wire reply_ready1069; nes_probe core(.cart_ppu_ready(reply_ready1069),")
+        tb=tb.replace("wire ram_hit=", "assign reply_ready1069=ppu_valid || (init_done && pa[21:12]==10'h202);\nwire ram_hit=")
+    if metal_title:
+        testdir=ROOT/"tests/nes-functional"
+        collector=(testdir/"dq4_castle1060.svh").read_text().split("always @(posedge clk) if(measuring1060 && ce && line_no>=7")[0]
+        collector=collector.replace("init_done && pa[21:13]==9'h100","init_done && pa[21:18]==4'h8")
+        if "input wire address_change" in (board/"nes_native_planes165.sv").read_text():
+            collector=collector.replace(".ppu_read(pr)",".address_change(core.native_addr_write),.pattern_data(pq),.ppu_read(pr)")
+        if metal_title=="candidate":
+            tb=tb.replace(" nes_probe core(", " nes_probe core(.cart_ppu_ready(1'b1),")
+        scene=(testdir/"zelda2_opening1065.svh").read_text()
+        if metal_title=="candidate":
+            scene=scene.replace("field1060==32","field1060==31").replace("integer changes=0", "integer logos=0; integer changes=0")
+            scene=scene.replace('  colors<=0;', """  if(field1060>=25 && field1060<=30)begin
+   if(valid_capture!==1 || $countones(colors)<5 || errors!==0 || collector.patch_errors!==0)
+     $fatal(1,"Metal Max logo not admitted");
+   logos++;
+  end
+  colors<=0;""").replace('$display("PASS opening capture trace")','if(logos!=6)$fatal; $display("PASS opening capture trace")')
+        scene=scene.replace("repeat(8)@(negedge clk);", """fd=$fopen("chr.bin","rb");n=$fread(pattern,fd);$fclose(fd);if(n!=$size(pattern))$fatal;
+ repeat(8)@(negedge clk);""")
+        tb=tb[:tb.index(" initial begin\n  fd=")]+collector+scene+"\nendmodule"
     if sxrom:
         assert m==1 and not opening and not castle_slot
         memory=(ROOT/"tests/nes-functional/sxrom_sram1065.svh").read_text()
@@ -132,6 +187,10 @@ endmodule
   if(loads!=WORDS)""")
     with tempfile.TemporaryDirectory(prefix="cart-resume-") as tmp:
         tmp=Path(tmp)
+        if slot_route:
+            import struct
+            from replay_metal_slot1069 import payload
+            (tmp/"slot.hex").write_text("".join(f"{w:016x}\n" for w, in struct.iter_unpack("<Q",payload())))
         (tmp/"prg.bin").write_bytes(raw[16:16+prg_bytes])
         if m==21 or mixed:(tmp/"chr.bin").write_bytes(raw[16+prg_bytes:])
         if castle_slot:
@@ -190,7 +249,7 @@ endmodule
         def tool(name,*args):
             p=output/f"resume-{'sxrom' if sxrom else m}-{name}.log"
             with p.open("w") as out:
-                result=subprocess.run([BIN/(name+".exe"),*args],cwd=tmp,stdout=out,stderr=subprocess.STDOUT,timeout=900)
+                result=subprocess.run([BIN/(name+".exe"),*args],cwd=tmp,stdout=out,stderr=subprocess.STDOUT,timeout=1800 if metal_title or slot_route else 900)
             log=p.read_text(errors="replace")
             if result.returncode or "** Error" in log or "** Fatal" in log:raise RuntimeError(log[-1500:])
             return log
@@ -199,12 +258,12 @@ endmodule
         tool("vcom","-2008",*[board/n for n in re.findall(r"^set_global_assignment -name VHDL_FILE (rtl/\S+)",qsf,re.M)])
         files=re.findall(r"^set_global_assignment -name SYSTEMVERILOG_FILE ((?:rtl|sys)/\S+)",qsf,re.M)
         files += ["cart_nrom.sv","nes_probe.sv","nes_local_memory.sv","nes_native_ciram165.sv","nes_checkpoint_memory.sv"]
-        if castle_slot or opening:
+        if castle_slot or opening or metal_title:
             files += ["nes_native_compact181.sv","nes_native_planes165.sv","nes_native_raster181.sv","nes_patch_capture181.sv","nes_patch_rows181.sv","nes_native_frame201.sv"]
         if mixed_boot:files+=["nes_rom_service.sv","nes_native_arbiter165.sv","nes_rom_physical.sv"]
         if user_slot:files.append("nes_checkpoint_spi.sv")
         tool("vlog","-mfcu","-sv","+define+FF3_FITTED",board/files[0],"imports.sv",*[board/n for n in files[1:]],"tb.sv")
-        expected="# PASS mixed boot" if mixed_boot else "# PASS physical slot" if user_slot else "# PASS opening" if opening else "# PASS castle" if castle_slot else "# PASS cartridge CPU resume"
+        expected="# PASS slot edge" if slot_edge else "# PASS metal slot" if slot_route else "# PASS mixed boot" if mixed_boot else "# PASS physical slot" if user_slot else "# PASS opening" if opening or metal_title else "# PASS castle" if castle_slot else "# PASS cartridge CPU resume"
         assert expected in tool("vsim","-c","-L","altera_mf_ver","-suppress","3009","ff3_checkpoint_tb",*(["+walk_down"] if castle_slot else []),"-do","onerror {quit -code 1}; run -all; quit -f")
 
 

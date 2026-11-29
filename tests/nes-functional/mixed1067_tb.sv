@@ -1,4 +1,4 @@
-module mixed1067_tb #(parameter MAPPER=191);
+module mixed1067_tb #(parameter MAPPER=191,EXPECTED_READS=2880);
  localparam MIXED = MAPPER==191 || MAPPER==192;
  localparam RAM_BASE = MAPPER==191 ? 'h220000 : MAPPER==192 ? 'h202000 : 'h200000;
  localparam RAM_BYTES = MAPPER==191 ? 2048 : 4096;
@@ -72,7 +72,19 @@ module mixed1067_tb #(parameter MAPPER=191);
        default:$fatal;
      endcase
    end
-   if(reads!=2880 || !writes)$fatal(1,"incomplete");
+   if(reads!=EXPECTED_READS || !writes)$fatal(1,"incomplete");
+   if(MAPPER==192 && EXPECTED_READS==1200)begin
+     // The slot trace changes the upper half of a 2 KiB CHR bank during
+     // sprite fetch. Inspect prediction and committed pins before cart CE.
+     put('h8000,'h81);put('h8001,'h64);
+     cpu='h8001;data='h26;write_cpu=1;preview=1;ppu='h1fff;#1;
+     if(pred!==22'h209fff || ca!==22'h2197ff)$fatal(1,"pending high plane");
+     ppu='h1ff7;#1;
+     if(ca!==22'h2197f7 || pred!==22'h209ff7)$fatal(1,"sample before commit");
+     tick();preview=0;write_cpu=0;#1;
+     if(ca!==22'h209ff7 || ca!==pred)$fatal(1,"committed low plane");
+     $display("PASS slot pending $8001: old high 209fff vs demanded low 2197f7 before CE");
+   end
    if(MIXED)check_memory();
    $display("PASS mapper=%0d writes=%0d reference_addresses=%0d",MAPPER,writes,reads);$finish;
  end

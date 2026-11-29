@@ -1,6 +1,6 @@
 // Fixed FF3 geometry. Exercise every accepted byte and the final carry.
 `timescale 1ns/1ps
-module ff3_load_count_tb #(parameter integer BYTES=524288);
+module ff3_load_count_tb #(parameter integer BYTES=524288, PRG_BYTES=524288);
  logic [7:0] payload=8'hac;
  logic clk=0,reset=1,go=0,valid=0,last=0,start=0,stop=0;
  always #5 clk=!clk;
@@ -16,8 +16,8 @@ module ff3_load_count_tb #(parameter integer BYTES=524288);
  always @(negedge clk)begin
    if(!loader.load_we && !was_writing)begin
      int expected;
-     expected=(strobes<524288) ? strobes :
-       ('h200000 | ((strobes-524288)&'hffff0) | ((strobes&7)<<1) | ((strobes>>3)&1));
+     expected=(strobes<PRG_BYTES) ? strobes :
+       ('h200000 | ((strobes-PRG_BYTES)&'hffff0) | ((strobes&7)<<1) | ((strobes>>3)&1));
      if(!loader.load_drive || loader.load_1ce===loader.load_2ce || loader.load_bhe===loader.load_ble ||
         {loader.load_address,loader.load_1ce,loader.load_bhe}!==24'(expected) ||
         loader.load_pin_data!=={2{8'(strobes^(strobes>>8))}})$fatal(1,"pin address or data at %0d",strobes);
