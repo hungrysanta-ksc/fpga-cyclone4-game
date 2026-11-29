@@ -9,7 +9,7 @@ from prepare_nes_carts1056 import ROOT
 from check_ff3_checkpoint_rtl import BIN
 
 
-def run(m, castle_slot=None, geometry_output=None, *, zelda=None, opening=False, sxrom=False, title_fix=False, user_slot=None, mixed_boot=False, metal_title=None, metal_memory=False, slot_route=None, slot_edge=False, cpu_board=None, bombliss=False, tenchi=None):
+def run(m, castle_slot=None, geometry_output=None, *, zelda=None, opening=False, sxrom=False, title_fix=False, user_slot=None, mixed_boot=False, metal_title=None, metal_memory=False, slot_route=None, slot_edge=False, cpu_board=None, bombliss=False, tenchi=None, tenchi2=False):
     board=OUT/f"board-{m}"
     names={5:"Dragon Quest IV (K1.2)",7:"Battletoads v1.0 (K)",21:"WaiwaiWorld 2 (K)"}
     checksums={5:0x9ac62bb9,7:0xca40be7e,21:0x20f150ff}
@@ -69,6 +69,11 @@ def run(m, castle_slot=None, geometry_output=None, *, zelda=None, opening=False,
             board=(current if cpu_board=="candidate" else PREVIOUS)/"board-192"
             output=current/(("cpu-" if slot_edge else "slot-")+cpu_board)
         output.mkdir(exist_ok=True)
+    if tenchi2:
+        from probe_exrom1072 import OUT as output, GAMES
+        assert m==5
+        name,checksums[m]=GAMES["tenchi2"]
+        names[m]=Path(name).stem
     if tenchi:
         from prepare_compat1071 import OUT as current, TENCHI
         assert sxrom and opening and tenchi in ("base","candidate","rows")
@@ -235,15 +240,22 @@ endmodule
                 dump=original[start:end].replace('proof_frame','field1060')
                 tb=tb.replace(' if(valid_capture)for', ' if(valid_capture)begin\n'+dump+' end\n if(valid_capture)for')
         if opening:
-            assert m==1 and (zelda==2 or tenchi) and not castle_slot
-            if not tenchi: output=candidate.parent/"nes-mmc1-1065"
+            assert ((m==1 and (zelda==2 or tenchi)) or tenchi2) and not castle_slot
+            if tenchi2: output=output/"opening"
+            elif not tenchi: output=candidate.parent/"nes-mmc1-1065"
             output.mkdir(exist_ok=True)
             collector=(ROOT/"tests/nes-functional/dq4_castle1060.svh").read_text().split("always @(posedge clk) if(measuring1060 && ce && line_no>=7")[0]
             if title_fix:
                 output=output/"title-fix"
                 output.mkdir(exist_ok=True)
                 collector=collector.replace(".ppu_read(pr)",".address_change(core.native_addr_write),.pattern_data(pq),.ppu_read(pr)")
-            tb=tb[:tb.index(" integer mapper_writes=")]+collector + (ROOT/"tests/nes-functional/zelda2_opening1065.svh").read_text()+"\nendmodule"
+            tb=tb[:tb.index(" initial begin\n  fd=" if tenchi2 else " integer mapper_writes=")]+collector + (ROOT/"tests/nes-functional/zelda2_opening1065.svh").read_text()+"\nendmodule"
+        if tenchi2 and opening:
+            start=original.index('    $display("GEOMETRY ')
+            dump=original[start:original.index('   end',start)].replace("proof_frame","field1060")
+            tb=tb.replace("integer changes=0","integer visible1072=0; integer changes=0")
+            tb=tb.replace("  colors<=0;","  if(valid_capture && $countones(colors)>=3)begin visible1072++;\n"+dump+" end\n  colors<=0;")
+            tb=tb.replace("wait(field1060==32);", 'wait(visible1072>=2 || field1060==64); if(visible1072<2)$fatal(1,"no visible opening");')
         if tenchi:
             tb=tb.replace("wait(field1060==32)", "wait(field1060==19)")
             if "input wire address_change" in (board/"nes_native_planes165.sv").read_text():
