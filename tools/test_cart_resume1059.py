@@ -14,7 +14,13 @@ def run(m, castle_slot=None, geometry_output=None, *, zelda=None, opening=False,
     names={5:"Dragon Quest IV (K1.2)",7:"Battletoads v1.0 (K)",21:"WaiwaiWorld 2 (K)"}
     checksums={5:0x9ac62bb9,7:0xca40be7e,21:0x20f150ff}
     output=OUT
-    if m==1 and sxrom:
+    mixed=m in (191,192)
+    if mixed:
+        from probe_mixed1067 import CASES, OUT as output
+        board=output/f"shadow-{m}"
+        name,checksums[m]=CASES[m]
+        names[m]=Path(name).stem
+    elif m==1 and sxrom:
         from prepare_sxrom1065 import BOARD as board, OUT as output
         names[1]="Final Fantasy 1 & 2 (J) [!]"
         checksums[1]=0x6f8906ad
@@ -32,12 +38,19 @@ def run(m, castle_slot=None, geometry_output=None, *, zelda=None, opening=False,
     assert zlib.crc32(raw)==checksums[m]
     prg_bytes=16384*raw[4]
     words=5730 if sxrom else 2785 if m==5 else 2658
+    if mixed:
+        chr_bytes=2048 if m==191 else 4096
+        words-=(8192-chr_bytes)//8
     original=(ROOT/"tests/nes-functional/ff3_checkpoint_tb.sv").read_text()
     tb=original[:original.index(" wire [191:0] live_mapper")]+original[original.index(" // File indices"):original.index(" task automatic battery_byte")]
     tb+=original[original.index(" task automatic check_resumed_cpu"):original.index(" reg [5:0] reference_pixels")]
     tb=tb.replace("0:524287",f"0:{prg_bytes-1}").replace("WORDS=2658",f"WORDS={words}").replace("ca[18:0]",f"ca[{prg_bytes.bit_length()-2}:0]")
     if m==21:
         tb=tb.replace("reg [7:0] prg[","reg [7:0] pattern[0:131071]; reg [7:0] prg[").replace(".external_ppu_data(8'hff)",".external_ppu_data(pattern[pa[16:0]])").replace(".DEVICE_CHR(USE_M9K)",".CHR_RAM(0)")
+    if mixed:
+        chr_rom_size=len(raw)-16-prg_bytes
+        tb=tb.replace("reg [7:0] prg[",f"reg [7:0] pattern[0:{chr_rom_size-1}]; reg [7:0] prg[")
+        tb=tb.replace(".external_ppu_data(8'hff)",f".external_ppu_data(pattern[pa[{chr_rom_size.bit_length()-2}:0]])")
     ex="core.core.multi_mapper.cartridge.exram"
     tb+="""
  initial begin
@@ -61,7 +74,7 @@ def run(m, castle_slot=None, geometry_output=None, *, zelda=None, opening=False,
  initial begin repeat(8000000)@(posedge clk);$fatal(1,"timeout");end
 endmodule
 """
-    tb=tb.replace("@INIT@",f"for(int i=0;i<1024;i++){ex}[i]=8'(i*19^(i>>8));" if m==5 else 'fd=$fopen("chr.bin","rb");n=$fread(pattern,fd);$fclose(fd);' if m==21 else "")
+    tb=tb.replace("@INIT@",f"for(int i=0;i<1024;i++){ex}[i]=8'(i*19^(i>>8));" if m==5 else 'fd=$fopen("chr.bin","rb");n=$fread(pattern,fd);$fclose(fd);' if m==21 or mixed else "")
     tb=tb.replace("@SAVED@",f"for(int i=0;i<1024;i++)if($isunknown({ex}[i]) || {ex}[i]!==checkpoint[97+i/8][8*(i%8)+:8])$fatal(1,\"exram %0d\",i);" if m==5 else "").replace("@CLEAR@",f"for(int i=0;i<1024;i++){ex}[i]=0;" if m==5 else "")
     if m==1:
         tb=tb.replace("repeat(300000)@(negedge clk);", "wait(mapper_writes>=12); repeat(128)@(negedge clk);")
@@ -78,6 +91,21 @@ endmodule
    mapper_writes++;
 """+start_marker)
         tb=tb.replace('  $display("PASS cartridge', '  if(!mapper_writes)$fatal(1,"no CPU mapper writes");\n  $display("MMC1 WRITES %0d",mapper_writes);\n  $display("PASS cartridge')
+    if mixed:
+        # Seed the actual live CHR banks while paused. Read back using the
+        # independent native scan port both before and after cold restoration.
+        tb=tb.replace("battery?{12'h1e0,ba}:sa", "battery?{12'h100,ba}:sa")
+        start="wait(paused);@(negedge clk);save_req=1;"
+        tb=tb.replace(start, f"""wait(paused);@(negedge clk);
+  battery=1;bw=1;
+  for(int i=0;i<{chr_bytes};i++)begin ba=i;bv=8'(i*37^(i>>7));@(negedge clk);end
+  battery=0;bw=0;save_req=1;""")
+        compare=f"""for(int i=0;i<{chr_bytes};i++)begin
+    scan_address=i;repeat(2)@(negedge clk);
+    if(scan_byte!==8'(i*37^(i>>7)) || checkpoint[98+i/8][8*(i%8)+:8]!==scan_byte)
+      $fatal(1,"CHR mismatch offset=%0d RAM=%h file=%h",i,scan_byte,checkpoint[98+i/8][8*(i%8)+:8]);
+  end"""
+        tb=tb.replace('  @(negedge clk);pause_req=0;wait(!paused);check_resumed_cpu',compare+'\n  @(negedge clk);pause_req=0;wait(!paused);check_resumed_cpu')
     if sxrom:
         assert m==1 and not opening and not castle_slot
         memory=(ROOT/"tests/nes-functional/sxrom_sram1065.svh").read_text()
@@ -92,7 +120,7 @@ endmodule
     with tempfile.TemporaryDirectory(prefix="cart-resume-") as tmp:
         tmp=Path(tmp)
         (tmp/"prg.bin").write_bytes(raw[16:16+prg_bytes])
-        if m==21:(tmp/"chr.bin").write_bytes(raw[16+prg_bytes:])
+        if m==21 or mixed:(tmp/"chr.bin").write_bytes(raw[16+prg_bytes:])
         if castle_slot:
             import struct
             from prepare_cart_debug1060 import OUT as output
