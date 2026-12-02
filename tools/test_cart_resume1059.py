@@ -9,7 +9,7 @@ from prepare_nes_carts1056 import ROOT
 from check_ff3_checkpoint_rtl import BIN
 
 
-def run(m, castle_slot=None, geometry_output=None, *, zelda=None, opening=False, sxrom=False, title_fix=False, user_slot=None, mixed_boot=False, metal_title=None, metal_memory=False, slot_route=None, slot_edge=False, cpu_board=None, bombliss=False, tenchi=None, tenchi2=False, voyage=False, voyage_slot=None, vrc_slot=None, vrc_board=None, physical=False, vrc_spi=False, vrc_pins=False, vrc_short=False):
+def run(m, castle_slot=None, geometry_output=None, *, zelda=None, opening=False, sxrom=False, title_fix=False, user_slot=None, mixed_boot=False, metal_title=None, metal_memory=False, slot_route=None, slot_edge=False, cpu_board=None, bombliss=False, tenchi=None, tenchi2=False, voyage=False, voyage_slot=None, vrc_slot=None, vrc_board=None, physical=False, vrc_spi=False, vrc_pins=False, vrc_short=False, vrc_file=None, vrc_output=None):
     board=OUT/f"board-{m}"
     names={5:"Dragon Quest IV (K1.2)",7:"Battletoads v1.0 (K)",21:"WaiwaiWorld 2 (K)"}
     checksums={5:0x9ac62bb9,7:0xca40be7e,21:0x20f150ff}
@@ -268,8 +268,11 @@ endmodule
                 output=output.parent/'source-pins'
             if vrc_short:
                 output=output.with_name(output.name+'-short')
+            if vrc_file is not None:
+                assert vrc_output is not None
+                output=vrc_output
             output.mkdir(parents=True,exist_ok=True)
-            tb=bench(tb,original,tmp,raw,words,vrc_slot,physical,vrc_spi,candidate=vrc_board is not None)
+            tb=bench(tb,original,tmp,raw,words,vrc_slot,physical,vrc_spi,candidate=vrc_board is not None,slot_file=vrc_file)
             if vrc_pins:
                 from replay_vrc6_slot1079 import record_pins
                 tb=record_pins(tb)

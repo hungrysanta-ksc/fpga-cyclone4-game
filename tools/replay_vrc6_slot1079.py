@@ -43,15 +43,20 @@ def check(root=OUT):
             print(variant,bank,len(m.state),'bytes matched after resume',flush=True)
 
 
-def bench(tb, original, tmp, raw, words, vrc_slot, physical, spi=False, candidate=False):
-    data=(Path.home()/"Downloads"/f"871fd397-60000-1{vrc_slot}-Akumajou D.nsv").read_bytes()
+def bench(tb, original, tmp, raw, words, vrc_slot, physical, spi=False, candidate=False, slot_file=None):
+    path=slot_file or Path.home()/"Downloads"/f"871fd397-60000-1{vrc_slot}-Akumajou D.nsv"
+    data=path.read_bytes()
     fields=struct.unpack_from("<9I",data)
-    assert fields[:7]==(0x5353454e,1,zlib.crc32(raw),len(raw)-16,1,words*8,1+(vrc_slot=="b"))
+    assert fields[:6]==(0x5353454e,1,zlib.crc32(raw),len(raw)-16,1,words*8)
+    if slot_file is None:
+        assert fields[6]==1+(vrc_slot=="b")
     assert len(data)==36+words*8 and fields[7:]==(zlib.crc32(data[36:]),zlib.crc32(data[:32]))
     (tmp/"physical.hex").write_text("".join(f"{v:016x}\n" for v, in struct.iter_unpack("<Q",data[36:])))
     collector=(ROOT/"tests/nes-functional/dq4_castle1060.svh").read_text().split("always @(posedge clk) if(measuring1060 && ce && line_no>=7")[0]
     collector=collector.replace(".snapshot_conflict(1'b0),","").replace("init_done && pa[21:13]==9'h100","init_done && pa[21:18]==4'h8")
     tb=tb[:tb.index(" initial begin\n  fd=")]+collector+(ROOT/"tests/nes-functional/vrc6_slot1079.svh").read_text()+"\nendmodule"
+    if slot_file is not None:
+        tb=tb.replace('if(frames==2)hold_up<=1;',f'if(frames==1)$display("NEUTRAL serial={fields[6]} crc={fields[7]:08x}");')
     tb=tb.replace('wire [7:0] buttons=$test', 'reg hold_up=0; wire [7:0] buttons=hold_up ? 8\'h10 : $test')
     dump=original[original.index('    $display("GEOMETRY '):]
     dump=dump[:dump.index('   end')].replace("proof_frame","frames")
