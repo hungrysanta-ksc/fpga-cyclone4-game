@@ -8,16 +8,16 @@ from check_ff3_checkpoint_rtl import BIN
 from prepare_voyage1073 import ROOT,replace
 from prepare_voyage1076 import FITTED,OUT
 
-def test():
+def test(candidate=OUT):
     t=ROOT/'tests/nes-functional'
     trace=FITTED.parent/'nes-exrom1072/voyage.trace'
-    for root in (FITTED,OUT):
+    for root in (FITTED,candidate):
         board=root/'board'
         ppu=(board/'rtl/ppu.sv').read_text()
         nes=(board/'rtl/nes.v').read_text()
         expr=re.search(r'\.sprite_window\(([^)]+)\)',nes)[1]
         wiring=re.search(r'assign sprite_load_en = [^;]+;',ppu)[0]
-        if root==OUT:
+        if root==candidate:
             assert '.mapper_sprite_fetch(mapper_sprite_fetch)' in nes and expr=='mapper_sprite_fetch'
             wiring+=re.search(r'assign mapper_sprite_fetch = [^;]+;',ppu)[0]
         bench=(t/'voyage_pins1073.sv').read_text()
@@ -42,7 +42,7 @@ def test():
                          *(['+old'] if root==FITTED else []),*(['+offset'] if phase else []),
                          '-do','run -all; quit -f')
                 assert '# PASS' in log and '# WINDOW' in log
-                (OUT/f'window-{root.name}-{phase}.log').write_text(log,encoding='utf-8')
+                (candidate/f'window-{root.name}-{phase}.log').write_text(log,encoding='utf-8')
 
 if __name__=='__main__':
     if sys.argv[1:]==['--physical']:

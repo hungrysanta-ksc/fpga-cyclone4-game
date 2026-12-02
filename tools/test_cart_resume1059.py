@@ -9,7 +9,7 @@ from prepare_nes_carts1056 import ROOT
 from check_ff3_checkpoint_rtl import BIN
 
 
-def run(m, castle_slot=None, geometry_output=None, *, zelda=None, opening=False, sxrom=False, title_fix=False, user_slot=None, mixed_boot=False, metal_title=None, metal_memory=False, slot_route=None, slot_edge=False, cpu_board=None, bombliss=False, tenchi=None, tenchi2=False, voyage=False):
+def run(m, castle_slot=None, geometry_output=None, *, zelda=None, opening=False, sxrom=False, title_fix=False, user_slot=None, mixed_boot=False, metal_title=None, metal_memory=False, slot_route=None, slot_edge=False, cpu_board=None, bombliss=False, tenchi=None, tenchi2=False, voyage=False, voyage_slot=None):
     board=OUT/f"board-{m}"
     names={5:"Dragon Quest IV (K1.2)",7:"Battletoads v1.0 (K)",21:"WaiwaiWorld 2 (K)"}
     checksums={5:0x9ac62bb9,7:0xca40be7e,21:0x20f150ff}
@@ -76,6 +76,12 @@ def run(m, castle_slot=None, geometry_output=None, *, zelda=None, opening=False,
         board=output/"board"
         name,checksums[m]=GAMES["voyage"]
         names[m]=Path(name).stem
+    if voyage_slot:
+        from prepare_voyage1077 import BASE, OUT as latest
+        assert voyage and voyage_slot in ('base','candidate')
+        board=(BASE if voyage_slot=='base' else latest)/'board'
+        output=latest/('slot-'+voyage_slot)
+        output.mkdir(exist_ok=True)
     if tenchi2:
         from probe_exrom1072 import OUT as output, GAMES
         assert m==5
@@ -236,6 +242,17 @@ endmodule
             (tmp/"slot.hex").write_text("".join(f"{w:016x}\n" for w, in struct.iter_unpack("<Q",payload())))
         (tmp/"prg.bin").write_bytes(raw[16:16+prg_bytes])
         if m==21 or mixed or voyage:(tmp/"chr.bin").write_bytes(raw[16+prg_bytes:])
+        if voyage_slot:
+            import struct
+            slot=Path.home()/'Downloads/806521a1-140000-1a-Daikoukai .nsv'
+            data=slot.read_bytes()
+            fields=struct.unpack_from('<9I',data)
+            assert fields[:7]==(0x5353454e,1,checksums[m],len(raw)-16,1,words*8,1)
+            assert len(data)==36+words*8 and fields[7:]==(zlib.crc32(data[36:]),zlib.crc32(data[:32]))
+            (tmp/'user.hex').write_text(''.join(f'{v:016x}\n' for v, in struct.iter_unpack('<Q',data[36:])))
+            picture=original[original.index(' reg [5:0] reference_pixels'):original.index(' endtask',original.index(' task automatic compare_resumed_picture'))+8]
+            checks=(ROOT/'tests/nes-functional/voyage_slot1077.svh').read_text()
+            tb=tb[:tb.index(' initial begin\n  fd=')]+picture+'\n'+checks.replace('@OLD@',str(int(voyage_slot=='base')))+'\nendmodule'
         if castle_slot:
             import struct
             from prepare_cart_debug1060 import OUT as output
@@ -378,8 +395,13 @@ endmodule
                 base.write_text(pattern.sub(lambda v:"base_"+v.group(),(control/(module+".sv")).read_text()))
                 files.append(base)
         tool("vlog","-mfcu","-sv","+define+FF3_FITTED",board/files[0],"imports.sv",*[board/n for n in files[1:]],"tb.sv")
-        expected="# PASS slot edge" if slot_edge else "# PASS metal slot" if slot_route else "# PASS mixed boot" if mixed_boot else "# PASS physical slot" if user_slot else "# PASS opening" if opening or metal_title else "# PASS castle" if castle_slot else "# PASS cartridge CPU resume"
+        expected="# PASS Voyage physical slot" if voyage_slot else "# PASS slot edge" if slot_edge else "# PASS metal slot" if slot_route else "# PASS mixed boot" if mixed_boot else "# PASS physical slot" if user_slot else "# PASS opening" if opening or metal_title else "# PASS castle" if castle_slot else "# PASS cartridge CPU resume"
         assert expected in tool("vsim","-c","-L","altera_mf_ver","-suppress","3009","ff3_checkpoint_tb",*(["+walk_down"] if castle_slot else []),"-do","onerror {quit -code 1}; run -all; quit -f")
+        if voyage_slot:
+            picture=(tmp/'slot.pic').read_bytes()
+            assert len(picture)==2*256*240
+            (output/'slot.pic').write_bytes(picture)
+
 
 
 if __name__=="__main__":
