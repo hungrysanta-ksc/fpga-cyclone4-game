@@ -15,6 +15,11 @@ def run(m, castle_slot=None, geometry_output=None, *, zelda=None, opening=False,
     checksums={5:0x9ac62bb9,7:0xca40be7e,21:0x20f150ff}
     output=OUT
     mixed=m in (191,192)
+    if m==24:
+        from probe_vrc61078 import OUT as output, ROM
+        board=output/"board"
+        names[m]=ROM.stem
+        checksums[m]=0x871fd397
     if mixed:
         from probe_mixed1067 import CASES, OUT as output
         board=output/f"shadow-{m}"
@@ -106,7 +111,7 @@ def run(m, castle_slot=None, geometry_output=None, *, zelda=None, opening=False,
     tb=original[:original.index(" wire [191:0] live_mapper")]+original[original.index(" // File indices"):original.index(" task automatic battery_byte")]
     tb+=original[original.index(" task automatic check_resumed_cpu"):original.index(" reg [5:0] reference_pixels")]
     tb=tb.replace("0:524287",f"0:{prg_bytes-1}").replace("WORDS=2658",f"WORDS={words}").replace("ca[18:0]",f"ca[{prg_bytes.bit_length()-2}:0]")
-    if m==21:
+    if m in (21,24):
         tb=tb.replace("reg [7:0] prg[","reg [7:0] pattern[0:131071]; reg [7:0] prg[").replace(".external_ppu_data(8'hff)",".external_ppu_data(pattern[pa[16:0]])").replace(".DEVICE_CHR(USE_M9K)",".CHR_RAM(0)")
     if mixed:
         chr_rom_size=len(raw)-16-prg_bytes
@@ -139,7 +144,7 @@ def run(m, castle_slot=None, geometry_output=None, *, zelda=None, opening=False,
  initial begin repeat(8000000)@(posedge clk);$fatal(1,"timeout");end
 endmodule
 """
-    tb=tb.replace("@INIT@",f"for(int i=0;i<1024;i++){ex}[i]=8'(i*19^(i>>8));" if m==5 else 'fd=$fopen("chr.bin","rb");n=$fread(pattern,fd);$fclose(fd);' if m==21 or mixed else "")
+    tb=tb.replace("@INIT@",f"for(int i=0;i<1024;i++){ex}[i]=8'(i*19^(i>>8));" if m==5 else 'fd=$fopen("chr.bin","rb");n=$fread(pattern,fd);$fclose(fd);' if m in (21,24) or mixed else "")
     tb=tb.replace("@SAVED@",f"for(int i=0;i<1024;i++)if($isunknown({ex}[i]) || {ex}[i]!==checkpoint[97+i/8][8*(i%8)+:8])$fatal(1,\"exram %0d\",i);" if m==5 else "").replace("@CLEAR@",f"for(int i=0;i<1024;i++){ex}[i]=0;" if m==5 else "")
     if voyage:
         tb=tb.replace('  fd=$fopen("prg.bin"', '  fd=$fopen("chr.bin","rb");n=$fread(pattern,fd);$fclose(fd);if(n!=$size(pattern))$fatal;\n  fd=$fopen("prg.bin"')
@@ -241,7 +246,19 @@ endmodule
             from replay_metal_slot1069 import payload
             (tmp/"slot.hex").write_text("".join(f"{w:016x}\n" for w, in struct.iter_unpack("<Q",payload())))
         (tmp/"prg.bin").write_bytes(raw[16:16+prg_bytes])
-        if m==21 or mixed or voyage:(tmp/"chr.bin").write_bytes(raw[16+prg_bytes:])
+        if m in (21,24) or mixed or voyage:(tmp/"chr.bin").write_bytes(raw[16+prg_bytes:])
+        if voyage_slot=='candidate' or m==24:
+            # Replay the checked word through the same byte strobe used by
+            # the SPI endpoint. The walker itself owns the returned word.
+            tb=tb.replace(' reg [63:0] checkpoint[', """ reg [3:0] lanes_left;
+ wire [2:0] restore_lane=3'd0-lanes_left[2:0];
+ reg [63:0] checkpoint[""")
+            tb=tb.replace('   ack<=0;', """   if(core_reset) lanes_left<=0;
+   else if(request && rnw) lanes_left<=8;
+   else if(lanes_left!=0) lanes_left<=lanes_left-1;
+   ack<=0;""")
+            tb=tb.replace('.stream_read(get)', '.stream_read(put),.state_push(lanes_left!=0),.state_byte(get[8*restore_lane+:8])')
+            tb=tb.replace('reply_delay=1+(idx%7);','reply_delay=(rnw?10:1)+(idx%7);')
         if voyage_slot:
             import struct
             slot=Path.home()/'Downloads/806521a1-140000-1a-Daikoukai .nsv'
@@ -251,18 +268,6 @@ endmodule
             assert len(data)==36+words*8 and fields[7:]==(zlib.crc32(data[36:]),zlib.crc32(data[:32]))
             (tmp/'user.hex').write_text(''.join(f'{v:016x}\n' for v, in struct.iter_unpack('<Q',data[36:])))
             picture=original[original.index(' reg [5:0] reference_pixels'):original.index(' endtask',original.index(' task automatic compare_resumed_picture'))+8]
-            if voyage_slot=='candidate':
-                # Replay the checked word through the same byte strobe used by
-                # the SPI endpoint. The walker itself owns the returned word.
-                tb=tb.replace(' reg [63:0] checkpoint[', """ reg [3:0] lanes_left;
- wire [2:0] restore_lane=3'd0-lanes_left[2:0];
- reg [63:0] checkpoint[""")
-                tb=tb.replace('   ack<=0;', """   if(core_reset) lanes_left<=0;
-   else if(request && rnw) lanes_left<=8;
-   else if(lanes_left!=0) lanes_left<=lanes_left-1;
-   ack<=0;""")
-                tb=tb.replace('.stream_read(get)', '.stream_read(put),.state_push(lanes_left!=0),.state_byte(get[8*restore_lane+:8])')
-                tb=tb.replace('reply_delay=1+(idx%7);','reply_delay=(rnw?10:1)+(idx%7);')
             checks=(ROOT/'tests/nes-functional/voyage_slot1077.svh').read_text()
             tb=tb[:tb.index(' initial begin\n  fd=')]+picture+'\n'+checks.replace('@OLD@',str(int(voyage_slot=='base')))+'\nendmodule'
         if castle_slot:
@@ -282,8 +287,8 @@ endmodule
                 dump=original[start:end].replace('proof_frame','field1060')
                 tb=tb.replace(' if(valid_capture)for', ' if(valid_capture)begin\n'+dump+' end\n if(valid_capture)for')
         if opening:
-            assert ((m==1 and (zelda==2 or tenchi)) or tenchi2 or voyage) and not castle_slot
-            if tenchi2: output=output/"opening"
+            assert ((m==1 and (zelda==2 or tenchi)) or tenchi2 or voyage or m==24) and not castle_slot
+            if tenchi2 or m==24: output=output/"opening"
             elif voyage:
                 board=ROOT.parent/"probes/nes-exrom1074/board"
                 output=ROOT.parent/"probes/nes-exrom1075"
@@ -294,10 +299,15 @@ endmodule
                 output=output/"title-fix"
                 output.mkdir(exist_ok=True)
                 collector=collector.replace(".ppu_read(pr)",".address_change(core.native_addr_write),.pattern_data(pq),.ppu_read(pr)")
-            tb=tb[:tb.index(" initial begin\n  fd=" if tenchi2 or voyage else " integer mapper_writes=")]+collector + (ROOT/"tests/nes-functional/zelda2_opening1065.svh").read_text()+"\nendmodule"
-            if voyage:
+            tb=tb[:tb.index(" initial begin\n  fd=" if tenchi2 or voyage or m==24 else " integer mapper_writes=")]+collector + (ROOT/"tests/nes-functional/zelda2_opening1065.svh").read_text()+"\nendmodule"
+            if voyage or m==24:
                 tb=tb.replace("init_done && pa[21:13]==9'h100","init_done && pa[21:18]==4'h8")
                 tb=tb.replace(' fd=$fopen("prg.bin"', ' fd=$fopen("chr.bin","rb");n=$fread(pattern,fd);$fclose(fd);if(n!=$size(pattern))$fatal;\n fd=$fopen("prg.bin"')
+        if m==24 and opening:
+            tb=tb.replace("collector.real_groups","collector.group_count").replace(".snapshot_conflict(1'b0),","")
+            tb=tb.replace('integer changes=0','integer visible_fields=0; integer changes=0')
+            tb=tb.replace('  colors<=0;', '  if(valid_capture && $countones(colors)>=2)visible_fields++;\n  colors<=0;')
+            tb=tb.replace('wait(field1060==32);','wait(visible_fields>=2 || field1060==32); if(visible_fields<2)$fatal(1,"no visible captured fields");')
         if (tenchi2 or voyage) and opening:
             start=original.index('    $display("GEOMETRY ')
             dump=original[start:original.index('   end',start)].replace("proof_frame","field1060")
