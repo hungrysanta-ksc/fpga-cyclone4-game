@@ -14,21 +14,21 @@ OUT = ROOT.parent / 'probes/nes-exrom1073'
 TESTS = ROOT/'tests/nes-functional'
 
 
-def simulate():
-    OUT.mkdir(exist_ok=True)
+def simulate(target=None, report=OUT, physical_samples=4096):
+    report.mkdir(exist_ok=True)
     if not (TRACE/'voyage.trace').exists():
         probe('voyage')
     name,crc = GAMES['voyage']
     raw = (Path.home()/'Downloads/test'/name).read_bytes()
     assert zlib.crc32(raw)==crc and len(raw)==16+0x140000
-    target=board()
+    target=board() if target is None else target
     with tempfile.TemporaryDirectory(prefix='mmc5-voyage-') as name:
         work=Path(name)
         (work/'prg.bin').write_bytes(raw[16:16+0x100000])
         (work/'chr.bin').write_bytes(raw[16+0x100000:])
         (work/'imports.sv').write_text('import regs_savestates::*;')
         def call(name, *args, label=None):
-            log=OUT/((label or name)+'.log')
+            log=report/((label or name)+'.log')
             with log.open('wb') as out:
                 result=subprocess.run([BIN/(name+'.exe'),*args],cwd=work,stdout=out,stderr=subprocess.STDOUT,timeout=2400)
             s=log.read_text(errors='replace')
@@ -68,6 +68,7 @@ def simulate():
                      'CHR sample %h line=%d dot=%d tile=%h meta=%h ext=%b",pa,line_no,dot,core.core.multi_mapper.extension.tile_cell,core.core.multi_mapper.extension.metadata,core.core.multi_mapper.extension.extended_bg')
             common=common.replace('repeat(4000000)','repeat(24000000)')
             common=common.replace('cpu_samples<1000 || grants==0','cpu_samples<1000 || ppu_samples<4096 || grants<1000')
+            common=common.replace('ppu_samples>=4096', f'ppu_samples>={physical_samples}').replace('ppu_samples<4096', f'ppu_samples<{physical_samples}')
             head=bench.split(' integer fields=')[0]
             head=head.replace('#5 clk=!clk','#22.727 clk=!clk')
             head=head.replace(' nes_probe core(', ' wire cpu_valid,ppu_valid; wire [7:0] cpu_rom_data,ppu_rom_data;\n nes_probe core(')
@@ -93,7 +94,7 @@ def simulate():
         sim('readback1071_tb','readback')
         sim('ff3_load_count_tb','load','-gBYTES=1310720','-gPRG_BYTES=1048576')
         sim('ff3_checkpoint_tb','boot')
-        (OUT/'core.pixels').write_bytes((work/'core.pixels').read_bytes())
+        (report/'core.pixels').write_bytes((work/'core.pixels').read_bytes())
 
 if __name__=='__main__':
     if sys.argv[1:]==["--resume"]:
