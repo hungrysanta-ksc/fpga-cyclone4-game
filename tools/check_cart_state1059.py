@@ -53,7 +53,7 @@ def state(board,crc,rom_size,size,root=None,battery_bytes=8192,mode="release"):
     m.state[:]=payload
     assert m.call("nes_menu_state_io",1,0,live=True)==1 and m.writes>0
     assert m.call("nes_menu_state_resume")==1
-    if board in (0x83,0x84,0x85,0x86,0x87,0x88,0x8a,0x8c):
+    if board in (0x7d,0x83,0x84,0x85,0x86,0x87,0x88,0x8a,0x8c,0x8e):
         battery=bytes((i*11+i//128+i//8192)&255 for i in range(battery_bytes))
         m.battery[:]=battery
         assert m.call("nes_menu_state_io",0,0,live=True,instructions=120000000*(battery_bytes//8192))==1

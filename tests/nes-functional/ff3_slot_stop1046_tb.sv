@@ -44,14 +44,15 @@ module ff3_slot_stop1046_tb;
  endtask
  initial begin
   repeat(4)@(negedge clk);reset=0;
-  if($test$plusargs("vrc6_control"))begin
+  if($test$plusargs("vrc6_control") || $test$plusargs("vrc4_control"))begin
    verified_run();packet('h64,1,1);packet('h65,0,0);
    if(!fault || rx[3]!==3 || !run)$fatal(1,"missing 1079 STOP argument fault");
-   $display("PASS 1079 debug FINISH -> START -> slot STOP rejected with error 3");
+   if($test$plusargs("vrc4_control"))$display("PASS shipped VRC4 slot STOP rejected with error 3");
+   else $display("PASS 1079 debug FINISH -> START -> slot STOP rejected with error 3");
    $finish;
   end
-  if($test$plusargs("vrc6_full_length"))begin
-   rom_bytes=20'h60000;
+  if($test$plusargs("vrc6_full_length") || $test$plusargs("vrc4_full_length") || $test$plusargs("fire_full_length"))begin
+   rom_bytes=$test$plusargs("fire_full_length") ? 20'ha0000 : 20'h60000;
    // The release loader earns START at END. Exercise the exact production
    // address and status count through two slot restarts and ordinary STOP.
    packet('h60,0,3);packet('h62,rom_bytes,0);status('h82);
@@ -63,7 +64,9 @@ module ff3_slot_stop1046_tb;
    packet('h64,rom_bytes,0);status(2);
    packet('h63,rom_bytes,0);
    if(run || !fault)$fatal(1,"ordinary STOP permitted a stale START");
-   $display("PASS VRC6 393216-byte release image, count, two slot STOP/STARTs, ordinary STOP");
+   if($test$plusargs("fire_full_length"))$display("PASS mapper165 655360-byte release image, two slot STOP/STARTs, ordinary STOP");
+   else if($test$plusargs("vrc4_full_length"))$display("PASS VRC4 393216-byte release image, count, two slot STOP/STARTs, ordinary STOP");
+   else $display("PASS VRC6 393216-byte release image, count, two slot STOP/STARTs, ordinary STOP");
    $finish;
   end
   packet('h64,1,1);status(2);

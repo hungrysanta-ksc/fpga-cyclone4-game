@@ -38,9 +38,9 @@ def reference(key):
                 reads={s.split()[1]:int(s.split()[2]) for s in lines if s.startswith("READ ")},trace_sha256=digest(trace))
 
 
-def debug_crc(data, root=OUT, board=0x84):
+def debug_crc(data, root=OUT, board=0x84, expected_crc=None):
     m=Machine(root/"debug/link/src",drive(data))
-    m.rom(zlib.crc32(data));u=m.u
+    m.rom(zlib.crc32(data) if expected_crc is None else expected_crc);u=m.u
     u.mem_write(m.sym["nes_board_id"],bytes([board]))
     u.mem_write(m.sym["nes_cart_bytes"],struct.pack("<I",len(data)-16))
     u.mem_write(m.sym["ff3_next_slot"],b"\1")

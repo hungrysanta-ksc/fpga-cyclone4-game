@@ -7,9 +7,8 @@ from prepare_vrc61079 import OUT as PRIOR
 OUT = PRIOR.with_name('nes-vrc61080')
 
 
-def board():
-    dest = OUT / 'board'
-    copytree(PRIOR / 'board', dest, dirs_exist_ok=True)
+def board(source=PRIOR / 'board', dest=OUT / 'board'):
+    copytree(source, dest, dirs_exist_ok=True)
     edit(dest, 'nes_rom_spi.sv',
          ("((command==8'h60)?(arg!=2 && arg!=3):arg!=0)",
           "((command==8'h60)?(arg!=2 && arg!=3):(command==8'h64)?arg>1:arg!=0)"),
