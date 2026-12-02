@@ -1,5 +1,4 @@
 """Validate both linked ARM loaders with the supplied on-card file and pack the fitted board."""
-import argparse
 import hashlib
 import json
 import re
@@ -36,7 +35,7 @@ def linked(slot):
         verified[mode]=len(m.state)
     return verified
 
-def package(evidence_only=False):
+def package():
     slot=(Path.home()/'Downloads'/SLOT).read_bytes()
     arm=linked(slot)
     report={}
@@ -52,6 +51,10 @@ def package(evidence_only=False):
         pics.append(pic)
         report[mode]=dict(mapper=re.search(r'SLOT after load (.+)',log)[1],
                           colors=len(set(pic)),sha256=hashlib.sha256(pic).hexdigest())
+    # Compare both PPU fields against the two replays captured before the
+    # SPI shifter was shared, including the damaged baseline control.
+    assert report["base"]["sha256"]=="22a1bae7ece7c685907f0441dfc8b834e7b7de1861e2869508488fc5ed16b8a0"
+    assert report["candidate"]["sha256"]=="6785551a3f6e504e7c87fbdf7956e22904703e98fe2a4c7951f641ac7ed0dd53"
     diff=sum(a!=b for a,b in zip(*pics))
     from PIL import Image
     palette_source=(OUT/'debug/link/src/nes_palette165.inc').read_text()
@@ -71,23 +74,24 @@ def package(evidence_only=False):
     assert zlib.crc32(raw)==crc
     menu=run(0x8c,OUT,1,raw=raw,image='/sd2snes/nes-ex5.bi3')
     assert menu['menu_released']
-    fit_dir=OUT/'fit'
+    fit_dir=OUT/'fit-end'
     result=dict(edition=1077,previous=1076,slot_sha256=hashlib.sha256(slot).hexdigest(),
                 arm=arm,restored=report,changed_pixels=diff,menu=menu)
-    if evidence_only:
-        log=(fit_dir/'compile.log').read_text(errors='replace')
-        used,available=re.search(r'Fitter requires (\d+) LABs .*? only (\d+) LABs',log).groups()
-        result.update(fit=dict(passed=False,labs_required=int(used),labs_available=int(available)),
-                      sta=None,archives={})
-    else:
-        fit=timing(fit_dir)
-        image,pgm=programmer(fit_dir,OUT,1077)
-        old=json.loads((ROOT/'analysis/nes-voyage1076.json').read_bytes())
-        archives=build_archives(old,BASE,OUT,1077,image)
-        result.update(fit=fit,programmer=pgm,archives=archives)
+    markers={
+        "stream-guards":"PASS", "stream-boot":"PASS",
+        "stream-linked":"2785 words each direction",
+        "loader-admission":"PASS 4096 READY transitions",
+        "loader-load":"1310720 accepted bytes",
+    }
+    for name,marker in markers.items():
+        log=(OUT/(name+".log")).read_text(errors="replace")
+        assert marker in log and "# Errors: 0," in log, name
+    fit=timing(fit_dir)
+    image,pgm=programmer(fit_dir,OUT,1077)
+    old=json.loads((ROOT/'analysis/nes-voyage1076.json').read_bytes())
+    archives=build_archives(old,BASE,OUT,1077,image)
+    result.update(fit=fit,programmer=pgm,archives=archives,tests=markers,physical=False)
     (ROOT/'analysis/nes-voyage1077.json').write_bytes((json.dumps(result,indent=2)+'\n').encode())
 
 if __name__=='__main__':
-    parser=argparse.ArgumentParser()
-    parser.add_argument("--evidence-only",action="store_true")
-    package(parser.parse_args().evidence_only)
+    package()

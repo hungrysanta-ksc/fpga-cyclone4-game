@@ -251,6 +251,18 @@ endmodule
             assert len(data)==36+words*8 and fields[7:]==(zlib.crc32(data[36:]),zlib.crc32(data[:32]))
             (tmp/'user.hex').write_text(''.join(f'{v:016x}\n' for v, in struct.iter_unpack('<Q',data[36:])))
             picture=original[original.index(' reg [5:0] reference_pixels'):original.index(' endtask',original.index(' task automatic compare_resumed_picture'))+8]
+            if voyage_slot=='candidate':
+                # Replay the checked word through the same byte strobe used by
+                # the SPI endpoint. The walker itself owns the returned word.
+                tb=tb.replace(' reg [63:0] checkpoint[', """ reg [3:0] lanes_left;
+ wire [2:0] restore_lane=3'd0-lanes_left[2:0];
+ reg [63:0] checkpoint[""")
+                tb=tb.replace('   ack<=0;', """   if(core_reset) lanes_left<=0;
+   else if(request && rnw) lanes_left<=8;
+   else if(lanes_left!=0) lanes_left<=lanes_left-1;
+   ack<=0;""")
+                tb=tb.replace('.stream_read(get)', '.stream_read(put),.state_push(lanes_left!=0),.state_byte(get[8*restore_lane+:8])')
+                tb=tb.replace('reply_delay=1+(idx%7);','reply_delay=(rnw?10:1)+(idx%7);')
             checks=(ROOT/'tests/nes-functional/voyage_slot1077.svh').read_text()
             tb=tb[:tb.index(' initial begin\n  fd=')]+picture+'\n'+checks.replace('@OLD@',str(int(voyage_slot=='base')))+'\nendmodule'
         if castle_slot:
