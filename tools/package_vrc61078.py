@@ -14,10 +14,10 @@ from check_nes_pair1054 import drive
 from check_cart_state1059 import state
 from check_nes_retail_return1054 import run
 
-def arm(mode):
+def arm(mode, root=OUT, edition=1078):
     raw=ROM.read_bytes()
     assert zlib.crc32(raw)==0x871fd397
-    src=OUT/mode/'link/src'
+    src=root/mode/'link/src'
     m=Machine(src,drive(raw));addr=0x0807fc00
     m.u.mem_map(0xe000e000,4096)
     for delta,bits,expected in [(0,0x80,0x8d),(-1,0x80,0),(0,0xa0,0),(0,0x84,0)]:
@@ -30,14 +30,14 @@ def arm(mode):
     size,crc,inv=struct.unpack_from('<III',fw,8)
     assert fw[:4]==b'STM3' and len(fw)==size+512<=212992 and zlib.crc32(fw[512:])==crc==(inv^0xffffffff)
     for label in ('progress','game-last','frame','stop'):
-        assert (f'nes-{label}-debug1078'.encode() in fw)==(mode=='debug')
-    result=dict(flash=len(fw),sha256=digest(fw),state_bytes=state(0x8d,0x871fd397,393216,21264,root=OUT,mode=mode))
+        assert (f'nes-{label}-debug{edition}'.encode() in fw)==(mode=='debug')
+    result=dict(flash=len(fw),sha256=digest(fw),state_bytes=state(0x8d,0x871fd397,393216,21264,root=root,mode=mode))
     if mode=='debug':
-        assert debug_crc(raw,OUT,0x8d)==1
+        assert debug_crc(raw,root,0x8d)==1
         result['verified_pages_256']=1536
     else:
-        result['sd_launch']=run(0x8d,OUT,1,raw=raw,image='/sd2snes/nes-vrc6.bi3')
-    (OUT/f'arm-{mode}.json').write_text(json.dumps(result,indent=2))
+        result['sd_launch']=run(0x8d,root,1,raw=raw,image='/sd2snes/nes-vrc6.bi3')
+    (root/f'arm-{mode}.json').write_text(json.dumps(result,indent=2))
 
 def verify_literal(mode):
     from binascii import crc_hqx

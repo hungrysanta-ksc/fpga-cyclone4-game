@@ -9,7 +9,7 @@ from prepare_nes_carts1056 import ROOT
 from check_ff3_checkpoint_rtl import BIN
 
 
-def run(m, castle_slot=None, geometry_output=None, *, zelda=None, opening=False, sxrom=False, title_fix=False, user_slot=None, mixed_boot=False, metal_title=None, metal_memory=False, slot_route=None, slot_edge=False, cpu_board=None, bombliss=False, tenchi=None, tenchi2=False, voyage=False, voyage_slot=None):
+def run(m, castle_slot=None, geometry_output=None, *, zelda=None, opening=False, sxrom=False, title_fix=False, user_slot=None, mixed_boot=False, metal_title=None, metal_memory=False, slot_route=None, slot_edge=False, cpu_board=None, bombliss=False, tenchi=None, tenchi2=False, voyage=False, voyage_slot=None, vrc_slot=None, vrc_board=None, physical=False, vrc_spi=False, vrc_pins=False, vrc_short=False):
     board=OUT/f"board-{m}"
     names={5:"Dragon Quest IV (K1.2)",7:"Battletoads v1.0 (K)",21:"WaiwaiWorld 2 (K)"}
     checksums={5:0x9ac62bb9,7:0xca40be7e,21:0x20f150ff}
@@ -259,6 +259,23 @@ endmodule
    ack<=0;""")
             tb=tb.replace('.stream_read(get)', '.stream_read(put),.state_push(lanes_left!=0),.state_byte(get[8*restore_lane+:8])')
             tb=tb.replace('reply_delay=1+(idx%7);','reply_delay=(rnw?10:1)+(idx%7);')
+        if vrc_slot:
+            from replay_vrc6_slot1079 import bench
+            assert m==24 and vrc_slot in ("a","b")
+            board=vrc_board or board
+            output=output.parent/"nes-vrc61079"/(board.parent.name+"-"+vrc_slot+("-physical" if physical else "")+("-spi" if vrc_spi else ""))
+            if vrc_pins:
+                output=output.parent/'source-pins'
+            if vrc_short:
+                output=output.with_name(output.name+'-short')
+            output.mkdir(parents=True,exist_ok=True)
+            tb=bench(tb,original,tmp,raw,words,vrc_slot,physical,vrc_spi,candidate=vrc_board is not None)
+            if vrc_pins:
+                from replay_vrc6_slot1079 import record_pins
+                tb=record_pins(tb)
+            if vrc_short:
+                assert vrc_spi and vrc_board is not None
+                tb=tb.replace('if(frames==66)' if vrc_slot=='b' else 'if(frames==8)','if(frames==3)')
         if voyage_slot:
             import struct
             slot=Path.home()/'Downloads/806521a1-140000-1a-Daikoukai .nsv'
@@ -393,7 +410,7 @@ endmodule
         def tool(name,*args):
             p=output/f"resume-{'sxrom' if sxrom else m}-{name}.log"
             with p.open("w") as out:
-                timeout=2400 if voyage and opening else 1800 if metal_title or slot_route or tenchi else 900
+                timeout=7200 if physical or vrc_spi or vrc_pins else 2400 if voyage and opening else 1800 if metal_title or slot_route or tenchi else 900
                 result=subprocess.run([BIN/(name+".exe"),*args],cwd=tmp,stdout=out,stderr=subprocess.STDOUT,timeout=timeout)
             log=p.read_text(errors="replace")
             if result.returncode or "** Error" in log or "** Fatal" in log:raise RuntimeError(log[-1500:])
@@ -404,10 +421,10 @@ endmodule
         files=re.findall(r"^set_global_assignment -name SYSTEMVERILOG_FILE ((?:rtl|sys)/\S+)",qsf,re.M)
         files += ["cart_nrom.sv","nes_probe.sv","nes_local_memory.sv","nes_native_ciram165.sv","nes_checkpoint_memory.sv"]
         if voyage:files.append("nes_exrom_voyage1073.sv")
-        if castle_slot or opening or metal_title:
+        if castle_slot or opening or metal_title or vrc_slot:
             files += ["nes_native_compact181.sv","nes_native_planes165.sv","nes_native_raster181.sv","nes_patch_capture181.sv","nes_patch_rows181.sv","nes_native_frame201.sv"]
-        if mixed_boot:files+=["nes_rom_service.sv","nes_native_arbiter165.sv","nes_rom_physical.sv"]
-        if user_slot:files.append("nes_checkpoint_spi.sv")
+        if mixed_boot or physical:files+=["nes_rom_service.sv","nes_native_arbiter165.sv","nes_rom_physical.sv"]
+        if user_slot or vrc_spi:files.append("nes_checkpoint_spi.sv")
         if tenchi in ("candidate","rows"):
             from prepare_sxrom1065 import BOARD as control
             modules=[n[:-3] for n in files if n.startswith(("nes_native_compact","nes_native_planes","nes_native_raster","nes_patch_capture","nes_patch_rows","nes_native_frame"))]
@@ -417,8 +434,11 @@ endmodule
                 base.write_text(pattern.sub(lambda v:"base_"+v.group(),(control/(module+".sv")).read_text()))
                 files.append(base)
         tool("vlog","-mfcu","-sv","+define+FF3_FITTED",board/files[0],"imports.sv",*[board/n for n in files[1:]],"tb.sv")
-        expected="# PASS Voyage physical slot" if voyage_slot else "# PASS slot edge" if slot_edge else "# PASS metal slot" if slot_route else "# PASS mixed boot" if mixed_boot else "# PASS physical slot" if user_slot else "# PASS opening" if opening or metal_title else "# PASS castle" if castle_slot else "# PASS cartridge CPU resume"
+        expected="# PASS VRC6 physical slot" if vrc_slot else "# PASS Voyage physical slot" if voyage_slot else "# PASS slot edge" if slot_edge else "# PASS metal slot" if slot_route else "# PASS mixed boot" if mixed_boot else "# PASS physical slot" if user_slot else "# PASS opening" if opening or metal_title else "# PASS castle" if castle_slot else "# PASS cartridge CPU resume"
         assert expected in tool("vsim","-c","-L","altera_mf_ver","-suppress","3009","ff3_checkpoint_tb",*(["+walk_down"] if castle_slot else []),"-do","onerror {quit -code 1}; run -all; quit -f")
+        if vrc_pins:
+            from shutil import copyfile
+            copyfile(tmp/'pins.txt',output/'pins.txt')
         if voyage_slot:
             picture=(tmp/'slot.pic').read_bytes()
             assert len(picture)==2*256*240
