@@ -82,6 +82,21 @@ def package():
 
 def archives(report, previous, out, prior, images, document, *, profile_images=None):
     edition = report["edition"]
+    if edition >= 1101:
+        # A valid pre-existing slot alone does not exercise a new SAVE.
+        trials = report.get("gameplay_roundtrips")
+        if not trials:
+            raise ValueError("missing post-start SAVE / cold LOAD / continued gameplay test")
+        for trial in trials:
+            if not (trial["game"] and trial["scene"] and trial["saved_bytes"] > 0
+                    and trial["continued"] and trial["cold_load"]
+                    and trial["compared_pixels"] > 0 and trial["cpu_fetches"] > 0):
+                raise ValueError("incomplete gameplay checkpoint test")
+            for mode in ("debug", "release"):
+                fw = (out/mode/"link/src/obj-nes-100/firmware.stm").read_bytes()
+                if (trial["firmware"][mode] != digest(fw)
+                        or trial["reloaded"][mode] != trial["saved_sha256"]):
+                    raise ValueError(f"{mode} firmware or saved state differs from gameplay test")
     assert set(prior["archives"]) == {"debug", "release"}
     for mode, old in prior["archives"].items():
         source = previous/old["zip"]
