@@ -45,6 +45,8 @@ def state(board,crc,rom_size,size,root=None,battery_bytes=8192,mode="release"):
         machine.u.mem_write(machine.sym["nes_cart_bytes"],struct.pack("<I",rom_size))
         machine.battery=bytearray(battery_bytes)
         machine.state=bytearray(size)
+        # External CHR SRAM boards wait for the cleared BOOT_HOLD status.
+        if board==0x91:machine.flags=3
         return machine
     payload=bytearray((i*31+(i>>8))&255 for i in range(size))
     payload[:8]=struct.pack("<II",0,size//4)
@@ -53,7 +55,7 @@ def state(board,crc,rom_size,size,root=None,battery_bytes=8192,mode="release"):
     m.state[:]=payload
     assert m.call("nes_menu_state_io",1,0,live=True)==1 and m.writes>0
     assert m.call("nes_menu_state_resume")==1
-    if board in (0x7d,0x7e,0x83,0x84,0x85,0x86,0x87,0x88,0x8a,0x8c,0x8e,0x8f,0x90):
+    if board in (0x7d,0x7e,0x83,0x84,0x85,0x86,0x87,0x88,0x8a,0x8c,0x8e,0x8f,0x90,0x91):
         battery=bytes((i*11+i//128+i//8192)&255 for i in range(battery_bytes))
         m.battery[:]=battery
         assert m.call("nes_menu_state_io",0,0,live=True,instructions=120000000*(battery_bytes//8192))==1

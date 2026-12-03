@@ -51,6 +51,9 @@ module exrom1086_tb;
    paused=0;
  endtask
  reg [7:0] rom[0:1048575];
+`ifdef JUMP1098
+ `include "jump1098.svh"
+`endif
  int fd,k,a,v,n=0,frm=0,checks=0,asserted=0,high=0,attr=0,patterns=0,errors=0,edges=0;
  bit ram_only,enabled;
  string path;
@@ -73,9 +76,26 @@ module exrom1086_tb;
    if(!$value$plusargs("trace=%s",path))$fatal;
    fd=$fopen(path,"r");if(!fd)$fatal;
    ram_only=$test$plusargs("ram");
+`ifdef JUMP1098
+   repeat(131072)tick();
+   if(!cleared)$fatal(1,"clear");
+`else
    if(!ram_only)$readmemh("chr.hex",rom);
+`endif
    while($fscanf(fd,"%h %h %h",k,a,v)==3)begin
      case(k)
+`ifdef JUMP1098
+       6:begin
+         ppu=a;#1;
+         wraddr=physical;
+         if(wraddr[21:15]!==7'h40)$fatal(1,"write aperture");
+         pattern_write(0,wraddr[14:0],v);
+         touched[wraddr[14:0]]=1;
+       end
+       7:if(wraddr[14:0]!==a || rom[a]!==v)$fatal(1,"bank %h expected %h",wraddr,a);
+       8:if(touched[a] && rom[a]!==v)$fatal(1,"snapshot %h",a);
+         else if(!touched[a])rom[a]=v;
+`endif
        0:begin
            if(a=='h5204)enabled=v[7];
            if(a=='h2000)tall=v[5];else write_reg(a,v);
@@ -90,7 +110,11 @@ module exrom1086_tb;
 `endif
            patterns++;
            if(physical[19:18]!=0)high++;
+`ifdef JUMP1098
+           if(physical[21:15]!==7'h40 || oe_n || ram_q!==v[7:0])begin
+`else
            if(physical[21:20]!==2 || physical!==hint || rom[physical[19:0]]!==v[7:0])begin
+`endif
              if(errors<4)$display("pattern f=%d n=%d logical=%h phys=%h expected=%h actual=%h sprite=%b",frm,n,ppu,physical,v,rom[physical[19:0]],sprite);
              errors++;
            end
@@ -133,7 +157,14 @@ module exrom1086_tb;
      endcase
    end
    $display("RESULT reads=%0d asserted=%0d patterns=%0d upper=%0d attributes=%0d errors=%0d",checks,asserted,patterns,high,attr,errors);
+`ifdef JUMP1098
+   // Later captures read $5204 in vblank with no IRQ pending. read_status
+   // has already compared every value to the reference trace.
+   if(frm!=9 || checks!=8 || asserted!=($test$plusargs("late")?0:8) || errors || patterns!=161952)$fatal;
+   test_pattern();
+`else
    if(frm!=9 || !asserted || errors || (!ram_only && !patterns))$fatal;
+`endif
    $display("PASS MMC5 IRQ and pins");$finish;
  end
 endmodule
