@@ -114,7 +114,16 @@ module exrom1086_tb;
            end
            read_status(v);edges=0;
          end else begin cpu=a;rd=1;tick();rd=0;end
-       3:; // retained CPU scanline and dot for human inspection
+       3:begin
+`ifdef BATTLE1097
+           // CPU nametable reads before rendering still reach the mapper.
+           // Only reset the rendering index at a recorded vblank boundary.
+           if(a>=242 && a<=261 && !patterns && n && !edges)begin
+             $display("CPU nametable prefix=%0d",n);
+             n=0;
+           end
+`endif
+         end
        4:begin lane=a;data=v;exwrite=1;tick();exwrite=0;end
        5:begin
            if(frm && n!=241*170)$fatal(1,"incomplete PPU frame");
