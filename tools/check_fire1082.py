@@ -48,8 +48,8 @@ def restore(slot):
     (OUT/'slot-links.json').write_text(json.dumps(results,indent=2)+'\n')
 
 
-def pictures(bus=False):
-    log=OUT/('full-vsim.log' if bus else 'slot-vsim.log')
+def pictures(bus=False, *, out=OUT, prefix='dialogue', release=None):
+    log=out/('full-vsim.log' if bus else 'slot-vsim.log')
     rows=log.read_text(errors='replace')
     assert 'PASS SH2 physical slot' in rows
     # Mesen NesDefaultVideoFilter, default 2C02 palette. Compare RGB values
@@ -62,7 +62,7 @@ def pictures(bus=False):
     ).split()]
     refs={}
     for i in range(1,9):
-        ppm=(OUT/f'dialogue-{i}.ppm').read_bytes().split(b'\n',3)[3]
+        ppm=(out/f'{prefix}-{i}.ppm').read_bytes().split(b'\n',3)[3]
         assert len(ppm)==256*240*3
         refs[i]=ppm[8*256*3:232*256*3]
     rom=ROM.read_bytes()[16+524288:]
@@ -86,11 +86,12 @@ def pictures(bus=False):
         assert row['reference_mismatches']==0, diff
         print('reference',f,row,flush=True)
         for mode in ('debug','release'):
-            row[mode]=check(OUT/mode/'link/src',[],[(f,geometry)],board=0x8e,inspect_frame=inspect_plans({f:source},images))[f]
+            root=release if mode=='release' and release is not None else out
+            row[mode]=check(root/mode/'link/src',[],[(f,geometry)],board=0x8e,inspect_frame=inspect_plans({f:source},images))[f]
             print('reconstruction',f,mode,row[mode]['reconstructed_mismatches'],flush=True)
         assert all(row[m]['reconstructed_mismatches']==0 for m in ('debug','release'))
     assert len(results)==2
-    (OUT/('bus-pixels.json' if bus else 'slot-pixels.json')).write_text(json.dumps(results,indent=2)+'\n')
+    (out/('bus-pixels.json' if bus else 'slot-pixels.json')).write_text(json.dumps(results,indent=2)+'\n')
 
 
 def menu():

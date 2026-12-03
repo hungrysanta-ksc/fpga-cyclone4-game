@@ -19,6 +19,7 @@ module fire1081_chapter;
  string filename;
  int fd,kind,address,argument,field,registers=0,history=0;
  int reads[2]='{0,0},ram[2]='{0,0};
+ int field_count=0, field_reads=0;
  initial begin
    if(!$value$plusargs("trace=%s",filename))$fatal(1,"missing +trace");
    fd=$fopen(filename,"r"); if(!fd)$fatal(1,"trace unavailable");
@@ -35,18 +36,28 @@ module fire1081_chapter;
            if(physical!==22'(argument) || writable!==(argument>=22'h220000))
              $fatal(1,"field %0d CHR %04h physical %06h expected %06h",field,address,physical,argument);
            reads[field==600]++;
+           field_reads++;
            if(writable)ram[field==600]++;
          end else history++;
          ppu_end=1;tick();ppu_end=0;
        end
-       3: field=address;
+       3: begin
+          if($test$plusargs("battle") && field_count>0 && field_reads<1000)$fatal(1,"empty field %d",field);
+          field=address;field_count++;field_reads=0;
+       end
        default:$fatal(1,"bad event type %0d",kind);
      endcase
    end
    $fclose(fd);
-   if(registers!=9173 || history==0 || reads[0]!=20244 || reads[1]!=20269 ||
-      ram[0]!=0 || ram[1]!=4489)$fatal(1,"incomplete chapter trace %d/%d/%d/%d/%d",registers,reads[0],reads[1],ram[0],ram[1]);
-   $display("PASS Chapter 1 CHR pins: map %0d, dialogue %0d (%0d RAM), %0d mapper writes",reads[0],reads[1],ram[1],registers);
+   if($test$plusargs("battle"))begin
+     if(field_count!=4 || field_reads<1000 || field!=240 || history==0 || registers<16 || reads[0]!=80976)
+       $fatal(1,"incomplete battle tape");
+     $display("PASS Fire Emblem battle map %0d reads across 4 fields, %0d writes",reads[0],registers);
+   end else begin
+     if(registers!=9173 || history==0 || reads[0]!=20244 || reads[1]!=20269 ||
+        ram[0]!=0 || ram[1]!=4489)$fatal(1,"incomplete chapter trace %d/%d/%d/%d/%d",registers,reads[0],reads[1],ram[0],ram[1]);
+     $display("PASS Chapter 1 CHR pins: map %0d, dialogue %0d (%0d RAM), %0d mapper writes",reads[0],reads[1],ram[1],registers);
+   end
    $finish;
  end
 endmodule

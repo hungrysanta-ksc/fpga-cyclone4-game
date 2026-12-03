@@ -138,7 +138,9 @@ if __name__=='__main__':
     parser.add_argument('--reference',action='store_true')
     parser.add_argument('--bus',action='store_true')
     parser.add_argument('--full',action='store_true')
+    parser.add_argument('--out',type=Path,default=OUT)
     args=parser.parse_args()
+    OUT=args.out.resolve()
     if args.reference:
         reference(args.slot)
     else:

@@ -1,7 +1,7 @@
-param([ValidateSet('debug','release')][string]$Mode)
+param([ValidateSet('debug','release')][string]$Mode,[ValidateSet(1082,1083)][int]$Edition=1082)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
-$link = Join-Path $root "probes/nes-fire1082/$Mode/link"
+$link = Join-Path $root "probes/nes-fire$Edition/$Mode/link"
 $arm = Join-Path $root '.tools/arm-gnu-toolchain-13.3.rel1/arm-gnu-toolchain-13.3.rel1-mingw-w64-i686-arm-none-eabi'
 $make = 'C:/altera_lite/25.1std/nios2eds/bin/gnu/H-x86_64-mingw32/bin/make.exe'
 if ((Test-Path W:/) -or (Test-Path V:/)) {throw 'Build drive occupied'}
@@ -15,8 +15,8 @@ try {
         $env:PATH='V:/bin;C:/Program Files/Git/usr/bin;C:/altera_lite/25.1std/questa_fse/gcc-7.4.0-mingw64vc16/bin;'+$priorPath
         Push-Location W:/src
         try {
-            & $make -r CONFIG=config-mk3-stm32 AWK=awk BIN2C=../utils/bin2c.exe OBJDIR=obj-nes-100 DEPDIR=.dep-nes-100 'GBC_DIAG_CFLAGS=-DGBC_DIAGNOSTIC -DGBC_PROBE_G12 -DGBC_SAVE_G12 -DGBC_DUMP_G12' build *> (Join-Path $link 'build1082.log')
-            if ($LASTEXITCODE) {throw 'ARM build failed. See build1082.log'}
+            & $make -r CONFIG=config-mk3-stm32 AWK=awk BIN2C=../utils/bin2c.exe OBJDIR=obj-nes-100 DEPDIR=.dep-nes-100 'GBC_DIAG_CFLAGS=-DGBC_DIAGNOSTIC -DGBC_PROBE_G12 -DGBC_SAVE_G12 -DGBC_DUMP_G12' build *> (Join-Path $link "build$Edition.log")
+            if ($LASTEXITCODE) {throw "ARM build failed. See build$Edition.log"}
         } finally {Pop-Location}
     } finally {& subst W: /D}
 } finally {$env:PATH=$priorPath; & subst V: /D}
