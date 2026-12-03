@@ -76,27 +76,34 @@ def package():
     image, proof = programmer(route, route, 1085)
     board["rbf_sha256"] = proof["rbf_sha256"]
     prior = json.loads((ROOT/"analysis/nes-fire1084.json").read_bytes())
+    archives(report, PREVIOUS, OUT, prior, {"nes-su.bi3":image}, "nes-surom1085")
+    (ROOT/"analysis/nes-surom1085.json").write_text(json.dumps(report,indent=2)+"\n")
+
+
+def archives(report, previous, out, prior, images, document):
+    edition = report["edition"]
+    assert set(prior["archives"]) == {"debug", "release"}
     for mode, old in prior["archives"].items():
-        source = PREVIOUS/old["zip"]
+        source = previous/old["zip"]
         assert digest(source.read_bytes()) == old["sha256"]
         with zipfile.ZipFile(source) as z:
             files = {n:z.read("sd2snes/"+n) for n in old["files"]}
         assert {n:digest(v) for n,v in files.items()} == old["files"]
-        fw = (OUT/mode/"link/src/obj-nes-100/firmware.stm").read_bytes()
+        fw = (out/mode/"link/src/obj-nes-100/firmware.stm").read_bytes()
         size,crc,inverse = struct.unpack_from("<III",fw,8)
         assert fw[:4]==b"STM3" and len(fw)==size+512<=212992 and zlib.crc32(fw[512:])==crc==(inverse^0xffffffff)
         for kind,ext in (("game-last","txt"),("progress","txt"),("stop","bin"),("frame","bin")):
-            assert (f"nes-{kind}-debug1085.{ext}".encode() in fw) == (mode=="debug")
+            assert (f"nes-{kind}-debug{edition}.{ext}".encode() in fw) == (mode=="debug")
         files["firmware.stm"] = fw
-        files["nes-su.bi3"] = image
-        manifest = dict(edition=1085,profile=mode,files={n:digest(v) for n,v in files.items()})
-        target = OUT/f"NES-1085-{mode.upper()}-SD-ROOT.zip"
+        files.update(images)
+        manifest = dict(edition=edition,profile=mode,files={n:digest(v) for n,v in files.items()})
+        target = out/f"NES-{edition}-{mode.upper()}-SD-ROOT.zip"
         temp = target.with_suffix(".tmp")
         with zipfile.ZipFile(temp,"w",zipfile.ZIP_DEFLATED) as z:
             for n,v in files.items():
                 z.writestr("sd2snes/"+n,v)
             z.writestr("manifest.json",json.dumps(manifest,indent=2))
-            z.write(ROOT/"docs/nes-surom1085.ko.md","README-KO.txt")
+            z.write(ROOT/f"docs/{document}.ko.md","README-KO.txt")
         with zipfile.ZipFile(temp) as z:
             assert z.testzip() is None
             assert set(z.namelist())=={"sd2snes/"+n for n in files}|{"manifest.json","README-KO.txt"}
@@ -104,7 +111,6 @@ def package():
         temp.replace(target)
         report["archives"][mode]=dict(zip=target.name,sha256=digest(target.read_bytes()),flash=len(fw),**manifest)
         print(target.name,len(fw))
-    (ROOT/"analysis/nes-surom1085.json").write_text(json.dumps(report,indent=2)+"\n")
 
 
 if __name__=="__main__":

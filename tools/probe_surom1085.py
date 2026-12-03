@@ -10,13 +10,15 @@ from prepare_surom1085 import OUT
 from check_surom1085 import CASES, FOLDER
 
 
-def capture(key, path):
+def run_script(key, path, script_name, directory, **params):
     with tempfile.TemporaryDirectory(prefix="cart1085-") as folder:
         temp = Path(folder)
-        script = (ROOT/"tests/nes-functional/banks1085.lua").read_text()
+        script = (ROOT/f"tests/nes-functional/{script_name}.lua").read_text()
         script = script.replace("@OUT@", json.dumps((temp/"events").as_posix()))
+        for name, value in params.items():
+            script = script.replace(f"@{name}@", str(value))
         (temp/"probe.lua").write_text(script)
-        with (OUT/f"{key}-mesen.log").open("wb") as log:
+        with (directory/f"{key}-mesen.log").open("wb") as log:
             subprocess.run([MESEN, "--testRunner", temp/"probe.lua", path, "--timeout=150",
                 "--doNotSaveSettings", "--nes.autoConfigureInput=false", "--nes.port1.type=NesController",
                 "--debug.scriptWindow.allowIoOsAccess=true", "--preferences.overrideSaveDataFolder=true",
@@ -24,7 +26,12 @@ def capture(key, path):
                 env=dict(os.environ, DOTNET_ROOT="C:/works/dotnet", DOTNET_ROOT_X64="C:/works/dotnet"),
                 timeout=180, check=True, creationflags=subprocess.CREATE_NO_WINDOW)
         trace = (temp/"events").read_bytes()
-    (OUT/f"{key}.trace").write_bytes(trace)
+    (directory/f"{key}.trace").write_bytes(trace)
+    return trace
+
+
+def capture(key, path):
+    trace = run_script(key, path, "banks1085", OUT)
     lines = trace.decode().splitlines()
     assert lines[-1] == "END 3600"
     hits = {}

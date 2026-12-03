@@ -15,6 +15,10 @@ def run(m, castle_slot=None, geometry_output=None, *, zelda=None, opening=False,
     checksums={5:0x9ac62bb9,7:0xca40be7e,21:0x20f150ff}
     output=OUT
     mixed=m in (191,192)
+    if m in (10,190):
+        from prepare_cart1086 import CARTS, OUT as output
+        board=output/f"board-{m}"
+        _,_,names[m],checksums[m]=CARTS[m]
     if m==24:
         from probe_vrc61078 import OUT as output, ROM
         board=output/"board"
@@ -116,7 +120,7 @@ def run(m, castle_slot=None, geometry_output=None, *, zelda=None, opening=False,
     tb=original[:original.index(" wire [191:0] live_mapper")]+original[original.index(" // File indices"):original.index(" task automatic battery_byte")]
     tb+=original[original.index(" task automatic check_resumed_cpu"):original.index(" reg [5:0] reference_pixels")]
     tb=tb.replace("0:524287",f"0:{prg_bytes-1}").replace("WORDS=2658",f"WORDS={words}").replace("ca[18:0]",f"ca[{prg_bytes.bit_length()-2}:0]")
-    if m in (21,24):
+    if m in (10,21,24,190):
         tb=tb.replace("reg [7:0] prg[","reg [7:0] pattern[0:131071]; reg [7:0] prg[").replace(".external_ppu_data(8'hff)",".external_ppu_data(pattern[pa[16:0]])").replace(".DEVICE_CHR(USE_M9K)",".CHR_RAM(0)")
     if mixed:
         chr_rom_size=len(raw)-16-prg_bytes
@@ -149,7 +153,7 @@ def run(m, castle_slot=None, geometry_output=None, *, zelda=None, opening=False,
  initial begin repeat(8000000)@(posedge clk);$fatal(1,"timeout");end
 endmodule
 """
-    tb=tb.replace("@INIT@",f"for(int i=0;i<1024;i++){ex}[i]=8'(i*19^(i>>8));" if m==5 else 'fd=$fopen("chr.bin","rb");n=$fread(pattern,fd);$fclose(fd);' if m in (21,24) or mixed else "")
+    tb=tb.replace("@INIT@",f"for(int i=0;i<1024;i++){ex}[i]=8'(i*19^(i>>8));" if m==5 else 'fd=$fopen("chr.bin","rb");n=$fread(pattern,fd);$fclose(fd);' if m in (10,21,24,190) or mixed else "")
     tb=tb.replace("@SAVED@",f"for(int i=0;i<1024;i++)if($isunknown({ex}[i]) || {ex}[i]!==checkpoint[97+i/8][8*(i%8)+:8])$fatal(1,\"exram %0d\",i);" if m==5 else "").replace("@CLEAR@",f"for(int i=0;i<1024;i++){ex}[i]=0;" if m==5 else "")
     if voyage:
         tb=tb.replace('  fd=$fopen("prg.bin"', '  fd=$fopen("chr.bin","rb");n=$fread(pattern,fd);$fclose(fd);if(n!=$size(pattern))$fatal;\n  fd=$fopen("prg.bin"')
@@ -251,7 +255,7 @@ endmodule
             from replay_metal_slot1069 import payload
             (tmp/"slot.hex").write_text("".join(f"{w:016x}\n" for w, in struct.iter_unpack("<Q",payload())))
         (tmp/"prg.bin").write_bytes(raw[16:16+prg_bytes])
-        if m in (21,24) or mixed or voyage:(tmp/"chr.bin").write_bytes(raw[16+prg_bytes:])
+        if m in (10,21,24,190) or mixed or voyage:(tmp/"chr.bin").write_bytes(raw[16+prg_bytes:])
         if voyage_slot=='candidate' or m==24:
             # Replay the checked word through the same byte strobe used by
             # the SPI endpoint. The walker itself owns the returned word.
