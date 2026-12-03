@@ -36,6 +36,11 @@ def run(m, castle_slot=None, geometry_output=None, *, zelda=None, opening=False,
         board=output/"board"
         names[1]=ROM
         checksums[1]=0xd7712479
+    elif m==1 and sxrom=="wide":
+        from prepare_cart1090 import OUT as output
+        board=output/"board"
+        names[1]="Final Fantasy II (J-K_v1.01_261012) (rel.quitDream)"
+        checksums[1]=0xcfb3ce5b
     elif m==1 and sxrom:
         from prepare_sxrom1065 import BOARD as board, OUT as output
         names[1]="Final Fantasy 1 & 2 (J) [!]"
@@ -114,7 +119,7 @@ def run(m, castle_slot=None, geometry_output=None, *, zelda=None, opening=False,
     raw=(Path.home()/"Downloads/test"/(names[m]+".nes")).read_bytes()
     assert zlib.crc32(raw)==checksums[m]
     prg_bytes=16384*raw[4]
-    words=5730 if sxrom else 2785 if m==5 else 2658
+    words=6754 if sxrom=="wide" else 5730 if sxrom else 2785 if m==5 else 2658
     if mixed:
         chr_bytes=2048 if m==191 else 4096
         words-=(8192-chr_bytes)//8
@@ -250,6 +255,9 @@ endmodule
     if(checkpoint[1634+i/8][8*(i%8)+:8]!==sx_pattern(i) || sx_memory[i]!==sx_pattern(i))
       $fatal(1,"battery image mismatch byte %0d",i);
   if(loads!=WORDS)""")
+    if sxrom=="wide":
+        from test_cart1090 import widen
+        tb=widen(tb,board)
     with tempfile.TemporaryDirectory(prefix="cart-resume-") as tmp:
         tmp=Path(tmp)
         if slot_route:
@@ -437,6 +445,7 @@ endmodule
         tool("vcom","-2008",*[board/n for n in re.findall(r"^set_global_assignment -name VHDL_FILE (rtl/\S+)",qsf,re.M)])
         files=re.findall(r"^set_global_assignment -name SYSTEMVERILOG_FILE ((?:rtl|sys)/\S+)",qsf,re.M)
         files += ["cart_nrom.sv","nes_probe.sv","nes_local_memory.sv","nes_native_ciram165.sv","nes_checkpoint_memory.sv"]
+        if sxrom=="wide":files.append("nes_chr_snapshot.sv")
         if voyage:files.append("nes_exrom_voyage1073.sv")
         if castle_slot or opening or metal_title or vrc_slot:
             files += ["nes_native_compact181.sv","nes_native_planes165.sv","nes_native_raster181.sv","nes_patch_capture181.sv","nes_patch_rows181.sv","nes_native_frame201.sv"]
