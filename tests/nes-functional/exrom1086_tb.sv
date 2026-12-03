@@ -54,6 +54,10 @@ module exrom1086_tb;
  int fd,k,a,v,n=0,frm=0,checks=0,asserted=0,high=0,attr=0,patterns=0,errors=0,edges=0;
  bit ram_only,enabled;
  string path;
+`ifdef OBSERVE1093
+ integer pins;
+ initial pins=$fopen("pins.txt","w");
+`endif
  initial begin
    word_id=33;lane=0;ppu=0;cpu=0;data=0;reset=1;tick();reset=0;
    write_reg('h5203,1);scanline();read_status('h40);scanline();
@@ -81,6 +85,9 @@ module exrom1086_tb;
          sprite=(n%170>=128 && n%170<160);
          ppu=a;fetch=1;#1;
          if(a<'h2000 && !ram_only)begin
+`ifdef OBSERVE1093
+           $fdisplay(pins,"%0d %0d %0d %05h %02h",frm,n,sprite,physical[19:0],v[7:0]);
+`endif
            patterns++;
            if(physical[19:18]!=0)high++;
            if(physical[21:20]!==2 || physical!==hint || rom[physical[19:0]]!==v[7:0])begin
