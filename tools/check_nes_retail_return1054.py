@@ -82,7 +82,8 @@ def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image
                 address=int.from_bytes(tx[1:4],'big')
                 if op!=0x65:sequence.append(op)
                 if op==0x60:
-                    assert tx[4]==(7 if board==0x90 and prg==0x80000 else 3) and not count and address==0
+                    short=(board,prg) in ((0x90,0x80000),(0x92,0x20000))
+                    assert tx[4]==(7 if short else 3) and not count and address==0
                     count=total
                 elif op==0x62:
                     assert count==address==total and not flags
