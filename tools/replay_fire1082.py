@@ -34,7 +34,7 @@ def reference(slot):
             shutil.copyfile(work/name,OUT/name)
 
 
-def replay(slot, board, bus=False, full=False):
+def replay(slot, board, bus=False, full=False, read_edge=False):
     rom = ROM.read_bytes()
     data = slot.read_bytes()
     head = struct.unpack_from('<9I', data)
@@ -99,6 +99,11 @@ end
         else:
             tb=tb.replace('$display("PASS SH2 physical slot', '''if(service_fault || arb_fault)$fatal(1,"ROM fault after resuming, code=%d",code);
             $display("PASS SH2 physical slot''')
+    if read_edge:
+        tb=tb[:tb.index('initial begin\n core.core.ppu.spriteeval.eval_count=0;')]
+        tb+=(TESTS/'fire1084_bg_read.svh').read_text()+'\nendmodule'
+        tb=tb.replace('always #2.976 memclk=~memclk;',
+                      'initial begin if($test$plusargs("phase2")) #2.9; forever #2.976 memclk=~memclk; end')
     OUT.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='fire1082-') as folder:
         work = Path(folder)
@@ -108,7 +113,9 @@ end
         (work/'chr.bin').write_bytes(rom[524304:])
         (work/'slot.hex').write_text(''.join(f'{word:016x}\n' for word, in struct.iter_unpack('<Q',data[36:])))
         def run(tool,*args):
-            path=OUT/f'{"full" if full else "bus" if bus else "slot"}-{tool}.log'
+            prefix='edge-'+board.parent.name if read_edge else 'full' if full else 'bus' if bus else 'slot'
+            phase='-phase2' if '+phase2' in args else ''
+            path=OUT/f'{prefix}-{tool}{phase}.log'
             with path.open('wb') as f:
                 rc=subprocess.run([BIN/(tool+'.exe'),*args],cwd=work,stdout=f,stderr=subprocess.STDOUT,timeout=2400)
             log=path.read_text(errors='replace')
@@ -125,6 +132,12 @@ end
         sources = {n:hashlib.sha256((board/n).read_bytes()).hexdigest() for n in rtl}
         sources['nes_live_joint.sv']=hashlib.sha256((board/'nes_live_joint.sv').read_bytes()).hexdigest()
         run('vlog','-mfcu','-sv','+define+FF3_FITTED',board/rtl[0],'imports.sv',*[board/n for n in rtl[1:]],'tb.sv')
+        if read_edge:
+            for phase in ('+phase1','+phase2'):
+                variant='+fixed' if 'bg_pattern_read' in (board/'rtl/nes.v').read_text() else '+baseline'
+                assert 'PASS background ROM deadline matrix' in run('vsim','-c','-L','altera_mf_ver',
+                       '-suppress','3009','ff3_checkpoint_tb',phase,variant,'-do','onerror {quit -code 1}; run -all; quit -f')
+            return
         marker='PASS physical PSRAM' if bus and not full else 'PASS SH2 physical slot'
         assert marker in run('vsim','-c','-L','altera_mf_ver','-suppress','3009','ff3_checkpoint_tb','-do','onerror {quit -code 1}; run -all; quit -f')
         if full:
@@ -138,10 +151,11 @@ if __name__=='__main__':
     parser.add_argument('--reference',action='store_true')
     parser.add_argument('--bus',action='store_true')
     parser.add_argument('--full',action='store_true')
+    parser.add_argument('--read-edge',action='store_true')
     parser.add_argument('--out',type=Path,default=OUT)
     args=parser.parse_args()
     OUT=args.out.resolve()
     if args.reference:
         reference(args.slot)
     else:
-        replay(args.slot,args.board.resolve(),args.bus or args.full,args.full)
+        replay(args.slot,args.board.resolve(),args.bus or args.full or args.read_edge,args.full,args.read_edge)

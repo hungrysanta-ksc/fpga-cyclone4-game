@@ -34,12 +34,12 @@ def physical(folder):
                 session_ms=marks['DISPLAY_STOPPED']-marks['DISPLAY_NEXT'],stop=True,base=True,menu_prepared=True)
 
 
-def links(folder):
+def links(folder, *, debug=OUT, release=BASE, hardware=None):
     from check_ff12_slot1066 import boot,fat16,install,load,mount_file,ROOT_DIR,FIL,BUF,RAM
     from package_exrom1072 import debug_crc
     from check_nes_retail_return1054 import run
     from hashlib import sha256
-    result={'hardware':physical(folder)}
+    result={'hardware':physical(folder) if hardware is None else hardware}
     a=folder/'885f3408-a0000-1a-Fire Emble (1).nsv'
     b=folder/'885f3408-a0000-1b-Fire Emble.nsv'
     ser_a,_=slot(a)
@@ -54,21 +54,21 @@ def links(folder):
         m.state=bytearray(17168)
         m.battery=bytearray(8192)
         return m
-    m=machine(BASE,'release',disk)
+    m=machine(release,'release',disk)
     install(m,a.read_bytes(),b.name.replace('-1b-','-1a-'))
     assert mount_file(m,ROOT_DIR+b.name,10)==0
     m.u.mem_write(BUF,b.read_bytes())
     assert m.call('f_write',FIL,BUF,b.stat().st_size,RAM+256)==0
     assert m.call('f_close',FIL)==0
-    for mode,root in [('debug',OUT),('release',BASE)]:
+    for mode,root in [('debug',debug),('release',release)]:
         m=machine(root,mode,disk[:])
         assert load(m,72) and not m.flags and bytes(m.state)==body
         fw=(root/mode/'link/src/obj-nes-100/firmware.stm').read_bytes()
         result[mode]=dict(slot_serial=ser_b,slot_bytes=len(body),flash=len(fw),sha256=sha256(fw).hexdigest())
-    assert debug_crc(ROM.read_bytes(),OUT,0x8e)==1
-    result['menu']=run(0x8e,BASE,1,raw=ROM.read_bytes(),image='/sd2snes/nes-m165.bi3')
+    assert debug_crc(ROM.read_bytes(),debug,0x8e)==1
+    result['menu']=run(0x8e,release,1,raw=ROM.read_bytes(),image='/sd2snes/nes-m165.bi3')
     assert result['menu']['menu_released'] and result['menu']['sd_writes']==0
-    (OUT/'links.json').write_text(json.dumps(result,indent=2)+'\n')
+    (debug/'links.json').write_text(json.dumps(result,indent=2)+'\n')
 
 
 if __name__=='__main__':

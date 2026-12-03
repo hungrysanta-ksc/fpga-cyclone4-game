@@ -1,4 +1,4 @@
-param([ValidateSet('debug','release')][string]$Mode,[ValidateSet(1082,1083)][int]$Edition=1082)
+param([ValidateSet('debug','release')][string]$Mode,[ValidateSet(1082,1083,1084)][int]$Edition=1082)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 $link = Join-Path $root "probes/nes-fire$Edition/$Mode/link"
