@@ -54,7 +54,7 @@ def debug_crc(data, root=OUT, board=0x84, expected_crc=None, rejected_offset=Non
         cpu.reg_write(UC_ARM_REG_PC,cpu.reg_read(UC_ARM_REG_LR))
     pc=m.sym["nes_diag_progress"]&~1
     u.hook_add(UC_HOOK_CODE,progress,None,pc,pc)
-    result=m.call("prepare_rom893.constprop.0",0x0807fc00,0x0807fc00,0,0x21000000,instructions=220000000)
+    result=m.call("prepare_rom893.constprop.0",0x0807fc00,0x0807fc00,0,0x21000000,instructions=500000000 if board==0x90 else 220000000)
     end=len(data)-16 if rejected_offset is None else rejected_offset
     assert steps==list(range(256,end+1,256)),len(steps)
     return result

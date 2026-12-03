@@ -8,7 +8,7 @@ from unicorn import Uc, UC_ARCH_ARM, UC_MODE_THUMB, UC_MODE_MCLASS, UC_HOOK_CODE
 from unicorn.arm_const import UC_ARM_REG_SP, UC_ARM_REG_LR, UC_ARM_REG_R0, UC_ARM_REG_PC
 
 
-def firmware(src,game):
+def firmware(src,game,board=0x8c):
     # Run the code from the full binary. Supply the SPI transfers from the
     # RTL fixture, SRAM init as at startup and a non-advancing timer.
     with (src/"sd2snes.elf").open("rb") as f:
@@ -28,7 +28,7 @@ def firmware(src,game):
     u.mem_map(0xe0000000,0x10000)
     u.mem_write(0x0800c000,(src/"sd2snes.bin").read_bytes())
     u.mem_write(*ram)
-    u.mem_write(sym["nes_board_id"],b"\x8c")
+    u.mem_write(sym["nes_board_id"],bytes([board]))
     u.mem_write(sym["nes_cart_bytes"],(0x180000 if game=="danpei2" else 0x200000).to_bytes(4,"little"))
     blocks,_,trace=ref.read_spi(game)
     want=ref.Machine()

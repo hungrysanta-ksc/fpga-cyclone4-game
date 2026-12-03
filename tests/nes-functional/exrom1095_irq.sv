@@ -26,6 +26,23 @@ module exrom1095_irq;
    .native_oam_address(8'b0),.chr_32k(1'b0),.joypad1_data(5'd0),.joypad2_data(5'd0),.cycle(dot),.scanline(line_no));
  integer ticks=0,rise=-1,vector=-1,sample=-1,lo=-1,hi=-1,read=-1,first=-1,fd,wa,wv,expected,n=0;
  bit irq_q,done;
+`ifdef CAPTURE1096
+ wire owned,geometry;
+ wire [24:0] errors;
+ int fetches=0;
+ nes_native_frame201 frame(.clk,.reset,.snapshot_conflict(1'b0),.release_frame(1'b0),.rom_fault(1'b0),
+   .ppu_ce(core.tap_ce),.scanline(line_no),.dot(dot),.color(core.color),.emphasis(core.emphasis),
+   .bg_low(core.native_bg_low),.bg_high(core.native_bg_high),.obj_low(core.native_obj_low),
+   .obj_high(core.native_obj_high),.obj_valid(core.native_obj_valid),.extra_sprites(core.native_extra_sprites),
+   .bg_attribute(core.tap_attribute),.obj_attribute(core.native_obj_attribute),.obj_x(core.native_obj_x),
+   .ppu_read(core.ppumem_read),.ppu_valid(pa[21:20]==2),.physical_address(pa),.logical_address(core.native_chr_logical),
+   .scroll_v(core.native_scroll_v),.scroll_t(core.native_scroll_t),.fine_x(core.native_fine_x),
+   .pattern_mode(core.native_pattern_mode),.display_mask(core.native_display_mask),
+   .palette(core.native_palette),.scroll_access(core.native_scroll_access),
+   .query(1'b0),.query_kind(3'b0),.query_index(14'b0),.query_generation(16'b0),
+   .owned,.geometry_valid(geometry),.errors);
+ always @(posedge clk)if(!reset && core.tap_ce && pa[21:20]==2 && core.ppumem_read)fetches++;
+`endif
  always @(posedge clk)if(!reset)begin
    ticks++;
    if(pw)nt[pa[10:0]]<=pd;
@@ -58,17 +75,25 @@ module exrom1095_irq;
        if(value!==8'hc0)$fatal(1,"late clear");
      end
    end
-   if(entered && core.core.cart_ce && core.core.prg_write && a>='h5100 && a<='h5fff)begin
+   if(!done && entered && core.core.cart_ce && core.core.prg_write && a>='h5100 && a<='h5fff)begin
      if($fscanf(fd,"%h %h",wa,wv)!=2 || wa!=={16'd0,a} || wv!=={24'd0,core.core.prg_din})
        $fatal(1,"write %0d got %h %h expected %h %h",n,a,core.core.prg_din,wa,wv);
      n++;
      if(read>0 && a==16'h5204)done<=1;
    end
    if(done && core.core.cart_ce)begin
+`ifdef CAPTURE1096
+    if(owned)begin
+     $display("CAPTURE errors=%h fetches=%0d groups=%0d objects=%0d",errors,fetches,frame.group_count,frame.object_count);
+     if(geometry!==1 || errors!==0 || fetches==0)$fatal(1,"geometry");
+`endif
      if($fscanf(fd,"%h %h",wa,wv)!=2)begin
        $display("PASS CPU IRQ rise=%0d vector=%0d sample=%0d read=%0d writes=%0d",rise,vector,sample,read,n);$finish;
      end
      $fatal(1,"write missing");
+`ifdef CAPTURE1096
+    end
+`endif
    end
    if(ticks>850000)$fatal(1,"timeout %h %h rise=%d vector=%d sample=%d line=%d dot=%d",a,value,rise,vector,sample,line_no,dot);
  end

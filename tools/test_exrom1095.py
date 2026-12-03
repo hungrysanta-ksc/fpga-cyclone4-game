@@ -61,7 +61,7 @@ def setup(name,raw,d):
     (d/"writes.txt").write_text("\n".join(expected)+"\n")
 
 
-def run(fix):
+def run(fix,board=None):
     label="hold" if fix else "base"
     with tempfile.TemporaryDirectory(prefix="irq1095-") as td:
         d=Path(td)
@@ -72,15 +72,17 @@ def run(fix):
             text=log.read_text(errors="replace")
             if res.returncode or "** Error" in text or "** Fatal" in text:raise RuntimeError(log.name)
             return text
-        qsf=(SRC/"board.qsf").read_text()
+        src=board or SRC
+        qsf=(src/"board.qsf").read_text()
         call("vlib","work")
-        call("vcom","-2008",*[SRC/f for f in re.findall(r"^set_global_assignment -name VHDL_FILE (rtl/\S+)",qsf,re.M)])
-        files=[SRC/f for f in re.findall(r"^set_global_assignment -name SYSTEMVERILOG_FILE ((?:rtl|sys)/\S+)",qsf,re.M)]
+        call("vcom","-2008",*[src/f for f in re.findall(r"^set_global_assignment -name VHDL_FILE (rtl/\S+)",qsf,re.M)])
+        files=[src/f for f in re.findall(r"^set_global_assignment -name SYSTEMVERILOG_FILE ((?:rtl|sys)/\S+)",qsf,re.M)]
         (d/"imports.sv").write_text("import regs_savestates::*;")
-        cart=cartridge(hold_status=fix)
+        cart=(src/"cart_nrom.sv").read_text() if board else cartridge(hold_status=fix)
         (OUT/f"{label}.sv").write_text(cart)
+        extra=["+define+CAPTURE1096",*[src/(n+".sv") for n in ("nes_native_planes165","nes_native_compact181","nes_native_frame201","nes_native_raster181","nes_patch_capture181","nes_patch_rows181")]] if board else []
         call("vlog","-mfcu","-sv",files[0],"imports.sv",*files[1:],ROOT/"rtl/nes_exrom_voyage1073.sv",
-             OUT/f"{label}.sv",SRC/"nes_probe.sv",ROOT/"tests/nes-functional/exrom1095_irq.sv")
+             OUT/f"{label}.sv",src/"nes_probe.sv",*extra,ROOT/"tests/nes-functional/exrom1095_irq.sv")
         for name,p in games().items():
             if name not in GAMES:continue
             setup(name,p.read_bytes(),d)

@@ -1,4 +1,4 @@
-param([ValidateSet('debug','release')][string]$Mode,[ValidateSet(1082,1083,1084,1085,1086,1087,1088,1089,1090,1091,1092,1095)][int]$Edition=1082)
+param([ValidateSet('debug','release')][string]$Mode,[ValidateSet(1082,1083,1084,1085,1086,1087,1088,1089,1090,1091,1092,1095,1096)][int]$Edition=1082)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 $topic = if ($Edition -ge 1086) {'cart'} elseif ($Edition -eq 1085) {'surom'} else {'fire'}

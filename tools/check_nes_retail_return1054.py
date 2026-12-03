@@ -82,7 +82,7 @@ def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image
                 address=int.from_bytes(tx[1:4],'big')
                 if op!=0x65:sequence.append(op)
                 if op==0x60:
-                    assert tx[4]==3 and not count and address==0
+                    assert tx[4]==(7 if board==0x90 and prg==0x80000 else 3) and not count and address==0
                     count=total
                 elif op==0x62:
                     assert count==address==total and not flags
@@ -127,7 +127,7 @@ def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image
     for name in names:
         addr=m.sym[name]&~1
         u.hook_add(UC_HOOK_CODE,device,name,addr,addr)
-    finished=m.call('nes_menu_diagnostic_run',path,instructions=150000000)
+    finished=m.call('nes_menu_diagnostic_run',path,instructions=500000000 if board==0x90 else 150000000)
     if not revised and retry_delays:
         assert not finished and probes==1 and not sequence
         assert messages[-1][1:] == ('%u%%',100)
