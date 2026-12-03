@@ -36,8 +36,12 @@ def run(m, castle_slot=None, geometry_output=None, *, zelda=None, opening=False,
         board=output/"board"
         names[1]=ROM
         checksums[1]=0xd7712479
-    elif m==1 and sxrom in ("wide","guarded"):
-        if sxrom=="guarded":
+    elif m==1 and sxrom in ("wide","guarded","bank1092"):
+        if sxrom=="bank1092":
+            from prepare_cart1092 import OUT as output
+            board=output/"sx16"
+            sxrom="wide"
+        elif sxrom=="guarded":
             from prepare_cart1091 import OUT as output
             board=output/"ff2"
             sxrom="wide"

@@ -80,7 +80,7 @@ def package():
     (ROOT/"analysis/nes-surom1085.json").write_text(json.dumps(report,indent=2)+"\n")
 
 
-def archives(report, previous, out, prior, images, document):
+def archives(report, previous, out, prior, images, document, *, profile_images=None):
     edition = report["edition"]
     assert set(prior["archives"]) == {"debug", "release"}
     for mode, old in prior["archives"].items():
@@ -96,6 +96,8 @@ def archives(report, previous, out, prior, images, document):
             assert (f"nes-{kind}-debug{edition}.{ext}".encode() in fw) == (mode=="debug")
         files["firmware.stm"] = fw
         files.update(images)
+        if profile_images:
+            files.update(profile_images[mode])
         manifest = dict(edition=edition,profile=mode,files={n:digest(v) for n,v in files.items()})
         target = out/f"NES-{edition}-{mode.upper()}-SD-ROOT.zip"
         temp = target.with_suffix(".tmp")

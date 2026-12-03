@@ -17,7 +17,7 @@ SCRATCH=0x7e3c00  # after WRAM client end, before renderer commands at 7e:4000
 PENDING,ROW,SLOT,HDMA,PREVIOUS,PRESSED,COLOR0,COLOR65,RESULT=range(0,18,2)
 
 
-def overlay(*, turbo=False):
+def overlay(*, turbo=False, shoulders=False):
     c=Code(0x9400)
     label,br,emit=c.label,c.branch,c.emit
     def get(n):c.long(0xaf,SCRATCH+n)
@@ -39,7 +39,8 @@ def overlay(*, turbo=False):
         label('hdma'+str(mask));lda8(mask);put(HDMA);write(0x420c);emit(0x6b)
     label('pad')  # same A16 / X16 and DBR=0 as the original STA $6002
     emit(0x48);get(PENDING);emit(0x29,0xff,0);br(0xd0,'await_open')
-    emit(0x68,0x48,0x29,0x30,0x10,0xc9,0x30,0x10);br(0xd0,'ordinary')
+    start_mask=0 if shoulders else 0x10
+    emit(0x68,0x48,0x29,0x30,start_mask,0xc9,0x30,start_mask);br(0xd0,'ordinary')
     emit(0x68);lda16(0);write(0x6002);emit(0xe2,0x20)
     lda8(1);put(PENDING);write(0x7002);emit(0x6b)
     label('ordinary');emit(0x68)
@@ -149,8 +150,8 @@ def overlay(*, turbo=False):
     return c.finish(),c.labels
 
 
-def program(out, *, turbo=False):
-    rom,entry=overlay(turbo=turbo)
+def program(out, *, turbo=False, shoulders=False):
+    rom,entry=overlay(turbo=turbo,shoulders=shoulders)
     original=(ORIGINAL/'body.bin').read_bytes()
     body=original
     if turbo:

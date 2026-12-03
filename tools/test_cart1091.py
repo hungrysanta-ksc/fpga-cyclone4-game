@@ -13,11 +13,13 @@ ROMS={"ff2":D/"test/Final Fantasy II (J-K_v1.01_261012) (rel.quitDream).nes",
 TEST=ROOT/"tests/nes-functional"
 
 
-def simulate(name,fix):
+def simulate(name,fix,*,board_path=None,output=None,fixture=None,log_name=None):
     cpu=name=="ff2"
     raw=ROMS[name].read_bytes()
     assert zlib.crc32(raw)==(0xcfb3ce5b if cpu else 0xab824a1c)
-    board=OUT/name if fix else BOARDS[name]
+    board=board_path or (OUT/name if fix else BOARDS[name])
+    output=output or OUT
+    log_name=log_name or name
     tb=(TEST/"cart_deadline1091.sv").read_text()
     base=(TEST/"fire1083_battle_fetch.sv").read_text()
     bus=base[base.index("nes_rom_early service"):base.index("integer tick=")]
@@ -30,6 +32,8 @@ def simulate(name,fix):
         .replace("@EXTRA@",extra).replace("@HOLD@","assign hold="+("core.core.cart_hold;" if fix else "0;"))
         .replace("core.core.shadow_slot_check","core.shadow_slot" if cpu else "1'b0")
         .replace("@BYTE@","prg['h3ff10]" if cpu else "pattern['h7ff]"))
+    if fixture:
+        tb=fixture(tb)
     with tempfile.TemporaryDirectory(prefix="deadline1091-") as td:
         work=Path(td)
         n=16+raw[4]*16384
@@ -38,7 +42,7 @@ def simulate(name,fix):
         (work/"imports.sv").write_text("import regs_savestates::*;")
         (work/"tb.sv").write_text(tb)
         def tool(exe,*args,tag=""):
-            p=OUT/f"{name}-{int(fix)}-{exe}{tag}.log"
+            p=output/f"{log_name}-{int(fix)}-{exe}{tag}.log"
             with p.open("w") as log:
                 r=subprocess.run([BIN/(exe+".exe"),*args],stdout=log,stderr=subprocess.STDOUT,cwd=work,timeout=240)
             s=p.read_text(errors="replace")
