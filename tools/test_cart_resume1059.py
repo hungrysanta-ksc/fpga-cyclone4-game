@@ -25,6 +25,11 @@ def run(m, castle_slot=None, geometry_output=None, *, zelda=None, opening=False,
         board=output/f"shadow-{m}"
         name,checksums[m]=CASES[m]
         names[m]=Path(name).stem
+    elif m==1 and cpu_board=="surom":
+        from prepare_surom1085 import OUT as output, ROM
+        board=output/"board"
+        names[1]=ROM
+        checksums[1]=0xd7712479
     elif m==1 and sxrom:
         from prepare_sxrom1065 import BOARD as board, OUT as output
         names[1]="Final Fantasy 1 & 2 (J) [!]"
@@ -61,7 +66,7 @@ def run(m, castle_slot=None, geometry_output=None, *, zelda=None, opening=False,
         board=PREV/"lanes-192" if metal_title=="base" else current/"board-192"
         output=current/("title-"+metal_title)
         output.mkdir(parents=True,exist_ok=True)
-    if cpu_board or bombliss:
+    if (cpu_board and cpu_board!="surom") or bombliss:
         from prepare_compat1070 import OUT as current, PREVIOUS
         if bombliss:
             from probe_mixed1067 import CASES

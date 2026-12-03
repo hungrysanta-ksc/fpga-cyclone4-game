@@ -1,7 +1,8 @@
-param([ValidateSet('debug','release')][string]$Mode,[ValidateSet(1082,1083,1084)][int]$Edition=1082)
+param([ValidateSet('debug','release')][string]$Mode,[ValidateSet(1082,1083,1084,1085)][int]$Edition=1082)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
-$link = Join-Path $root "probes/nes-fire$Edition/$Mode/link"
+$topic = if ($Edition -eq 1085) {'surom'} else {'fire'}
+$link = Join-Path $root "probes/nes-$topic$Edition/$Mode/link"
 $arm = Join-Path $root '.tools/arm-gnu-toolchain-13.3.rel1/arm-gnu-toolchain-13.3.rel1-mingw-w64-i686-arm-none-eabi'
 $make = 'C:/altera_lite/25.1std/nios2eds/bin/gnu/H-x86_64-mingw32/bin/make.exe'
 if ((Test-Path W:/) -or (Test-Path V:/)) {throw 'Build drive occupied'}

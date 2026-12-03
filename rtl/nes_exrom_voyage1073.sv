@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // PPU and CPU register extension for the 256 KiB CHR ROM / two 8 KiB
 // PRG RAM ExROM board. The parent mapper supplies the PRG address pins.
-module nes_exrom_voyage1073 (
+module nes_exrom_voyage1073 #(parameter bit LARGE_CHR=0) (
  input wire clk, reset, cpu_tick, cpu_read, cpu_write,
  input wire [15:0] cpu, input wire [7:0] data,
  input wire state_bank_write, state_regs, state_active, state_store, state_load,
@@ -10,13 +10,17 @@ module nes_exrom_voyage1073 (
  output wire [7:0] state_byte, state_q,
  input wire ppu_fetch, sprite_window, tall_sprites,
  input wire [13:0] ppu, preview,
- output logic [17:0] chr, predicted_chr, output wire hint_valid,
+ output logic [(LARGE_CHR ? 19 : 17):0] chr, predicted_chr, output wire hint_valid,
  output wire attr_override, output wire [7:0] attr_data,
  output wire cpu_override, output wire [7:0] cpu_data,
  output reg low_window_work, output reg in_frame
 );
  reg [1:0] chr_mode, ex_mode, idle;
  reg [7:0] chr_bank[0:11];
+ // Each $512x register latches its own pair. $5130 alone must never
+ // change a page previously selected in either sprite or BG set.
+ reg [1:0] chr_upper;
+ reg [23:0] bank_upper;
  reg last_set_b;
  reg [7:0] factor_a, factor_b;
  wire [15:0] product = factor_a * factor_b;
@@ -36,9 +40,9 @@ module nes_exrom_voyage1073 (
  wire ex_select = cpu[15:10] == 6'h17;
  wire [9:0] ex_address = state_active ? state_address : cpu[9:0];
  wire [31:0] saved_fetch={frame_pending,in_frame,idle,nt_run,last_addr,tile_cell,2'd0};
- wire [31:0] saved_config={10'd0,ex_mode,chr_mode,last_set_b,low_window_work,factor_b,factor_a};
+ wire [31:0] saved_config={8'd0,chr_upper,ex_mode,chr_mode,last_set_b,low_window_work,factor_b,factor_a};
  wire [31:0] state_tail=state_reg==2 ? saved_config :
-                        (!state_address[2] ? saved_fetch : 32'd0);
+                        (!state_address[2] ? saved_fetch : {8'd0,bank_upper});
  wire read_bank_state=state_regs && (state_reg==1 || (state_reg==2 && !state_address[2]));
  assign state_q=cpu_exram;
  always @(posedge clk) begin
@@ -52,6 +56,19 @@ module nes_exrom_voyage1073 (
  wire bank_byte=state_reg==1 || (state_reg==2 && !state_address[2]);
  wire [3:0] wr_index=state_bank_write ? {state_reg==2,state_address[2:0]} : cpu[3:0];
  wire [7:0] wr_byte=state_bank_write ? state_data : data;
+ always @(posedge clk) begin
+   if(reset || !LARGE_CHR) begin
+     chr_upper<=0;
+     bank_upper<=0;
+   end else if(state_load && state_reg==3) begin
+     bank_upper<=state_word[55:32];
+   end else if(state_bank_write) begin
+     if(state_reg==2 && state_address[2:0]==6) chr_upper<=state_data[7:6];
+   end else if(write_cpu_reg) begin
+     if(cpu==16'h5130) chr_upper<=data[1:0];
+     if(cpu>=16'h5120 && cpu<=16'h512b) bank_upper[2*cpu[3:0]+:2]<=chr_upper;
+   end
+ end
  always @(posedge clk) begin
    if(reset) begin
      chr_mode<=0; ex_mode<=0; low_window_work<=0; last_set_b<=0;
@@ -104,17 +121,20 @@ module nes_exrom_voyage1073 (
  wire [2:0] page=lookup[12:10] | bank_mask;
  wire [3:0] bank_index=read_bank_state ? {state_reg==2,state_address[2:0]} :
                        (set_b ? {2'b10,page[1:0]} : {1'b0,page});
- wire [7:0] bank=chr_bank[bank_index];
- assign state_byte=read_bank_state ? bank : state_tail[8*state_address[1:0]+:8];
+ wire [9:0] bank={bank_upper[2*bank_index+:2],chr_bank[bank_index]};
+ assign state_byte=read_bank_state ? bank[7:0] : state_tail[8*state_address[1:0]+:8];
+ logic [19:0] physical;
  always_comb begin
    case(chr_mode)
-     0:chr={bank[4:0],lookup[12:0]};
-     1:chr={bank[5:0],lookup[11:0]};
-     2:chr={bank[6:0],lookup[10:0]};
-     3:chr={bank,lookup[9:0]};
+     0:physical={bank[6:0],lookup[12:0]};
+     1:physical={bank[7:0],lookup[11:0]};
+     2:physical={bank[8:0],lookup[10:0]};
+     3:physical={bank,lookup[9:0]};
    endcase
-   if(extended_bg)chr={metadata[5:0],lookup[11:0]};
-   predicted_chr=extended_bg ? {metadata[5:0],preview[11:0]} : {chr[17:10],preview[9:0]};
+   if(extended_bg)physical={chr_upper,metadata[5:0],lookup[11:0]};
+   chr=physical[$bits(chr)-1:0];
+   predicted_chr=extended_bg ? {chr[$bits(chr)-1:12],preview[11:0]} :
+                               {chr[$bits(chr)-1:10],preview[9:0]};
  end
  assign hint_valid=extended_bg || ppu[13] || ppu[12:10]==preview[12:10];
  assign attr_override=extended_bg && nt && !nt_tile;
