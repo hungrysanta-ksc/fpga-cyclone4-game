@@ -11,12 +11,12 @@ from prepare_cart1087 import CARTS, OUT, PREVIOUS
 from package_mixed1068 import passed
 
 
-def check(m):
+def check(m, target=OUT, extra_check=None):
     board,_,stem,crc=CARTS[m]
     disk=fat16()
 
     def mounted(mode):
-        machine=boot(OUT,mode,disk[:],stem+".nes")
+        machine=boot(target,mode,disk[:],stem+".nes")
         machine.rom(crc)
         machine.u.mem_write(machine.sym["nes_board_id"],bytes([board]))
         machine.u.mem_write(machine.sym["nes_cart_bytes"],struct.pack("<I",0x60000))
@@ -40,7 +40,7 @@ def check(m):
         files[slot]=data[36:]
     disk=writer.disk
     result={}
-    for version,root in ((1086,PREVIOUS),(1087,OUT)):
+    for version,root in ((1086,PREVIOUS),(1087,target)):
         path=OUT/f"cart{version}_{m}-cart{version}.log"
         passed(path,f"PASS {version} ")
         responses=re.findall(r"^# SLOT reply=([0-9a-fA-F]{12})",path.read_text(errors="replace"),re.M)
@@ -59,6 +59,8 @@ def check(m):
             machine=mounted(mode)
             if slot:
                 assert load(machine,0) and bytes(machine.state)==payload
+                if extra_check:
+                    extra_check(mounted(mode),mode,payload)
             else:
                 assert machine.call("nes_restore_boot_battery") and bytes(machine.battery)==payload
             assert machine.flags==0 and machine.writes==0
