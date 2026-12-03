@@ -29,7 +29,7 @@ def colors(rgb):
     return result
 
 
-def inspect_plans(expected, pattern=None):
+def inspect_plans(expected, pattern=None, *, explicit_alt=False):
     import struct
     from unicorn import UC_HOOK_CODE
     from unicorn.arm_const import UC_ARM_REG_R2
@@ -41,12 +41,16 @@ def inspect_plans(expected, pattern=None):
         def capture(u,pc,size,unused):
             ptr=u.reg_read(UC_ARM_REG_R2)
             _,slot,tag,kind,mask,*rest=struct.unpack("<3H2B16B8H",u.mem_read(ptr,40))
+            # New plans use a validity bitmap, so zero can be a real alternate
+            # tag or an unused slot. Older links used the 0xffff sentinel.
+            valid=u.mem_read(ptr+40,1)[0] if explicit_alt else None
             bitmap=bytearray(64)
             if kind!=2:
                 for y in range(8):
                     if not mask & (1<<y):continue
-                    lo_tag=rest[16+y]
-                    if lo_tag==65535:lo_tag=tag
+                    alt=rest[16+y]
+                    use_alt=bool(valid & (1<<y)) if explicit_alt else alt!=65535
+                    lo_tag=alt if use_alt else tag
                     lo=pattern[lo_tag*16+rest[2*y]]
                     hi=pattern[tag*16+8+rest[2*y+1]]
                     for x in range(8):

@@ -76,8 +76,13 @@ def check(src, bands, records=(), *, fold_backdrop=False, board=None, expected_w
         put(receiver+rx['generation'],'H',1)
         put(receiver+rx['counts'],'6H',33,224,0,0,224,32)
         put(receiver+rx['ntiles'],'H',1)
-        put(receiver+rx['tiles'],'H',0x4001)
-        put(receiver+rx['maps'],'33H',*([1]*33))
+        indexed='physical' in rx
+        if indexed:
+            put(receiver+rx['physical'],'H',1)
+            put(receiver+rx['usage'],'B',1)
+        else:
+            put(receiver+rx['tiles'],'H',0x4001)
+        put(receiver+rx['maps'],'33H',*([0 if indexed else 1]*33))
         put(receiver+rx['palette'],'B',15)
         put(lut+15*2,'H',0x2108)
         for y in range(224):
@@ -97,17 +102,34 @@ def check(src, bands, records=(), *, fold_backdrop=False, board=None, expected_w
             tags=sorted(kinds)
             put(receiver+rx['counts'],'6H',len(maps),224,len(objects),len(exceptions),224,len(palette))
             put(receiver+rx['ntiles'],'H',len(tags))
-            put(receiver+rx['tiles'],f'{len(tags)}H',*(tag|(kinds[tag]<<14) for tag in tags))
+            if indexed:
+                # Since 1095 the planner consumes directory indices. Encode
+                # exception tags first as the receiver does before META_END.
+                tags=list(dict.fromkeys([v>>19 for v in exceptions]+[v&16383 for v in maps]+
+                          [(v&8191)|((v>>36)&8192) for v in objects]))
+                assert len(tags)==len(kinds)<=512 and len(pixels)<=2048
+                index={tag:i for i,tag in enumerate(tags)}
+                put(receiver+rx['physical'],f'{len(tags)}H',*tags)
+                usage=bytearray(128)
+                for i,tag in enumerate(tags):usage[i//4]|=kinds[tag]<<((i%4)*2)
+                u.mem_write(receiver+rx['usage'],bytes(usage))
+                maps=[(v&0xc000)|index[v&16383] for v in maps]
+                objects=[(v&0x1ffffffffe000)|index[(v&8191)|((v>>36)&8192)] for v in objects]
+                exceptions=[(v&0x7ffff)|(index[v>>19]<<19) for v in exceptions]
+            else:
+                put(receiver+rx['tiles'],f'{len(tags)}H',*(tag|(kinds[tag]<<14) for tag in tags))
             put(receiver+rx['maps'],f'{len(maps)}H',*maps)
             u.mem_write(receiver+rx['rows'],bytes(rows))
             put(receiver+rx['raster'],'224Q',*rasters)
             put(receiver+rx['objects'],f'{len(objects)}Q',*objects)
             put(receiver+rx['exceptions'],f'{len(exceptions)}I',*(v&0xffffffff for v in exceptions))
             hi=sum((v>>32)<<k for k,v in enumerate(exceptions))
-            u.mem_write(receiver+rx['exception_hi'],hi.to_bytes(16,'little'))
+            if not indexed:u.mem_write(receiver+rx['exception_hi'],hi.to_bytes(16,'little'))
             u.mem_write(receiver+rx['palette'],bytes(palette))
             put(receiver+rx['patch_count'],'B',len(pixels)//256)
-            if pixels:u.mem_write(receiver+rx['tiles']+1024,bytes(pixels))
+            if pixels:
+                if indexed:assert rx['usage']+128+2048==rx['generation']
+                u.mem_write(receiver+(rx['usage']+128 if indexed else rx['tiles']+1024),bytes(pixels))
         finish = inspect_frame(start,m,writer,out,video) if inspect_frame and geometry else None
         ok=m.call('nes_native_video211_plan',receiver,lut,out,res)
         assert ok,(start,end,get(out+video['error'],'B'))

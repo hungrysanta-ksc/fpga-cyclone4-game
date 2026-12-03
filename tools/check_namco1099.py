@@ -5,11 +5,11 @@ from check_exrom1096 import startup
 from check_cart_state1059 import state
 from probe_namco1099 import OUT,PRIOR,GAMES,path
 
-def check(mode):
-    src=OUT/mode/"link/src"
+def check(mode, out=OUT, prior=PRIOR):
+    src=out/mode/"link/src"
     item=startup(src/"obj-nes-100")
     new=c.Machine(src,c.fat16())
-    old=c.Machine(PRIOR/mode/"link/src",c.fat16())
+    old=c.Machine(prior/mode/"link/src",c.fat16())
     count=0
     for f in c.FOLDER.glob("*.nes"):
         data=f.read_bytes()
@@ -37,12 +37,12 @@ def check(mode):
             assert not c.classify(new,h,len(raw))
         assert not any(c.classify(new,raw[:16],len(raw)+i) for i in (-1,1))
         info=item[k]=dict(size=n,crc=f"{zlib.crc32(raw):08x}",extended_header_checked=True)
-        info["state"]=state(0x92,zlib.crc32(raw),n,1649*8,root=OUT,mode=mode)
+        info["state"]=state(0x92,zlib.crc32(raw),n,1649*8,root=out,mode=mode)
         if mode=="debug":
-            assert c.debug_crc(raw,OUT,0x92)==1
+            assert c.debug_crc(raw,out,0x92)==1
             info["verified_blocks"]=n//512
         else:
-            info["menu"]=c.run(0x92,OUT,1,raw=raw,image="/sd2snes/nes-n163.bi3",expected_prg_bytes=n//2,
+            info["menu"]=c.run(0x92,out,1,raw=raw,image="/sd2snes/nes-n163.bi3",expected_prg_bytes=n//2,
                 slot_replies=[bytes([0x92,0x82,0])+n.to_bytes(3,"big")]*2)
         print(mode,k,info,flush=True)
     return item
