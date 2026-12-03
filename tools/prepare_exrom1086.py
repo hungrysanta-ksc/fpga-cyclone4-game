@@ -4,7 +4,7 @@ from prepare_voyage1077 import OUT as BASE
 from probe_exrom1086 import OUT
 
 
-def cartridge():
+def cartridge(hold_status=True):
     text = (BASE / "board/cart_nrom.sv").read_text()
     for old, new in [
         ("wire [17:0] chr, prediction;", "wire [19:0] chr, prediction;"),
@@ -12,6 +12,10 @@ def cartridge():
         ("assign irq=0;", ""),
     ]:
         text = replace(text, old, new)
+    if hold_status:
+        # cart_ce samples $5204 and acknowledges the IRQ. Until cpu_ce,
+        # leave that byte on the NES open bus instead of driving bit 7 low.
+        text = replace(text, "|| cpu_override;", "|| (cpu_override && (prg_ain!=16'h5204 || prg_read));")
     return text
 
 

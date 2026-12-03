@@ -88,7 +88,7 @@ static int intern(struct nes_native165 *s,uint16_t tag,unsigned kind){
     (OUT/"nes_planner211.c").write_text(s)
 
 
-def build():
+def build(harness=ROOT/"tests/nes-functional/exrom1094_arm.c"):
     gcc=next((ROOT.parent/".tools/arm-gnu-toolchain-13.3.rel1").rglob("arm-none-eabi-gcc.exe"))
     if Path("V:/").exists():raise RuntimeError("build drive occupied")
     subprocess.run(["subst","V:",gcc.parents[1]],check=True)
@@ -96,7 +96,7 @@ def build():
     run=lambda cmd: subprocess.run(cmd,cwd=OUT,check=True,capture_output=True,text=True,errors="replace").stdout
     try:
         run([gcc,"-mcpu=cortex-m4","-mthumb","-Oz","-ffunction-sections","-fdata-sections","-nostartfiles","-Wl,--gc-sections,-Ttext=0x8000000,-Tdata=0x20000000,-e,step","-I.", "-I"+str(ARM),
-             ROOT/"tests/nes-functional/exrom1094_arm.c","nes_native165.c","nes_planner211.c","nes_resident211.c",ARM/"nes_rom_spi.c","crc.S","-o","wide.elf"])
+             harness,"nes_native165.c","nes_planner211.c","nes_resident211.c",ARM/"nes_rom_spi.c","crc.S","-o","wide.elf"])
         run([gcc.with_name("arm-none-eabi-objcopy.exe"),"-O","binary","-j",".data","wide.elf","sram.bin"])
         for tool,args in [("objcopy",["-O","binary","-j",".text","-j",".rodata","wide.elf","wide.bin"]),("nm",["wide.elf"])]:
             res=run([gcc.with_name(f"arm-none-eabi-{tool}.exe"),*args])
