@@ -38,7 +38,7 @@ def reference(key):
                 reads={s.split()[1]:int(s.split()[2]) for s in lines if s.startswith("READ ")},trace_sha256=digest(trace))
 
 
-def debug_crc(data, root=OUT, board=0x84, expected_crc=None):
+def debug_crc(data, root=OUT, board=0x84, expected_crc=None, rejected_offset=None):
     m=Machine(root/"debug/link/src",drive(data))
     m.rom(zlib.crc32(data) if expected_crc is None else expected_crc);u=m.u
     u.mem_write(m.sym["nes_board_id"],bytes([board]))
@@ -55,7 +55,8 @@ def debug_crc(data, root=OUT, board=0x84, expected_crc=None):
     pc=m.sym["nes_diag_progress"]&~1
     u.hook_add(UC_HOOK_CODE,progress,None,pc,pc)
     result=m.call("prepare_rom893.constprop.0",0x0807fc00,0x0807fc00,0,0x21000000,instructions=220000000)
-    assert steps==list(range(256,len(data)-15,256)),len(steps)
+    end=len(data)-16 if rejected_offset is None else rejected_offset
+    assert steps==list(range(256,end+1,256)),len(steps)
     return result
 
 

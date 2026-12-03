@@ -63,10 +63,10 @@ def reference(interactive=False, chapter_trace=False):
     print(rows[-1])
 
 
-def boot():
-    board=OUT/'board'
-    raw=ROM.read_bytes()
-    assert zlib.crc32(raw)==0x885f3408 and len(raw)==16+524288+131072
+def boot(board=OUT/'board', raw=None, output=OUT, adapt=None, extra=()):
+    if raw is None:
+        raw=ROM.read_bytes()
+        assert zlib.crc32(raw)==0x885f3408 and len(raw)==16+524288+131072
     orig=(TESTS/'ff3_checkpoint_tb.sv').read_text()
     # Keep the upstream core, local RAM, stream backpressure and CPU comparison
     # from the checkpoint harness. Supply this cartridge's PRG and CHR lengths.
@@ -81,12 +81,14 @@ def boot():
     tb+=collector+(TESTS/'fire1081.svh').read_text().replace('@GEOMETRY@',geometry)+'\nendmodule'
     with tempfile.TemporaryDirectory(prefix='fire1081-sim-') as directory:
         work=Path(directory)
+        if adapt:
+            tb=adapt(tb)
         (work/'tb.sv').write_text(tb)
         (work/'imports.sv').write_text('import regs_savestates::*;')
         (work/'prg.bin').write_bytes(raw[16:16+524288])
         (work/'chr.bin').write_bytes(raw[16+524288:])
         def tool(name,*args):
-            log=OUT/('boot-'+name+'.log')
+            log=output/('boot-'+name+'.log')
             with log.open('w') as f:
                 ret=subprocess.run([BIN/(name+'.exe'),*args],cwd=work,stdout=f,stderr=subprocess.STDOUT,timeout=5400)
             text=log.read_text(errors='replace')
@@ -98,7 +100,7 @@ def boot():
         tool('vcom','-2008',*[board/n for n in re.findall(r'^set_global_assignment -name VHDL_FILE (rtl/\S+)',qsf,re.M)])
         files=re.findall(r'^set_global_assignment -name SYSTEMVERILOG_FILE ((?:rtl|sys)/\S+)',qsf,re.M)
         files+='cart_nrom.sv nes_probe.sv nes_local_memory.sv nes_native_ciram165.sv nes_checkpoint_memory.sv nes_native_compact181.sv nes_native_planes165.sv nes_native_raster181.sv nes_patch_capture181.sv nes_patch_rows181.sv nes_native_frame201.sv'.split()
-        tool('vlog','-mfcu','-sv','+define+FF3_FITTED',board/files[0],'imports.sv',*[board/f for f in files[1:]],'tb.sv')
+        tool('vlog','-mfcu','-sv','+define+FF3_FITTED',board/files[0],'imports.sv',*[board/f for f in files[1:]+list(extra)],'tb.sv')
         assert 'PASS Fire Emblem' in tool('vsim','-c','-L','altera_mf_ver','-suppress','3009','ff3_checkpoint_tb','-do','onerror {quit -code 1}; run -all; quit -f')
 
 
