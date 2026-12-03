@@ -8,8 +8,10 @@ from quickload_fix1080 import PRIOR
 from replay_vrc6_slot1079 import mounted
 
 
-def exercise(mode, accept, root=PRIOR):
+def exercise(mode, accept, root=PRIOR, *, board=0x8d, crc=0x871fd397, status=None):
     arm = mounted(mode, fat16(), root)
+    arm.rom(crc)
+    arm.u.mem_write(arm.sym['nes_board_id'],bytes([board]))
     events = []
 
     def peripheral(u, pc, size, name):
@@ -32,7 +34,7 @@ def exercise(mode, accept, root=PRIOR):
                 assert wire[6:] == bytes([crc8(wire[:6]), 0xa5])
                 events.append('STOP_1')
             elif op == 0x65:
-                reply[1:7] = (bytes.fromhex('8d8200060000') if accept else bytes.fromhex('8d0803060000'))
+                reply[1:7] = status if status is not None else bytes.fromhex('8d8200060000' if accept else '8d0803060000')
                 events.append('STATUS')
             elif op == 0x70:
                 reply[1:3] = b'\xe5\1'
@@ -49,10 +51,11 @@ def exercise(mode, accept, root=PRIOR):
               'nes_display_leave146', 'nes_rom_spi_transfer', 'nes_cf86_fail094', 'nes_checkpoint112'):
         address = arm.sym[n] & ~1
         arm.u.hook_add(UC_HOOK_CODE, peripheral, n, address, address)
-    result = arm.call('run136', RAM+256, 0x60000, RAM+512, 0x871fd397)
+    result = arm.call('run136', RAM+256, 0x60000, RAM+512, crc)
     assert bool(result) == accept, events
     assert events == ['DISPLAY_NEXT', 'STOP_1', 'STATUS', 'DISPLAY_STOPPED' if accept else 'FAIL_STOP'], events
     print(mode, events)
+    return events
 
 
 if __name__ == '__main__':

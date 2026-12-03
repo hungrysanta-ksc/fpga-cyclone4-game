@@ -1,6 +1,6 @@
 // Drive the actual VRC4 SPI endpoint and load counter at their board pins.
 `timescale 1ns/1ps
-module vrc4_stop_count1081;
+module vrc4_stop_count1081 #(parameter logic [7:0] PROFILE=8'h83);
  reg clk=0,reset=1,ss=1,sck=0,mosi=0;
  always #3 clk=!clk;
  wire miso,ready,loaded,running,failed,spi_failed,start,stop,first,chr,end_load,valid;
@@ -27,11 +27,18 @@ module vrc4_stop_count1081;
   .check_ready(check_ready),.check_response(check_response),.check_fault(check_fault),
   .check_response_address(check_response_address),.check_data(check_data),
   .rom_request(1'b0),.rom_address(22'b0),.psram_oe(oe),.psram_data(psram_data));
+ generate if(PROFILE==8'h83)begin: registered_qualifiers
  always @(negedge clk)if(!reset && boot.loader.clear_count_on_stop!==
   (boot.loader.phase[0] || boot.loader.phase[1] || boot.loader.phase[4] || boot.loader.phase[7] || boot.loader.phase[8]))
     $fatal(1,"misaligned count clear qualifier");
  always @(negedge clk)if(check_request && boot.address_valid!==boot.physical_check_valid)
     $fatal(1,"claimed ROM read changed range");
+ end else begin: direct_qualifiers
+   always @(negedge clk)if(!reset && stop && running && boot.loader.count_stop)
+     $fatal(1,"running STOP lost retained length");
+   always @(negedge clk)if(check_request && boot.address_valid!==(check_address<20'h60000))
+     $fatal(1,"ROM check out of range");
+ end endgenerate
  always @(posedge clk)if(check_request)admitted++;
  byte rx[8];
  task automatic packet(input byte cmd,input int addr,input byte arg);
@@ -46,12 +53,12 @@ module vrc4_stop_count1081;
  endtask
  task automatic status(input byte flags,input int length);
   packet('h65,0,0);
-  if(rx[1]!==8'h83 || rx[2]!==flags || {rx[4],rx[5],rx[6]}!==24'(length) ||
+  if(rx[1]!==PROFILE || rx[2]!==flags || {rx[4],rx[5],rx[6]}!==24'(length) ||
      count!==20'(length) || spi_failed || failed)$fatal(1,"state %h/%h count %h",rx[1],rx[2],count);
  endtask
  task automatic readback(input int address);
   packet('h67,address,0);packet('h6a,0,0);
-  if(rx[1]!==8'h83 || !rx[2][6] || rx[3]!==8'ha6 || check_fault || spi_failed ||
+  if(rx[1]!==PROFILE || !rx[2][6] || rx[3]!==8'ha6 || check_fault || spi_failed ||
      {rx[4],rx[5],rx[6]}!==24'(address))
     $fatal(1,"independent check %h %h %h",address,rx[2],rx[3]);
   packet('h68,address,8'ha6);
@@ -78,7 +85,8 @@ module vrc4_stop_count1081;
   readback('h5ffff);
   packet('h67,'h60000,0);
   if(!spi_failed || admitted!=6)$fatal(1,"out-of-range read admitted");
-  $display("PASS VRC4 integrated byte count, retained restarts, ordinary STOP, physical ROM readback");
+  if(PROFILE==8'h83)$display("PASS VRC4 integrated byte count, retained restarts, ordinary STOP, physical ROM readback");
+  else $display("PASS %h integrated byte count, retained restarts, ordinary STOP, physical ROM readback",PROFILE);
   $finish;
  end
 endmodule

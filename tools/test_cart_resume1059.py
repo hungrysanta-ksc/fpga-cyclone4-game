@@ -17,6 +17,8 @@ def run(m, castle_slot=None, geometry_output=None, *, zelda=None, opening=False,
     mixed=m in (191,192)
     if m in (10,190):
         from prepare_cart1086 import CARTS, OUT as output
+        if user_slot:
+            from prepare_cart1087 import OUT as output
         board=output/f"board-{m}"
         _,_,names[m],checksums[m]=CARTS[m]
     if m==24:
@@ -400,7 +402,10 @@ endmodule
             tb=tb.replace("integer changes=0", check+"\ninteger changes=0")
             tb=tb.replace("wait(field1060==32)", "wait(field1060==24)")
             tb=tb.replace('$display("PASS opening capture trace")', 'if(!accepted_titles || rejected_titles)$fatal(1,"title fields valid=%0d rejected=%0d",accepted_titles,rejected_titles); $display("PASS opening capture trace")')
-        if user_slot:
+        if user_slot and m in (10,190):
+            from replay_cart1087 import physical_slot
+            tb=physical_slot(m,user_slot,tmp,tb,original,raw)
+        elif user_slot:
             import struct
             from prepare_ff12_1066 import OUT as output
             assert sxrom
@@ -436,7 +441,7 @@ endmodule
         if castle_slot or opening or metal_title or vrc_slot:
             files += ["nes_native_compact181.sv","nes_native_planes165.sv","nes_native_raster181.sv","nes_patch_capture181.sv","nes_patch_rows181.sv","nes_native_frame201.sv"]
         if mixed_boot or physical:files+=["nes_rom_service.sv","nes_native_arbiter165.sv","nes_rom_physical.sv"]
-        if user_slot or vrc_spi:files.append("nes_checkpoint_spi.sv")
+        if (user_slot and m not in (10,190)) or vrc_spi:files.append("nes_checkpoint_spi.sv")
         if tenchi in ("candidate","rows"):
             from prepare_sxrom1065 import BOARD as control
             modules=[n[:-3] for n in files if n.startswith(("nes_native_compact","nes_native_planes","nes_native_raster","nes_patch_capture","nes_patch_rows","nes_native_frame"))]

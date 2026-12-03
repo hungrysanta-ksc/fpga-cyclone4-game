@@ -5,7 +5,7 @@ from pathlib import Path
 from check_nes_pair1054 import Machine, WORK, drive, UC_HOOK_CODE, UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2, UC_ARM_REG_PC, UC_ARM_REG_LR
 from check_ff3_sd1043 import crc8
 
-def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image=None, reject_crc=False, expected_prg_bytes=None):
+def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image=None, reject_crc=False, expected_prg_bytes=None, slot_replies=()):
     if raw is None:
         raw=next((Path.home()/'Downloads/test').glob('Hoshi no Kirby*.nes' if board==0x7c else 'Final Fantasy III*rel.DWYN*.nes')).read_bytes()
     prg=raw[4]*16384 if expected_prg_bytes is None else expected_prg_bytes
@@ -66,8 +66,14 @@ def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image
         elif name=='nes_diag_fpga_pgm':
             configs.append(bytes(u.mem_read(a,80)).split(b'\0')[0].decode())
         elif name=='fpga_test':result=0xa5
+        elif name=='nes_restore_boot_battery' and slot_replies:
+            # Storage is verified separately with the real FatFS entry point.
+            assert u.mem_read(m.sym['ff3_next_slot'],1)[0]==int(sequence.count(0x63)>1)
+            u.mem_write(m.sym['ff3_next_slot'],b'\0')
         elif name.startswith('native_session165'):
             u.mem_write(m.sym['nes_run136'],struct.pack('<II',20,40))
+            if sequence.count(0x64)<len(slot_replies):
+                u.mem_write(m.sym['ff3_next_slot'],b'\1')
         elif name=='nes_game149_transfer':
             tx=bytes(u.mem_read(b,8))
             op=tx[0];rx=bytearray(8)
@@ -85,8 +91,14 @@ def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image
                     assert flags==0x82 and address==total
                     flags=0x86
                 elif op==0x64:
-                    assert flags==0x86 and address==total and not tx[4]
-                    flags=2
+                    index=sequence.count(0x64)-1
+                    assert flags==0x86 and address==total and tx[4]==int(index<len(slot_replies))
+                    if tx[4]:
+                        reply=slot_replies[index]
+                        assert reply==bytes([board,0x82,0])+count.to_bytes(3,'big')
+                        flags=reply[1]
+                    else:
+                        flags=2
                 else:assert op==0x65
                 rx[1]=board;rx[2]=flags;
                 if retry_delays is not None and op==0x65 and not count:
@@ -94,7 +106,8 @@ def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image
                     if probes<=retry_delays:rx[1]=0
                 rx[4:7]=count.to_bytes(3,'big')
             elif op==0x70:
-                rx[1]=0xe5;rx[2]=1;rx[4:8]=(50 if flags==2 else 0).to_bytes(4,'big')
+                # The observer retains the last display count on both STOP forms.
+                rx[1]=0xe5;rx[2]=1;rx[4:8]=(50 if flags in (2,0x82) and 0x64 in sequence else 0).to_bytes(4,'big')
             elif op==0x73:rx[1]=0xe6;rx[2]=6;rx[6]=1;rx[7]=3
             elif op==0x77:rx[1]=0xe5;rx[5:8]=bytes((1,96,3))
             elif op==0x76:rx[1]=0xe5;rx[7]=1
@@ -142,7 +155,7 @@ def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image
         assert messages[-2][1]=='100%%'
         pos=events.index(('starting',0))
         assert events[pos+1:pos+4]==[('delay',100),('reset',1),('delay',5)]
-    assert sequence==[0x60,0x62,0x63,0x64] and len(pages)==total//512
+    assert sequence==[0x60,0x62]+[0x63,0x64]*(1+len(slot_replies)) and len(pages)==total//512,sequence
     assert configs==[image,'/sd2snes/fpga_base.bi3']
     assert m.call('nes_menu_diagnostic_prepared',1)==1
     m.call('nes_menu_diagnostic_released')

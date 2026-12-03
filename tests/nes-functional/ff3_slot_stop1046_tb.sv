@@ -44,6 +44,25 @@ module ff3_slot_stop1046_tb;
  endtask
  initial begin
   repeat(4)@(negedge clk);reset=0;
+  if($test$plusargs("cart1086") || $test$plusargs("cart1087"))begin
+   rom_bytes=20'h60000;
+   packet('h60,0,3);packet('h62,rom_bytes,0);status('h82);
+   repeat(2)begin
+    packet('h63,rom_bytes,0);status('h86);
+    packet('h64,rom_bytes,1);packet('h65,0,0);
+    $display("SLOT reply=%02x%02x%02x%02x%02x%02x",rx[1],rx[2],rx[3],rx[4],rx[5],rx[6]);
+    if($test$plusargs("cart1086"))begin
+     if(!fault || rx[3]!==3 || !run)$fatal(1,"missing rejection");
+     $display("PASS 1086 error 3 before restore");$finish;
+    end
+    if(run || fault || rx[2]!==8'h82 || rx[3]!==0 ||
+       {rx[4],rx[5],rx[6]}!==24'h060000)$fatal(1,"retained image");
+   end
+   packet('h63,rom_bytes,0);status('h86);
+   packet('h64,rom_bytes,0);status(2);
+   packet('h63,rom_bytes,0);if(run || !fault)$fatal(1,"ordinary STOP allowed restart");
+   $display("PASS 1087 two slot restarts then ordinary STOP");$finish;
+  end
   if($test$plusargs("vrc6_control") || $test$plusargs("vrc4_control"))begin
    verified_run();packet('h64,1,1);packet('h65,0,0);
    if(!fault || rx[3]!==3 || !run)$fatal(1,"missing 1079 STOP argument fault");
