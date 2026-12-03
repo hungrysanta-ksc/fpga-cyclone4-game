@@ -36,9 +36,14 @@ def run(m, castle_slot=None, geometry_output=None, *, zelda=None, opening=False,
         board=output/"board"
         names[1]=ROM
         checksums[1]=0xd7712479
-    elif m==1 and sxrom=="wide":
-        from prepare_cart1090 import OUT as output
-        board=output/"board"
+    elif m==1 and sxrom in ("wide","guarded"):
+        if sxrom=="guarded":
+            from prepare_cart1091 import OUT as output
+            board=output/"ff2"
+            sxrom="wide"
+        else:
+            from prepare_cart1090 import OUT as output
+            board=output/"board"
         names[1]="Final Fantasy II (J-K_v1.01_261012) (rel.quitDream)"
         checksums[1]=0xcfb3ce5b
     elif m==1 and sxrom:
@@ -258,6 +263,8 @@ endmodule
     if sxrom=="wide":
         from test_cart1090 import widen
         tb=widen(tb,board)
+        if "input wire cart_byte_ready," in (board/"nes_probe.sv").read_text():
+            tb=tb.replace("nes_probe core(", "nes_probe core(.cart_byte_ready(1'b1),")
     with tempfile.TemporaryDirectory(prefix="cart-resume-") as tmp:
         tmp=Path(tmp)
         if slot_route:
