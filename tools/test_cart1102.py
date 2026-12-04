@@ -8,7 +8,7 @@ import sys,struct,re,subprocess,tempfile
 def seed(key,*,OUT=OUT):
     meta,data=(OUT/(key+".trace")).read_bytes().split(b'\n',1)
     frame,pc,sp,ps,a,x,y,ctrl,mask,sel,mir,ram,latch,irq,bank,v,t,line,dot,*reg=map(int,meta.split())
-    assert 240<=line<=242 and len(reg)==8 and mask&24
+    assert 240<=line<=242 and len(reg)==8 and (mask&24 or key=='banana')
     state=bytearray(21264)
     def wd(n,w):struct.pack_into('<Q',state,n*8,w)
     wd(0,5316<<32)
@@ -64,6 +64,9 @@ def run(key,*,OUT=OUT,GAMES=GAMES,CARTS=CARTS,seed=seed,rom=rom):
  core.core.ppu.sprite_vram_addr,core.game148_hint_physical,core.core.ppu.scanline,core.core.ppu.cycle,
  core.core.ppu.address_gen.temp_y,core.core.ppu.address_gen.flip_y,core.core.ppu.oam_bus);
 integer cpu_reads=0,''')
+    if OUT.name=='nes-cart1105':
+        tb=tb.replace('integer cpu_reads=0,', (TESTS/'cart1105_watch.svh').read_text()+'\ninteger cpu_reads=0,')
+        tb=tb.replace('$fatal(1,"CHR mismatch %h",pa);','bad_chr();')
     with tempfile.TemporaryDirectory(prefix='play1102-') as temp:
         w=Path(temp)
         (w/'tb.sv').write_text(tb)

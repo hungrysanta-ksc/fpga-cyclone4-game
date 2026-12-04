@@ -11,7 +11,8 @@ def rom(key):
 
 def capture(key,frame,*,OUT=OUT,rom=rom):
     data=run_script(key+'-raw',rom(key),'play1102',OUT,FRAME=frame,SU=str(key in ('dq','ikari','simon','chip')).lower(),
-                    WORLD1=str(key=='smb3').lower())
+                    WORLD1=str(key=='smb3').lower(),BLANK_NMI=str(key=='banana').lower(),
+                    PICK=str(key=='cat').lower(),ADVANCE={'cat':7000,'srw2':3600}.get(key,0))
     print(key,data.split(b'\n',1)[0][:140],flush=True)
     sig=b'\x89PNG\r\n\x1a\n'
     scene,*shots=data.split(sig)

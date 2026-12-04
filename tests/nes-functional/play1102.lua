@@ -7,8 +7,8 @@ local serial,bitcount=0,0
 if @SU@ then regs={12,0,0,0,0,0,0,0} end
 local m=emu.memType
 emu.addMemoryCallback(function(a,v)
- if a==0x2000 then ctrl=v elseif a==0x2001 then mask=v end
-end,emu.callbackType.write,0x2000,0x2001)
+ if (a&7)==0 then ctrl=v elseif (a&7)==1 then mask=v end
+end,emu.callbackType.write,0x2000,0x3fff)
 emu.addMemoryCallback(function(a,v)
  bank=v
  if @SU@ then
@@ -26,9 +26,10 @@ emu.addMemoryCallback(function(a,v)
 end,emu.callbackType.write,0x8000,0xffff)
 emu.addEventCallback(function()
  local dq=@SU@
- emu.setInput({start=frame>=90 and (frame<740 or dq and frame>1350) and frame%101<6,
+ emu.setInput({start=frame>=90 and (frame<740 or @ADVANCE@ and frame<@ADVANCE@ or dq and frame>1350) and frame%101<6,
   a=frame>125 and (not dq or frame<1300 or frame>1880) and frame%43<6,
-  right=not dq and frame>760 and frame%150<85 or dq and frame>=1610 and frame<1860 and frame%30<5,
+  b=@PICK@ and frame>4600 and frame%79<6,
+  right=not dq and (not @PICK@ or frame>7400) and frame>760 and frame%150<85 or dq and frame>=1610 and frame<1860 and frame%30<5,
   up=@WORLD1@ and frame>=920 and frame<1000,
   down=dq and frame>=1360 and frame<1600 and frame%55<5},0)
 end,emu.eventType.inputPolled)
@@ -38,7 +39,7 @@ local function dump(kind,n)
  out:write(table.concat(row))
 end
 local function snap(a)
- if frame<@FRAME@ or (mask&24)==0 then return end
+ if frame<@FRAME@ or ((mask&24)==0 and not @BLANK_NMI@) then return end
  local s=emu.getState()
  if s['ppu.scanline']<240 then return end
  out:write(table.concat({frame,a,s['cpu.sp'],s['cpu.ps'],s['cpu.a'],s['cpu.x'],s['cpu.y'],

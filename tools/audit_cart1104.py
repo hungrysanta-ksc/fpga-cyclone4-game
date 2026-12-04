@@ -5,12 +5,12 @@ from pathlib import Path
 from hashlib import sha256
 import json,sys,zlib,re
 
-def audit(folder):
+def audit(folder,*,OUT=OUT,PRIOR=PRIOR,count=26):
     cpu={(edition,mode):Machine(edition/mode/'link/src',fat16())
          for edition in (PRIOR,OUT) for mode in ('debug','release')}
     c=(OUT/'debug/link/src/nes_menu_diagnostic.c').read_text()
     names=re.findall(r'"([\w-]+)\\0"',next(t for t in c.splitlines() if 'const char boards[]' in t))
-    assert len(names)==26
+    assert len(names)==count
     rows=[]
     seen={}
     for f in sorted(folder.rglob('*.nes')):

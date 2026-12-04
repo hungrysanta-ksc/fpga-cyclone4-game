@@ -52,6 +52,8 @@ def reload(key,mode,game,*,OUT=OUT,GAMES=GAMES,CARTS=CARTS,rom=rom):
         m=boot(OUT,mode,disk,path.name)
         m.rom(GAMES[key][1])
         m.u.mem_write(m.sym['nes_board_id'],bytes([profile(key,GAMES,CARTS)]))
+        if 'nes_cart_battery' in m.sym:
+            m.u.mem_write(m.sym['nes_cart_battery'],bytes([rom(key).read_bytes()[6]&2]))
         m.u.mem_write(m.sym['nes_cart_bytes'],struct.pack('<I',path.stat().st_size-16))
         m.state=bytearray(21264)
         m.battery=bytearray(8192)

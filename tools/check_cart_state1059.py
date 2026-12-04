@@ -42,6 +42,8 @@ def state(board,crc,rom_size,size,root=None,battery_bytes=8192,mode="release",*,
         machine.u.hook_add(UC_HOOK_CODE,lambda u,*_: u.reg_write(UC_ARM_REG_PC,u.reg_read(UC_ARM_REG_LR)),None,delay,delay)
         machine.rom(crc)
         machine.u.mem_write(machine.sym["nes_board_id"],bytes([board]))
+        if 'nes_cart_battery' in machine.sym:
+            machine.u.mem_write(machine.sym['nes_cart_battery'],bytes([2 if has_battery else 0]))
         machine.u.mem_write(machine.sym["nes_cart_bytes"],struct.pack("<I",rom_size))
         machine.battery=bytearray(battery_bytes)
         machine.state=bytearray(size)
