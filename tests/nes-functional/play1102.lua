@@ -29,6 +29,7 @@ emu.addEventCallback(function()
  emu.setInput({start=frame>=90 and (frame<740 or dq and frame>1350) and frame%101<6,
   a=frame>125 and (not dq or frame<1300 or frame>1880) and frame%43<6,
   right=not dq and frame>760 and frame%150<85 or dq and frame>=1610 and frame<1860 and frame%30<5,
+  up=@WORLD1@ and frame>=920 and frame<1000,
   down=dq and frame>=1360 and frame<1600 and frame%55<5},0)
 end,emu.eventType.inputPolled)
 local function dump(kind,n)

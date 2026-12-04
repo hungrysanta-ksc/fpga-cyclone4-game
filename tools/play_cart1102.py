@@ -9,8 +9,9 @@ GAMES={'cap':('m4-32',0xefe35d6f),'adv':('m4-32',0xa58fe808),'usa':('tf',0x5df3b
 def rom(key):
     return next(f for f in (Path.home()/'Downloads/test').glob('*.nes') if crc32(f.read_bytes())==GAMES[key][1])
 
-def capture(key,frame):
-    data=run_script(key+'-raw',rom(key),'play1102',OUT,FRAME=frame,SU=str(key=='dq').lower())
+def capture(key,frame,*,OUT=OUT,rom=rom):
+    data=run_script(key+'-raw',rom(key),'play1102',OUT,FRAME=frame,SU=str(key in ('dq','ikari','simon','chip')).lower(),
+                    WORLD1=str(key=='smb3').lower())
     print(key,data.split(b'\n',1)[0][:140],flush=True)
     sig=b'\x89PNG\r\n\x1a\n'
     scene,*shots=data.split(sig)

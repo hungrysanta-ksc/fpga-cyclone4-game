@@ -5,7 +5,7 @@ from prepare_cart1102 import CARTS
 from replay_cart1088 import BIN,TESTS,bench
 import sys,struct,re,subprocess,tempfile
 
-def seed(key):
+def seed(key,*,OUT=OUT):
     meta,data=(OUT/(key+".trace")).read_bytes().split(b'\n',1)
     frame,pc,sp,ps,a,x,y,ctrl,mask,sel,mir,ram,latch,irq,bank,v,t,line,dot,*reg=map(int,meta.split())
     assert 240<=line<=242 and len(reg)==8 and mask&24
@@ -18,7 +18,7 @@ def seed(key):
     wd(7,dot | 512 | (line<<14) | (1<<26))
     wd(12,((ctrl>>2)&1)|(v<<1)|(t<<16))
     wd(20,0x87fff)
-    if key=='dq':
+    if key in ('dq','ikari','simon','chip'):
         wd(33,reg[0]|(reg[1]<<5)|(reg[2]<<10)|(reg[3]<<15)|(16<<20))
     elif key=='moai':wd(33,bank&3)
     else:
