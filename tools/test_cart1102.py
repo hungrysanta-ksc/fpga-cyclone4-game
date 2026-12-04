@@ -1,0 +1,93 @@
+"""Seed at a gameplay NMI, then test native save, interrupted restore and replay."""
+from pathlib import Path
+from play_cart1102 import OUT,GAMES,rom
+from prepare_cart1102 import CARTS
+from replay_cart1088 import BIN,TESTS,bench
+import sys,struct,re,subprocess,tempfile
+
+def seed(key):
+    meta,data=(OUT/(key+".trace")).read_bytes().split(b'\n',1)
+    frame,pc,sp,ps,a,x,y,ctrl,mask,sel,mir,ram,latch,irq,bank,v,t,line,dot,*reg=map(int,meta.split())
+    assert 240<=line<=242 and len(reg)==8 and mask&24
+    state=bytearray(21264)
+    def wd(n,w):struct.pack_into('<Q',state,n*8,w)
+    wd(0,5316<<32)
+    wd(1,0xe000000000ea0000 | (sp<<24) | pc)
+    wd(2,1|(ps<<2)|(a<<10)|(x<<18)|(y<<26)|(7<<34))
+    wd(5,((ctrl>>2)&14)|((ctrl&128)>>3)|(mask<<5)|(1<<13))
+    wd(7,dot | 512 | (line<<14) | (1<<26))
+    wd(12,((ctrl>>2)&1)|(v<<1)|(t<<16))
+    wd(20,0x87fff)
+    if key=='dq':
+        wd(33,reg[0]|(reg[1]<<5)|(reg[2]<<10)|(reg[3]<<15)|(16<<20))
+    elif key=='moai':wd(33,bank&3)
+    else:
+        wd(33,((sel&7)<<7)|((sel&192)<<4)|((1-(mir&1))<<12)|(irq<<13)|(latch<<15)|
+           (15*((ram>>7)&1)<<31)|(15*((ram>>6)&1)<<35)|((reg[0]>>1)<<39)|((reg[1]>>1)<<47)|(reg[2]<<55))
+        wd(34,reg[3]|(reg[4]<<8)|(reg[5]<<16)|((reg[6]&63)<<24)|((reg[7]&63)<<30)|(62<<36))
+    state[11024:13072]=data[:2048]
+    state[8976:11024]=data[2048:4096]
+    state[520:776]=data[4096:4352]
+    for i,value in enumerate(data[4352:4384]):state[64+8*(i%4)+i//4]=value&63
+    rest=data[4384:]
+    for i in range(3):
+        size=struct.unpack_from('<I',rest)[0]
+        if size:
+            pos=784 if i==2 else 13072
+            state[pos:pos+min(8192,size)]=rest[4:4+min(8192,size)]
+        rest=rest[4+size:]
+    assert rest.startswith(b'\x89PNG') and len(state)==21264
+    return state
+
+def run(key):
+    name=GAMES[key][0]
+    board=OUT/name if key!='dq' else OUT.parent/'nes-cart1092/su'
+    _,p,c,_=CARTS.get(name,(0x8f,19,13,0))
+    tb=bench(board,True)
+    tb=tb[:tb.index("initial begin\n core.core.ppu.spriteeval")]+(TESTS/"play1102.svh").read_text()
+    tb=tb.replace("nes_probe core(","nes_probe core(.cart_cpu_ready(cpu_valid),.cart_ppu_ready(ppu_valid),")
+    # Instrnew marks the last bus cycle (often a stack access), not SYNC.
+    tb=tb.replace("core.core.cpu_ce && core.core.cpu_Instrnew && !paused","core.core.cpu_ce && core.core.cpu.ss_2_back[39:37]==0 && !paused")
+    tb=tb.replace("prg[0:262143]",f"prg[0:{2**p-1}]").replace("pattern[0:131071]",f"pattern[0:{2**c-1}]")
+    tb=tb.replace("prg[p[17:0]]",f"prg[p[{p-1}:0]]").replace("ca<262144",f"ca<{2**p}").replace("prg[ca[17:0]]",f"prg[ca[{p-1}:0]]")
+    tb=tb.replace("pattern[{p[17:4]",f"pattern[{{p[{c-1}:4]").replace("pattern[pa[16:0]]",f"pattern[pa[{c-1}:0]]")
+    tb=tb.replace('   $display("FF3 restored','   if($countones(colors)<2)$fatal(1,"blank");\n   $display("Game restored')
+    raw=rom(key).read_bytes()
+    if key=='dq':
+        tb=tb.replace(".chr_plane1(plane1),","").replace(".cart_cpu_ready(cpu_valid),.cart_ppu_ready(ppu_valid),","")
+        tb=tb.replace(".CHR_RAM(0)",".CHR_RAM(1),.DEVICE_CHR(1)")
+        tb=tb.replace('if(!ppu_valid || ppu_rom_data!==pattern[pa[12:0]])','if($isunknown(pq))')
+    if key=='kirby':
+        tb=tb.replace('integer cpu_reads=0,', '''always @(posedge clk) if(!core_reset && !boot_hold && !paused && !sleeping &&
+ (core_req!==1'b0 && $isunknown(core_key)))
+ $fatal(1,"unknown ROM request ca=%h pa=%h chr=%h hint=%h line=%d dot=%d y=%h flip=%b oam=%h",ca,pa,
+ core.core.ppu.sprite_vram_addr,core.game148_hint_physical,core.core.ppu.scanline,core.core.ppu.cycle,
+ core.core.ppu.address_gen.temp_y,core.core.ppu.address_gen.flip_y,core.core.ppu.oam_bus);
+integer cpu_reads=0,''')
+    with tempfile.TemporaryDirectory(prefix='play1102-') as temp:
+        w=Path(temp)
+        (w/'tb.sv').write_text(tb)
+        (w/'imports.sv').write_text("import regs_savestates::*;")
+        (w/'prg.bin').write_bytes(raw[16:16+2**p])
+        (w/'chr.bin').write_bytes(raw[16+2**p:] if key!='dq' else seed(key)[784:8976])
+        (w/'slot.hex').write_text(''.join(f'{x:016x}\n' for x, in struct.iter_unpack('<Q',seed(key))))
+        def tool(n,*args):
+            path=OUT/f'{key}-{n}.log'
+            with path.open('wb') as fp:
+                result=subprocess.run([BIN/(n+'.exe'),*args],cwd=w,stdout=fp,stderr=subprocess.STDOUT,timeout=1800)
+            s=path.read_text(errors='replace')
+            assert not result.returncode and '** Error' not in s and '** Fatal' not in s,s[-600:]
+            return s
+        qsf=(board/'board.qsf').read_text()
+        tool('vlib','work')
+        tool('vcom','-2008',*[board/n for n in re.findall(r'^set_global_assignment -name VHDL_FILE (rtl/\S+)',qsf,re.M)])
+        files=re.findall(r'^set_global_assignment -name SYSTEMVERILOG_FILE ((?:rtl|sys)/\S+)',qsf,re.M)
+        files+='cart_nrom.sv nes_probe.sv nes_local_memory.sv nes_native_ciram165.sv nes_checkpoint_memory.sv nes_checkpoint_spi.sv nes_rom_service.sv nes_native_arbiter165.sv nes_rom_physical.sv'.split()
+        tool('vlog','-mfcu','-sv','+define+FF3_FITTED',board/files[0],'imports.sv',*[board/n for n in files[1:]],'tb.sv')
+        s=tool('vsim','-c','-L','altera_mf_ver','-suppress','3009','ff3_checkpoint_tb','+move_up','-do','onerror {quit -code 1}; run -all; quit -f')
+        assert '# PASS SAVE STOP cold LOAD' in s
+        words=[int(l,16) for l in (w/'gameplay.hex').read_text().splitlines() if re.fullmatch('[a-fA-F0-9]{16}',l)]
+        (OUT/(key+'-gameplay.bin')).write_bytes(struct.pack('<2658Q',*words))
+
+if __name__=='__main__':
+    for key in sys.argv[1:] or ['adv','usa','cap','kirby','moai','dq']:run(key)

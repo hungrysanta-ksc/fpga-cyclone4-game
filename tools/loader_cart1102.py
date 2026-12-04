@@ -1,0 +1,65 @@
+"""Exercise both SPI paths on every geometry, then the exact 1101 CHR collision."""
+from prepare_cart1102 import OUT,CARTS
+from replay_cart1088 import BIN,TESTS
+import subprocess,tempfile,struct
+from pathlib import Path
+
+def run(n,board,top,sv,files):
+    with tempfile.TemporaryDirectory(prefix='loader1102-') as folder:
+        w=Path(folder)
+        (w/'tb.sv').write_text(sv)
+        if n=='checkpoint':
+            data=(OUT/'usa-gameplay.bin').read_bytes()
+            (w/'game.hex').write_text(''.join(f'{word:016x}\n' for word in struct.unpack('<2658Q',data)))
+        def tool(name,*args):
+            path=OUT/f'{n}-{name}.log'
+            with path.open('wb') as fp:
+                r=subprocess.run([BIN/(name+'.exe'),*args],cwd=w,stdout=fp,stderr=subprocess.STDOUT,timeout=180)
+            log=path.read_text(errors='replace')
+            assert not r.returncode and '** Fatal' not in log and '** Error' not in log,log[-600:]
+            return log
+        tool('vlib','work')
+        tool('vlog','-sv',*[board/(f+'.sv') for f in files.split()],'tb.sv')
+        result=tool('vsim','-c',top,'-do','onerror {quit -code 1}; run -all; quit -f')
+        assert '# PASS ' in result
+        return result
+
+def loader(n):
+    b,p,c,_=CARTS[n]
+    tb=(TESTS/'namco1099_loader.sv').read_text()
+    tb=tb.replace("8'h92",f"8'h{b:02x}").replace(".short_prg(short_prg),","").replace("[20:0]","[19:0]")
+    tb=tb.replace("half<=1","half<=0").replace("prg=half?'h20000:'h40000;n=prg*2;",f"""
+   prg={2**p};n={2**p+2**c};
+   restart();bad_crc=1;packet('h60,0,2);bad_crc=0;
+   if(!spi_failed || loaded || running)$fatal(1,"bad CRC accepted");
+   """)
+    tb=tb.replace("b[6]=crc;","b[6]=crc ^ bad_crc;").replace("byte rx[8];","byte rx[8]; bit bad_crc=0;")
+    tb=tb.replace("boot.loader.low_full=(&addr[7:0]);","").replace("addr+=prg","addr+=n-prg")
+    tb=tb.replace("21'h100000","20'h00008").replace("PASS N163","PASS "+n)
+    tb=tb.replace("16'ha6a6","16'ha65b").replace("rx[3]!==8'ha6","rx[3]!==expected").replace("packet('h68,address,8'ha6);","packet('h68,address,expected);")
+    tb=tb.replace("task automatic readback(input int address);",f"""task automatic readback(input int address);
+  byte expected;
+  expected=((address<{2**p})?address[0]:address[3])?8'h5b:8'ha6;""")
+    return run('loader-'+n,OUT/n,'namco1099_loader',tb,'nes_rom_loader nes_rom_physical nes_rom_boot nes_rom_spi')
+
+def collision(fix):
+    b=OUT/'m4-32' if fix else OUT.parent/'nes-compat1071/board'
+    tb=(TESTS/'cap1102.sv').read_text().replace("FIX=1","FIX="+str(int(fix)))
+    tb=tb.replace('@PLANES@',".chr_plane1(plane),.ppu_data(pixel)," if fix else '')
+    wait=(OUT/'m4-32/rtl/nes.v').read_text()
+    tb+='\n'+wait[wait.index('module nes_sprite_wait1069'):]
+    return run('incident-'+str(int(fix)),b,'cap2',tb,'nes_rom_service nes_native_arbiter165 nes_rom_physical')
+
+def checkpoint():
+    board=OUT/'m4-32'
+    for filename in ('nes_checkpoint_spi.sv','nes_run_observer134.sv'):
+        for cart in CARTS:
+            assert (board/filename).read_bytes()==(OUT/cart/filename).read_bytes()
+    tb=(TESTS/'ff3_spi_tb.sv').read_text().split(' initial if(LINK)')[0]
+    tb+=(TESTS/'cart1102_spi.svh').read_text()
+    return run('checkpoint',board,'ff3_spi_tb',tb,'nes_checkpoint_spi nes_run_observer134')
+
+if __name__=='__main__':
+    for fix in [False,True]:collision(fix)
+    for name in CARTS:loader(name)
+    checkpoint()
