@@ -4,12 +4,12 @@ from replay_cart1088 import BIN,TESTS
 import subprocess,tempfile,struct
 from pathlib import Path
 
-def run(n,board,top,sv,files):
+def run(n,board,top,sv,files,*,OUT=OUT,scene='usa'):
     with tempfile.TemporaryDirectory(prefix='loader1102-') as folder:
         w=Path(folder)
         (w/'tb.sv').write_text(sv)
         if n=='checkpoint':
-            data=(OUT/'usa-gameplay.bin').read_bytes()
+            data=(OUT/(scene+'-gameplay.bin')).read_bytes()
             (w/'game.hex').write_text(''.join(f'{word:016x}\n' for word in struct.unpack('<2658Q',data)))
         def tool(name,*args):
             path=OUT/f'{n}-{name}.log'
@@ -24,7 +24,7 @@ def run(n,board,top,sv,files):
         assert '# PASS ' in result
         return result
 
-def loader(n):
+def loader(n,*,OUT=OUT,CARTS=CARTS):
     b,p,c,_=CARTS[n]
     tb=(TESTS/'namco1099_loader.sv').read_text()
     tb=tb.replace("8'h92",f"8'h{b:02x}").replace(".short_prg(short_prg),","").replace("[20:0]","[19:0]")
@@ -40,7 +40,10 @@ def loader(n):
     tb=tb.replace("task automatic readback(input int address);",f"""task automatic readback(input int address);
   byte expected;
   expected=((address<{2**p})?address[0]:address[3])?8'h5b:8'ha6;""")
-    return run('loader-'+n,OUT/n,'namco1099_loader',tb,'nes_rom_loader nes_rom_physical nes_rom_boot nes_rom_spi')
+    if c>p:
+        tb=tb.replace("edge_write(n-1);","edge_write(2*prg-1);edge_write(2*prg);edge_write(n-1);")
+        tb=tb.replace("addr+=n-prg","addr+=prg")
+    return run('loader-'+n,OUT/n,'namco1099_loader',tb,'nes_rom_loader nes_rom_physical nes_rom_boot nes_rom_spi',OUT=OUT)
 
 def collision(fix):
     b=OUT/'m4-32' if fix else OUT.parent/'nes-compat1071/board'
@@ -50,14 +53,14 @@ def collision(fix):
     tb+='\n'+wait[wait.index('module nes_sprite_wait1069'):]
     return run('incident-'+str(int(fix)),b,'cap2',tb,'nes_rom_service nes_native_arbiter165 nes_rom_physical')
 
-def checkpoint():
-    board=OUT/'m4-32'
+def checkpoint(*,OUT=OUT,CARTS=CARTS,cart_name='m4-32',scene='usa'):
+    board=OUT/cart_name
     for filename in ('nes_checkpoint_spi.sv','nes_run_observer134.sv'):
         for cart in CARTS:
             assert (board/filename).read_bytes()==(OUT/cart/filename).read_bytes()
     tb=(TESTS/'ff3_spi_tb.sv').read_text().split(' initial if(LINK)')[0]
     tb+=(TESTS/'cart1102_spi.svh').read_text()
-    return run('checkpoint',board,'ff3_spi_tb',tb,'nes_checkpoint_spi nes_run_observer134')
+    return run('checkpoint',board,'ff3_spi_tb',tb,'nes_checkpoint_spi nes_run_observer134',OUT=OUT,scene=scene)
 
 if __name__=='__main__':
     for fix in [False,True]:collision(fix)

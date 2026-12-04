@@ -39,7 +39,7 @@ def seed(key):
     assert rest.startswith(b'\x89PNG') and len(state)==21264
     return state
 
-def run(key):
+def run(key,*,OUT=OUT,GAMES=GAMES,CARTS=CARTS,seed=seed,rom=rom):
     name=GAMES[key][0]
     board=OUT/name if key!='dq' else OUT.parent/'nes-cart1092/su'
     _,p,c,_=CARTS.get(name,(0x8f,19,13,0))

@@ -10,24 +10,24 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import json,struct,sys
 
-def profile(key):
+def profile(key,GAMES=GAMES,CARTS=CARTS):
     n=GAMES[key][0]
     return CARTS[n][0] if n!='su' else 0x8f
 
-def menu_ids(mode):
+def menu_ids(mode,OUT=OUT,end=0x93):
     m=Machine(OUT/mode/'link/src',fat16())
     seen=[]
     for i in range(256):
         m.u.mem_write(m.sym['nes_board_id'],bytes([i]))
         if m.call("nes_checkpoint_available"):seen.append(i)
-    assert seen==list(range(0x7c,0x93))
+    assert seen==list(range(0x7c,end))
     return seen
 
-def linked():
+def linked(*,OUT=OUT,GAMES=GAMES,CARTS=CARTS,rom=rom):
     results={}
     for key,(n,crc) in GAMES.items():
         d=rom(key).read_bytes()
-        b=profile(key)
+        b=profile(key,GAMES,CARTS)
         a=results[key]={}
         for mode in ('release','debug'):
             m=Machine(OUT/mode/'link/src',fat16())
@@ -45,13 +45,13 @@ def linked():
         print(key,a,flush=True)
     (OUT/'arm.json').write_text(json.dumps(results,indent=2))
 
-def reload(key,mode,game):
+def reload(key,mode,game,*,OUT=OUT,GAMES=GAMES,CARTS=CARTS,rom=rom):
     disk=fat16()
     path=rom(key)
     def start():
         m=boot(OUT,mode,disk,path.name)
         m.rom(GAMES[key][1])
-        m.u.mem_write(m.sym['nes_board_id'],bytes([profile(key)]))
+        m.u.mem_write(m.sym['nes_board_id'],bytes([profile(key,GAMES,CARTS)]))
         m.u.mem_write(m.sym['nes_cart_bytes'],struct.pack('<I',path.stat().st_size-16))
         m.state=bytearray(21264)
         m.battery=bytearray(8192)
@@ -65,7 +65,7 @@ def reload(key,mode,game):
     assert load(m,0) and not m.flags and not m.writes and m.state==game
     return digest(m.state)
 
-def menu():
+def menu(OUT=OUT,CARTS=CARTS):
     code,labels=overlay(turbo=True,shoulders=True)
     with TemporaryDirectory(prefix='menu1102-') as folder:
         work=Path(folder)
