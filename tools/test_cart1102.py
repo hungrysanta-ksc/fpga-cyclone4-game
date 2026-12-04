@@ -20,7 +20,7 @@ def seed(key,*,OUT=OUT):
     wd(20,0x87fff)
     if key in ('dq','ikari','simon','chip','lion'):
         wd(33,reg[0]|(reg[1]<<5)|(reg[2]<<10)|(reg[3]<<15)|(16<<20))
-    elif key=='duck':wd(33,bank&15)
+    elif key in ('duck','friday'):wd(33,bank&15)
     elif key=='moai':wd(33,bank&3)
     else:
         hk=(((sel&32)>>2)|((ram&48)>>3)) if key=='star' else 0
@@ -69,7 +69,16 @@ integer cpu_reads=0,''')
     if OUT.name=='nes-cart1105':
         tb=tb.replace('integer cpu_reads=0,', (TESTS/'cart1105_watch.svh').read_text()+'\ninteger cpu_reads=0,')
         tb=tb.replace('$fatal(1,"CHR mismatch %h",pa);','bad_chr();')
-    if OUT.name in ('nes-cart1106','nes-cart1107','nes-cart1108','nes-cart1109','nes-cart1110'):
+    if key=='friday':
+        tb=tb.replace('reg tracking=0;',"""reg tracking=0;
+integer writes=0;
+always @(posedge clk) if(tracking && core.core.cart_ce && core.core.prg_write && core.core.prg_addr[15])begin
+ if(!cpu_valid || !core.rom_cpu_sample || core.core.prg_din!==(core.core.dbus & prg[ca[14:0]]))
+  $fatal(1,"CNROM conflict %h",ca);
+ writes++;
+end
+""").replace('if(cpu_reads<64', 'if(writes<2)$fatal(1,"no bank changes"); $display("BANK checks=%0d",writes); if(cpu_reads<64')
+    if OUT.name in ('nes-cart1106','nes-cart1107','nes-cart1108','nes-cart1109','nes-cart1110','nes-cart1111'):
         pins=(TESTS/'pins1106.svh').read_text()
         if key=='duck':
             pins=pins.replace("pr,ppu_valid,","pr,(init_done && pa[21:13]==9'h100),")
@@ -101,7 +110,7 @@ integer cpu_reads=0,''')
         tool('vlog','-mfcu','-sv','+define+FF3_FITTED',board/files[0],'imports.sv',*[board/n for n in files[1:]],'tb.sv')
         s=tool('vsim','-c','-L','altera_mf_ver','-suppress','3009','ff3_checkpoint_tb','+move_up','-do','onerror {quit -code 1}; run -all; quit -f')
         assert ('# PASS pin capture' if pins_only else '# PASS SAVE STOP cold LOAD') in s
-        if OUT.name in ('nes-cart1106','nes-cart1107','nes-cart1108','nes-cart1109','nes-cart1110'):
+        if OUT.name in ('nes-cart1106','nes-cart1107','nes-cart1108','nes-cart1109','nes-cart1110','nes-cart1111'):
             pins=(w/'pins.txt').read_bytes()
             assert len(pins.splitlines())>76000
             (OUT/(key+'-pins.txt')).write_bytes(pins)
