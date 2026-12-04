@@ -8,9 +8,9 @@ from build_nes_game164 import palette
 from check_nes_game478 import Machine,ELFFile
 
 
-def fields(key):
+def fields(key,*,OUT=OUT,edition=1106):
     parts=[[] for k in range(8)]
-    log=OUT/f'replay-1106-{key}-vsim.log'
+    log=OUT/f'replay-{edition}-{key}-vsim.log'
     for line in log.read_text(errors='replace').splitlines():
         if line.startswith('# WORD '):
             _,_,kind,index,value=line.split()
@@ -49,7 +49,7 @@ def blocks(parts):
     return [bytes(b) for b in packets]
 
 
-def execute(root,mode,key,parts):
+def execute(root,mode,key,parts,*,CARTS=CARTS,GAMES=GAMES):
     src=root/mode/'link/src'
     m=Machine(src,palette(),buffers=(0x20008000,0x2000c000,0x20011000,0x20014000))
     with (src/'obj-nes-100/sd2snes.elf').open('rb') as f:

@@ -20,12 +20,21 @@ emu.addMemoryCallback(function(a,v)
   return
  end
  a=a&0xe001
- if a==0x8000 then sel=v elseif a==0x8001 then regs[1+(sel&7)]=v
- elseif a==0xa000 then mir=v elseif a==0xa001 then ram=v
+ if a==0x8000 then sel=v;if @HKROM@ and (sel&32)==0 then ram=0 end
+ elseif a==0x8001 then regs[1+(sel&7)]=v
+ elseif a==0xa000 then mir=v elseif a==0xa001 and (not @HKROM@ or (sel&32)~=0) then ram=v
  elseif a==0xc000 then latch=v elseif a>=0xe000 then irq=a&1 end
 end,emu.callbackType.write,0x8000,0xffff)
 emu.addEventCallback(function()
  local dq=@SU@
+ if @HKROM@ then
+  local function press(i) return frame>=i and frame<i+5 end
+  emu.setInput({start=(frame>=90 and frame<470 or frame>760) and frame%101<6,
+    a=frame>125 and (frame<470 or frame>690) and frame%43<6,
+    select=press(510) or press(550) or press(590),
+    right=frame>1500 and frame%150<85},0)
+  return
+ end
  emu.setInput({start=frame>=90 and (frame<740 or @ADVANCE@ and frame<@ADVANCE@ or dq and frame>1350) and frame%101<6,
   a=frame>125 and (not dq or frame<1300 or frame>1880) and frame%43<6,
   b=@PICK@ and frame>4600 and frame%79<6,

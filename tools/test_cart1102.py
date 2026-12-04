@@ -8,7 +8,7 @@ import sys,struct,re,subprocess,tempfile
 def seed(key,*,OUT=OUT):
     meta,data=(OUT/(key+".trace")).read_bytes().split(b'\n',1)
     frame,pc,sp,ps,a,x,y,ctrl,mask,sel,mir,ram,latch,irq,bank,v,t,line,dot,*reg=map(int,meta.split())
-    assert 240<=line<=242 and len(reg)==8 and (mask&24 or key=='banana')
+    assert 240<=line<=242 and len(reg)==8 and (mask&24 or key in ('banana','star'))
     state=bytearray(21264)
     def wd(n,w):struct.pack_into('<Q',state,n*8,w)
     wd(0,5316<<32)
@@ -22,7 +22,8 @@ def seed(key,*,OUT=OUT):
         wd(33,reg[0]|(reg[1]<<5)|(reg[2]<<10)|(reg[3]<<15)|(16<<20))
     elif key=='moai':wd(33,bank&3)
     else:
-        wd(33,((sel&7)<<7)|((sel&192)<<4)|((1-(mir&1))<<12)|(irq<<13)|(latch<<15)|
+        hk=(((sel&32)>>2)|((ram&48)>>3)) if key=='star' else 0
+        wd(33,hk|((sel&7)<<7)|((sel&192)<<4)|((1-(mir&1))<<12)|(irq<<13)|(latch<<15)|
            (15*((ram>>7)&1)<<31)|(15*((ram>>6)&1)<<35)|((reg[0]>>1)<<39)|((reg[1]>>1)<<47)|(reg[2]<<55))
         wd(34,reg[3]|(reg[4]<<8)|(reg[5]<<16)|((reg[6]&63)<<24)|((reg[7]&63)<<30)|(62<<36))
     state[11024:13072]=data[:2048]
@@ -67,7 +68,7 @@ integer cpu_reads=0,''')
     if OUT.name=='nes-cart1105':
         tb=tb.replace('integer cpu_reads=0,', (TESTS/'cart1105_watch.svh').read_text()+'\ninteger cpu_reads=0,')
         tb=tb.replace('$fatal(1,"CHR mismatch %h",pa);','bad_chr();')
-    if OUT.name=='nes-cart1106':
+    if OUT.name in ('nes-cart1106','nes-cart1107'):
         tb=tb.replace('reg tracking=0;', 'reg tracking=0;\n'+(TESTS/'pins1106.svh').read_text())
     if pins_only:
         assert 'recording=0;complete=1;' in tb
@@ -94,7 +95,7 @@ integer cpu_reads=0,''')
         tool('vlog','-mfcu','-sv','+define+FF3_FITTED',board/files[0],'imports.sv',*[board/n for n in files[1:]],'tb.sv')
         s=tool('vsim','-c','-L','altera_mf_ver','-suppress','3009','ff3_checkpoint_tb','+move_up','-do','onerror {quit -code 1}; run -all; quit -f')
         assert ('# PASS pin capture' if pins_only else '# PASS SAVE STOP cold LOAD') in s
-        if OUT.name=='nes-cart1106':
+        if OUT.name in ('nes-cart1106','nes-cart1107'):
             pins=(w/'pins.txt').read_bytes()
             assert len(pins.splitlines())>76000
             (OUT/(key+'-pins.txt')).write_bytes(pins)
