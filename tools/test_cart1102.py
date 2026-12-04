@@ -18,7 +18,7 @@ def seed(key,*,OUT=OUT):
     wd(7,dot | 512 | (line<<14) | (1<<26))
     wd(12,((ctrl>>2)&1)|(v<<1)|(t<<16))
     wd(20,0x87fff)
-    if key in ('dq','ikari','simon','chip'):
+    if key in ('dq','ikari','simon','chip','lion'):
         wd(33,reg[0]|(reg[1]<<5)|(reg[2]<<10)|(reg[3]<<15)|(16<<20))
     elif key=='moai':wd(33,bank&3)
     else:
@@ -68,7 +68,7 @@ integer cpu_reads=0,''')
     if OUT.name=='nes-cart1105':
         tb=tb.replace('integer cpu_reads=0,', (TESTS/'cart1105_watch.svh').read_text()+'\ninteger cpu_reads=0,')
         tb=tb.replace('$fatal(1,"CHR mismatch %h",pa);','bad_chr();')
-    if OUT.name in ('nes-cart1106','nes-cart1107','nes-cart1108'):
+    if OUT.name in ('nes-cart1106','nes-cart1107','nes-cart1108','nes-cart1109'):
         tb=tb.replace('reg tracking=0;', 'reg tracking=0;\n'+(TESTS/'pins1106.svh').read_text())
     if pins_only:
         assert 'recording=0;complete=1;' in tb
@@ -95,7 +95,7 @@ integer cpu_reads=0,''')
         tool('vlog','-mfcu','-sv','+define+FF3_FITTED',board/files[0],'imports.sv',*[board/n for n in files[1:]],'tb.sv')
         s=tool('vsim','-c','-L','altera_mf_ver','-suppress','3009','ff3_checkpoint_tb','+move_up','-do','onerror {quit -code 1}; run -all; quit -f')
         assert ('# PASS pin capture' if pins_only else '# PASS SAVE STOP cold LOAD') in s
-        if OUT.name in ('nes-cart1106','nes-cart1107','nes-cart1108'):
+        if OUT.name in ('nes-cart1106','nes-cart1107','nes-cart1108','nes-cart1109'):
             pins=(w/'pins.txt').read_bytes()
             assert len(pins.splitlines())>76000
             (OUT/(key+'-pins.txt')).write_bytes(pins)

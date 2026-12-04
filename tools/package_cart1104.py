@@ -12,7 +12,7 @@ def passed(name,needle,OUT=OUT):
     return [s[2:] for s in log.splitlines() if s.startswith(('# PASS ','# SCENE ','# Game restored=','# SAVE '))]
 
 def package(*,edition=1104,OUT=OUT,PRIOR=PRIOR,CARTS=CARTS,GAMES=GAMES,scene=scene,ARGS=ARGS,
-            descriptions=None,reference_dir=None,replace_boards=False,extra=None):
+            descriptions=None,reference_dir=None,replace_boards=False,extra=None,reuse_fit=None):
     if descriptions is None:
         descriptions={'smb3':'World 1-1, first pipe, 1440','ikari':'Stage 1, 1500',
                       'simon':'Town, 1500','chip':'First stage, 2100'}
@@ -33,7 +33,7 @@ def package(*,edition=1104,OUT=OUT,PRIOR=PRIOR,CARTS=CARTS,GAMES=GAMES,scene=sce
     boards,images,trials={},{},[]
     for key,(name,crc) in GAMES.items():
         board=OUT/name
-        route=OUT/('fit-'+name)
+        route=(reuse_fit or OUT)/('fit-'+name)
         for f in board.rglob('*'):
             if f.is_file():assert f.read_bytes()==(route/'inputs'/f.relative_to(board)).read_bytes(),f
         filename='nes-'+name+'.bi3'
@@ -41,7 +41,16 @@ def package(*,edition=1104,OUT=OUT,PRIOR=PRIOR,CARTS=CARTS,GAMES=GAMES,scene=sce
             b=boards[name]=timing(route)
             b['loader']=passed('loader-'+name,'retained restart, STOP',OUT)
             b['registers']=passed('registers-'+name,'PASS MMC',OUT)
-            image,proof=programmer(route,route,edition)
+            if reuse_fit:
+                # A firmware-only change must ship the exact previously tested image.
+                import zipfile
+                with zipfile.ZipFile(PRIOR/prior['archives']['release']['zip']) as z:
+                    image=z.read('sd2snes/'+filename)
+                assert all(digest(image)==a['files'][filename] for a in prior['archives'].values())
+                proof={'rbf_sha256':digest((route/'board.rbf').read_bytes())}
+                b['reused_fit']=reuse_fit.name
+            else:
+                image,proof=programmer(route,route,edition)
             assert decode(image)==(route/'board.rbf').read_bytes()
             b.update(route=route.name,rbf_sha256=proof['rbf_sha256'],board_sha256=digest(image))
             images[filename]=image
@@ -63,7 +72,10 @@ def package(*,edition=1104,OUT=OUT,PRIOR=PRIOR,CARTS=CARTS,GAMES=GAMES,scene=sce
     report['reference_only']=reference
     if extra is not None:
         report['display']=extra
-    report['menu_board_ids']={mode:menu_ids(mode,OUT,max(v[0] for v in CARTS.values())+1) for mode in fw}
+    end=max(v[0] for v in CARTS.values())+1
+    if reuse_fit:
+        end=max(prior['menu_board_ids']['release'])+1
+    report['menu_board_ids']={mode:menu_ids(mode,OUT,end) for mode in fw}
     archives(report,PRIOR,OUT,prior,images,report_name)
     for mode,item in report['archives'].items():
         old=prior['archives'][mode]['files']
