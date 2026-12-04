@@ -7,9 +7,10 @@ import tempfile
 from pathlib import Path
 from build_ff3_menu_client import CHARS, ROOT
 
-def run_case(client, mesen, mode):
+def run_case(client, mesen, mode, *, shoulders=False):
     labels=json.loads((client/'menu-labels.json').read_text())
     source=(ROOT/'tests/nes-functional/ff3_menu_cpu.lua').read_text()
+    source=source.replace('@SHOULDERS@',json.dumps(shoulders))
     with tempfile.TemporaryDirectory(prefix='ff3-menu-') as tmp:
         work=Path(tmp)
         result=work/'result.txt'
