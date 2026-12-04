@@ -6,8 +6,8 @@ from test_cart1113 import scene
 from package_cart1104 import passed,package
 from plan_cart1106 import fields,execute
 
-def picture(OUT=OUT):
-    image=Image.open(OUT/'following/castle.png').convert('RGB')
+def picture(OUT=OUT,key='castle'):
+    image=Image.open(OUT/'following'/(key+'.png')).convert('RGB')
     # Mesen 2C02 RGB values in NES color-index order.
     palette={i:int(color,16) for i,color in enumerate(("""
     666666 002A88 1412A7 3B00A4 5C007E 6E0040 6C0600 561D00
@@ -21,7 +21,7 @@ def picture(OUT=OUT):
     """).split())}
     n=0
     mismatches=[]
-    for sample in (OUT/'castle-pins.txt').read_bytes().splitlines():
+    for sample in (OUT/(key+'-pins.txt')).read_bytes().splitlines():
         _,_,line,dot,color=sample.split()
         x,y=int(dot,16)-2,int(line,16)
         if 8<=y<232 and 0<=x<256:

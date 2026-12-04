@@ -35,7 +35,8 @@ def package(*,edition=1104,OUT=OUT,PRIOR=PRIOR,CARTS=CARTS,GAMES=GAMES,scene=sce
     boards,images,trials={},{},[]
     for key,(name,crc) in GAMES.items():
         board=OUT/name
-        route=(reuse_fit or OUT)/(fit_prefix+name)
+        reuse=reuse_fit.get(name) if isinstance(reuse_fit,dict) else reuse_fit
+        route=(reuse or OUT)/(('fit-' if reuse else fit_prefix)+name)
         for f in board.rglob('*'):
             if f.is_file():assert f.read_bytes()==(route/'inputs'/f.relative_to(board)).read_bytes(),f
         filename='nes-'+name+'.bi3'
@@ -43,14 +44,14 @@ def package(*,edition=1104,OUT=OUT,PRIOR=PRIOR,CARTS=CARTS,GAMES=GAMES,scene=sce
             b=boards[name]=timing(route)
             b['loader']=passed('loader-'+name,'retained restart, STOP',OUT)
             b['registers']=passed('registers-'+name,'PASS MMC',OUT)
-            if reuse_fit:
+            if reuse:
                 # A firmware-only change must ship the exact previously tested image.
                 import zipfile
                 with zipfile.ZipFile(PRIOR/prior['archives']['release']['zip']) as z:
                     image=z.read('sd2snes/'+filename)
                 assert all(digest(image)==a['files'][filename] for a in prior['archives'].values())
                 proof={'rbf_sha256':digest((route/'board.rbf').read_bytes())}
-                b['reused_fit']=reuse_fit.name
+                b['reused_fit']=reuse.name
             else:
                 image,proof=programmer(route,route,edition)
             assert decode(image)==(route/'board.rbf').read_bytes()
@@ -85,7 +86,7 @@ def package(*,edition=1104,OUT=OUT,PRIOR=PRIOR,CARTS=CARTS,GAMES=GAMES,scene=sce
         changed={'firmware.stm'}
         if replace_boards:
             assert set(images)<=set(old)
-            changed.update(images)
+            changed.update('nes-'+name+'.bi3' for name,b in boards.items() if 'reused_fit' not in b)
         assert {f for f in old if old[f]!=item['files'][f]}==changed
         assert not any('restore' in f.lower() or f.lower().endswith(('.nes','.nsv','.sav')) for f in item['files'])
         assert all('nes-'+r['board']+'.bi3' in item['files'] for r in audit if r['result']=='loader_pass')

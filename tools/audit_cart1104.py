@@ -30,6 +30,7 @@ def audit(folder,*,OUT=OUT,PRIOR=PRIOR,count=26):
         else:
             if crc==0xa1489f3e:b=0x8f
             name='m165x' if b==0x8e and len(d)==0xc0010 else names[b-0x7c]
+            if b==0x97 and d[6]&1:name='m4sv'
             assert debug_crc(d,OUT,b)==1,(row,'debug')
             check=run(b,OUT,1,raw=d,image='/sd2snes/nes-'+name+'.bi3')
             assert check['menu_released'] and check['stage_blocks']==(len(d)-16)//512
@@ -37,5 +38,7 @@ def audit(folder,*,OUT=OUT,PRIOR=PRIOR,count=26):
             seen[key]=row
         print(row,flush=True)
         (OUT/('audit.json' if folder.name=='test' else 'audit-'+folder.name+'.json')).write_text(json.dumps(rows,indent=2))
+
+    return rows
 
 if __name__=='__main__':audit(Path(sys.argv[1]) if len(sys.argv)>1 else Path.home()/'Downloads/test')

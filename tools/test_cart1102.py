@@ -18,7 +18,7 @@ def seed(key,*,OUT=OUT):
     wd(7,dot | 512 | (line<<14) | (1<<26))
     wd(12,((ctrl>>2)&1)|(v<<1)|(t<<16))
     wd(20,0x87fff)
-    if key in ('dq','ikari','simon','chip','lion'):
+    if key in ('dq','ikari','simon','chip','lion','tsubasa'):
         wd(33,reg[0]|(reg[1]<<5)|(reg[2]<<10)|(reg[3]<<15)|(16<<20))
     elif key in ('duck','friday'):wd(33,bank&15)
     elif key=='moai':wd(33,bank&3)
@@ -94,7 +94,7 @@ end
         if p==19:
             tb=tb.replace('.cpumem_addr(ca),.cpumem_read(cr),.cpu_sample',".cpumem_addr({ca[24:20],1'b0,ca[18:0]}),.cpumem_read(cr),.cpu_sample")
             tb=tb.replace('ca<524288','ca<1048576')
-    if exrom or OUT.name in ('nes-cart1106','nes-cart1107','nes-cart1108','nes-cart1109','nes-cart1110','nes-cart1111'):
+    if exrom or OUT.name in ('nes-cart1106','nes-cart1107','nes-cart1108','nes-cart1109','nes-cart1110','nes-cart1111','nes-cart1115'):
         pins=(TESTS/'pins1106.svh').read_text()
         if key=='duck':
             pins=pins.replace("pr,ppu_valid,","pr,(init_done && pa[21:13]==9'h100),")
@@ -127,7 +127,7 @@ end
         tool('vlog','-mfcu','-sv','+define+FF3_FITTED',board/files[0],'imports.sv',*[board/n for n in files[1:]],'tb.sv')
         s=tool('vsim','-c','-L','altera_mf_ver','-suppress','3009','ff3_checkpoint_tb','+move_up','-do','onerror {quit -code 1}; run -all; quit -f')
         assert ('# PASS pin capture' if pins_only else '# PASS SAVE STOP cold LOAD') in s
-        if exrom or OUT.name in ('nes-cart1106','nes-cart1107','nes-cart1108','nes-cart1109','nes-cart1110','nes-cart1111'):
+        if exrom or OUT.name in ('nes-cart1106','nes-cart1107','nes-cart1108','nes-cart1109','nes-cart1110','nes-cart1111','nes-cart1115'):
             pins=(w/'pins.txt').read_bytes()
             assert len(pins.splitlines())>76000
             (OUT/(key+'-pins.txt')).write_bytes(pins)
