@@ -12,7 +12,7 @@ def passed(name,needle,OUT=OUT):
     return [s[2:] for s in log.splitlines() if s.startswith(('# PASS ','# SCENE ','# Game restored=','# SAVE '))]
 
 def package(*,edition=1104,OUT=OUT,PRIOR=PRIOR,CARTS=CARTS,GAMES=GAMES,scene=scene,ARGS=ARGS,
-            descriptions=None,reference_dir=None,replace_boards=False,extra=None,reuse_fit=None):
+            descriptions=None,reference_dir=None,replace_boards=False,extra=None,reuse_fit=None,fit_prefix='fit-'):
     if descriptions is None:
         descriptions={'smb3':'World 1-1, first pipe, 1440','ikari':'Stage 1, 1500',
                       'simon':'Town, 1500','chip':'First stage, 2100'}
@@ -33,7 +33,7 @@ def package(*,edition=1104,OUT=OUT,PRIOR=PRIOR,CARTS=CARTS,GAMES=GAMES,scene=sce
     boards,images,trials={},{},[]
     for key,(name,crc) in GAMES.items():
         board=OUT/name
-        route=(reuse_fit or OUT)/('fit-'+name)
+        route=(reuse_fit or OUT)/(fit_prefix+name)
         for f in board.rglob('*'):
             if f.is_file():assert f.read_bytes()==(route/'inputs'/f.relative_to(board)).read_bytes(),f
         filename='nes-'+name+'.bi3'
