@@ -20,7 +20,7 @@ def fields(key,*,OUT=OUT,edition=1106):
     return parts
 
 
-def blocks(parts):
+def blocks(parts,wide=False):
     packets=[bytearray()]
     def emit(kind,index,value):
         item=struct.pack('>HH',kind<<13|index,1)+value.to_bytes([2,1,7,5,7,1,2,8][kind],'big')
@@ -28,10 +28,15 @@ def blocks(parts):
         packets[-1].extend(item)
     maps,rows,objects,exceptions,raster,colors,_,pixels=map(len,parts)
     assert rows==raster==224 and maps and maps%33==0 and colors in (32,64) and pixels%256==0
-    emit(7,0,(0x2234<<48)|(maps//33<<42)|(colors//32<<36)|(224<<28)|
+    emit(7,0,((0x2236 if wide else 0x2234)<<48)|(maps//33<<42)|(colors//32<<36)|(224<<28)|
          (objects<<20)|(exceptions<<12)|(pixels//256))
     for k,group in enumerate(parts[:6]):
-        if k in (1,5):
+        if k==0 and wide:
+            for i in range(0,maps,3):
+                a,b,c=group[i:i+3]
+                assert (a|b|c)<1<<18
+                emit(7,0x1e00|(i>>8),((i&255)<<54)|(a<<36)|(b<<18)|c)
+        elif k in (1,5):
             for i in range(0,len(group),8):
                 emit(7,0x1800|(k<<8)|7,int.from_bytes(bytes(group[i:i+8]),'big'))
         else:
@@ -55,7 +60,7 @@ def execute(root,mode,key,parts,*,CARTS=CARTS,GAMES=GAMES):
     with (src/'obj-nes-100/sd2snes.elf').open('rb') as f:
         addr=ELFFile(f).get_section_by_name('.symtab').get_symbol_by_name('nes_board_id')[0]['st_value']
     m.u.mem_write(addr,bytes([CARTS[GAMES[key.split('-')[0]][0]][0]]))
-    m.packets=blocks(parts)
+    m.packets=blocks(parts,wide=GAMES[key.split('-')[0]][0]=='ex5w')
     m.index=m.start_token=m.spi_calls=0
     m.prepared=False
     buf=0x20015000

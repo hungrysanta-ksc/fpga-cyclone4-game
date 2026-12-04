@@ -12,7 +12,7 @@ def run(n,board,top,sv,files,*,OUT=OUT,scene='usa',pins=None):
             (w/'pins.txt').write_bytes(pins.read_bytes())
         if n=='checkpoint':
             data=(OUT/(scene+'-gameplay.bin')).read_bytes()
-            (w/'game.hex').write_text(''.join(f'{word:016x}\n' for word in struct.unpack('<2658Q',data)))
+            (w/'game.hex').write_text(''.join(f'{word:016x}\n' for word, in struct.iter_unpack('<Q',data)))
         def tool(name,*args):
             path=OUT/f'{n}-{name}.log'
             with path.open('wb') as fp:

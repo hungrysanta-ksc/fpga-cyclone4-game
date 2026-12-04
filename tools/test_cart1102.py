@@ -41,7 +41,7 @@ def seed(key,*,OUT=OUT):
     assert rest.startswith(b'\x89PNG') and len(state)==21264
     return state
 
-def run(key,*,OUT=OUT,GAMES=GAMES,CARTS=CARTS,seed=seed,rom=rom,pins_only=False):
+def run(key,*,OUT=OUT,GAMES=GAMES,CARTS=CARTS,seed=seed,rom=rom,pins_only=False,exrom=False):
     name=GAMES[key][0]
     board=OUT/name if key!='dq' else OUT.parent/'nes-cart1092/su'
     _,p,c,_=CARTS.get(name,(0x8f,19,13,0))
@@ -78,7 +78,23 @@ always @(posedge clk) if(tracking && core.core.cart_ce && core.core.prg_write &&
  writes++;
 end
 """).replace('if(cpu_reads<64', 'if(writes<2)$fatal(1,"no bank changes"); $display("BANK checks=%0d",writes); if(cpu_reads<64')
-    if OUT.name in ('nes-cart1106','nes-cart1107','nes-cart1108','nes-cart1109','nes-cart1110','nes-cart1111'):
+    if exrom:
+        tb=tb.replace('2658','2785').replace('5316','5570').replace('.chr_plane1(plane1),','')
+        # This board shifts eight checked bytes into the walker itself.
+        tb=tb.replace(' nes_probe core(',''' bit push;
+ logic [7:0] restore_byte;
+ always @(negedge clk)begin
+   push=rnw && reply_delay>=2 && reply_delay<=9;
+   if(push)restore_byte=get[8*(9-reply_delay)+:8];
+ end
+ nes_probe core(.state_push(push),.state_byte(restore_byte),''')
+        tb=tb.replace('reply_delay=1+(idx%7);','reply_delay=10+(idx%7);')
+        tb=tb.replace('.stream_read(get)', '.stream_read(put)')
+        tb=tb.replace("[21:18]==8","[21:20]==2").replace("[21:18]==4'h8","[21:20]==2")
+        if p==19:
+            tb=tb.replace('.cpumem_addr(ca),.cpumem_read(cr),.cpu_sample',".cpumem_addr({ca[24:20],1'b0,ca[18:0]}),.cpumem_read(cr),.cpu_sample")
+            tb=tb.replace('ca<524288','ca<1048576')
+    if exrom or OUT.name in ('nes-cart1106','nes-cart1107','nes-cart1108','nes-cart1109','nes-cart1110','nes-cart1111'):
         pins=(TESTS/'pins1106.svh').read_text()
         if key=='duck':
             pins=pins.replace("pr,ppu_valid,","pr,(init_done && pa[21:13]==9'h100),")
@@ -107,16 +123,17 @@ end
         tool('vcom','-2008',*[board/n for n in re.findall(r'^set_global_assignment -name VHDL_FILE (rtl/\S+)',qsf,re.M)])
         files=re.findall(r'^set_global_assignment -name SYSTEMVERILOG_FILE ((?:rtl|sys)/\S+)',qsf,re.M)
         files+='cart_nrom.sv nes_probe.sv nes_local_memory.sv nes_native_ciram165.sv nes_checkpoint_memory.sv nes_checkpoint_spi.sv nes_rom_service.sv nes_native_arbiter165.sv nes_rom_physical.sv'.split()
+        if exrom:files.append('nes_exrom_voyage1073.sv')
         tool('vlog','-mfcu','-sv','+define+FF3_FITTED',board/files[0],'imports.sv',*[board/n for n in files[1:]],'tb.sv')
         s=tool('vsim','-c','-L','altera_mf_ver','-suppress','3009','ff3_checkpoint_tb','+move_up','-do','onerror {quit -code 1}; run -all; quit -f')
         assert ('# PASS pin capture' if pins_only else '# PASS SAVE STOP cold LOAD') in s
-        if OUT.name in ('nes-cart1106','nes-cart1107','nes-cart1108','nes-cart1109','nes-cart1110','nes-cart1111'):
+        if exrom or OUT.name in ('nes-cart1106','nes-cart1107','nes-cart1108','nes-cart1109','nes-cart1110','nes-cart1111'):
             pins=(w/'pins.txt').read_bytes()
             assert len(pins.splitlines())>76000
             (OUT/(key+'-pins.txt')).write_bytes(pins)
             if pins_only:return
         words=[int(l,16) for l in (w/'gameplay.hex').read_text().splitlines() if re.fullmatch('[a-fA-F0-9]{16}',l)]
-        (OUT/(key+'-gameplay.bin')).write_bytes(struct.pack('<2658Q',*words))
+        (OUT/(key+'-gameplay.bin')).write_bytes(struct.pack('<2785Q' if exrom else '<2658Q',*words))
 
 if __name__=='__main__':
     for key in sys.argv[1:] or ['adv','usa','cap','kirby','moai','dq']:run(key)

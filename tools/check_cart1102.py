@@ -23,7 +23,7 @@ def menu_ids(mode,OUT=OUT,end=0x93):
     assert seen==list(range(0x7c,end))
     return seen
 
-def linked(*,OUT=OUT,GAMES=GAMES,CARTS=CARTS,rom=rom):
+def linked(*,OUT=OUT,GAMES=GAMES,CARTS=CARTS,rom=rom,state_size=21264):
     results={}
     for key,(n,crc) in GAMES.items():
         d=rom(key).read_bytes()
@@ -34,7 +34,7 @@ def linked(*,OUT=OUT,GAMES=GAMES,CARTS=CARTS,rom=rom):
             assert classify(m,d[:16],len(d))==(0x86 if key=='dq' else b)
             m.u.mem_write(m.sym['nes_board_id'],bytes([b]))
             assert m.call("nes_checkpoint_available")==1
-            a[mode]=state(b,crc,len(d)-16,21264,root=OUT,mode=mode,has_battery=bool(d[6]&2))
+            a[mode]=state(b,crc,len(d)-16,state_size,root=OUT,mode=mode,has_battery=bool(d[6]&2))
         assert debug_crc(d,OUT,b)==1
         a['menu']=run(b,OUT,1,raw=d,image='/sd2snes/nes-'+n+'.bi3',
                        slot_replies=[bytes([b,0x82,0])+(len(d)-16).to_bytes(3,'big')])
@@ -55,7 +55,7 @@ def reload(key,mode,game,*,OUT=OUT,GAMES=GAMES,CARTS=CARTS,rom=rom):
         if 'nes_cart_battery' in m.sym:
             m.u.mem_write(m.sym['nes_cart_battery'],bytes([rom(key).read_bytes()[6]&2]))
         m.u.mem_write(m.sym['nes_cart_bytes'],struct.pack('<I',path.stat().st_size-16))
-        m.state=bytearray(21264)
+        m.state=bytearray(len(game))
         m.battery=bytearray(8192)
         return m
     m=start()
