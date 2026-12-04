@@ -6,7 +6,7 @@ from test_cart1113 import scene
 from package_cart1104 import passed,package
 from plan_cart1106 import fields,execute
 
-def picture():
+def picture(OUT=OUT):
     image=Image.open(OUT/'following/castle.png').convert('RGB')
     # Mesen 2C02 RGB values in NES color-index order.
     palette={i:int(color,16) for i,color in enumerate(("""

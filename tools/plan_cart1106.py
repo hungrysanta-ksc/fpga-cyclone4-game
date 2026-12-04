@@ -54,7 +54,7 @@ def blocks(parts,wide=False):
     return [bytes(b) for b in packets]
 
 
-def execute(root,mode,key,parts,*,CARTS=CARTS,GAMES=GAMES):
+def execute(root,mode,key,parts,*,CARTS=CARTS,GAMES=GAMES,inspect_frame=None):
     src=root/mode/'link/src'
     m=Machine(src,palette(),buffers=(0x20008000,0x2000c000,0x20011000,0x20014000))
     with (src/'obj-nes-100/sd2snes.elf').open('rb') as f:
@@ -73,9 +73,22 @@ def execute(root,mode,key,parts,*,CARTS=CARTS,GAMES=GAMES):
             m.u.mem_read(m.state+m.layout['nes_native165']['error'],1))
     assert m.state_value()==4
     assert m.call('nes_resident211_begin',[m.resident,1,1,1,m.writer|1,0])==1
+    video=m.layout['nes_native_video165']
+    if inspect_frame:
+        finish=inspect_frame(key,m,m.writer,m.video,video)
     valid=m.call('nes_native_video211_plan',[m.state,m.lut,m.video,m.resident])
     def field(k):return m.u.mem_read(m.video+m.layout['nes_native_video165'][k],1)[0]
-    return dict(valid=valid,error=field('error'),mask=field('display_mask'),groups=field('groups'),plans=len(m.plans))
+    report=dict(valid=valid,error=field('error'),mask=field('display_mask'),groups=field('groups'),plans=len(m.plans))
+    if valid and inspect_frame:
+        table=m.u.mem_read(m.video+video['hdma'],field('hdma_size'))
+        assert table[-1]==0 and len(table)%5==1
+        scroll=[]
+        for n,x,y in struct.iter_unpack('<BHH',table[:-1]):
+            assert 1<=n<=127
+            scroll.extend([(x,y)]*n)
+        assert len(scroll)==224
+        report.update(finish(scroll,[parts[k] for k in (0,1,4,2,3,5,7)]))
+    return report
 
 
 def verify():
