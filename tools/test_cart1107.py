@@ -8,7 +8,7 @@ import sys
 
 scene=partial(seed,OUT=OUT)
 
-def registers():
+def registers(*,OUT=OUT):
     board=OUT/'hkrom'
     tb=(spi.TESTS/'cart1105_tb.sv').read_text().split("write_reg('ha001,'h80);")[0]
     tb=tb.replace('@P@','18').replace('@C@','18').replace(' cart_top dut(','''

@@ -68,7 +68,7 @@ integer cpu_reads=0,''')
     if OUT.name=='nes-cart1105':
         tb=tb.replace('integer cpu_reads=0,', (TESTS/'cart1105_watch.svh').read_text()+'\ninteger cpu_reads=0,')
         tb=tb.replace('$fatal(1,"CHR mismatch %h",pa);','bad_chr();')
-    if OUT.name in ('nes-cart1106','nes-cart1107'):
+    if OUT.name in ('nes-cart1106','nes-cart1107','nes-cart1108'):
         tb=tb.replace('reg tracking=0;', 'reg tracking=0;\n'+(TESTS/'pins1106.svh').read_text())
     if pins_only:
         assert 'recording=0;complete=1;' in tb
@@ -95,7 +95,7 @@ integer cpu_reads=0,''')
         tool('vlog','-mfcu','-sv','+define+FF3_FITTED',board/files[0],'imports.sv',*[board/n for n in files[1:]],'tb.sv')
         s=tool('vsim','-c','-L','altera_mf_ver','-suppress','3009','ff3_checkpoint_tb','+move_up','-do','onerror {quit -code 1}; run -all; quit -f')
         assert ('# PASS pin capture' if pins_only else '# PASS SAVE STOP cold LOAD') in s
-        if OUT.name in ('nes-cart1106','nes-cart1107'):
+        if OUT.name in ('nes-cart1106','nes-cart1107','nes-cart1108'):
             pins=(w/'pins.txt').read_bytes()
             assert len(pins.splitlines())>76000
             (OUT/(key+'-pins.txt')).write_bytes(pins)
