@@ -42,6 +42,28 @@ def loader(n,*,OUT=OUT,CARTS=CARTS):
     tb=tb.replace("task automatic readback(input int address);",f"""task automatic readback(input int address);
   byte expected;
   expected=((address<{2**p})?address[0]:address[3])?8'h5b:8'ha6;""")
+    if b==0x9c:
+        tb=tb.replace('   inject=1;',"""   // Withdraw the checker grant between range validation and PSRAM launch.
+   fork
+     packet('h67,0,0);
+     begin
+       for(int i=0;i<6000 && !boot.checked_launch;i++)@(negedge clk);
+       if(!boot.checked_launch)$fatal(1,"missing checked launch");
+       force check_enable=0;
+       repeat(32)begin
+         @(negedge clk);
+         if(!oe || check_response || running)$fatal(1,"cancelled read");
+       end
+       release check_enable;
+     end
+   join
+   restart();packet('h60,0,3);packet('h62,n,0);packet('h66,0,0);
+   inject=1;""")
+        tb=tb.replace('[19:0] count','[21:0] count').replace('[19:0] check_address','[21:0] check_address')
+        tb=tb.replace('.load_begin(first),', '.load_begin(first),.short_prg(short_prg),')
+        tb=tb.replace('boot.loader.loaded_bytes=addr;','boot.loader.loaded_bytes=addr;boot.loader.low_full=(&addr[7:0]);')
+        tb=tb.replace("force check_response_address=20'h00008","force boot.check_pins=22'h100000").replace(
+            'release check_response_address','release boot.check_pins')
     if c>p:
         tb=tb.replace("edge_write(n-1);","edge_write(2*prg-1);edge_write(2*prg);edge_write(n-1);")
         tb=tb.replace("addr+=n-prg","addr+=prg")

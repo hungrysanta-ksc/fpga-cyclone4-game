@@ -12,7 +12,8 @@ def passed(name,needle,OUT=OUT):
     return [s[2:] for s in log.splitlines() if s.startswith(('# PASS ','# SCENE ','# Game restored=','# SAVE '))]
 
 def package(*,edition=1104,OUT=OUT,PRIOR=PRIOR,CARTS=CARTS,GAMES=GAMES,scene=scene,ARGS=ARGS,
-            descriptions=None,reference_dir=None,replace_boards=False,extra=None,reuse_fit=None,fit_prefix='fit-'):
+            descriptions=None,reference_dir=None,replace_boards=False,extra=None,reuse_fit=None,fit_prefix='fit-',
+            words=2658,collections=('test','nes2')):
     if descriptions is None:
         descriptions={'smb3':'World 1-1, first pipe, 1440','ikari':'Stage 1, 1500',
                       'simon':'Town, 1500','chip':'First stage, 2100'}
@@ -21,11 +22,12 @@ def package(*,edition=1104,OUT=OUT,PRIOR=PRIOR,CARTS=CARTS,GAMES=GAMES,scene=sce
     prior=json.loads((ROOT/f'analysis/nes-cart{edition-1}.json').read_bytes())
     arm=json.loads((OUT/'arm.json').read_bytes())
     audit=[]
-    for source,file in [('test','audit.json'),('nes2','audit-nes2.json')]:
+    for source in collections:
+        file='audit.json' if source=='test' else 'audit-'+source+'.json'
         audit.extend(dict(r,source=source) for r in json.loads((OUT/file).read_bytes()))
     reference=json.loads(((reference_dir or OUT)/'reference.json').read_bytes())
     assert all(reference[r['crc32']]['frames']==1200 for r in audit
-               if r['source']=='nes2' and r['result']=='unsupported')
+               if r['source']!='test' and r['result']=='unsupported')
     assert {r['crc32'] for r in audit if r['result']=='loader_pass' and (replace_boards or not r['prior_id'])} >= {
         f'{crc:08x}' for _,crc in GAMES.values()}
     assert all(not r['prior_id'] or r['prior_id']==r['header_id'] for r in audit)
@@ -54,13 +56,13 @@ def package(*,edition=1104,OUT=OUT,PRIOR=PRIOR,CARTS=CARTS,GAMES=GAMES,scene=sce
             assert decode(image)==(route/'board.rbf').read_bytes()
             b.update(route=route.name,rbf_sha256=proof['rbf_sha256'],board_sha256=digest(image))
             images[filename]=image
-        spi=passed(key+'-checkpoint','PASS cart SPI 2658 words each way',OUT)
-        assert arm[key]['menu']['menu_released'] and arm[key]['debug']==arm[key]['release']==21264
+        spi=passed(key+'-checkpoint',f'PASS cart SPI {words} words each way',OUT)
+        assert arm[key]['menu']['menu_released'] and arm[key]['debug']==arm[key]['release']==words*8
         data=(OUT/(key+'-gameplay.bin')).read_bytes()
-        assert len(data)==21264 and data!=scene(key)
+        assert len(data)==words*8 and data!=scene(key)
         trace=passed(key,'PASS SAVE STOP cold LOAD 64 fetches 61440 pixels',OUT)
         assert len([l for l in trace if 'visible pixels=61440' in l])==3
-        assert 'SAVE gameplay words=2658' in trace
+        assert f'SAVE gameplay words={words}' in trace
         trials.append(dict(game=key,rom_crc32=f'{crc:08x}',scene=descriptions[key],spi=spi,
             continued=True,cold_load=True,saved_bytes=len(data),saved_sha256=digest(data),
             compared_pixels=61440,cpu_fetches=64,trace=trace,firmware=fw,board_sha256=digest(images[filename]),

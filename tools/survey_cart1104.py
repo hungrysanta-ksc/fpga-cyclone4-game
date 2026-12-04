@@ -5,11 +5,11 @@ from probe_surom1085 import run_script
 import json,zlib
 FIELDS='frames first_enabled enabled writes low6000 high7000 mirror_mask protect_writes irq_enables max_chr_reg max_prg_reg exram_mode_mask battery work'.split()
 
-def survey():
-    folder=Path.home()/'Downloads/nes2'
+def survey(*,OUT=OUT,collection='nes2'):
+    folder=Path.home()/'Downloads'/collection
     files={f'{zlib.crc32(p.read_bytes()):08x}':p for p in folder.rglob('*.nes')}
     results={}
-    for r in json.loads((OUT/'audit-nes2.json').read_bytes()):
+    for r in json.loads((OUT/f'audit-{collection}.json').read_bytes()):
         if r['result']!='unsupported':continue
         crc=r['crc32']
         raw=run_script('ref-'+crc,files[crc],'survey1104',OUT,MAPPER=r['mapper'])

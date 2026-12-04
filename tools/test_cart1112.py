@@ -54,17 +54,17 @@ end,emu.callbackType.write,0x5000,0x5fff)''').replace(
     data=(OUT/'reference/dream.trace').read_bytes()
     (OUT/'dream.trace').write_bytes(data.split(b'HISTORY')[0]+b'\x89PNG'+data.split(b'\x89PNG',1)[1])
 
-def scene(key):
+def scene(key,*,OUT=OUT,exram=None):
     state=seed(key,OUT=OUT)
     state[20]&=~8
     # 128 words of ExRAM replace the single placeholder at word 97.
-    state[97*8:98*8]=bytes(1024)
+    state[97*8:98*8]=bytes(1024) if exram is None else exram
     struct.pack_into('<Q',state,0,5570<<32)
     history=(OUT/'reference'/(key+'.trace')).read_bytes().rsplit(b'HISTORY',1)[1].split(b'\x89PNG')[0]
     regs={0x5100:3,0x5117:255}
     upper=last=0
     for _,a,v in struct.iter_unpack('<HHB',history):
-        assert not 0x5c00<=a<=0x5fff and (a!=0x5113 or v==0)
+        assert (exram is not None or not 0x5c00<=a<=0x5fff) and (a!=0x5113 or v==0)
         regs[a]=v
         if 0x5120<=a<=0x512b:
             shift=2*(a-0x5120)
@@ -76,15 +76,16 @@ def scene(key):
     state[264]=pair(0x5100)|(pair(0x5102)<<2)|(pair(0x5103)<<4)|(pair(0x5104)<<6)
     state[265]=get(0x5105)
     state[266:270]=bytes(map(get,range(0x5114,0x5118)))
+    if exram is not None:state[270:272]=bytes([get(0x5106),pair(0x5107)])
     state[272:284]=bytes(map(get,range(0x5120,0x512c)))
     state[284:288]=bytes([get(0x5205),get(0x5206),last*2+pair(0x5101)*4+pair(0x5104)*16+pair(0x5130)*64,get(0x5203)])
     struct.pack_into('<Q',state,288,(upper<<32)|(0x3fff<<12)|((get(0x5204)>>7)<<1))
     assert len(state)==22280
     return state
 
-def gameplay(key='dream'):
+def gameplay(key='dream',*,scene=scene,ARGS=ARGS,OUT=OUT,name='ex5w'):
     run(key,seed=scene,exrom=True,**ARGS)
-    board=OUT/'ex5w'
+    board=OUT/name
     tb=(spi.TESTS/'ff3_spi_tb.sv').read_text().split(' initial if(LINK)')[0]
     tb+=(spi.TESTS/'cart1102_spi.svh').read_text()
     tb=tb.replace('2657','2784').replace('2658','2785').replace('2659','2786')
@@ -96,10 +97,10 @@ def gameplay(key='dream'):
     for tool in ('vlib','vlog','vsim'):
         (OUT/f'checkpoint-{tool}.log').replace(OUT/f'{key}-checkpoint-{tool}.log')
 
-def display(key='dream'):
+def display(key='dream',*,OUT=OUT,name='ex5w',edition=1112):
     tb=(spi.TESTS/'replay1106.sv').read_text().replace('@PINS@','pins.txt').replace('@CLIP@','0')
     tb=tb.replace('.rom_fault(', ".snapshot_conflict(1'b0),.rom_fault(")
-    spi.run('replay-1112-'+key,OUT/'ex5w','replay1106',tb,
+    spi.run(f'replay-{edition}-'+key,OUT/name,'replay1106',tb,
             'nes_native_planes165 nes_native_compact181 nes_native_raster181 nes_patch_rows181 nes_patch_capture181 nes_native_frame201',
             OUT=OUT,pins=OUT/(key+'-pins.txt'))
 
