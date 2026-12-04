@@ -3,7 +3,7 @@ from play_cart1105 import scene,run,ARGS,GAMES,CARTS,OUT
 import loader_cart1102 as spi
 import sys, traceback
 
-def test(key):
+def test(key,*,OUT=OUT,CARTS=CARTS,GAMES=GAMES,scene=scene,ARGS=ARGS):
     if key=='loaders':
         for name in CARTS:
             spi.loader(name,OUT=OUT,CARTS=CARTS)
@@ -22,12 +22,14 @@ def test(key):
         f=OUT/('checkpoint-'+tool+'.log')
         f.replace(OUT/(key+'-checkpoint-'+tool+'.log'))
 
-if __name__=='__main__':
+def batch(keys,*,OUT=OUT,CARTS=CARTS,GAMES=GAMES,scene=scene,ARGS=ARGS):
     failed=[]
-    for key in sys.argv[1:] or ['registers','loaders',*GAMES]:
+    for key in keys or ['registers','loaders',*(k for k,v in GAMES.items() if v[0] in CARTS)]:
         try:
-            test(key)
+            test(key,OUT=OUT,CARTS=CARTS,GAMES=GAMES,scene=scene,ARGS=ARGS)
         except Exception:
             failed.append(key)
             (OUT/(key+'-error.log')).write_text(traceback.format_exc())
     if failed:raise RuntimeError(failed)
+
+if __name__=='__main__':batch(sys.argv[1:])

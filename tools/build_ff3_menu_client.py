@@ -17,7 +17,7 @@ SCRATCH=0x7e3c00  # after WRAM client end, before renderer commands at 7e:4000
 PENDING,ROW,SLOT,HDMA,PREVIOUS,PRESSED,COLOR0,COLOR65,RESULT=range(0,18,2)
 
 
-def overlay(*, turbo=False, shoulders=False):
+def overlay(*, turbo=False, shoulders=False, settle=False):
     c=Code(0x9400)
     label,br,emit=c.label,c.branch,c.emit
     def get(n):c.long(0xaf,SCRATCH+n)
@@ -83,7 +83,15 @@ def overlay(*, turbo=False, shoulders=False):
     for ch in 'OK   ':lda8(CHARS.index(ch));write(0x2118);c.absolute(0x9c,0x2119)
     br(0x80,'end_status');label('empty')
     for ch in 'EMPTY':lda8(CHARS.index(ch));write(0x2118);c.absolute(0x9c,0x2119)
-    label('end_status');c.store(0x2100,15)
+    label('end_status')
+    if settle:
+        # VRAM backup and glyph upload span several fields. Commit the
+        # overlay at a fresh blank with the game HDMA channels stopped.
+        call(c,'field')
+        for reg in (0x420c,0x2105,0x2106,0x212e):c.absolute(0x9c,reg)
+        c.store(0x212c,4)
+        c.store(0x2121,65);c.store(0x2122,255);c.store(0x2122,127)
+    c.store(0x2100,15)
     label('input');call(c,'field')
     label('pad_ready');read(0x4212);emit(0x29,0x81);br(0xd0,'pad_ready')
     emit(0xc2,0x20);read(0x4218);put(PRESSED)
@@ -112,7 +120,10 @@ def overlay(*, turbo=False, shoulders=False):
         br(0xd0,f'restore{addr}');emit(0xe2,0x20)
     for cg,n in ((0,COLOR0),(65,COLOR65)):
         c.store(0x2121,cg);get(n);write(0x2122);get(n+1);write(0x2122)
-    call(c,'field');c.store(0x212c,0x11);get(HDMA);write(0x420c);c.store(0x2100,15)
+    call(c,'field')
+    if settle:
+        read(0x123a);write(0x212e)
+    c.store(0x212c,0x11);get(HDMA);write(0x420c);c.store(0x2100,15)
     c.store(0x7002,5);label('resume_ack');call(c,'check_stop');read(0x6002);br(0x30,'resume_ack')
     lda8(0);put(PENDING);emit(0x7a,0xfa,0x6b)
     label('blank');call(c,'field');c.store(0x2100,0x80);emit(0x60)

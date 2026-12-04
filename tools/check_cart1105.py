@@ -7,7 +7,7 @@ from prepare_cart1105 import PRIOR
 from pathlib import Path
 import sys
 
-def checks():
+def checks(*,OUT=OUT,CARTS=CARTS,GAMES=GAMES,rom=rom):
     for mode in ('debug','release'):
         menu_ids(mode,OUT,0x99)
         for key,(name,crc) in GAMES.items():
@@ -31,7 +31,7 @@ def checks():
             assert classify(m,bytes(h),len(d))==b
             h[8]=16
             assert classify(m,bytes(h),len(d))==0
-    linked(**ARGS)
+    linked(OUT=OUT,CARTS=CARTS,GAMES=GAMES,rom=rom)
 
 if __name__=='__main__':
     if 'menu' in sys.argv:menu(OUT,CARTS)

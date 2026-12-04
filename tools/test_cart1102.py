@@ -39,7 +39,7 @@ def seed(key,*,OUT=OUT):
     assert rest.startswith(b'\x89PNG') and len(state)==21264
     return state
 
-def run(key,*,OUT=OUT,GAMES=GAMES,CARTS=CARTS,seed=seed,rom=rom):
+def run(key,*,OUT=OUT,GAMES=GAMES,CARTS=CARTS,seed=seed,rom=rom,pins_only=False):
     name=GAMES[key][0]
     board=OUT/name if key!='dq' else OUT.parent/'nes-cart1092/su'
     _,p,c,_=CARTS.get(name,(0x8f,19,13,0))
@@ -67,6 +67,11 @@ integer cpu_reads=0,''')
     if OUT.name=='nes-cart1105':
         tb=tb.replace('integer cpu_reads=0,', (TESTS/'cart1105_watch.svh').read_text()+'\ninteger cpu_reads=0,')
         tb=tb.replace('$fatal(1,"CHR mismatch %h",pa);','bad_chr();')
+    if OUT.name=='nes-cart1106':
+        tb=tb.replace('reg tracking=0;', 'reg tracking=0;\n'+(TESTS/'pins1106.svh').read_text())
+    if pins_only:
+        assert 'recording=0;complete=1;' in tb
+        tb=tb.replace(' compare_resumed_picture(0);',' wait(complete); $display("PASS pin capture"); $finish;')
     with tempfile.TemporaryDirectory(prefix='play1102-') as temp:
         w=Path(temp)
         (w/'tb.sv').write_text(tb)
@@ -88,7 +93,12 @@ integer cpu_reads=0,''')
         files+='cart_nrom.sv nes_probe.sv nes_local_memory.sv nes_native_ciram165.sv nes_checkpoint_memory.sv nes_checkpoint_spi.sv nes_rom_service.sv nes_native_arbiter165.sv nes_rom_physical.sv'.split()
         tool('vlog','-mfcu','-sv','+define+FF3_FITTED',board/files[0],'imports.sv',*[board/n for n in files[1:]],'tb.sv')
         s=tool('vsim','-c','-L','altera_mf_ver','-suppress','3009','ff3_checkpoint_tb','+move_up','-do','onerror {quit -code 1}; run -all; quit -f')
-        assert '# PASS SAVE STOP cold LOAD' in s
+        assert ('# PASS pin capture' if pins_only else '# PASS SAVE STOP cold LOAD') in s
+        if OUT.name=='nes-cart1106':
+            pins=(w/'pins.txt').read_bytes()
+            assert len(pins.splitlines())>76000
+            (OUT/(key+'-pins.txt')).write_bytes(pins)
+            if pins_only:return
         words=[int(l,16) for l in (w/'gameplay.hex').read_text().splitlines() if re.fullmatch('[a-fA-F0-9]{16}',l)]
         (OUT/(key+'-gameplay.bin')).write_bytes(struct.pack('<2658Q',*words))
 

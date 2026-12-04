@@ -67,8 +67,8 @@ def reload(key,mode,game,*,OUT=OUT,GAMES=GAMES,CARTS=CARTS,rom=rom):
     assert load(m,0) and not m.flags and not m.writes and m.state==game
     return digest(m.state)
 
-def menu(OUT=OUT,CARTS=CARTS):
-    code,labels=overlay(turbo=True,shoulders=True)
+def menu(OUT=OUT,CARTS=CARTS,*,settle=False):
+    code,labels=overlay(turbo=True,shoulders=True,settle=settle)
     with TemporaryDirectory(prefix='menu1102-') as folder:
         work=Path(folder)
         game=bytearray((OUT.parent/'nes-ff3-1050/client/sink165.sfc').read_bytes())

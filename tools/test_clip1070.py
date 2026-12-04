@@ -9,7 +9,7 @@ from prepare_compat1070 import OUT
 from probe_mmc1_1063 import MESEN
 
 
-def run():
+def run(OUT=OUT):
     target = OUT / "window"
     target.mkdir(exist_ok=True)
     temp=tempfile.TemporaryDirectory(prefix="clip1070-")

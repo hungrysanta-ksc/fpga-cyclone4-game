@@ -12,7 +12,7 @@ def passed(name,needle,OUT=OUT):
     return [s[2:] for s in log.splitlines() if s.startswith(('# PASS ','# SCENE ','# Game restored=','# SAVE '))]
 
 def package(*,edition=1104,OUT=OUT,PRIOR=PRIOR,CARTS=CARTS,GAMES=GAMES,scene=scene,ARGS=ARGS,
-            descriptions=None,reference_dir=None):
+            descriptions=None,reference_dir=None,replace_boards=False,extra=None):
     if descriptions is None:
         descriptions={'smb3':'World 1-1, first pipe, 1440','ikari':'Stage 1, 1500',
                       'simon':'Town, 1500','chip':'First stage, 2100'}
@@ -26,7 +26,7 @@ def package(*,edition=1104,OUT=OUT,PRIOR=PRIOR,CARTS=CARTS,GAMES=GAMES,scene=sce
     reference=json.loads(((reference_dir or OUT)/'reference.json').read_bytes())
     assert all(reference[r['crc32']]['frames']==1200 for r in audit
                if r['source']=='nes2' and r['result']=='unsupported')
-    assert {r['crc32'] for r in audit if r['result']=='loader_pass' and not r['prior_id']} >= {
+    assert {r['crc32'] for r in audit if r['result']=='loader_pass' and (replace_boards or not r['prior_id'])} >= {
         f'{crc:08x}' for _,crc in GAMES.values()}
     assert all(not r['prior_id'] or r['prior_id']==r['header_id'] for r in audit)
     fw={k:digest((OUT/k/'link/src/obj-nes-100/firmware.stm').read_bytes()) for k in prior['archives']}
@@ -61,12 +61,18 @@ def package(*,edition=1104,OUT=OUT,PRIOR=PRIOR,CARTS=CARTS,GAMES=GAMES,scene=sce
     report=dict(edition=edition,baseline=edition-1,archives={},arm=arm,boards=boards,menu=menu,inventory=audit,
         gameplay_roundtrips=trials,scope=f'{len(GAMES)} Mesen gameplay NMI seeds, native RTL SAVE/STOP/cold LOAD. Separate ARM FAT and SNES menu tests. Inventory checks linked loaders, not gameplay.')
     report['reference_only']=reference
+    if extra is not None:
+        report['display']=extra
     report['menu_board_ids']={mode:menu_ids(mode,OUT,max(v[0] for v in CARTS.values())+1) for mode in fw}
     archives(report,PRIOR,OUT,prior,images,report_name)
     for mode,item in report['archives'].items():
         old=prior['archives'][mode]['files']
         assert set(old)|set(images)==set(item['files'])
-        assert {f for f in old if old[f]!=item['files'][f]}=={'firmware.stm'}
+        changed={'firmware.stm'}
+        if replace_boards:
+            assert set(images)<=set(old)
+            changed.update(images)
+        assert {f for f in old if old[f]!=item['files'][f]}==changed
         assert not any('restore' in f.lower() or f.lower().endswith(('.nes','.nsv','.sav')) for f in item['files'])
         assert all('nes-'+r['board']+'.bi3' in item['files'] for r in audit if r['result']=='loader_pass')
     (ROOT/'analysis'/(report_name+'.json')).write_text(json.dumps(report,indent=2)+'\n')
