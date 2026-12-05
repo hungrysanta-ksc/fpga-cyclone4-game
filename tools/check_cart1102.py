@@ -34,7 +34,7 @@ def linked(*,OUT=OUT,GAMES=GAMES,CARTS=CARTS,rom=rom,state_size=21264):
             assert classify(m,d[:16],len(d))==(0x86 if key in ('dq','cocoron') else b)
             m.u.mem_write(m.sym['nes_board_id'],bytes([b]))
             assert m.call("nes_checkpoint_available")==1
-            a[mode]=state(b,crc,len(d)-16,state_size,root=OUT,mode=mode,has_battery=bool(d[6]&2))
+            a[mode]=state(b,crc,len(d)-16,state_size,root=OUT,mode=mode,battery_bytes=128 if b==0xa9 else 8192,has_battery=bool(d[6]&2))
         assert debug_crc(d,OUT,b)==1
         a['menu']=run(b,OUT,1,raw=d,image='/sd2snes/nes-'+n+'.bi3',
                        slot_replies=[bytes([b,0x82,0])+(len(d)-16).to_bytes(3,'big')])

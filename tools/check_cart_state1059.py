@@ -62,15 +62,15 @@ def state(board,crc,rom_size,size,root=None,battery_bytes=8192,mode="release",*,
     if has_battery:
         battery=bytes((i*11+i//128+i//8192)&255 for i in range(battery_bytes))
         m.battery[:]=battery
-        assert m.call("nes_menu_state_io",0,0,live=True,instructions=120000000*(battery_bytes//8192))==1
+        assert m.call("nes_menu_state_io",0,0,live=True,instructions=120000000*max(1,battery_bytes//8192))==1
         m=boot()
-        assert m.call("nes_restore_boot_battery",instructions=180000000*(battery_bytes//8192))==1
+        assert m.call("nes_restore_boot_battery",instructions=180000000*max(1,battery_bytes//8192))==1
         assert m.flags==0 and m.battery==battery and not m.writes
     else:
-        assert m.call("nes_menu_state_io",0,0,live=True,instructions=120000000*(battery_bytes//8192))==0xffffffff
+        assert m.call("nes_menu_state_io",0,0,live=True,instructions=120000000*max(1,battery_bytes//8192))==0xffffffff
     m=boot()
     m.u.mem_write(m.sym["ff3_next_slot"],b"\1")
-    assert m.call("nes_restore_boot_battery",instructions=180000000*(battery_bytes//8192))==1
+    assert m.call("nes_restore_boot_battery",instructions=180000000*max(1,battery_bytes//8192))==1
     assert m.flags==0 and m.state==payload and not m.writes
     m.rom(crc^1)
     assert m.call("nes_menu_state_io",1,1,live=True)==0
