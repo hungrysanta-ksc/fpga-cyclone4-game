@@ -7,18 +7,18 @@ from test_cart1115 import display
 import loader_cart1102 as spi
 import sys
 
-def scene(key):
+def scene(key,*,OUT=OUT):
     state=seed(key,OUT=OUT,frame_no=FRAME,work=False)
     state[2*8+4]&=~8
     return state
 
-def exercise(kind):
+def exercise(kind,*,OUT=OUT,ARGS=ARGS,scene=scene,edition=1125):
     name='nr0'
     b=OUT/name
     if kind=='game':
         test('boko',scene=scene,ARGS=ARGS,**{k:ARGS[k] for k in ('OUT','CARTS','GAMES')})
     elif kind=='display':
-        display('boko',OUT=OUT,GAMES=GAMES,edition=1125)
+        display('boko',OUT=OUT,GAMES=GAMES,edition=edition)
     elif kind=='loader':
         spi.loader(name,OUT=OUT,CARTS=CARTS)
     elif kind=='registers':

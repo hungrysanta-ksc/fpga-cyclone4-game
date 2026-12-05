@@ -8,10 +8,10 @@ from package_cart1113 import picture
 from plan_cart1106 import fields,execute
 from check_tenchi1071 import inspect_plans
 
-def render(key):
-    replay=passed(f'replay-1125-{key}','PASS replay normal=',OUT)
+def render(key,*,OUT=OUT,edition=1125):
+    replay=passed(f'replay-{edition}-{key}','PASS replay normal=',OUT)
     assert replay[-1]=='PASS replay normal=224 blank=0 raw=0 clip=224 valid=1'
-    parts=fields(key,OUT=OUT,edition=1125)
+    parts=fields(key,OUT=OUT,edition=edition)
     samples=(s.split() for s in (OUT/(key+'-pins.txt')).read_bytes().splitlines())
     pixels=bytes(int(c,16) for _,_,y,x,c in samples if 8<=int(y,16)<232 and 2<=int(x,16)<258)
     assert len(pixels)==57344

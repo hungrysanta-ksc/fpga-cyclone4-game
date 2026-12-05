@@ -5,7 +5,7 @@ from check_surom1085 import Machine, drive, classify
 from audit_cart1104 import audit
 
 
-def check(mode):
+def check(mode,*,OUT=OUT):
     menu_ids(mode,OUT,0xa8)
     d=rom('boko').read_bytes()
     m=Machine(OUT/mode/'link/src',drive(d))
@@ -34,10 +34,12 @@ def check(mode):
     print('PASS',mode,flush=True)
 
 
-if __name__=='__main__':
-    for mode in ('debug','release'):check(mode)
+def regression(*,OUT=OUT,PRIOR=PRIOR,ARGS=ARGS):
+    for mode in ('debug','release'):check(mode,OUT=OUT)
     linked(**ARGS)
     menu(OUT,CARTS,settle=True)
     for folder in ('nes4','test','nes2','nes3'):
         rows=audit(Path.home()/'Downloads'/folder,OUT=OUT,PRIOR=PRIOR,count=44)
         assert all(not r['prior_id'] or r['prior_id']==r['header_id'] for r in rows)
+
+if __name__=='__main__':regression()
