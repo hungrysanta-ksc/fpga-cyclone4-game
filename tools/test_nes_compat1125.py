@@ -5,10 +5,10 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-OUT = ROOT.parent/'probes/nes-cart1125'
 
-def check():
-    sel=Selector(1125)
+def check(edition=1125):
+    OUT = ROOT.parent/f'probes/nes-cart{edition}'
+    sel=Selector(edition)
     debug=Machine(OUT/'debug/link/src',fat16())
     for mapper in range(4096):
         h=b'NES\x1a'+bytes([2,1,(mapper&15)<<4,(mapper&240)|8,mapper>>8])+bytes(7)
@@ -34,7 +34,7 @@ def check():
         (root/'short.nes').write_bytes(h)
         (root/'empty.nes').write_bytes(b'')
         (root/'other.sav').write_bytes(b'')
-        data=report(scan([root,file],sel,{}),1125,sel.firmware)
+        data=report(scan([root,file],sel,{}),edition,sel.firmware)
         assert data['files']==4 and data['duplicates']==1 and data['counts']['로더 대상']==2
         assert 'new &amp; unknown' in page(data)
     # Real folder walk with unique, anonymous payloads and mixed wiring.
@@ -45,7 +45,7 @@ def check():
             folder.mkdir(exist_ok=True)
             h=b'NES\x1a'+bytes([1,1,i&1,8 if i&2 else 0])+bytes(8)
             (folder/f'{i}.nes').write_bytes(h+i.to_bytes(2,'little')+bytes(24574))
-        bulk=report(scan([root],sel,{}),1125,sel.firmware)
+        bulk=report(scan([root],sel,{}),edition,sel.firmware)
         assert bulk['files']==4096 and not bulk['duplicates']
         assert all(r['board']=='nr0' for r in bulk['rows'])
         assert sum(r['representative'] for r in bulk['rows'])==4

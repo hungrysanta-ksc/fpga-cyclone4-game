@@ -76,8 +76,8 @@ def package(*,edition=1104,OUT=OUT,PRIOR=PRIOR,CARTS=CARTS,GAMES=GAMES,scene=sce
     if extra is not None:
         report['display']=extra
     end=max(v[0] for v in CARTS.values())+1
-    if reuse_fit:
-        end=max(prior['menu_board_ids']['release'])+1
+    if reuse_fit or replace_boards:
+        end=max(end,max(prior['menu_board_ids']['release'])+1)
     report['menu_board_ids']={mode:menu_ids(mode,OUT,end) for mode in fw}
     archives(report,PRIOR,OUT,prior,images,report_name)
     for mode,item in report['archives'].items():

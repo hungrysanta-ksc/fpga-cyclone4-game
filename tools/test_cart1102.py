@@ -22,7 +22,7 @@ def seed(key,*,OUT=OUT):
         wd(33,reg[0]|(reg[1]<<5)|(reg[2]<<10)|(reg[3]<<15)|(16<<20))
     elif key in ('duck','friday','argos'):wd(33,bank&15)
     elif key in ('air','contra'):wd(33,bank&7)
-    elif key=='moai':wd(33,bank&3)
+    elif key in ('moai','tetris'):wd(33,bank&3)
     else:
         hk=(((sel&32)>>2)|((ram&48)>>3)) if key=='star' else 0
         wd(33,hk|((sel&7)<<7)|((sel&192)<<4)|((1-(mir&1))<<12)|(irq<<13)|(latch<<15)|
@@ -48,6 +48,7 @@ def run(key,*,OUT=OUT,GAMES=GAMES,CARTS=CARTS,seed=seed,rom=rom,pins_only=False,
     _,p,c,_=CARTS.get(name,(0x8f,19,13,0))
     tb=bench(board,True)
     tb=tb[:tb.index("initial begin\n core.core.ppu.spriteeval")]+(TESTS/"play1102.svh").read_text()
+    if OUT.name=='nes-cart1127':tb=tb.replace("nes_probe core(","nes_probe core(.nr_config(5'b11001),")
     if OUT.name in ("nes-cart1125","nes-cart1126"):tb=tb.replace("nes_probe core(","nes_probe core(.nr_config(2'b01),")
     tb=tb.replace("nes_probe core(","nes_probe core(.cart_cpu_ready(cpu_valid),.cart_ppu_ready(ppu_valid),")
     # Instrnew marks the last bus cycle (often a stack access), not SYNC.
@@ -104,7 +105,7 @@ end
         if p==19:
             tb=tb.replace('.cpumem_addr(ca),.cpumem_read(cr),.cpu_sample',".cpumem_addr({ca[24:20],1'b0,ca[18:0]}),.cpumem_read(cr),.cpu_sample")
             tb=tb.replace('ca<524288','ca<1048576')
-    if key=='deja' or exrom or OUT.name in ('nes-cart1106','nes-cart1107','nes-cart1108','nes-cart1109','nes-cart1110','nes-cart1111','nes-cart1115','nes-cart1116','nes-cart1117','nes-cart1118','nes-cart1122','nes-cart1123','nes-cart1124','nes-cart1125','nes-cart1126'):
+    if key=='deja' or exrom or OUT.name in ('nes-cart1106','nes-cart1107','nes-cart1108','nes-cart1109','nes-cart1110','nes-cart1111','nes-cart1115','nes-cart1116','nes-cart1117','nes-cart1118','nes-cart1122','nes-cart1123','nes-cart1124','nes-cart1125','nes-cart1126','nes-cart1127'):
         pins=(TESTS/'pins1106.svh').read_text()
         if key in ('duck','argos','air','contra'):
             pins=pins.replace("pr,ppu_valid,","pr,(init_done && pa[21:13]==9'h100),")
@@ -137,7 +138,7 @@ end
         tool('vlog','-mfcu','-sv','+define+FF3_FITTED',board/files[0],'imports.sv',*[board/n for n in files[1:]],'tb.sv')
         s=tool('vsim','-c','-L','altera_mf_ver','-suppress','3009','ff3_checkpoint_tb','+move_up','-do','onerror {quit -code 1}; run -all; quit -f')
         assert ('# PASS pin capture' if pins_only else '# PASS SAVE STOP cold LOAD') in s
-        if key=='deja' or exrom or OUT.name in ('nes-cart1106','nes-cart1107','nes-cart1108','nes-cart1109','nes-cart1110','nes-cart1111','nes-cart1115','nes-cart1116','nes-cart1117','nes-cart1118','nes-cart1122','nes-cart1123','nes-cart1124','nes-cart1125','nes-cart1126'):
+        if key=='deja' or exrom or OUT.name in ('nes-cart1106','nes-cart1107','nes-cart1108','nes-cart1109','nes-cart1110','nes-cart1111','nes-cart1115','nes-cart1116','nes-cart1117','nes-cart1118','nes-cart1122','nes-cart1123','nes-cart1124','nes-cart1125','nes-cart1126','nes-cart1127'):
             pins=(w/'pins.txt').read_bytes()
             assert len(pins.splitlines())>76000
             (OUT/(key+'-pins.txt')).write_bytes(pins)

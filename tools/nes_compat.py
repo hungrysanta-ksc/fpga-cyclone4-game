@@ -19,6 +19,7 @@ class Selector:
     def __init__(self, edition):
         src = ROOT.parent / f'probes/nes-cart{edition}/release/link/src'
         self.cpu = Machine(src, fat16())
+        self.common_cnrom = "nes_cn_direct" in self.cpu.sym
         self.firmware = hashlib.sha256((src/'obj-nes-100/firmware.stm').read_bytes()).hexdigest()
         line = next(line for line in (src/'nes_menu_diagnostic.c').read_text().splitlines()
                     if 'const char boards[]' in line)
@@ -103,6 +104,8 @@ def examine(file, selector, db):
         reason = '서브매퍼·ROM/RAM 크기·배선 또는 헤더 확인'
         if mapper == 0:
             reason = '표준 NROM은 16/32 KiB PRG + 8 KiB CHR ROM, 외부 RAM·트레이너 없음'
+        if mapper == 3 and selector.common_cnrom:
+            reason = 'CNROM은 PRG 16/32 KiB, CHR 8/16/32 KiB, 서브매퍼 0–2 또는 별도 128 KiB 확장 배선 확인'
         if skip:
             reason = '트레이너와 RAM 배선 조합 확인'
         return dict(row, status='구성 미지원', reason=reason)
@@ -112,7 +115,7 @@ def examine(file, selector, db):
     limited = {0x84:{0x9ac62bb9,0xf0bb7202},0x8c:{0x806521a1}}
     if b==0x86 and not ext and h[8]!=4:
         limited[b]={0x6f8906ad}
-    if b==0x81 and h[6]==0x30:
+    if b==0x81 and h[6]==0x30 and not selector.common_cnrom:
         limited[b]={0x6118313f}
     if (b in limited and crc not in limited[b]) or not uniform:
         return dict(row,status='내용 확인',reason='CRC 제한' if uniform else 'CHR 패딩 불일치')
@@ -121,7 +124,11 @@ def examine(file, selector, db):
         board='m165x'
     if b==0x97 and h[6]&1:
         board='m4sv'
-    correction=b==0xa7 and crc==0xbdf55be5
+    correction=(b==0xa7 and crc==0xbdf55be5) or (b==0x81 and crc==0x6118313f and selector.common_cnrom)
+    if b==0x81 and selector.common_cnrom:
+        row['chr_banks']=chr_rom//8192
+        row['bus_conflict']={0:'AND 기본값',1:'없음',2:'AND'}[row['sub']]
+        row['effective_mirroring']='V' if correction else row['mirroring']
     return dict(row,board=board,status='로더 대상',effective_id=b,
                 reason='수직 미러링 보정' if correction else 'CRC 판별' if b in limited or b!=row['header_id'] else '헤더 판별')
 
@@ -177,7 +184,7 @@ def page(data):
         flags=''.join(str(i+1) for i,v in enumerate((not r['board'],r.get('representative'),diff,'duplicate_of' in r)) if v)
         cells=[path.parent.name+' / '+path.name,r['status'],f"{r['mapper']}.{r['sub']}" if 'mapper' in r else '',
             f"{r['prg']/1024:g} / {r['chr']/1024:g}" if 'prg' in r else '',r.get('format','')+' '+r.get('mirroring',''),
-            r['board'],r['reason'],diff or ('비교 항목 일치' if 'db' in r else '—'),r.get('crc32','')]
+            r['board'],r['reason']+(f" · CHR {r['chr_banks']}뱅크 · 충돌 {r['bus_conflict']}" if 'bus_conflict' in r else ''),diff or ('비교 항목 일치' if 'db' in r else '—'),r.get('crc32','')]
         result.append(f'<tr title="{esc(path)}" data-f="{flags}" class="{"review" if not r["board"] else ""}">'+
                       ''.join(f'<td>{esc(v)}</td>' for v in cells)+'</tr>')
     result.append("""</tbody></table><script>
@@ -190,7 +197,7 @@ q.oninput=m.onchange=update;update()</script></html>""")
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('paths',type=Path,nargs='*')
-    p.add_argument('--edition',type=int,default=1125)
+    p.add_argument('--edition',type=int,default=1127)
     p.add_argument('--db',type=Path,help='Optional MesenNesDB.txt for annotations')
     p.add_argument('--out',type=Path,help='Report directory')
     args=p.parse_args()

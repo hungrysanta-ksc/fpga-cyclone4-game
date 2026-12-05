@@ -26,7 +26,7 @@ def run(n,board,top,sv,files,*,OUT=OUT,scene='usa',pins=None):
         assert '# PASS ' in result
         return result
 
-def loader(n,*,OUT=OUT,CARTS=CARTS):
+def loader(n,*,OUT=OUT,CARTS=CARTS,adapt=None):
     b,p,c,_=CARTS[n]
     tb=(TESTS/'namco1099_loader.sv').read_text()
     tb=tb.replace("8'h92",f"8'h{b:02x}").replace(".short_prg(short_prg),","").replace("[20:0]","[19:0]")
@@ -87,6 +87,7 @@ def loader(n,*,OUT=OUT,CARTS=CARTS):
         tb=tb.replace('half<=0','half<=3').replace('prg=32768;n=40960;', 'prg=(half&1)?16384:32768;n=prg+8192;')
         tb=tb.replace('address<32768','address<(nr_config[1]?16384:32768)').replace('   edge_write(0);', '''   if(nr_config!=={half[0],half[1]})$fatal(1,"configuration");
    edge_write(0);''')
+    if adapt:tb=adapt(tb)
     return run('loader-'+n,OUT/n,'namco1099_loader',tb,'nes_rom_loader nes_rom_physical nes_rom_boot nes_rom_spi',OUT=OUT)
 
 def collision(fix):
