@@ -40,7 +40,7 @@ def reference():
     finally:r.ROOT=previous
     (OUT/'duck.trace').write_bytes((d/'duck.trace').read_bytes())
 
-def registers(*,board=board,OUT=OUT,battery=False):
+def registers(*,board=board,OUT=OUT,battery=False,unrom=False,vertical=True):
     units=(board/'rtl/regs_savestates.sv').read_text()+'\nimport regs_savestates::*;\n'
     units+=(board/'cart_nrom.sv').read_text()+'\n'
     tb=(spi.TESTS/'cart1104_tb.sv').read_text().split(' initial begin')[0]
@@ -84,10 +84,15 @@ endmodule"""
     addr='h8000+i;wr=1;#1;if(!dut.prg_conflict || ok)$fatal;
   end
   reset=1;tick();if(q""")
+    if unrom:
+        assert not battery
+        tb=tb.replace('i<16;','i<8;').replace("'h3c000+j","'h1c000+j").replace('all 16 banks','all 8 banks')
+        if not vertical:
+            tb=tb.replace('a10!==ppu[10]','a10!==ppu[11]').replace('(i&2047)','((i&1023)|((i>>1)&1024))').replace('vertical CIRAM','horizontal CIRAM')
     spi.run('registers-'+board.name,board,'cart1104_tb',units+tb,'',OUT=OUT)
 
-def loader(*,board=board,OUT=OUT):
-    tb=(spi.TESTS/'ff3_load_count_tb.sv').read_text().replace('524288','262144')
+def loader(*,board=board,OUT=OUT,size=262144):
+    tb=(spi.TESTS/'ff3_load_count_tb.sv').read_text().replace('524288',str(size))
     tb=tb.replace('START and retained STOP length','START and retained restart, STOP')
     tb=tb.replace('  $display("PASS FF3','''  start=1;@(negedge clk);start=0;
   wait(run_enable);@(negedge clk);stop=1;@(negedge clk);stop=0;

@@ -28,9 +28,12 @@ def bind(board):
     # address bit. Drop only its two old constraints if MAP proves it constant.
     reader="nes_live_joint:core|nes_spi_boot:loader_boot|nes_rom_boot:boot|nes_rom_physical:reader"
     # A 256 KiB PRG-only board also fixes bit 18 to zero.
-    for bit in (21,18):
+    # Quartus reports the unused high PRG bits together on a 128 KiB UNROM.
+    # Match the exact reader and GND assignment, not the dependent fanout list.
+    fixed_pair=re.search(r"^; "+re.escape(reader+"|address_hold[17,18]")+r"\s*; Stuck at GND ",report,re.M)
+    for bit in (21,18,17):
         node=f"{reader}|address_hold[{bit}]"
-        if re.search(r"^; "+re.escape(node)+r"\s*; Stuck at GND ",report,re.M):
+        if (bit in (17,18) and fixed_pair) or re.search(r"^; "+re.escape(node)+r"\s*; Stuck at GND ",report,re.M):
             path=board/"cdc576.sdc"
             lines=path.read_text().splitlines(keepends=True)
             old=[line for line in lines if "{"+node+"}" in line]
