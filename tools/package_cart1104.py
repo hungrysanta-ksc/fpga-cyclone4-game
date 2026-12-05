@@ -13,7 +13,7 @@ def passed(name,needle,OUT=OUT):
 
 def package(*,edition=1104,OUT=OUT,PRIOR=PRIOR,CARTS=CARTS,GAMES=GAMES,scene=scene,ARGS=ARGS,
             descriptions=None,reference_dir=None,replace_boards=False,extra=None,reuse_fit=None,fit_prefix='fit-',
-            words=2658,collections=('test','nes2')):
+            words=2658,register_pass='PASS MMC',collections=('test','nes2')):
     if descriptions is None:
         descriptions={'smb3':'World 1-1, first pipe, 1440','ikari':'Stage 1, 1500',
                       'simon':'Town, 1500','chip':'First stage, 2100'}
@@ -43,7 +43,7 @@ def package(*,edition=1104,OUT=OUT,PRIOR=PRIOR,CARTS=CARTS,GAMES=GAMES,scene=sce
         if name not in boards:
             b=boards[name]=timing(route)
             b['loader']=passed('loader-'+name,'retained restart, STOP',OUT)
-            b['registers']=passed('registers-'+name,'PASS MMC',OUT)
+            b['registers']=passed('registers-'+name,register_pass,OUT)
             if reuse:
                 # A firmware-only change must ship the exact previously tested image.
                 import zipfile
