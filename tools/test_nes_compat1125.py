@@ -53,7 +53,9 @@ def check(edition=1125):
     # Compare the same local corpus by content, never publish filenames.
     inventory=json.loads((OUT/'inventory/compat.json').read_bytes())
     assert inventory['firmware_sha256']==sel.firmware
-    audit=[r for name in ('audit','audit-nes2','audit-nes3','audit-nes4')
+    names=['audit','audit-nes2','audit-nes3','audit-nes4']
+    if edition>=1134:names.append('audit-nes5')
+    audit=[r for name in names
            for r in json.loads((OUT/(name+'.json')).read_bytes())]
     def signature(r):
         return r['crc32'],r['header_id'],r.get('board','')

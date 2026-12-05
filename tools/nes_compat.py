@@ -19,6 +19,9 @@ class Selector:
     def __init__(self, edition):
         src = ROOT.parent / f'probes/nes-cart{edition}/release/link/src'
         self.cpu = Machine(src, fat16())
+        self.legacy_surom = {0xa1489f3e}
+        if "0xc913299cu" in (src/"nes_mmc479.h").read_text():
+            self.legacy_surom.add(0xc913299c)
         self.common_uxrom = "nes_ux_config" in self.cpu.sym
         self.common_cnrom = "nes_cn_direct" in self.cpu.sym
         self.firmware = hashlib.sha256((src/'obj-nes-100/firmware.stm').read_bytes()).hexdigest()
@@ -113,7 +116,7 @@ def examine(file, selector, db):
             reason = '트레이너와 RAM 배선 조합 확인'
         return dict(row, status='구성 미지원', reason=reason)
     # These are the post-header checks in retail_stage1054, verified by the loader audit.
-    if b==0x86 and crc==0xa1489f3e and not h[8]:
+    if b==0x86 and crc in selector.legacy_surom and not h[8]:
         b=0x8f
     limited = {0x84:{0x9ac62bb9,0xf0bb7202},0x8c:{0x806521a1}}
     if b==0x86 and not ext and h[8]!=4:
@@ -214,7 +217,7 @@ q.oninput=m.onchange=update;update()</script></html>""")
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('paths',type=Path,nargs='*')
-    p.add_argument('--edition',type=int,default=1133)
+    p.add_argument('--edition',type=int,default=1134)
     p.add_argument('--db',type=Path,help='Optional MesenNesDB.txt for annotations')
     p.add_argument('--out',type=Path,help='Report directory')
     args=p.parse_args()
@@ -223,7 +226,9 @@ def main():
         with args.db.open(encoding='utf-8-sig') as f:
             db={v[0].lower():v for v in csv.reader(f) if len(v)>=13}
     selector=Selector(args.edition)
-    paths=args.paths or [Path.home()/'Downloads'/n for n in ('test','nes2','nes3','nes4')]
+    folders=['test','nes2','nes3','nes4']
+    if args.edition>=1134:folders.append('nes5')
+    paths=args.paths or [Path.home()/'Downloads'/n for n in folders]
     data=report(scan(paths,selector,db),args.edition,selector.firmware)
     out=args.out or ROOT.parent/f'probes/nes-cart{args.edition}/inventory'
     out.mkdir(parents=True,exist_ok=True)

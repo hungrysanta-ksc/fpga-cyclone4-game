@@ -38,25 +38,43 @@ def reference(key):
                 reads={s.split()[1]:int(s.split()[2]) for s in lines if s.startswith("READ ")},trace_sha256=digest(trace))
 
 
-def debug_crc(data, root=OUT, board=0x84, expected_crc=None, rejected_offset=None):
+def debug_crc(data, root=OUT, board=0x84, expected_crc=None, rejected_offset=None, *, reentry=True, resolved=None, image=None):
     m=Machine(root/"debug/link/src",drive(data))
     m.rom(zlib.crc32(data) if expected_crc is None else expected_crc);u=m.u
     u.mem_write(m.sym["nes_board_id"],bytes([board]))
     u.mem_write(m.sym["nes_cart_bytes"],struct.pack("<I",len(data)-16))
-    u.mem_write(m.sym["ff3_next_slot"],b"\1")
+    u.mem_write(m.sym["ff3_next_slot"],bytes([int(reentry)]))
     u.mem_write(0x0807fc00,b"0:/test.nes\0")
     u.mem_map(0x21000000,0x2000)
     u.mem_map(0x20010000,0x1000)
-    u.mem_write(m.sym["__stack"],struct.pack("<II",0x21001000,0x21001001))
+    u.mem_write(m.sym["__stack"],struct.pack("<III",0x21001000,0x21001001,0x21001002))
     steps=[]
     def progress(cpu,pc,size,unused):
         steps.append(cpu.reg_read(UC_ARM_REG_R1))
         cpu.reg_write(UC_ARM_REG_PC,cpu.reg_read(UC_ARM_REG_LR))
     pc=m.sym["nes_diag_progress"]&~1
     u.hook_add(UC_HOOK_CODE,progress,None,pc,pc)
-    result=m.call("prepare_rom893.constprop.0",0x0807fc00,0x0807fc00,0,0x21000000,instructions=500000000 if board==0x90 else 220000000)
+    class ReachedProgrammer(Exception):pass
+    if image is not None:
+        # Cold selection ends at the physical configuration boundary.
+        from unicorn.arm_const import UC_ARM_REG_R0
+        requested=[]
+        def selected(cpu,pc,size,unused):
+            assert bytes(cpu.mem_read(cpu.reg_read(UC_ARM_REG_R0),len(image)+1))==image+b'\0'
+            requested.append(image)
+            assert steps.pop()==0
+            raise ReachedProgrammer
+        pc=m.sym["nes_diag_fpga_pgm"]&~1
+        u.hook_add(UC_HOOK_CODE,selected,None,pc,pc)
+    try:
+        result=m.call("prepare_rom893.constprop.0",0x0807fc00,0x0807fc00,0,0x21000000,instructions=500000000 if board==0x90 else 220000000)
+    except ReachedProgrammer:
+        result=requested[0]
     end=len(data)-16 if rejected_offset is None else rejected_offset
     assert steps==list(range(256,end+1,256)),len(steps)
+    if image is not None:assert requested==[image]
+    if resolved is not None:
+        assert result and u.mem_read(m.sym['nes_board_id'],1)[0]==resolved
     if board==0xa8 and result:
         mode=4 if zlib.crc32(data)==0xe97c51a4 else ((data[6]&1)<<3)|(4 if data[7]>>4==3 else 0)
         assert u.mem_read(m.sym['nes_ux_config'],1)[0]==mode

@@ -18,10 +18,10 @@ def seed(key,*,OUT=OUT):
     wd(7,dot | 512 | (line<<14) | (1<<26))
     wd(12,((ctrl>>2)&1)|(v<<1)|(t<<16))
     wd(20,0x87fff)
-    if key in ('dq','ikari','simon','chip','lion','tsubasa','title','dream'):
+    if key in ('dq','cocoron','ikari','simon','chip','lion','tsubasa','title','dream'):
         wd(33,reg[0]|(reg[1]<<5)|(reg[2]<<10)|(reg[3]<<15)|(16<<20))
     elif key in ('duck','friday','argos','momo'):wd(33,bank&15)
-    elif key in ('air','contra'):wd(33,bank&7)
+    elif key in ('air','contra','twin'):wd(33,bank&7)
     elif key=='city':wd(33,bank&1)
     elif key in ('moai','tetris'):wd(33,bank&3)
     else:
@@ -51,6 +51,8 @@ def run(key,*,OUT=OUT,GAMES=GAMES,CARTS=CARTS,seed=seed,rom=rom,pins_only=False,
     tb=tb[:tb.index("initial begin\n core.core.ppu.spriteeval")]+(TESTS/"play1102.svh").read_text()
     if OUT.name=='nes-cart1129' and name=='uorb':
         tb=tb.replace("nes_probe core(",f"nes_probe core(.ux_direct(1'b{int(key=='momo')}),")
+    elif name=='unh' and OUT.name=='nes-cart1134':
+        tb=tb.replace('nes_probe core(',"nes_probe core(.ux_config(4'd9),")
     elif OUT.name=='nes-cart1129':
         cfg={'air':8,'contra':9,'duck':15}[key]
         p=15+(cfg>>2)
@@ -67,7 +69,7 @@ def run(key,*,OUT=OUT,GAMES=GAMES,CARTS=CARTS,seed=seed,rom=rom,pins_only=False,
     tb=tb.replace("pattern[{p[17:4]",f"pattern[{{p[{c-1}:4]").replace("pattern[pa[16:0]]",f"pattern[pa[{c-1}:0]]")
     tb=tb.replace('   $display("FF3 restored','   if($countones(colors)<2)$fatal(1,"blank");\n   $display("Game restored')
     raw=rom(key).read_bytes()
-    if key in ('dq','duck','argos','air','contra','momo'):
+    if key in ('dq','cocoron','twin','duck','argos','air','contra','momo'):
         tb=tb.replace(".chr_plane1(plane1),","").replace(".cart_cpu_ready(cpu_valid),.cart_ppu_ready(ppu_valid),","")
         tb=tb.replace(".CHR_RAM(0)",".CHR_RAM(1),.DEVICE_CHR(1)")
         tb=tb.replace('if(!ppu_valid || ppu_rom_data!==pattern[pa[12:0]])','if($isunknown(pq))')
@@ -114,9 +116,9 @@ end
         if p==19:
             tb=tb.replace('.cpumem_addr(ca),.cpumem_read(cr),.cpu_sample',".cpumem_addr({ca[24:20],1'b0,ca[18:0]}),.cpumem_read(cr),.cpu_sample")
             tb=tb.replace('ca<524288','ca<1048576')
-    if key=='deja' or exrom or OUT.name in ('nes-cart1106','nes-cart1107','nes-cart1108','nes-cart1109','nes-cart1110','nes-cart1111','nes-cart1115','nes-cart1116','nes-cart1117','nes-cart1118','nes-cart1122','nes-cart1123','nes-cart1124','nes-cart1125','nes-cart1126','nes-cart1127','nes-cart1128','nes-cart1129','nes-cart1130','nes-cart1131','nes-cart1132','nes-cart1133'):
+    if key=='deja' or exrom or OUT.name in ('nes-cart1106','nes-cart1107','nes-cart1108','nes-cart1109','nes-cart1110','nes-cart1111','nes-cart1115','nes-cart1116','nes-cart1117','nes-cart1118','nes-cart1122','nes-cart1123','nes-cart1124','nes-cart1125','nes-cart1126','nes-cart1127','nes-cart1128','nes-cart1129','nes-cart1130','nes-cart1131','nes-cart1132','nes-cart1133','nes-cart1134'):
         pins=(TESTS/'pins1106.svh').read_text()
-        if key in ('duck','argos','air','contra','momo'):
+        if key in ('twin','cocoron','duck','argos','air','contra','momo'):
             pins=pins.replace("pr,ppu_valid,","pr,(init_done && pa[21:13]==9'h100),")
             pins=pins.replace('sample1106={core.scanline','sample1106={core.native_addr_write,pq,core.scanline')
         tb=tb.replace('reg tracking=0;', 'reg tracking=0;\n'+pins)
@@ -128,7 +130,7 @@ end
         (w/'tb.sv').write_text(tb)
         (w/'imports.sv').write_text("import regs_savestates::*;")
         (w/'prg.bin').write_bytes(raw[16:16+2**p])
-        (w/'chr.bin').write_bytes(raw[16+2**p:] if key not in ('dq','duck','argos','air','contra','momo') else seed(key)[784:8976])
+        (w/'chr.bin').write_bytes(raw[16+2**p:] if key not in ('dq','cocoron','twin','duck','argos','air','contra','momo') else seed(key)[784:8976])
         (w/'slot.hex').write_text(''.join(f'{x:016x}\n' for x, in struct.iter_unpack('<Q',seed(key))))
         def tool(n,*args):
             log_key=key+'-pins' if pins_only and key=='duck' else key
@@ -147,7 +149,7 @@ end
         tool('vlog','-mfcu','-sv','+define+FF3_FITTED',board/files[0],'imports.sv',*[board/n for n in files[1:]],'tb.sv')
         s=tool('vsim','-c','-L','altera_mf_ver','-suppress','3009','ff3_checkpoint_tb','+move_up','-do','onerror {quit -code 1}; run -all; quit -f')
         assert ('# PASS pin capture' if pins_only else '# PASS SAVE STOP cold LOAD') in s
-        if key=='deja' or exrom or OUT.name in ('nes-cart1106','nes-cart1107','nes-cart1108','nes-cart1109','nes-cart1110','nes-cart1111','nes-cart1115','nes-cart1116','nes-cart1117','nes-cart1118','nes-cart1122','nes-cart1123','nes-cart1124','nes-cart1125','nes-cart1126','nes-cart1127','nes-cart1128','nes-cart1129','nes-cart1130','nes-cart1131','nes-cart1132','nes-cart1133'):
+        if key=='deja' or exrom or OUT.name in ('nes-cart1106','nes-cart1107','nes-cart1108','nes-cart1109','nes-cart1110','nes-cart1111','nes-cart1115','nes-cart1116','nes-cart1117','nes-cart1118','nes-cart1122','nes-cart1123','nes-cart1124','nes-cart1125','nes-cart1126','nes-cart1127','nes-cart1128','nes-cart1129','nes-cart1130','nes-cart1131','nes-cart1132','nes-cart1133','nes-cart1134'):
             pins=(w/'pins.txt').read_bytes()
             assert len(pins.splitlines())>76000
             (OUT/(key+'-pins.txt')).write_bytes(pins)
