@@ -40,7 +40,7 @@ def reference():
     finally:r.ROOT=previous
     (OUT/'duck.trace').write_bytes((d/'duck.trace').read_bytes())
 
-def registers():
+def registers(*,board=board,OUT=OUT,battery=False):
     units=(board/'rtl/regs_savestates.sv').read_text()+'\nimport regs_savestates::*;\n'
     units+=(board/'cart_nrom.sv').read_text()+'\n'
     tb=(spi.TESTS/'cart1104_tb.sv').read_text().split(' initial begin')[0]
@@ -76,26 +76,34 @@ def registers():
   $finish;
  end
 endmodule"""
-    spi.run('registers-uorom',board,'cart1104_tb',units+tb,'',OUT=OUT)
+    if battery:
+        tb=tb.replace("if(q!==i || ok)", "if(q!==i || !ok)").replace('  reset=1;tick();if(q',"""  for(int i=0;i<8192;i++)begin
+    addr='h6000+i;wr=1;#1;
+    if(!ok || prg!=='h3c0000+i || dut.prg_conflict)$fatal;
+    wr=0;#1;if(!ok || prg!=='h3c0000+i)$fatal;
+    addr='h8000+i;wr=1;#1;if(!dut.prg_conflict || ok)$fatal;
+  end
+  reset=1;tick();if(q""")
+    spi.run('registers-'+board.name,board,'cart1104_tb',units+tb,'',OUT=OUT)
 
-def loader():
+def loader(*,board=board,OUT=OUT):
     tb=(spi.TESTS/'ff3_load_count_tb.sv').read_text().replace('524288','262144')
     tb=tb.replace('START and retained STOP length','START and retained restart, STOP')
     tb=tb.replace('  $display("PASS FF3','''  start=1;@(negedge clk);start=0;
   wait(run_enable);@(negedge clk);stop=1;@(negedge clk);stop=0;
   repeat(8)@(negedge clk);if(fault || run_enable || !loaded || count!=BYTES)$fatal;
   $display("PASS UxROM''')
-    spi.run('loader-uorom',board,'ff3_load_count_tb',tb,'nes_rom_loader',OUT=OUT)
+    spi.run('loader-'+board.name,board,'ff3_load_count_tb',tb,'nes_rom_loader',OUT=OUT)
 
-def display():
+def display(*,board=board,OUT=OUT,key='duck',edition=1110,scene=scene):
     tb=(spi.TESTS/'replay1106.sv').read_text().replace('@PINS@','pins.txt').replace('@CLIP@','0')
-    assert scene('duck')[784:8976]==(OUT/'duck-gameplay.bin').read_bytes()[784:8976]
+    assert scene(key)[784:8976]==(OUT/(key+'-gameplay.bin')).read_bytes()[784:8976]
     tb=tb.replace(' nes_native_frame201',' logic change; logic [7:0] pattern;\n nes_native_frame201')
     tb=tb.replace(' dut('," dut(.snapshot_conflict(1'b0),.address_change(change),.pattern_data(pattern),")
     tb=tb.replace('{scanline,dot,color,','{change,pattern,scanline,dot,color,')
-    spi.run('replay-1110-duck',board,'replay1106',tb,
+    spi.run(f'replay-{edition}-{key}',board,'replay1106',tb,
             'nes_native_planes165 nes_native_compact181 nes_native_raster181 nes_patch_rows181 nes_patch_capture181 nes_native_frame201',
-            OUT=OUT,pins=OUT/'duck-pins.txt')
+            OUT=OUT,pins=OUT/(key+'-pins.txt'))
 
 if __name__=='__main__':
     for key in sys.argv[1:] or ['registers','loader','duck','display']:

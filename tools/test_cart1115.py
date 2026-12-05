@@ -14,9 +14,9 @@ def scene(key):
 def gameplay(key):
     test(key,OUT=OUT,CARTS=CARTS,GAMES=GAMES,scene=scene,ARGS=ARGS)
 
-def display(key):
+def display(key,*,OUT=OUT,GAMES=GAMES,edition=1115):
     tb=(spi.TESTS/'replay1106.sv').read_text().replace('@PINS@','pins.txt').replace('@CLIP@','0')
-    spi.run('replay-1115-'+key,OUT/GAMES[key][0],'replay1106',tb,
+    spi.run(f'replay-{edition}-'+key,OUT/GAMES[key][0],'replay1106',tb,
             'nes_native_planes165 nes_native_compact181 nes_native_raster181 nes_patch_rows181 nes_patch_capture181 nes_native_frame201',
             OUT=OUT,pins=OUT/(key+'-pins.txt'))
 
