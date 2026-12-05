@@ -1,4 +1,5 @@
 """Lossless Mode 3 BG2 staging for the GBC renderer. VRAM addresses are words."""
+import os
 
 
 def initialize(a, dma):
@@ -36,9 +37,12 @@ def emit_staging(a, dma, next_buffer, phase, blank_seen):
     a.read(0x4218)
     a.emit(0x29, 0x30, 0xc9, 0x30)
     a.branch(0xd0, "menu_done")
-    a.read(0x4219)
-    a.emit(0x29, 0x10)
-    a.branch(0xf0, "menu_done")
+    if os.environ.get("GBC_MENU_LR") == "1":
+        a.emit(*([0xea]*7))  # Keep the upload routine and jump offsets fixed.
+    else:
+        a.read(0x4219)
+        a.emit(0x29, 0x10)
+        a.branch(0xf0, "menu_done")
     a.emit(0x22, 0, 0xa0, 0x7e)
     a.emit(0x68, 0x68)  # discard this local JSR, A8
     a.jump("request_prepare")

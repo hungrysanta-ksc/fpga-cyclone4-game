@@ -1,10 +1,11 @@
 param([Parameter(Mandatory)][string]$Board,[Parameter(Mandatory)][string]$Report,
-      [switch]$ExportPSRAM,[switch]$ExportSRAM)
+      [switch]$ExportPSRAM,[switch]$ExportSRAM,[switch]$KeepInputs)
 $ErrorActionPreference='Stop'
 $source=(Resolve-Path -LiteralPath $Board).Path
 $out=(New-Item -Type Directory -Path $Report).FullName
 $job=Join-Path $env:TEMP ('ff3-fit-'+[guid]::NewGuid().ToString('N'))
 Copy-Item -LiteralPath $source -Destination $job -Recurse
+if($KeepInputs){Copy-Item -LiteralPath $job -Destination "$out/inputs" -Recurse}
 $q='C:/altera_lite/25.1std/quartus/bin64'
 $py="$env:USERPROFILE/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe"
 Push-Location $job

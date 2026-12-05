@@ -32,18 +32,23 @@ def traces():
     return result
 
 
-def state(board,crc,rom_size,size):
+def state(board,crc,rom_size,size,root=None,battery_bytes=8192,mode="release",*,has_battery=None):
     disk=fat16()
     def boot():
-        machine=Machine(OUT/"release/link/src",disk)
+        machine=Machine((root or OUT)/mode/"link/src",disk)
         from unicorn import UC_HOOK_CODE
         from unicorn.arm_const import UC_ARM_REG_PC, UC_ARM_REG_LR
         delay=machine.sym["delay_us"] & ~1
         machine.u.hook_add(UC_HOOK_CODE,lambda u,*_: u.reg_write(UC_ARM_REG_PC,u.reg_read(UC_ARM_REG_LR)),None,delay,delay)
         machine.rom(crc)
         machine.u.mem_write(machine.sym["nes_board_id"],bytes([board]))
+        if 'nes_cart_battery' in machine.sym:
+            machine.u.mem_write(machine.sym['nes_cart_battery'],bytes([2 if has_battery else 0]))
         machine.u.mem_write(machine.sym["nes_cart_bytes"],struct.pack("<I",rom_size))
+        machine.battery=bytearray(battery_bytes)
         machine.state=bytearray(size)
+        # External CHR SRAM boards wait for the cleared BOOT_HOLD status.
+        if board==0x91:machine.flags=3
         return machine
     payload=bytearray((i*31+(i>>8))&255 for i in range(size))
     payload[:8]=struct.pack("<II",0,size//4)
@@ -52,18 +57,20 @@ def state(board,crc,rom_size,size):
     m.state[:]=payload
     assert m.call("nes_menu_state_io",1,0,live=True)==1 and m.writes>0
     assert m.call("nes_menu_state_resume")==1
-    if board in (0x83,0x84):
-        battery=bytes((i*11+i//128)&255 for i in range(8192))
+    if has_battery is None:
+        has_battery=board in (0x7d,0x7e,0x83,0x84,0x85,0x86,0x87,0x88,0x8a,0x8c,0x8e,0x8f,0x90,0x91,0x92)
+    if has_battery:
+        battery=bytes((i*11+i//128+i//8192)&255 for i in range(battery_bytes))
         m.battery[:]=battery
-        assert m.call("nes_menu_state_io",0,0,live=True)==1
+        assert m.call("nes_menu_state_io",0,0,live=True,instructions=120000000*max(1,battery_bytes//8192))==1
         m=boot()
-        assert m.call("nes_restore_boot_battery",instructions=180000000)==1
+        assert m.call("nes_restore_boot_battery",instructions=180000000*max(1,battery_bytes//8192))==1
         assert m.flags==0 and m.battery==battery and not m.writes
     else:
-        assert m.call("nes_menu_state_io",0,0,live=True)==0xffffffff
+        assert m.call("nes_menu_state_io",0,0,live=True,instructions=120000000*max(1,battery_bytes//8192))==0xffffffff
     m=boot()
     m.u.mem_write(m.sym["ff3_next_slot"],b"\1")
-    assert m.call("nes_restore_boot_battery",instructions=180000000)==1
+    assert m.call("nes_restore_boot_battery",instructions=180000000*max(1,battery_bytes//8192))==1
     assert m.flags==0 and m.state==payload and not m.writes
     m.rom(crc^1)
     assert m.call("nes_menu_state_io",1,1,live=True)==0

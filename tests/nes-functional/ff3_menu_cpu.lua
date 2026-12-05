@@ -1,15 +1,20 @@
 -- Cartridge mailbox and pad are the boundary. CPU, PPU and VRAM are Mesen.
 local panel=@LABELS@
 local report=@REPORT@
+local done=false
 local function finish(text,code)
+ if done then return end
+ done=true
  local f=assert(io.open(report,"w")); f:write(text); f:close(); emu.stop(code)
 end
 local function callback(fn,...)
  emu.addMemoryCallback(function(...)
+  if done then return end
   local ok,r=pcall(fn,...); if not ok then finish(tostring(r),1) end; return r
  end,...)
 end
 local mode=@MODE@
+local shoulders=@SHOULDERS@
 if mode=="turbo" then
  local samples,fields,last_field,low=0,0,-1,0
  local function held(i)
@@ -17,6 +22,9 @@ if mode=="turbo" then
   if i<=128 then return 0x0140 end -- right and X
   if i<=136 then return 0xc080 end -- held A/B with Y
   if i<=144 then return 0x4000 end -- Y alone
+  if shoulders and i==145 then return 0x1000 end -- START alone
+  if shoulders and i==146 then return 0x0010 end -- R alone
+  if shoulders and i==147 then return 0x0020 end -- L alone
   return 0
  end
  emu.addEventCallback(function() fields=fields+1 end,emu.eventType.endFrame)
@@ -43,7 +51,7 @@ if mode=="load" then
 elseif mode=="exit" then
  sequence={0,0x800,0,0x80}
 end
-local buttons,step,status=0x1030,0,0
+local buttons,step,status=shoulders and 0x0030 or 0x1030,0,0
 local video,palette=emu.memType.snesVideoRam,emu.memType.snesCgRam
 local title_visible=false
 emu.addEventCallback(function()
@@ -104,7 +112,7 @@ callback(function()
    assert(emu.read(2*(0x7c00+100+i-1),video)==title[i],"title "..i)
   end
  end
- step=step+1; buttons=assert(sequence[step],"unexpected input loop")
+ step=step+1; buttons=assert(sequence[step],"unexpected input loop "..table.concat(cmds,","))
 end,emu.callbackType.exec,panel.input)
 callback(function()
  if #cmds==5 then finish("PASS boot, chord, visible title, WRITE SRAM, SLOT 2, SAVE, missing LOAD, resume and exact VRAM/CGRAM",0) end

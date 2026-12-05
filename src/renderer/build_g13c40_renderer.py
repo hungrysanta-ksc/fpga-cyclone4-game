@@ -13,7 +13,11 @@ a=Asm(0xa000)
 a.emit(0x08,0xc2,0x10,0xda,0x5a,0xe2,0x20) # PHP X/Y16 saves; DB is already0 in body
 a.read(0x3f);a.branch(0xd0,'active');a.jump('return')
 a.label('active');a.read(0x4218);a.emit(0x29,0x30,0xc9,0x30);a.branch(0xf0,'shoulders');a.jump('return')
-a.label('shoulders');a.read(0x4219);a.emit(0x29,0x10);a.branch(0xd0,'open');a.jump('return')
+a.label('shoulders')
+if RGB774 and os.environ.get("GBC_MENU_LR")=="1":
+ a.emit(*([0xea]*10))  # Same menu entry point and layout.
+else:
+ a.read(0x4219);a.emit(0x29,0x10);a.branch(0xd0,'open');a.jump('return')
 a.label('open')
 if RGB774:
  a.write(0x5d,1)
@@ -116,7 +120,7 @@ for i in range(6):a.emit(0x0a)
 a.emit(0x18,0x69,0,0xf0);a.sta(0x4372);a.emit(0xe2,0x20)
 a.stz(0x2116);a.write(0x2117,0x6b);a.stz(0x4374);a.write(0x4375,64);a.stz(0x4376);a.write(0x420b,128);a.emit(0x60)
 # Input adapter returns A bit0 and R-hold bit1. Suppress R when L or Start
-# participates so L+R+Start can always enter the menu without acceleration.
+# participates so the menu chord never enables acceleration.
 a.label('fast_pad');a.read(0x20);a.emit(0x29,0x30,0xc9,0x10);a.branch(0xd0,'fast_pad_off')
 a.read(0x21);a.emit(0x29,0x10);a.branch(0xd0,'fast_pad_off');a.read(0x20)
 for _ in range(7):a.emit(0x4a)
