@@ -38,7 +38,7 @@ def reference(key):
                 reads={s.split()[1]:int(s.split()[2]) for s in lines if s.startswith("READ ")},trace_sha256=digest(trace))
 
 
-def debug_crc(data, root=OUT, board=0x84, expected_crc=None, rejected_offset=None, *, reentry=True, resolved=None, image=None):
+def debug_crc(data, root=OUT, board=0x84, expected_crc=None, rejected_offset=None, *, reentry=True, resolved=None, image=None, initial_image=None):
     m=Machine(root/"debug/link/src",drive(data))
     m.rom(zlib.crc32(data) if expected_crc is None else expected_crc);u=m.u
     u.mem_write(m.sym["nes_board_id"],bytes([board]))
@@ -48,6 +48,7 @@ def debug_crc(data, root=OUT, board=0x84, expected_crc=None, rejected_offset=Non
     u.mem_map(0x21000000,0x2000)
     u.mem_map(0x20010000,0x1000)
     u.mem_write(m.sym["__stack"],struct.pack("<III",0x21001000,0x21001001,0x21001002))
+    if initial_image is not None:u.mem_write(0x0807fd00,initial_image+b"\0")
     steps=[]
     def progress(cpu,pc,size,unused):
         steps.append(cpu.reg_read(UC_ARM_REG_R1))
@@ -67,7 +68,7 @@ def debug_crc(data, root=OUT, board=0x84, expected_crc=None, rejected_offset=Non
         pc=m.sym["nes_diag_fpga_pgm"]&~1
         u.hook_add(UC_HOOK_CODE,selected,None,pc,pc)
     try:
-        result=m.call("prepare_rom893.constprop.0",0x0807fc00,0x0807fc00,0,0x21000000,instructions=500000000 if board==0x90 else 220000000)
+        result=m.call("prepare_rom893.constprop.0",0x0807fc00,0x0807fd00 if initial_image is not None else 0x0807fc00,0,0x21000000,instructions=500000000 if board==0x90 else 220000000)
     except ReachedProgrammer:
         result=requested[0]
     end=len(data)-16 if rejected_offset is None else rejected_offset

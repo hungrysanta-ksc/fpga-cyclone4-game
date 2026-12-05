@@ -29,7 +29,7 @@ def audit(folder,*,OUT=OUT,PRIOR=PRIOR,count=26):
             row.update(seen[key])
         else:
             if b==0x86 and not d[8]:
-                if crc==0xa1489f3e or (crc==0xc913299c and '0xc913299cu' in (OUT/'debug/link/src/nes_mmc479.h').read_text()):
+                if crc==0xa1489f3e or (crc==0x69ecbeaa and '0x69ecbeaau' in (OUT/'debug/link/src/nes_mmc479.h').read_text()) or (crc==0xc913299c and '0xc913299cu' in (OUT/'debug/link/src/nes_mmc479.h').read_text()):
                     b=0x8f
             name='m165x' if b==0x8e and len(d)==0xc0010 else names[b-0x7c]
             if b==0x97 and d[6]&1:name='m4sv'

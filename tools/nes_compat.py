@@ -22,6 +22,9 @@ class Selector:
         self.legacy_surom = {0xa1489f3e}
         if "0xc913299cu" in (src/"nes_mmc479.h").read_text():
             self.legacy_surom.add(0xc913299c)
+        policy=(src/'nes_mmc479.h').read_text()
+        if '0x69ecbeaau' in policy:self.legacy_surom.add(0x69ecbeaa)
+        self.ram_profile='nes_m5_ram_profile' in policy
         self.common_uxrom = "nes_ux_config" in self.cpu.sym
         self.common_cnrom = "nes_cn_direct" in self.cpu.sym
         self.firmware = hashlib.sha256((src/'obj-nes-100/firmware.stm').read_bytes()).hexdigest()
@@ -119,6 +122,8 @@ def examine(file, selector, db):
     if b==0x86 and crc in selector.legacy_surom and not h[8]:
         b=0x8f
     limited = {0x84:{0x9ac62bb9,0xf0bb7202},0x8c:{0x806521a1}}
+    if selector.ram_profile and h[7:12]==bytes([8,0,0,0x70,7]):
+        del limited[0x84]
     if b==0x86 and not ext and h[8]!=4:
         limited[b]={0x6f8906ad}
     if b==0x81 and h[6]==0x30 and not selector.common_cnrom:
@@ -217,7 +222,7 @@ q.oninput=m.onchange=update;update()</script></html>""")
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('paths',type=Path,nargs='*')
-    p.add_argument('--edition',type=int,default=1135)
+    p.add_argument('--edition',type=int,default=1136)
     p.add_argument('--db',type=Path,help='Optional MesenNesDB.txt for annotations')
     p.add_argument('--out',type=Path,help='Report directory')
     args=p.parse_args()
@@ -228,6 +233,7 @@ def main():
     selector=Selector(args.edition)
     folders=['test','nes2','nes3','nes4']
     if args.edition>=1134:folders.append('nes5')
+    if args.edition>=1136:folders.extend(['nes6','fixed1'])
     paths=args.paths or [Path.home()/'Downloads'/n for n in folders]
     data=report(scan(paths,selector,db),args.edition,selector.firmware)
     out=args.out or ROOT.parent/f'probes/nes-cart{args.edition}/inventory'

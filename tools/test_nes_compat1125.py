@@ -55,6 +55,7 @@ def check(edition=1125):
     assert inventory['firmware_sha256']==sel.firmware
     names=['audit','audit-nes2','audit-nes3','audit-nes4']
     if edition>=1134:names.append('audit-nes5')
+    if edition>=1136:names.extend(['audit-nes6','audit-fixed1'])
     audit=[r for name in names
            for r in json.loads((OUT/(name+'.json')).read_bytes())]
     def signature(r):
