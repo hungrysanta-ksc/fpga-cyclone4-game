@@ -10,7 +10,7 @@ from prepare_surom1085 import OUT
 from check_surom1085 import CASES, FOLDER
 
 
-def run_script(key, path, script_name, directory, **params):
+def run_script(key, path, script_name, directory, *, disable_db=False, **params):
     with tempfile.TemporaryDirectory(prefix="cart1085-") as folder:
         temp = Path(folder)
         script = (ROOT/f"tests/nes-functional/{script_name}.lua").read_text()
@@ -20,7 +20,7 @@ def run_script(key, path, script_name, directory, **params):
         (temp/"probe.lua").write_text(script)
         with (directory/f"{key}-mesen.log").open("wb") as log:
             subprocess.run([MESEN, "--testRunner", temp/"probe.lua", path, "--timeout=150",
-                "--doNotSaveSettings", "--nes.autoConfigureInput=false", "--nes.port1.type=NesController",
+                "--doNotSaveSettings", *(["--nes.disableGameDatabase=true"] if disable_db else []), "--nes.autoConfigureInput=false", "--nes.port1.type=NesController",
                 "--debug.scriptWindow.allowIoOsAccess=true", "--preferences.overrideSaveDataFolder=true",
                 "--preferences.saveDataFolder="+folder], cwd=temp, stdout=log, stderr=subprocess.STDOUT,
                 env=dict(os.environ, DOTNET_ROOT="C:/works/dotnet", DOTNET_ROOT_X64="C:/works/dotnet"),
