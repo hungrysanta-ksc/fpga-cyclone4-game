@@ -5,10 +5,13 @@ from play_fme1103 import rom
 import test_cart1102 as play
 import loader_cart1102 as spi
 
-def seed(key):
+def seed(key,*,OUT=OUT,frame_no=2700,work=True):
     meta,low,data=(OUT/(key+'.trace')).read_bytes().split(b'\n',2)
     frame,pc,sp,ps,a,x,y,ctrl,mask,v,t,line,dot,audio,cmd,*r=map(int,meta.split())
-    assert frame==2700 and 240<=line<=242 and len(r)==16 and mask&24 and not audio
+    assert frame==frame_no and 240<=line<=242 and len(r)==16 and mask&24 and not audio
+    if not work:
+        assert set(map(int,low.split()))=={0} and not r[13] and data[4384:].startswith(b'\x89PNG')
+        data=data[:4384]+bytes(8192)+data[4384:]
     assert all(i<64 for i in map(int,low.split())) and data[12576:].startswith(b'\x89PNG')
     state=bytearray(21264)
     def wd(n,w):struct.pack_into('<Q',state,n*8,w)
