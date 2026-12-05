@@ -33,6 +33,7 @@ def audit(folder,*,OUT=OUT,PRIOR=PRIOR,count=26):
                     b=0x8f
             name='m165x' if b==0x8e and len(d)==0xc0010 else names[b-0x7c]
             if b==0x97 and d[6]&1:name='m4sv'
+            if b==0x98 and d[6]&1:name='m4lv'
             assert debug_crc(d,OUT,b)==1,(row,'debug')
             check=run(b,OUT,1,raw=d,image='/sd2snes/nes-'+name+'.bi3')
             assert check['menu_released'] and check['stage_blocks']==(len(d)-16)//512
