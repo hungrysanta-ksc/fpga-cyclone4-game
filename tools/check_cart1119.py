@@ -4,7 +4,7 @@ from check_cart1102 import linked,menu,menu_ids
 from check_surom1085 import Machine,drive,classify
 from audit_cart1104 import audit
 
-def check(mode):
+def check(mode,*,OUT=OUT):
     menu_ids(mode,OUT,0xa4)
     for k,(name,_) in GAMES.items():
         d=rom(k).read_bytes()
@@ -31,8 +31,8 @@ def check(mode):
             bad[i]^=16
             assert not classify(m,bytes(bad),len(d))
         print('PASS header',mode,k,flush=True)
-if __name__=='__main__':
-    for mode in ('debug','release'):check(mode)
+def run(*,OUT=OUT,PRIOR=PRIOR,ARGS=ARGS):
+    for mode in ('debug','release'):check(mode,OUT=OUT)
     linked(**ARGS,state_size=21264)
     for name in CARTS:
         menu(OUT,{name:CARTS[name]},settle=False)
@@ -41,3 +41,5 @@ if __name__=='__main__':
     for folder in ('nes3','test','nes2'):
         rows=audit(Path.home()/'Downloads'/folder,OUT=OUT,PRIOR=PRIOR,count=40)
         assert all(not r['prior_id'] or r['prior_id']==r['header_id'] for r in rows)
+
+if __name__=='__main__':run()

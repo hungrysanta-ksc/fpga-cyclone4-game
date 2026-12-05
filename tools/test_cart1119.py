@@ -6,7 +6,7 @@ from test_cart1112 import display
 import loader_cart1102 as spi
 import sys,struct
 
-def scene(key):
+def scene(key,*,OUT=OUT):
     state=seed(key,OUT=OUT)
     # Entering at the first handler opcode means T65 already consumed /NMI.
     assert state[5*8+1]&0x20 and state[5*8]&16
@@ -30,7 +30,7 @@ def extras():
     spi.loader('m12',OUT=OUT,CARTS=CARTS)
     tile_and_registers()
 
-def tile_and_registers():
+def tile_and_registers(*,OUT=OUT):
     b=OUT/'m12'
     units=(b/'rtl/regs_savestates.sv').read_text()+'\nimport regs_savestates::*;\n'
     units+=(b/'cart_nrom.sv').read_text()+'\n'+(spi.TESTS/'cart1119_tb.sv').read_text()

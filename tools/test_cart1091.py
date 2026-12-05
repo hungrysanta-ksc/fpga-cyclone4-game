@@ -13,10 +13,10 @@ ROMS={"ff2":D/"test/Final Fantasy II (J-K_v1.01_261012) (rel.quitDream).nes",
 TEST=ROOT/"tests/nes-functional"
 
 
-def simulate(name,fix,*,board_path=None,output=None,fixture=None,log_name=None):
+def simulate(name,fix,*,board_path=None,output=None,fixture=None,log_name=None,cartridge=None):
     cpu=name=="ff2"
-    raw=ROMS[name].read_bytes()
-    assert zlib.crc32(raw)==(0xcfb3ce5b if cpu else 0xab824a1c)
+    raw=cartridge if cartridge is not None else ROMS[name].read_bytes()
+    if cartridge is None:assert zlib.crc32(raw)==(0xcfb3ce5b if cpu else 0xab824a1c)
     board=board_path or (OUT/name if fix else BOARDS[name])
     output=output or OUT
     log_name=log_name or name

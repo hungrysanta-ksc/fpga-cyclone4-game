@@ -17,11 +17,11 @@ class Pattern:
         self.reads[address>>18]+=1
         return self.data[address]
 
-def render():
+def render(*,OUT=OUT,edition=1119):
     key='deja'
-    replay=passed('replay-1119-deja','PASS replay normal=',OUT)
+    replay=passed(f'replay-{edition}-deja','PASS replay normal=',OUT)
     assert replay[-1].endswith('valid=1')
-    parts=fields(key,OUT=OUT,edition=1119)
+    parts=fields(key,OUT=OUT,edition=edition)
     samples=(s.split() for s in (OUT/'deja-pins.txt').read_bytes().splitlines())
     pixels=bytes(int(c,16) for _,_,y,x,c in samples if 8<=int(y,16)<232 and 2<=int(x,16)<258)
     assert len(pixels)==57344
