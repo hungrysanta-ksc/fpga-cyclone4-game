@@ -57,6 +57,9 @@ def debug_crc(data, root=OUT, board=0x84, expected_crc=None, rejected_offset=Non
     result=m.call("prepare_rom893.constprop.0",0x0807fc00,0x0807fc00,0,0x21000000,instructions=500000000 if board==0x90 else 220000000)
     end=len(data)-16 if rejected_offset is None else rejected_offset
     assert steps==list(range(256,end+1,256)),len(steps)
+    if board==0xa8 and result:
+        mode=4 if zlib.crc32(data)==0xe97c51a4 else ((data[6]&1)<<3)|(4 if data[7]>>4==3 else 0)
+        assert u.mem_read(m.sym['nes_ux_config'],1)[0]==mode
     return result
 
 
