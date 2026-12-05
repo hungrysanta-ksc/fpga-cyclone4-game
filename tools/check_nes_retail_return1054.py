@@ -95,7 +95,7 @@ def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image
                         begin=3 | ((raw[6]&1)<<2) | (direct<<3) | (((prg.bit_length()-16)^2)<<4)
                     if board==0x81 and 'nes_cn_direct' in m.sym:
                         import zlib as _crc
-                        vertical=bool(raw[6]&1 or _crc.crc32(raw)==0x6118313f)
+                        vertical=bool(raw[6]&1 or _crc.crc32(raw) in (0x6118313f,0xd6aa21b6))
                         direct=(raw[7]&12)==8 and raw[8]>>4==1
                         begin=3 | (4 if prg==16384 else 0) | (8 if vertical else 0) | (16 if direct else 0) | (((total-prg)//8192-1)<<5)
                     assert tx[4]==begin and not count and address==0

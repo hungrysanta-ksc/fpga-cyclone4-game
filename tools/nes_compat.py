@@ -120,6 +120,8 @@ def examine(file, selector, db):
         limited[b]={0x6f8906ad}
     if b==0x81 and h[6]==0x30 and not selector.common_cnrom:
         limited[b]={0x6118313f}
+    if b==0x81 and mapper==0:
+        limited[b]={0xd6aa21b6}
     if (b in limited and crc not in limited[b]) or not uniform:
         return dict(row,status='내용 확인',reason='CRC 제한' if uniform else 'CHR 패딩 불일치')
     board=selector.names[b-0x7c]
@@ -128,6 +130,9 @@ def examine(file, selector, db):
     if b==0x97 and h[6]&1:
         board='m4sv'
     correction=(b==0xa7 and crc==0xbdf55be5) or (b==0x81 and crc==0x6118313f and selector.common_cnrom)
+    if b==0x81 and mapper==0:
+        correction=True
+        row['effective_mapper']=3
     if b in (0xa4,0x9d) and selector.common_uxrom:
         row['prg_banks']=prg//16384
         row['bus_conflict']={0:'없음 기본값' if prg==262144 else 'AND 기본값',1:'없음',2:'AND'}[row['sub']]
@@ -137,7 +142,7 @@ def examine(file, selector, db):
         row['bus_conflict']={0:'AND 기본값',1:'없음',2:'AND'}[row['sub']]
         row['effective_mirroring']='V' if correction else row['mirroring']
     return dict(row,board=board,status='로더 대상',effective_id=b,
-                reason='수직 미러링 보정' if correction else 'CRC 판별' if b in limited or b!=row['header_id'] else '헤더 판별')
+                reason='매퍼 3·수직 미러링 보정' if b==0x81 and mapper==0 else '수직 미러링 보정' if correction else 'CRC 판별' if b in limited or b!=row['header_id'] else '헤더 판별')
 
 
 def scan(paths, selector, db):
@@ -204,7 +209,7 @@ q.oninput=m.onchange=update;update()</script></html>""")
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('paths',type=Path,nargs='*')
-    p.add_argument('--edition',type=int,default=1129)
+    p.add_argument('--edition',type=int,default=1130)
     p.add_argument('--db',type=Path,help='Optional MesenNesDB.txt for annotations')
     p.add_argument('--out',type=Path,help='Report directory')
     args=p.parse_args()
