@@ -19,6 +19,7 @@ class Selector:
     def __init__(self, edition):
         src = ROOT.parent / f'probes/nes-cart{edition}/release/link/src'
         self.cpu = Machine(src, fat16())
+        self.common_uxrom = "nes_ux_config" in self.cpu.sym
         self.common_cnrom = "nes_cn_direct" in self.cpu.sym
         self.firmware = hashlib.sha256((src/'obj-nes-100/firmware.stm').read_bytes()).hexdigest()
         line = next(line for line in (src/'nes_menu_diagnostic.c').read_text().splitlines()
@@ -104,6 +105,8 @@ def examine(file, selector, db):
         reason = '서브매퍼·ROM/RAM 크기·배선 또는 헤더 확인'
         if mapper == 0:
             reason = '표준 NROM은 16/32 KiB PRG + 8 KiB CHR ROM, 외부 RAM·트레이너 없음'
+        if mapper == 2 and selector.common_uxrom:
+            reason = 'UxROM은 PRG 32/64/128/256 KiB, CHR RAM 8 KiB, 서브매퍼 0–2 또는 별도 배터리 배선 확인'
         if mapper == 3 and selector.common_cnrom:
             reason = 'CNROM은 PRG 16/32 KiB, CHR 8/16/32 KiB, 서브매퍼 0–2 또는 별도 128 KiB 확장 배선 확인'
         if skip:
@@ -125,6 +128,10 @@ def examine(file, selector, db):
     if b==0x97 and h[6]&1:
         board='m4sv'
     correction=(b==0xa7 and crc==0xbdf55be5) or (b==0x81 and crc==0x6118313f and selector.common_cnrom)
+    if b in (0xa4,0x9d) and selector.common_uxrom:
+        row['prg_banks']=prg//16384
+        row['bus_conflict']={0:'없음 기본값' if prg==262144 else 'AND 기본값',1:'없음',2:'AND'}[row['sub']]
+        row['effective_mirroring']=row['mirroring']
     if b==0x81 and selector.common_cnrom:
         row['chr_banks']=chr_rom//8192
         row['bus_conflict']={0:'AND 기본값',1:'없음',2:'AND'}[row['sub']]
@@ -184,7 +191,7 @@ def page(data):
         flags=''.join(str(i+1) for i,v in enumerate((not r['board'],r.get('representative'),diff,'duplicate_of' in r)) if v)
         cells=[path.parent.name+' / '+path.name,r['status'],f"{r['mapper']}.{r['sub']}" if 'mapper' in r else '',
             f"{r['prg']/1024:g} / {r['chr']/1024:g}" if 'prg' in r else '',r.get('format','')+' '+r.get('mirroring',''),
-            r['board'],r['reason']+(f" · CHR {r['chr_banks']}뱅크 · 충돌 {r['bus_conflict']}" if 'bus_conflict' in r else ''),diff or ('비교 항목 일치' if 'db' in r else '—'),r.get('crc32','')]
+            r['board'],r['reason']+(f" · CHR {r['chr_banks']}뱅크 · 충돌 {r['bus_conflict']}" if 'chr_banks' in r else f" · PRG {r['prg_banks']}뱅크 · 충돌 {r['bus_conflict']}" if 'prg_banks' in r else ''),diff or ('비교 항목 일치' if 'db' in r else '—'),r.get('crc32','')]
         result.append(f'<tr title="{esc(path)}" data-f="{flags}" class="{"review" if not r["board"] else ""}">'+
                       ''.join(f'<td>{esc(v)}</td>' for v in cells)+'</tr>')
     result.append("""</tbody></table><script>
@@ -197,7 +204,7 @@ q.oninput=m.onchange=update;update()</script></html>""")
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('paths',type=Path,nargs='*')
-    p.add_argument('--edition',type=int,default=1127)
+    p.add_argument('--edition',type=int,default=1129)
     p.add_argument('--db',type=Path,help='Optional MesenNesDB.txt for annotations')
     p.add_argument('--out',type=Path,help='Report directory')
     args=p.parse_args()

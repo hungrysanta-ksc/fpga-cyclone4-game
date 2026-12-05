@@ -12,7 +12,7 @@ def passed(name,needle,OUT=OUT):
     return [s[2:] for s in log.splitlines() if s.startswith(('# PASS ','# SCENE ','# Game restored=','# SAVE '))]
 
 def package(*,edition=1104,OUT=OUT,PRIOR=PRIOR,CARTS=CARTS,GAMES=GAMES,scene=scene,ARGS=ARGS,
-            descriptions=None,reference_dir=None,replace_boards=False,extra=None,reuse_fit=None,fit_prefix='fit-',
+            descriptions=None,reference_dir=None,replace_boards=False,extra=None,remap=None,nominal=(),reuse_fit=None,fit_prefix='fit-',
             words=2658,register_pass='PASS MMC',collections=('test','nes2')):
     if descriptions is None:
         descriptions={'smb3':'World 1-1, first pipe, 1440','ikari':'Stage 1, 1500',
@@ -30,7 +30,7 @@ def package(*,edition=1104,OUT=OUT,PRIOR=PRIOR,CARTS=CARTS,GAMES=GAMES,scene=sce
                if r['source']!='test' and r['result']=='unsupported')
     assert {r['crc32'] for r in audit if r['result']=='loader_pass' and (replace_boards or not r['prior_id'])} >= {
         f'{crc:08x}' for _,crc in GAMES.values()}
-    assert all(not r['prior_id'] or r['prior_id']==r['header_id'] for r in audit)
+    assert all(not r['prior_id'] or (remap or {}).get(r['prior_id'],r['prior_id'])==r['header_id'] for r in audit)
     fw={k:digest((OUT/k/'link/src/obj-nes-100/firmware.stm').read_bytes()) for k in prior['archives']}
     boards,images,trials={},{},[]
     for key,(name,crc) in GAMES.items():
@@ -41,7 +41,12 @@ def package(*,edition=1104,OUT=OUT,PRIOR=PRIOR,CARTS=CARTS,GAMES=GAMES,scene=sce
             if f.is_file():assert f.read_bytes()==(route/'inputs'/f.relative_to(board)).read_bytes(),f
         filename='nes-'+name+'.bi3'
         if name not in boards:
-            b=boards[name]=timing(route)
+            signoff=route/'nominal' if name in nominal else route
+            if name in nominal:
+                for item in ('board.rbf','board.fit.summary','board.fit.rpt','io.tsv','sram.tsv'):
+                    assert (route/item).read_bytes()==(signoff/item).read_bytes()
+            b=boards[name]=timing(signoff)
+            if name in nominal:b['timing_report']='nominal/board.sta.summary'
             b['loader']=passed('loader-'+name,'retained restart, STOP',OUT)
             b['registers']=passed('registers-'+name,register_pass,OUT)
             if reuse:

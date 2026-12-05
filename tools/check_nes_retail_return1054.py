@@ -87,6 +87,12 @@ def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image
                     if board==0xa7:
                         import zlib as _crc
                         begin=3 | (4 if prg==16384 else 0) | (8 if raw[6]&1 or _crc.crc32(raw)==0xbdf55be5 else 0)
+                    if board==0x9d and 'nes_ux_config' in m.sym:
+                        begin=3 if (raw[7]&12)==8 and raw[8]>>4==2 else 11
+                    if board==0xa4 and 'nes_ux_config' in m.sym:
+                        sub=raw[8]>>4 if (raw[7]&12)==8 else 0
+                        direct=sub==1 or (not sub and prg==262144)
+                        begin=3 | ((raw[6]&1)<<2) | (direct<<3) | (((prg.bit_length()-16)^2)<<4)
                     if board==0x81 and 'nes_cn_direct' in m.sym:
                         import zlib as _crc
                         vertical=bool(raw[6]&1 or _crc.crc32(raw)==0x6118313f)
