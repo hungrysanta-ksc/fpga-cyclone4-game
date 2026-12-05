@@ -81,6 +81,12 @@ def loader(n,*,OUT=OUT,CARTS=CARTS):
     if c>p:
         tb=tb.replace("edge_write(n-1);","edge_write(2*prg-1);edge_write(2*prg);edge_write(n-1);")
         tb=tb.replace("addr+=n-prg","addr+=prg")
+    if b==0xa7:
+        tb=tb.replace('wire short_prg;', 'wire [1:0] nr_config;')
+        tb=tb.replace('endpoint(.mem_clk','endpoint(.nr_config(nr_config),.mem_clk').replace('boot(.clk','boot(.short_prg(nr_config[1]),.clk')
+        tb=tb.replace('half<=0','half<=3').replace('prg=32768;n=40960;', 'prg=(half&1)?16384:32768;n=prg+8192;')
+        tb=tb.replace('address<32768','address<(nr_config[1]?16384:32768)').replace('   edge_write(0);', '''   if(nr_config!=={half[0],half[1]})$fatal(1,"configuration");
+   edge_write(0);''')
     return run('loader-'+n,OUT/n,'namco1099_loader',tb,'nes_rom_loader nes_rom_physical nes_rom_boot nes_rom_spi',OUT=OUT)
 
 def collision(fix):

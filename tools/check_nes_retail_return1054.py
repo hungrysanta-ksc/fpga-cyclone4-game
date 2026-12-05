@@ -83,7 +83,11 @@ def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image
                 if op!=0x65:sequence.append(op)
                 if op==0x60:
                     short=(board,prg) in ((0x90,0x80000),(0x92,0x20000))
-                    assert tx[4]==(7 if short else 3) and not count and address==0
+                    begin=7 if short else 3
+                    if board==0xa7:
+                        import zlib as _crc
+                        begin=3 | (4 if prg==16384 else 0) | (8 if raw[6]&1 or _crc.crc32(raw)==0xbdf55be5 else 0)
+                    assert tx[4]==begin and not count and address==0
                     count=total
                 elif op==0x62:
                     assert count==address==total and not flags
