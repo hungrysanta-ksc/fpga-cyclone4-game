@@ -42,6 +42,20 @@ def loader(n,*,OUT=OUT,CARTS=CARTS):
     tb=tb.replace("task automatic readback(input int address);",f"""task automatic readback(input int address);
   byte expected;
   expected=((address<{2**p})?address[0]:address[3])?8'h5b:8'ha6;""")
+    if b in (0x9f,0xa0):
+        tb=tb.replace("force check_response_address=20'h00008","force check_response_address=20'h80000")
+        tb=tb.replace('boot.loader.loaded_bytes=addr;', 'boot.loader.loaded_bytes=addr;boot.loader.low_full=(&addr[7:0]);')
+        tb=tb.replace("   packet('h63,n,0);packet('h64,n,0);", """   packet('h63,n,0);status('h86,n);
+   for(int i=0;i<512;i++)begin
+     // Observe the final PSRAM output mux after the registered CDC stage.
+     @(negedge clk);
+     force boot.read_address=(i<256?'h80000:0)+((i&255)<<8)+37;
+     #1;
+     if(boot.psram_address!==(boot.read_address & ((i<256 && PROFILE=='ha0)?'h3f7fff:'h3fffff)))
+      $fatal(1,"A17 mirror %h",boot.psram_address);
+     release boot.read_address;
+   end
+   packet('h64,n,0);""").replace("for(int i=0;i<512;i++)","for(i=0;i<512;i++)").replace("int prg,n,seen;", "int prg,n,seen,i;")
     if b==0x9c:
         tb=tb.replace('   inject=1;',"""   // Withdraw the checker grant between range validation and PSRAM launch.
    fork
@@ -77,13 +91,14 @@ def collision(fix):
     tb+='\n'+wait[wait.index('module nes_sprite_wait1069'):]
     return run('incident-'+str(int(fix)),b,'cap2',tb,'nes_rom_service nes_native_arbiter165 nes_rom_physical')
 
-def checkpoint(*,OUT=OUT,CARTS=CARTS,cart_name='m4-32',scene='usa'):
+def checkpoint(*,OUT=OUT,CARTS=CARTS,cart_name='m4-32',scene='usa',words=2658):
     board=OUT/cart_name
     for filename in ('nes_checkpoint_spi.sv','nes_run_observer134.sv'):
         for cart in CARTS:
             assert (board/filename).read_bytes()==(OUT/cart/filename).read_bytes()
     tb=(TESTS/'ff3_spi_tb.sv').read_text().split(' initial if(LINK)')[0]
     tb+=(TESTS/'cart1102_spi.svh').read_text()
+    tb=tb.replace('2658',str(words)).replace('2657',str(words-1)).replace('2659',str(words+1))
     return run('checkpoint',board,'ff3_spi_tb',tb,'nes_checkpoint_spi nes_run_observer134',OUT=OUT,scene=scene)
 
 if __name__=='__main__':
