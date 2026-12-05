@@ -2,7 +2,7 @@
 setlocal
 set "PY=%USERPROFILE%\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe"
 if not exist "%PY%" set "PY=python"
-set "OUT=%~dp0..\..\probes\nes-cart1130\inventory"
+set "OUT=%~dp0..\..\probes\nes-cart1131\inventory"
 set "DB=C:\works\emucap\adapters\mesen2\work\mesen\UI\Dependencies\MesenNesDB.txt"
 if exist "%DB%" (
   "%PY%" -B "%~dp0nes_compat.py" --db "%DB%" --out "%OUT%" %*
