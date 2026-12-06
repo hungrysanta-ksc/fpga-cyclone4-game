@@ -31,7 +31,9 @@ def linked(*,OUT=OUT,GAMES=GAMES,CARTS=CARTS,rom=rom,state_size=21264):
         a=results[key]={}
         for mode in ('release','debug'):
             m=Machine(OUT/mode/'link/src',fat16())
-            assert classify(m,d[:16],len(d))==(0xaa if key=='z1' else 0x86 if key in ('dq','cocoron','herc') else b)
+            expected=0x86 if key in ('dq','cocoron','herc') else b
+            if b in (0xa9,0xab) and d[7]==0x10 and len(d)==0x80010:expected=0xaa
+            assert classify(m,d[:16],len(d))==expected
             m.u.mem_write(m.sym['nes_board_id'],bytes([b]))
             assert m.call("nes_checkpoint_available")==1
             a[mode]=state(b,crc,len(d)-16,state_size,root=OUT,mode=mode,battery_bytes=128 if b==0xa9 else 256 if b==0xaa else 8192,has_battery=b in (0xa9,0xaa) or bool(d[6]&2))

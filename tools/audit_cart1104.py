@@ -25,7 +25,9 @@ def audit(folder,*,OUT=OUT,PRIOR=PRIOR,count=26):
         rows.append(row)
         if not b:
             row['result']='deferred' if crc==0xc619bed9 else 'unsupported'
-        elif b==0xaa and d[7]&12!=8 and crc not in (0x2688c123,0xae9a9c3d):
+        elif d[7]&12!=8 and (
+                (b==0xaa and crc not in (0x2688c123,0xae9a9c3d) and not (count>=49 and crc==0x58b95757))
+                or (b==0xac and crc!=0x5de78f74)):
             assert not debug_crc(d,OUT,b)
             assert run(b,OUT,1,raw=d,reject_crc=True)['rejected_before_start']
             row['result']='ambiguous_fcg'
@@ -33,6 +35,7 @@ def audit(folder,*,OUT=OUT,PRIOR=PRIOR,count=26):
             row.update(seen[key])
         else:
             if b==0xaa and crc==0x2688c123:b=0xa9
+            if count>=49 and b==0xaa and crc==0x58b95757:b=0xab
             if b==0x86 and not d[8]:
                 if crc==0xa1489f3e or (crc==0x69ecbeaa and '0x69ecbeaau' in (OUT/'debug/link/src/nes_mmc479.h').read_text()) or (crc==0xc913299c and '0xc913299cu' in (OUT/'debug/link/src/nes_mmc479.h').read_text()):
                     b=0x8f

@@ -133,6 +133,12 @@ def examine(file, selector, db):
     if (b in limited and crc not in limited[b]) or not uniform:
         return dict(row,status='내용 확인',reason='CRC 제한' if uniform else 'CHR 패딩 불일치')
     board=selector.names[b-0x7c]
+    if not ext and len(selector.names)>=49:
+        if b==0xaa and crc==0x58b95757:
+            return dict(row,board='fcgx',status='로더 대상',effective_id=0xab,effective_mapper=16,
+                        effective_battery=False,reason='구형 매퍼 16 저주소 FCG 보정')
+        if b==0xac and crc!=0x5de78f74:
+            return dict(row,status='내용 확인',reason='구형 매퍼 16의 쓰기 주소 확인 필요')
     if b==0xaa and not ext:
         if crc not in (0x2688c123,0xae9a9c3d):
             return dict(row,status='내용 확인',reason='구형 매퍼 16의 저장 칩과 쓰기 주소 확인 필요')
@@ -235,7 +241,7 @@ q.oninput=m.onchange=update;update()</script></html>""")
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('paths',type=Path,nargs='*')
-    p.add_argument('--edition',type=int,default=1143)
+    p.add_argument('--edition',type=int,default=1144)
     p.add_argument('--db',type=Path,help='Optional MesenNesDB.txt for annotations')
     p.add_argument('--out',type=Path,help='Report directory')
     args=p.parse_args()
