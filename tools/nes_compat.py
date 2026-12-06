@@ -167,6 +167,10 @@ def examine(file, selector, db):
     if b==0x81 and mapper==0:
         correction=True
         row['effective_mapper']=3
+    if b in (0x82,0xb0):
+        row['prg_banks']=prg//32768
+        row['bus_conflict']='AND' if row['sub']==2 else 'direct'
+        row['effective_mirroring']='1-screen A/B'
     if b in (0xa4,0x9d,0xad) and selector.common_uxrom:
         row['prg_banks']=prg//16384
         row['bus_conflict']={0:'없음 기본값' if prg==262144 else 'AND 기본값',1:'없음',2:'AND'}[row['sub']]
@@ -243,7 +247,7 @@ q.oninput=m.onchange=update;update()</script></html>""")
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('paths',type=Path,nargs='*')
-    p.add_argument('--edition',type=int,default=1146)
+    p.add_argument('--edition',type=int,default=1147)
     p.add_argument('--db',type=Path,help='Optional MesenNesDB.txt for annotations')
     p.add_argument('--out',type=Path,help='Report directory')
     args=p.parse_args()
