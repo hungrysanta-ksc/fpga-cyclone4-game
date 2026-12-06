@@ -113,6 +113,8 @@ def examine(file, selector, db):
             reason = '표준 NROM은 16/32 KiB PRG + 8 KiB CHR ROM, 외부 RAM·트레이너 없음'
         if mapper == 2 and selector.common_uxrom:
             reason = 'UxROM은 PRG 32/64/128/256 KiB, CHR RAM 8 KiB, 서브매퍼 0–2 또는 별도 배터리 배선 확인'
+            if len(selector.names)>=50:
+                reason += ' / NES 2.0 2.2 V, PRG 256/512 KiB, WRAM + CHR RAM 8 KiB'
         if mapper == 3 and selector.common_cnrom:
             reason = 'CNROM은 PRG 16/32 KiB, CHR 8/16/32 KiB, 서브매퍼 0–2 또는 별도 128 KiB 확장 배선 확인'
         if skip:
@@ -165,7 +167,7 @@ def examine(file, selector, db):
     if b==0x81 and mapper==0:
         correction=True
         row['effective_mapper']=3
-    if b in (0xa4,0x9d) and selector.common_uxrom:
+    if b in (0xa4,0x9d,0xad) and selector.common_uxrom:
         row['prg_banks']=prg//16384
         row['bus_conflict']={0:'없음 기본값' if prg==262144 else 'AND 기본값',1:'없음',2:'AND'}[row['sub']]
         row['effective_mirroring']=row['mirroring']
@@ -241,7 +243,7 @@ q.oninput=m.onchange=update;update()</script></html>""")
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('paths',type=Path,nargs='*')
-    p.add_argument('--edition',type=int,default=1144)
+    p.add_argument('--edition',type=int,default=1145)
     p.add_argument('--db',type=Path,help='Optional MesenNesDB.txt for annotations')
     p.add_argument('--out',type=Path,help='Report directory')
     args=p.parse_args()

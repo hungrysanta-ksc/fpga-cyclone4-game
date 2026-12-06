@@ -55,7 +55,7 @@ def run(key,*,OUT=OUT,GAMES=GAMES,CARTS=CARTS,seed=seed,rom=rom,pins_only=False,
     _,p,c,_=CARTS.get(name,(0x8f,19,13,0))
     tb=bench(board,True)
     tb=tb[:tb.index("initial begin\n core.core.ppu.spriteeval")]+(TESTS/"play1102.svh").read_text()
-    if OUT.name=='nes-cart1129' and name=='uorb':
+    if OUT.name=='nes-cart1145' or (OUT.name=='nes-cart1129' and name=='uorb'):
         tb=tb.replace("nes_probe core(",f"nes_probe core(.ux_direct(1'b{int(key=='momo')}),")
     elif name=='unh' and OUT.name=='nes-cart1134':
         tb=tb.replace('nes_probe core(',"nes_probe core(.ux_config(4'd9),")
@@ -77,7 +77,7 @@ def run(key,*,OUT=OUT,GAMES=GAMES,CARTS=CARTS,seed=seed,rom=rom,pins_only=False,
     tb=tb.replace("pattern[{p[17:4]",f"pattern[{{p[{c-1}:4]").replace("pattern[pa[16:0]]",f"pattern[pa[{c-1}:0]]")
     tb=tb.replace('   $display("FF3 restored','   if($countones(colors)<2)$fatal(1,"blank");\n   $display("Game restored')
     raw=rom(key).read_bytes()
-    chr_ram=key in ('dq','cocoron','hokuto','herc','dqj','dqk','twin','duck','argos','air','contra','momo')
+    chr_ram=OUT.name=="nes-cart1145" or key in ('dq','cocoron','hokuto','herc','dqj','dqk','twin','duck','argos','air','contra','momo')
     if chr_ram:
         tb=tb.replace(".chr_plane1(plane1),","").replace(".cart_cpu_ready(cpu_valid),.cart_ppu_ready(ppu_valid),","")
         tb=tb.replace(".CHR_RAM(0)",".CHR_RAM(1),.DEVICE_CHR(1)")
@@ -128,7 +128,7 @@ end
         if p==19:
             tb=tb.replace('.cpumem_addr(ca),.cpumem_read(cr),.cpu_sample',".cpumem_addr({ca[24:20],1'b0,ca[18:0]}),.cpumem_read(cr),.cpu_sample")
             tb=tb.replace('ca<524288','ca<1048576')
-    record_pins=key=='deja' or exrom or OUT.name in ('nes-cart1106','nes-cart1107','nes-cart1108','nes-cart1109','nes-cart1110','nes-cart1111','nes-cart1115','nes-cart1116','nes-cart1117','nes-cart1118','nes-cart1122','nes-cart1123','nes-cart1124','nes-cart1125','nes-cart1126','nes-cart1127','nes-cart1128','nes-cart1129','nes-cart1130','nes-cart1131','nes-cart1132','nes-cart1133','nes-cart1134','nes-cart1135','nes-cart1136','nes-cart1137','nes-cart1138','nes-cart1139','nes-cart1140','nes-cart1141','nes-cart1142','nes-cart1143','nes-cart1144')
+    record_pins=key=='deja' or exrom or OUT.name in ('nes-cart1106','nes-cart1107','nes-cart1108','nes-cart1109','nes-cart1110','nes-cart1111','nes-cart1115','nes-cart1116','nes-cart1117','nes-cart1118','nes-cart1122','nes-cart1123','nes-cart1124','nes-cart1125','nes-cart1126','nes-cart1127','nes-cart1128','nes-cart1129','nes-cart1130','nes-cart1131','nes-cart1132','nes-cart1133','nes-cart1134','nes-cart1135','nes-cart1136','nes-cart1137','nes-cart1138','nes-cart1139','nes-cart1140','nes-cart1141','nes-cart1142','nes-cart1143','nes-cart1144','nes-cart1145')
     if record_pins:
         pins=(TESTS/'pins1106.svh').read_text()
         if (OUT.name=='nes-cart1137' and name=='paired') or OUT.name=='nes-cart1138':
