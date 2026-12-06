@@ -82,14 +82,19 @@ def inspect_plans(expected, pattern=None, *, explicit_alt=False):
                     pal=(word>>10)&7
                     screen[y*256+x]=palette[(pal//4)*32+(pal%4)*4+pix] if pix else palette[0]
                 if mask&16:
-                    for i in reversed(range(sprites)):
+                    # OAM arbitration precedes BG priority. An opaque sprite
+                    # behind BG still blocks sprites later in OAM at this X.
+                    claimed=bytearray(256)
+                    for i in range(sprites):
                         x,top,slot,attr=oam[i*4:i*4+4]
                         dy=(y-top)&255
                         if dy>=8:continue
                         for dx in range(min(8,256-x)):
                             if x+dx<8 and not(mask&4):continue
                             pix=tiles[True,slot][(7-dy if attr&128 else dy)*8+(7-dx if attr&64 else dx)]
-                            if pix and ((attr&0x30)==0x30 or not bg[x+dx]):
+                            if not pix or claimed[x+dx]:continue
+                            claimed[x+dx]=1
+                            if (attr&0x30)==0x30 or not bg[x+dx]:
                                 pal=(attr>>1)&7
                                 screen[y*256+x+dx]=palette[(pal//4)*32+16+(pal%4)*4+pix]
             errors=sum(a!=b for a,b in zip(screen,expected[frame],strict=True))
