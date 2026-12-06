@@ -5,7 +5,7 @@ from test_cart1105 import test
 from verify_cart1148 import SAMPLES,SAVE
 import traceback,struct,hashlib
 import loader_cart1102 as spi
-def scene(key):
+def scene(key,*,OUT=OUT,CARTS=CARTS,GAMES=GAMES):
     state=seed(key,OUT=OUT)
     row=list(map(int,(OUT/(key+'.trace')).read_bytes().split(b'\n',1)[0].split()))
     game=next(g for g in GAMES if key.startswith(g))
@@ -25,7 +25,7 @@ def scene(key):
     state[20]&=~8
     return state
 
-def trial(key,full):
+def trial(key,full,*,OUT=OUT,CARTS=CARTS,GAMES=GAMES,rom=rom,pad=pad,scene=scene,edition=1148):
     game=next(game for game in GAMES if key.startswith(game))
     games={key:GAMES[game]}
     args=dict(OUT=OUT,CARTS=CARTS,GAMES=games,rom=lambda _:rom(game))
@@ -40,16 +40,16 @@ def trial(key,full):
         args['GAMES']={alias:GAMES[game]}
         run(alias,seed=scene,pins_only=True,buttons=buttons,**args)
         (OUT/(key+'-pins.txt')).write_bytes((OUT/(alias+'-pins.txt')).read_bytes())
-    display(key,OUT=OUT,GAMES=games,edition=1148)
+    display(key,OUT=OUT,GAMES=games,edition=edition)
     pins=(OUT/(key+'-pins.txt')).read_bytes()
     (OUT/(key+'-pad.txt')).write_text(f'{frame} {buttons} {hashlib.sha256(pins).hexdigest()}')
 
 from test_cart1115 import display
 
-def registers(name):
+def registers(name,*,OUT=OUT,short=None,a0=4,a1=8):
     b=OUT/name
-    tb=(spi.TESTS/'cart1118_tb.sv').read_text().replace('@SHORT@',str(int(name=='v23s')))
-    tb=tb.replace('SHORT?1:4','8').replace('SHORT?2:8','4').replace('>>SHORT','&(SHORT?127:255)')
+    tb=(spi.TESTS/'cart1118_tb.sv').read_text().replace('@SHORT@',str(int(name=='v23s' if short is None else short)))
+    tb=tb.replace('SHORT?1:4',str(a1)).replace('SHORT?2:8',str(a0)).replace('>>SHORT','&(SHORT?127:255)')
     tb=tb.replace('!SHORT && m[1]','m[1]').replace('latch/IRQ','RAM/IRQ')
     tb=tb[:tb.index('  if(SHORT)begin')]+'''  begin
    for(int i=0;i<8192;i++)begin
@@ -67,10 +67,10 @@ def registers(name):
   end
   reload(32,64'd31);
   for(int m=0;m<4;m++)begin""")
-    tb=tb.replace('9004,2','9008,2')
+    tb=tb.replace('9004,2',f'900{a1:x},2')
     tb=tb.replace("prg!=='h3c000)","prg!==(SHORT?'h1c000:'h3c000))").replace("prg!=='h3e000)","prg!==(SHORT?'h1e000:'h3e000))")
     tb=tb.replace('RAM/IRQ','RAM/IRQ 341 phases')
-    tb=tb.replace('hf004','hTEMP').replace('hf008','hf004').replace('hTEMP','hf008')
+    tb=tb.replace('hf004','hCTRL').replace('hf008',f'hf00{a0:x}').replace('hCTRL',f'hf00{a1:x}').replace('hf00c',f'hf00{a1|a0:x}')
     units=(b/'rtl/regs_savestates.sv').read_text()+'\nimport regs_savestates::*;\n'+(b/'cart_nrom.sv').read_text()+'\n'
     spi.run('registers-'+name,b,'cart1118_tb',units+tb,'',OUT=OUT)
 

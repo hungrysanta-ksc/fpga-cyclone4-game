@@ -10,17 +10,17 @@ def rom(key):
 def pulses(key):
     return {'start':(8,170,600 if key=='crisis' else 800,137,0,6),'right':(128,870,7212,260,0,115),
             'b':(2,820,7212,16,0,7),'a':(1,240,7212,49,0,8)}
-def pad(game,frame):
+def pad(game,frame,*,pulses=pulses):
     return sum(bit for bit,start,stop,period,a,b in pulses(game).values()
                if start<=frame<stop and a<=frame%period<b)
-def controls(lua,key):
+def controls(lua,key,*,pulses=pulses):
     pad=','.join(f'{k}=frame>={start} and frame<{stop} and frame%{p}>={a} and frame%{p}<{b}'
                  for k,(_,start,stop,p,a,b) in pulses(key).items())
     return lua[:lua.index('emu.addEventCallback(function()')]+'''emu.addEventCallback(function()
  emu.setInput({'''+pad+'''},0)
 end,emu.eventType.inputPolled)
 '''+lua[lua.index('local function dump'):]
-def capture(key):
+def capture(key,*,OUT=OUT,controls=controls,rom=rom,mirror_mask=10):
     work=OUT/'nmi/tests/nes-functional'
     work.mkdir(parents=True,exist_ok=True)
     script(OUT/'nmi',9999)
@@ -49,6 +49,7 @@ end,emu.eventType.endFrame)
 end,emu.callbackType.write,0x8000,0xffff)
 emu.addMemoryCallback(function(a,v) ram=ram+1;ports:write(string.pack("<I2I2B",frame,a,v)) end,emu.callbackType.write,0x6000,0x7fff)
 """+lua[lua.index('emu.addEventCallback(function()'):]
+    lua=lua.replace('(a&10)==0',f'(a&{mirror_mask})==0')
     lua=lua.replace(' local s=emu.getState()', ' bank=emu.convertAddress(0x8000,m.nesMemory).address>>14;local s=emu.getState()')
     lua=lua.replace(' if s[\'ppu.scanline\']<240 then return end',""" if s['ppu.scanline']<240 then return end
  states:write('FRAME ',frame,'\\n')

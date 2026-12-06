@@ -1,7 +1,7 @@
 """Full reference frames for the 120 s screen. Only export hashes and frame numbers."""
 from play_cart1148 import GAMES,controls,OUT,rom,script,ref,sys,Path,tempfile
 from nes_screen120 import record_reference
-def record(key):
+def record(key,*,OUT=OUT,controls=controls,rom=rom):
     dst=OUT/'screen'/key
     work=dst/'tests/nes-functional'
     work.mkdir(parents=True,exist_ok=True)

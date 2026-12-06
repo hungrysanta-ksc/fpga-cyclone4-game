@@ -9,31 +9,38 @@ import check_cart_stage1057 as stage
 import json
 
 def verify():
+    verify_vrc(1148,PRIOR,ARGS,SAMPLES,SAVE,picture,scene,pad,
+               routes={'v23s':'route-v23s','v23l':'carry-v23l'},variant='VRC4e',
+               offsets=(0,4,8,12),control='crisis16',expected=105,end=0xb3,paired={'paro':119})
+
+def verify_vrc(edition,PRIOR,ARGS,SAMPLES,SAVE,picture,scene,pad,*,routes,variant,offsets,control,expected,end,paired,wiring=None):
+    OUT,CARTS,GAMES=ARGS['OUT'],ARGS['CARTS'],ARGS['GAMES']
+    assert set(routes)==set(CARTS)
     assert 'PASS 4096 files' in (OUT/'check.log').read_text(errors='replace')
-    assert 'PASS VRC4e' in (OUT/'variants.log').read_text()
+    assert f'PASS {variant}' in (OUT/'variants.log').read_text()
     stage.OUT=OUT
     stage.long_run()
     stage.reset_exit()
-    prior=json.loads((ROOT/'analysis/nes-cart1147.json').read_bytes())
+    prior=json.loads((ROOT/f'analysis/nes-cart{edition-1}.json').read_bytes())
     arm=json.loads((OUT/'arm.json').read_bytes())
     fw={m:digest((OUT/m/'link/src/obj-nes-100/firmware.stm').read_bytes()) for m in prior['archives']}
     audit=[]
     for source in FOLDERS:
         file='audit.json' if source=='test' else 'audit-'+source+'.json'
         audit.extend(dict(r,source=source) for r in json.loads((OUT/file).read_bytes()))
-    assert len(audit)==116 and sum(r['result']=='loader_pass' for r in audit)==105
+    assert len(audit)==116 and sum(r['result']=='loader_pass' for r in audit)==expected
     for board,crc in GAMES.values():
         assert any(r['crc32']==f'{crc:08x}' and r.get('board')==board and r['result']=='loader_pass' for r in audit)
     boards,images,trials,menu={},{},[],{}
     for name in CARTS:
-        route=OUT/('route-v23s' if name=='v23s' else 'carry-v23l')
+        route=OUT/routes[name]
         source=OUT/name
         for f in source.rglob('*'):
             if f.is_file():assert f.read_bytes()==(route/'inputs'/f.relative_to(source)).read_bytes(),f
         b=boards[name]=timing(route)
         filename='nes-'+name+'.bi3'
         assert len((route/'sram.tsv').read_bytes().splitlines())==1
-        image,_=programmer(route,route,1148)
+        image,_=programmer(route,route,edition)
         images[filename]=image
         assert decode(image)==(route/'board.rbf').read_bytes()
         b.update(route=route.name,rbf_sha256=digest(decode(image)),board_sha256=digest(image))
@@ -43,7 +50,7 @@ def verify():
         b['loader']=passed('loader-'+name,f'PASS {name} {size:08x}',OUT)
         menu[name]={k:next(l for l in (OUT/f'{name}-menu-{k}.log').read_text(errors='replace').splitlines()
                            if l.startswith('PASS ')) for k in ('resume','load','exit','turbo')}
-    negative=picture('crisis16',blank_chr=True)
+    negative=picture(control,blank_chr=True)
     assert negative['status']=='output_diff' and negative['reference_diff']==0
     assert all(p['reconstructed_mismatches']>0 for p in negative['plans'].values())
     screens={key:index(OUT,key) for key in GAMES}
@@ -54,13 +61,13 @@ def verify():
     for game in GAMES:
         writes=Counter(a for _,a,_ in struct.iter_unpack('<HHB',(OUT/(game+'.ports')).read_bytes()))
         regs={f'{a:04x}':n for a,n in sorted(writes.items()) if a>=0x8000}
-        assert all(f'{bank:01x}00{off:x}' in regs for bank in range(11,15) for off in (0,4,8,12))
-        assert all(a in regs for a in ('f000','f004','f008'))
+        assert all(f'{bank:01x}00{off:x}' in regs for bank in range(11,15) for off in offsets)
+        assert all(f'f00{off:x}' in regs for off in offsets[:3])
         ports[game]=dict(registers=regs,ram_writes=sum(n for a,n in writes.items() if a<0x8000))
 
     for key,(name,crc) in GAMES.items():
         profile=screens[key]
-        assert profile['paired']==(119 if key=='paro' else 120) and not profile['unmatched_frame_indices']
+        assert profile['paired']==paired.get(key,120) and not profile['unmatched_frame_indices']
         for i in SAMPLES[key]:
             k=key+str(i)
             result=picture(k)
@@ -81,16 +88,17 @@ def verify():
             compared_pixels=61440,cpu_fetches=64,trace=trace,firmware=fw,board_sha256=boards[name]['board_sha256'],
             battery_bytes=0,
             reloaded={m:reload(key,m,data,**ARGS) for m in fw}))
-    report=dict(edition=1148,release_timer_and_reset=True,baseline=1147,archives={},arm=arm,boards=boards,menu=menu,inventory=audit,
-        screen120=screens,ports=ports,blank_chr_control=negative,display=display,gameplay_roundtrips=trials,menu_board_ids={m:menu_ids(m,OUT,0xb3) for m in fw},
+    report=dict(edition=edition,release_timer_and_reset=True,baseline=edition-1,archives={},arm=arm,boards=boards,menu=menu,inventory=audit,
+        screen120=screens,ports=ports,blank_chr_control=negative,display=display,gameplay_roundtrips=trials,menu_board_ids={m:menu_ids(m,OUT,end) for m in fw},
         scope='120s Mesen reference, sampled RTL and linked ARM checks with paired NMI pictures, native RTL SAVE/STOP/cold LOAD. Separate ARM FAT, raster and SNES menu tests. Inventory checks linked loaders only.')
-    archives(report,PRIOR,OUT,prior,images,'nes-cart1148')
+    if wiring:report["wiring"]=wiring()
+    archives(report,PRIOR,OUT,prior,images,f'nes-cart{edition}')
     for mode,item in report['archives'].items():
         old=prior['archives'][mode]['files']
-        assert set(old)|{'nes-v23s.bi3','nes-v23l.bi3'}==set(item['files'])
+        assert set(old)|set(images)==set(item['files'])
         assert {f for f in old if old[f]!=item['files'][f]}=={'firmware.stm'}
         assert not any('restore' in f.lower() or f.lower().endswith(('.nes','.nsv','.sav')) for f in item['files'])
         assert all('nes-'+r['board']+'.bi3' in item['files'] for r in audit if r['result']=='loader_pass')
-    (ROOT/'analysis/nes-cart1148.json').write_text(json.dumps(report,indent=2)+'\n')
+    (ROOT/f'analysis/nes-cart{edition}.json').write_text(json.dumps(report,indent=2)+'\n')
 
 if __name__=='__main__':verify()
