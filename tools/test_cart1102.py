@@ -8,7 +8,7 @@ import sys,struct,re,subprocess,tempfile
 def seed(key,*,OUT=OUT):
     meta,data=(OUT/(key+".trace")).read_bytes().split(b'\n',1)
     frame,pc,sp,ps,a,x,y,ctrl,mask,sel,mir,ram,latch,irq,bank,v,t,line,dot,*reg=map(int,meta.split())
-    assert 240<=line<=242 and len(reg)==8 and (mask&24 or key in ('banana','star','wood'))
+    assert 240<=line<=242 and len(reg)==8 and (mask&24 or (OUT.name=='nes-cart1146' and key.startswith('yoshi')) or key in ('banana','star','wood'))
     state=bytearray(21264)
     def wd(n,w):struct.pack_into('<Q',state,n*8,w)
     wd(0,5316<<32)
@@ -128,7 +128,7 @@ end
         if p==19:
             tb=tb.replace('.cpumem_addr(ca),.cpumem_read(cr),.cpu_sample',".cpumem_addr({ca[24:20],1'b0,ca[18:0]}),.cpumem_read(cr),.cpu_sample")
             tb=tb.replace('ca<524288','ca<1048576')
-    record_pins=key=='deja' or exrom or OUT.name in ('nes-cart1106','nes-cart1107','nes-cart1108','nes-cart1109','nes-cart1110','nes-cart1111','nes-cart1115','nes-cart1116','nes-cart1117','nes-cart1118','nes-cart1122','nes-cart1123','nes-cart1124','nes-cart1125','nes-cart1126','nes-cart1127','nes-cart1128','nes-cart1129','nes-cart1130','nes-cart1131','nes-cart1132','nes-cart1133','nes-cart1134','nes-cart1135','nes-cart1136','nes-cart1137','nes-cart1138','nes-cart1139','nes-cart1140','nes-cart1141','nes-cart1142','nes-cart1143','nes-cart1144','nes-cart1145')
+    record_pins=key=='deja' or exrom or OUT.name in ('nes-cart1106','nes-cart1107','nes-cart1108','nes-cart1109','nes-cart1110','nes-cart1111','nes-cart1115','nes-cart1116','nes-cart1117','nes-cart1118','nes-cart1122','nes-cart1123','nes-cart1124','nes-cart1125','nes-cart1126','nes-cart1127','nes-cart1128','nes-cart1129','nes-cart1130','nes-cart1131','nes-cart1132','nes-cart1133','nes-cart1134','nes-cart1135','nes-cart1136','nes-cart1137','nes-cart1138','nes-cart1139','nes-cart1140','nes-cart1141','nes-cart1142','nes-cart1143','nes-cart1144','nes-cart1145','nes-cart1146')
     if record_pins:
         pins=(TESTS/'pins1106.svh').read_text()
         if (OUT.name=='nes-cart1137' and name=='paired') or OUT.name=='nes-cart1138':
