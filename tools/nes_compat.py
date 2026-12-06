@@ -144,6 +144,8 @@ def examine(file, selector, db):
         board='m4sv'
     if b==0x98 and h[6]&1:
         board='m4lv'
+    if b==0x89 and prg==65536:
+        board='m4tv'
     correction=(b==0xa7 and crc==0xbdf55be5) or (b==0x81 and crc==0x6118313f and selector.common_cnrom)
     if b==0x81 and mapper==0:
         correction=True
@@ -224,7 +226,7 @@ q.oninput=m.onchange=update;update()</script></html>""")
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('paths',type=Path,nargs='*')
-    p.add_argument('--edition',type=int,default=1138)
+    p.add_argument('--edition',type=int,default=1139)
     p.add_argument('--db',type=Path,help='Optional MesenNesDB.txt for annotations')
     p.add_argument('--out',type=Path,help='Report directory')
     args=p.parse_args()
