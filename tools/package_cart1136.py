@@ -34,7 +34,7 @@ def render(key):
     return dict(reference_pixels=n,reference_differences=[[x,y,c.decode(),v] for x,y,c,v in diff],
                 planner=plans,replay=replay)
 
-def battery(key,mode,data):
+def battery(key,mode,data,*,OUT=OUT,CARTS=CARTS,GAMES=GAMES,rom=rom):
     from check_cart1102 import boot,fat16
     import struct
     disk=fat16()

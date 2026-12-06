@@ -13,7 +13,7 @@ def verify():
                routes={'v23s':'route-v23s','v23l':'carry-v23l'},variant='VRC4e',
                offsets=(0,4,8,12),control='crisis16',expected=105,end=0xb3,paired={'paro':119})
 
-def verify_vrc(edition,PRIOR,ARGS,SAMPLES,SAVE,picture,scene,pad,*,routes,variant,offsets,control,expected,end,paired,wiring=None,register_pages=None):
+def verify_boards(edition,PRIOR,ARGS,SAMPLES,SAVE,picture,scene,pad,*,routes,variant,offsets,control,expected,end,paired,wiring=None,register_pages=None,mmc5_ram=False):
     OUT,CARTS,GAMES=ARGS['OUT'],ARGS['CARTS'],ARGS['GAMES']
     assert set(routes)==set(CARTS)
     assert 'PASS 4096 files' in (OUT/'check.log').read_text(errors='replace')
@@ -39,14 +39,25 @@ def verify_vrc(edition,PRIOR,ARGS,SAMPLES,SAVE,picture,scene,pad,*,routes,varian
             if f.is_file():assert f.read_bytes()==(route/'inputs'/f.relative_to(source)).read_bytes(),f
         b=boards[name]=timing(route)
         filename='nes-'+name+'.bi3'
-        assert len((route/'sram.tsv').read_bytes().splitlines())==1
+        if mmc5_ram:
+            import csv
+            with (route/'sram.tsv').open() as trace:
+                rows=list(csv.DictReader(trace,delimiter='\t'))
+            corners=sorted({r['corner'] for r in rows})
+            assert len(corners)==3
+            for corner in corners:
+                assert {(r['group'],r['check']) for r in rows if r['corner']==corner}=={
+                    ('input','setup'),('input','hold'),('output','setup'),('output','hold')}
+            b['sram_corners']=corners
+        else:
+            assert len((route/'sram.tsv').read_bytes().splitlines())==1
         image,_=programmer(route,route,edition)
         images[filename]=image
         assert decode(image)==(route/'board.rbf').read_bytes()
         b.update(route=route.name,rbf_sha256=digest(decode(image)),board_sha256=digest(image))
-        b['registers']=passed('registers-'+name,'PASS VRC',OUT)
-        assert any('341 phases' in l for l in b['registers'])
-        size=(1<<CARTS[name][1])+(1<<CARTS[name][2])
+        b['registers']=passed('registers-'+name,'PASS MMC5' if mmc5_ram else 'PASS VRC',OUT)
+        if not mmc5_ram:assert any('341 phases' in l for l in b['registers'])
+        size=(1<<CARTS[name][1])+(0 if mmc5_ram else 1<<CARTS[name][2])
         b['loader']=passed('loader-'+name,f'PASS {name} {size:08x}',OUT)
         menu[name]={k:next(l for l in (OUT/f'{name}-menu-{k}.log').read_text(errors='replace').splitlines()
                            if l.startswith('PASS ')) for k in ('resume','load','exit','turbo')}
@@ -61,6 +72,11 @@ def verify_vrc(edition,PRIOR,ARGS,SAMPLES,SAVE,picture,scene,pad,*,routes,varian
     for game in GAMES:
         writes=Counter(a for _,a,_ in struct.iter_unpack('<HHB',(OUT/(game+'.ports')).read_bytes()))
         regs={f'{a:04x}':n for a,n in sorted(writes.items()) if a>=0x8000}
+        if mmc5_ram:
+            assert {0x5100,0x5104,0x5115,0x5117}<=writes.keys()
+            ports[game]=dict(registers={f'{a:04x}':n for a,n in writes.items() if a<0x5c00},
+                             ram_writes=sum(n for a,n in writes.items() if a>=0x5c00))
+            continue
         pages=register_pages or {bank:offsets for bank in range(11,15)}
         assert all(f'{bank:01x}00{off:x}' in regs for bank,lanes in pages.items() for off in lanes)
         assert all(f'f00{off:x}' in regs for off in offsets[:3])
@@ -77,7 +93,7 @@ def verify_vrc(edition,PRIOR,ARGS,SAMPLES,SAVE,picture,scene,pad,*,routes,varian
             assert int(frame)==i*60 and int(buttons)==pad(key,int(frame)) and pins==result['pin_sha256']
             display[k]=dict(result,buttons=int(buttons),frame=int(frame))
         sample=key+str(SAVE[key])
-        size=21264
+        size=22280 if mmc5_ram else 21264
         spi=passed(sample+'-checkpoint',f'PASS cart SPI {size//8} words each way',OUT)
         assert arm[key]['menu']['menu_released'] and arm[key]['debug']==arm[key]['release']==size
         data=(OUT/(sample+'-gameplay.bin')).read_bytes()
@@ -87,8 +103,11 @@ def verify_vrc(edition,PRIOR,ARGS,SAMPLES,SAVE,picture,scene,pad,*,routes,varian
         trials.append(dict(game=key,rom_crc32=f'{crc:08x}',scene=f'after Start, stage gameplay, NMI {60*SAVE[key]}',spi=spi,
             continued=True,cold_load=True,saved_bytes=len(data),saved_sha256=digest(data),
             compared_pixels=61440,cpu_fetches=64,trace=trace,firmware=fw,board_sha256=boards[name]['board_sha256'],
-            battery_bytes=0,
+            battery_bytes=8192 if mmc5_ram else 0,
             reloaded={m:reload(key,m,data,**ARGS) for m in fw}))
+        if mmc5_ram:
+            from package_cart1136 import battery
+            trials[-1]['sram']={m:battery(key,m,data,**ARGS) for m in fw}
     report=dict(edition=edition,release_timer_and_reset=True,baseline=edition-1,archives={},arm=arm,boards=boards,menu=menu,inventory=audit,
         screen120=screens,ports=ports,blank_chr_control=negative,display=display,gameplay_roundtrips=trials,menu_board_ids={m:menu_ids(m,OUT,end) for m in fw},
         scope='120s Mesen reference, sampled RTL and linked ARM checks with paired NMI pictures, native RTL SAVE/STOP/cold LOAD. Separate ARM FAT, raster and SNES menu tests. Inventory checks linked loaders only.')
@@ -101,5 +120,7 @@ def verify_vrc(edition,PRIOR,ARGS,SAMPLES,SAVE,picture,scene,pad,*,routes,varian
         assert not any('restore' in f.lower() or f.lower().endswith(('.nes','.nsv','.sav')) for f in item['files'])
         assert all('nes-'+r['board']+'.bi3' in item['files'] for r in audit if r['result']=='loader_pass')
     (ROOT/f'analysis/nes-cart{edition}.json').write_text(json.dumps(report,indent=2)+'\n')
+
+verify_vrc=verify_boards
 
 if __name__=='__main__':verify()
