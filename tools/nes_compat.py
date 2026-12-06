@@ -235,7 +235,7 @@ q.oninput=m.onchange=update;update()</script></html>""")
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('paths',type=Path,nargs='*')
-    p.add_argument('--edition',type=int,default=1142)
+    p.add_argument('--edition',type=int,default=1143)
     p.add_argument('--db',type=Path,help='Optional MesenNesDB.txt for annotations')
     p.add_argument('--out',type=Path,help='Report directory')
     args=p.parse_args()
