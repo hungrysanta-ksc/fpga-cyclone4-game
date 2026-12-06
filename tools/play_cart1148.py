@@ -20,7 +20,7 @@ def controls(lua,key,*,pulses=pulses):
  emu.setInput({'''+pad+'''},0)
 end,emu.eventType.inputPolled)
 '''+lua[lua.index('local function dump'):]
-def capture(key,*,OUT=OUT,controls=controls,rom=rom,mirror_mask=10):
+def capture(key,*,OUT=OUT,controls=controls,rom=rom,mirror_mask=10,vrc7=False):
     work=OUT/'nmi/tests/nes-functional'
     work.mkdir(parents=True,exist_ok=True)
     script(OUT/'nmi',9999)
@@ -59,6 +59,10 @@ emu.addMemoryCallback(function(a,v) ram=ram+1;ports:write(string.pack("<I2I2B",f
  for i=0,7 do regs[i+1]=(s['mapper.loCHRRegs'..i]|(s['mapper.hiCHRRegs'..i]<<4))&255 end
  """)
     lua='local states=assert(io.open("@STATES@","wb"));local ports=assert(io.open("@PORTS@","wb"))\n'+lua
+    if vrc7:
+        lua=lua.replace(" for k,v in pairs(s) do", " for i=0,3 do states:write('mapper.page',i,'=',emu.convertAddress(0x8000+8192*i,m.nesMemory).address>>13,'\\n') end\n for k,v in pairs(s) do")
+        lua=lua.replace('a>>12==9 and (a&8)==0','a>>12==14 and (a&8)==0')
+        lua=lua.replace("(s['mapper.loCHRRegs'..i]|(s['mapper.hiCHRRegs'..i]<<4))&255","s['mapper.chrMemoryOffset'..(4*i)]>>10")
     raw=rom(key).read_bytes()
     # All target boards have a fixed final PRG page followed by CHR ROM.
     end=16+raw[4]*16384

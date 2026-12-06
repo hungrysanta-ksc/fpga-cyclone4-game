@@ -13,7 +13,7 @@ def verify():
                routes={'v23s':'route-v23s','v23l':'carry-v23l'},variant='VRC4e',
                offsets=(0,4,8,12),control='crisis16',expected=105,end=0xb3,paired={'paro':119})
 
-def verify_vrc(edition,PRIOR,ARGS,SAMPLES,SAVE,picture,scene,pad,*,routes,variant,offsets,control,expected,end,paired,wiring=None):
+def verify_vrc(edition,PRIOR,ARGS,SAMPLES,SAVE,picture,scene,pad,*,routes,variant,offsets,control,expected,end,paired,wiring=None,register_pages=None):
     OUT,CARTS,GAMES=ARGS['OUT'],ARGS['CARTS'],ARGS['GAMES']
     assert set(routes)==set(CARTS)
     assert 'PASS 4096 files' in (OUT/'check.log').read_text(errors='replace')
@@ -61,7 +61,8 @@ def verify_vrc(edition,PRIOR,ARGS,SAMPLES,SAVE,picture,scene,pad,*,routes,varian
     for game in GAMES:
         writes=Counter(a for _,a,_ in struct.iter_unpack('<HHB',(OUT/(game+'.ports')).read_bytes()))
         regs={f'{a:04x}':n for a,n in sorted(writes.items()) if a>=0x8000}
-        assert all(f'{bank:01x}00{off:x}' in regs for bank in range(11,15) for off in offsets)
+        pages=register_pages or {bank:offsets for bank in range(11,15)}
+        assert all(f'{bank:01x}00{off:x}' in regs for bank,lanes in pages.items() for off in lanes)
         assert all(f'f00{off:x}' in regs for off in offsets[:3])
         ports[game]=dict(registers=regs,ram_writes=sum(n for a,n in writes.items() if a<0x8000))
 
