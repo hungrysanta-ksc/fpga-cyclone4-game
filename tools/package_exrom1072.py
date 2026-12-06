@@ -77,7 +77,7 @@ def debug_crc(data, root=OUT, board=0x84, expected_crc=None, rejected_offset=Non
     if resolved is not None:
         assert result and u.mem_read(m.sym['nes_board_id'],1)[0]==resolved
     if board==0xa8 and result:
-        mode=4 if zlib.crc32(data)==0xe97c51a4 else ((data[6]&1)<<3)|(4 if data[7]>>4==3 else 0)
+        mode=4 if zlib.crc32(data) in (0xe97c51a4,0xb04ece9e) else ((data[6]&1)<<3)|(4 if data[7]>>4==3 else 0)
         assert u.mem_read(m.sym['nes_ux_config'],1)[0]==mode
     return result
 

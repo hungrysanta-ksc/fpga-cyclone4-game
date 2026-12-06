@@ -86,7 +86,7 @@ def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image
                     begin=7 if short else 3
                     if board==0xa8:
                         import zlib as _crc
-                        begin=7 if _crc.crc32(raw)==0xe97c51a4 else 3|((raw[6]&1)<<3)|(4 if raw[7]>>4==3 else 0)
+                        begin=7 if _crc.crc32(raw) in (0xe97c51a4,0xb04ece9e) else 3|((raw[6]&1)<<3)|(4 if raw[7]>>4==3 else 0)
                     if board==0xa7:
                         import zlib as _crc
                         begin=3 | (4 if prg==16384 else 0) | (8 if raw[6]&1 or _crc.crc32(raw)==0xbdf55be5 else 0)
