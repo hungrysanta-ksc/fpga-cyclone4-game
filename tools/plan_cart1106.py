@@ -20,10 +20,10 @@ def fields(key,*,OUT=OUT,edition=1106):
     return parts
 
 
-def blocks(parts,wide=False):
+def blocks(parts,wide=False,generation=1):
     packets=[bytearray()]
     def emit(kind,index,value):
-        item=struct.pack('>HH',kind<<13|index,1)+value.to_bytes([2,1,7,5,7,1,2,8][kind],'big')
+        item=struct.pack('>HH',kind<<13|index,generation)+value.to_bytes([2,1,7,5,7,1,2,8][kind],'big')
         if len(packets[-1])+len(item)>256:packets.append(bytearray())
         packets[-1].extend(item)
     maps,rows,objects,exceptions,raster,colors,_,pixels=map(len,parts)

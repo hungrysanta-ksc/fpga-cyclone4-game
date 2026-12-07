@@ -44,16 +44,16 @@ def scene(key):
     assert len(state)==22280
     return state
 
-def trial(i):
+def trial(i,*,OUT=OUT,edition=1154):
     key='zrev'+str(i)
     buttons=pad('zrev',60*i)
     run(key,OUT=OUT,CARTS=CARTS,GAMES={key:GAMES['zrev']},rom=lambda _:rom('zrev'),seed=scene,
         exrom=True,buttons=buttons,pins_only=i!=SAVE)
-    display(key,OUT=OUT,name='m5z',edition=1154)
+    display(key,OUT=OUT,name='m5z',edition=edition)
     pins=(OUT/(key+'-pins.txt')).read_bytes()
     (OUT/(key+'-pad.txt')).write_text(f'{60*i} {buttons} {hashlib.sha256(pins).hexdigest()}')
 
-def checkpoint():
+def checkpoint(*,OUT=OUT,BOARD=BOARD):
     key='zrev'+str(SAVE)
     board=BOARD
     tb=(spi.TESTS/'ff3_spi_tb.sv').read_text().split(' initial if(LINK)')[0]
@@ -68,7 +68,7 @@ def checkpoint():
         (OUT/f'checkpoint-{tool}.log').replace(OUT/f'{key}-checkpoint-{tool}.log')
 
 
-def boot():
+def boot(*,OUT=OUT,edition=1154):
     root=OUT
     bus=(spi.TESTS/'namco1099_loader.sv').read_text()
     tb=bus[:bus.index(' nes_rom_spi_check')].replace("8'h92","8'hb7").replace('[20:0]', '[21:0]')
@@ -146,10 +146,10 @@ def boot():
 endmodule
 """
     files='nes_rom_loader nes_rom_physical nes_rom_boot nes_rom_spi nes_domain_reset124 nes_source_epoch207 nes_spi_boot nes_capture_lease201'
-    spi.run('boot-'+root.name,root/'m5z','namco1099_loader',tb,files,OUT=OUT)
+    spi.run('boot-'+root.name,root/'m5z','namco1099_loader',tb.replace('PASS 1154',f'PASS {edition}'),files,OUT=OUT)
 
 
-def admission():
+def admission(*,OUT=OUT,edition=1154):
     """Do not bypass ownership by replaying only the inner raster module."""
     root=OUT
     tb=(spi.TESTS/'replay1106.sv').read_text().replace('@PINS@','pins.txt').replace('@CLIP@','0')
@@ -174,11 +174,11 @@ def admission():
   $display("PASS 1154 live capture and retirement");$finish;
 """)
     files='nes_domain_reset124 nes_source_epoch207 nes_native_planes165 nes_native_compact181 nes_native_raster181 nes_patch_rows181 nes_patch_capture181 nes_native_frame201 nes_capture_lease201 nes_native_capture201'
-    spi.run('admit-'+root.name,root/'m5z','replay1106',tb,files,OUT=OUT,pins=OUT/'zrev50-pins.txt')
+    spi.run('admit-'+root.name,root/'m5z','replay1106',tb.replace('PASS 1154',f'PASS {edition}'),files,OUT=OUT,pins=OUT/'zrev50-pins.txt')
 
 
 
-def registers():
+def registers(*,OUT=OUT,BOARD=BOARD):
     tb=(spi.TESTS/'cart1113_tb.sv').read_text().replace("prg!=='h3ffff","prg!=='h7ffff")
     tb=tb.replace("addr='h6000;#1;if(ok)$fatal(1,\"RAM exposed\");",'''
   addr='h6000;wr=1;#1;if(ok)$fatal(1,"protected");
