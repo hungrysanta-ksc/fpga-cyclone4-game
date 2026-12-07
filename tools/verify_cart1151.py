@@ -14,7 +14,7 @@ def picture(key,*,blank_chr=False):
     if blank_chr:pattern=bytes(len(pattern))
     return render(OUT,key,1151,OUT,CARTS,GAMES['dq3'],pattern)
 
-def regression():
+def regression(firmware=OUT):
     """Send the two preceding editions' captured inputs to both new ARM links."""
     import verify_cart1150 as a,verify_cart1149 as b
     matches=[]
@@ -24,16 +24,16 @@ def regression():
             data=m.rom(game).read_bytes()[16+(1<<m.CARTS[board[0]][1]):]
             for sec in seconds:
                 key=game+str(sec)
-                result=render(m.OUT,key,edition,OUT,m.CARTS,board,data)
+                result=render(m.OUT,key,edition,firmware,m.CARTS,board,data)
                 assert result['status']=='match',(key,result)
                 matches.append(key)
     import play_cart1136 as m
     pattern=seed('dqk',OUT=m.OUT/'following')[1800:9992]
-    result=render(m.OUT,'dqk',1136,OUT,m.CARTS,m.GAMES['dqk'],pattern)
+    result=render(m.OUT,'dqk',1136,firmware,m.CARTS,m.GAMES['dqk'],pattern)
     assert result['status']=='match',result
     return matches+['dqk']
 
-def wiring():
+def wiring(firmware=OUT):
     # Compare the port trace with independently resolved CPU addresses at each NMI.
     writes=list(struct.iter_unpack('<HHB',(OUT/'dq3.ports').read_bytes()))
     expected={0x5100:1,0x5101:0,0x5102:2,0x5103:1,0x5104:2,0x5105:0x44,0x5113:0,
@@ -74,7 +74,7 @@ def wiring():
             pos=a-0x5c00
             assert state[pos]==v,(frame,a,state[pos],v)
             checks+=1
-    return dict(legacy_matches=regression(),writes=len(writes),registers=regs,prg_windows=4*len(records),known_ram_bytes_checked=checks,
+    return dict(legacy_matches=regression(firmware),writes=len(writes),registers=regs,prg_windows=4*len(records),known_ram_bytes_checked=checks,
                 exram_writes=sum(0x5c00<=a<0x6000 for _,a,_ in writes),sram_writes=sum(a>=0x6000 for _,a,_ in writes))
 
 if __name__=='__main__':

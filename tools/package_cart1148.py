@@ -13,8 +13,9 @@ def verify():
                routes={'v23s':'route-v23s','v23l':'carry-v23l'},variant='VRC4e',
                offsets=(0,4,8,12),control='crisis16',expected=105,end=0xb3,paired={'paro':119})
 
-def verify_boards(edition,PRIOR,ARGS,SAMPLES,SAVE,picture,scene,pad,*,routes,variant,offsets,control,expected,end,paired,wiring=None,register_pages=None,mmc5_ram=False):
+def verify_boards(edition,PRIOR,ARGS,SAMPLES,SAVE,picture,scene,pad,*,routes,variant,offsets,control,expected,end,paired,wiring=None,register_pages=None,mmc5_ram=False,reference=None,replace_images=()):
     OUT,CARTS,GAMES=ARGS['OUT'],ARGS['CARTS'],ARGS['GAMES']
+    reference=reference or OUT
     assert set(routes)==set(CARTS)
     assert 'PASS 4096 files' in (OUT/'check.log').read_text(errors='replace')
     assert f'PASS {variant}' in (OUT/'variants.log').read_text()
@@ -64,13 +65,13 @@ def verify_boards(edition,PRIOR,ARGS,SAMPLES,SAVE,picture,scene,pad,*,routes,var
     negative=picture(control,blank_chr=True)
     assert negative['status']=='output_diff' and negative['reference_diff']==0
     assert all(p['reconstructed_mismatches']>0 for p in negative['plans'].values())
-    screens={key:index(OUT,key) for key in GAMES}
+    screens={key:index(reference,key) for key in GAMES}
     display={}
     ports={}
     import struct
     from collections import Counter
     for game in GAMES:
-        writes=Counter(a for _,a,_ in struct.iter_unpack('<HHB',(OUT/(game+'.ports')).read_bytes()))
+        writes=Counter(a for _,a,_ in struct.iter_unpack('<HHB',(reference/(game+'.ports')).read_bytes()))
         regs={f'{a:04x}':n for a,n in sorted(writes.items()) if a>=0x8000}
         if mmc5_ram:
             assert {0x5100,0x5104,0x5115,0x5117}<=writes.keys()
@@ -89,7 +90,8 @@ def verify_boards(edition,PRIOR,ARGS,SAMPLES,SAVE,picture,scene,pad,*,routes,var
             k=key+str(i)
             result=picture(k)
             assert result['status']=='match',(k,result)
-            frame,buttons,pins=(OUT/(k+'-pad.txt')).read_text().split()
+            source=OUT if i==SAVE[key] else reference
+            frame,buttons,pins=(source/(k+'-pad.txt')).read_text().split()
             assert int(frame)==i*60 and int(buttons)==pad(key,int(frame)) and pins==result['pin_sha256']
             display[k]=dict(result,buttons=int(buttons),frame=int(frame))
         sample=key+str(SAVE[key])
@@ -116,7 +118,7 @@ def verify_boards(edition,PRIOR,ARGS,SAMPLES,SAVE,picture,scene,pad,*,routes,var
     for mode,item in report['archives'].items():
         old=prior['archives'][mode]['files']
         assert set(old)|set(images)==set(item['files'])
-        assert {f for f in old if old[f]!=item['files'][f]}=={'firmware.stm'}
+        assert {f for f in old if old[f]!=item['files'][f]}=={'firmware.stm',*replace_images}
         assert not any('restore' in f.lower() or f.lower().endswith(('.nes','.nsv','.sav')) for f in item['files'])
         assert all('nes-'+r['board']+'.bi3' in item['files'] for r in audit if r['result']=='loader_pass')
     (ROOT/f'analysis/nes-cart{edition}.json').write_text(json.dumps(report,indent=2)+'\n')
