@@ -56,7 +56,7 @@ def loader(n,*,OUT=OUT,CARTS=CARTS,adapt=None):
      release boot.read_address;
    end
    packet('h64,n,0);""").replace("for(int i=0;i<512;i++)","for(i=0;i<512;i++)").replace("int prg,n,seen;", "int prg,n,seen,i;")
-    if b in (0x9c,0xa3):
+    if b in (0x9c,0xa3,0xb7):
         tb=tb.replace('   inject=1;',"""   // Withdraw the checker grant between range validation and PSRAM launch.
    fork
      packet('h67,0,0);

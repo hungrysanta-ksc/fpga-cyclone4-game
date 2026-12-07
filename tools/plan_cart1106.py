@@ -60,7 +60,7 @@ def execute(root,mode,key,parts,*,CARTS=CARTS,GAMES=GAMES,inspect_frame=None):
     with (src/'obj-nes-100/sd2snes.elf').open('rb') as f:
         addr=ELFFile(f).get_section_by_name('.symtab').get_symbol_by_name('nes_board_id')[0]['st_value']
     m.u.mem_write(addr,bytes([CARTS[GAMES[key.split('-')[0]][0]][0]]))
-    m.packets=blocks(parts,wide=GAMES[key.split('-')[0]][0] in ('ex5w','ex5s','m12'))
+    m.packets=blocks(parts,wide=GAMES[key.split('-')[0]][0] in ('ex5w','ex5s','m12','m5z'))
     m.index=m.start_token=m.spi_calls=0
     m.prepared=False
     buf=0x20015000

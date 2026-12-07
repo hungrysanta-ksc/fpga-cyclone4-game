@@ -5,8 +5,8 @@ from prepare_cart1102 import CARTS
 from replay_cart1088 import BIN,TESTS,bench
 import sys,struct,re,subprocess,tempfile
 
-def seed(key,*,OUT=OUT):
-    mmc5_ram=key=='dqk' or key.startswith('dq3')
+def seed(key,*,OUT=OUT,mmc5_ram=False):
+    mmc5_ram=mmc5_ram or key=='dqk' or key.startswith('dq3')
     meta,data=(OUT/(key+".trace")).read_bytes().split(b'\n',1)
     frame,pc,sp,ps,a,x,y,ctrl,mask,sel,mir,ram,latch,irq,bank,v,t,line,dot,*reg=map(int,meta.split())
     assert 240<=line<=242 and len(reg)==8 and (mask&24 or (OUT.name=='nes-cart1146' and key.startswith('yoshi')) or key in ('banana','star','wood'))
