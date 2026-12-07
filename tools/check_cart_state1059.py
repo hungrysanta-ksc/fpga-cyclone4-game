@@ -48,7 +48,7 @@ def state(board,crc,rom_size,size,root=None,battery_bytes=8192,mode="release",*,
         machine.battery=bytearray(battery_bytes)
         machine.state=bytearray(size)
         # External CHR SRAM boards wait for the cleared BOOT_HOLD status.
-        if board==0x91:machine.flags=3
+        if board in (0x91,0xb6):machine.flags=3
         return machine
     payload=bytearray((i*31+(i>>8))&255 for i in range(size))
     payload[:8]=struct.pack("<II",0,size//4)

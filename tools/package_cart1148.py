@@ -13,7 +13,7 @@ def verify():
                routes={'v23s':'route-v23s','v23l':'carry-v23l'},variant='VRC4e',
                offsets=(0,4,8,12),control='crisis16',expected=105,end=0xb3,paired={'paro':119})
 
-def verify_boards(edition,PRIOR,ARGS,SAMPLES,SAVE,picture,scene,pad,*,routes,variant,offsets,control,expected,end,paired,wiring=None,register_pages=None,mmc5_ram=False,reference=None,replace_images=()):
+def verify_boards(edition,PRIOR,ARGS,SAMPLES,SAVE,picture,scene,pad,*,routes,variant,offsets,control,expected,end,paired,wiring=None,register_pages=None,mmc5_ram=False,reference=None,replace_images=(),banked_chr=False):
     OUT,CARTS,GAMES=ARGS['OUT'],ARGS['CARTS'],ARGS['GAMES']
     reference=reference or OUT
     assert set(routes)==set(CARTS)
@@ -74,7 +74,7 @@ def verify_boards(edition,PRIOR,ARGS,SAMPLES,SAVE,picture,scene,pad,*,routes,var
         writes=Counter(a for _,a,_ in struct.iter_unpack('<HHB',(reference/(game+'.ports')).read_bytes()))
         regs={f'{a:04x}':n for a,n in sorted(writes.items()) if a>=0x8000}
         if mmc5_ram:
-            assert {0x5100,0x5104,0x5115,0x5117}<=writes.keys()
+            assert {0x5100,0x5127 if banked_chr else 0x5104,0x5115,0x5117}<=writes.keys()
             ports[game]=dict(registers={f'{a:04x}':n for a,n in writes.items() if a<0x5c00},
                              ram_writes=sum(n for a,n in writes.items() if a>=0x5c00))
             continue
@@ -95,7 +95,7 @@ def verify_boards(edition,PRIOR,ARGS,SAMPLES,SAVE,picture,scene,pad,*,routes,var
             assert int(frame)==i*60 and int(buttons)==pad(key,int(frame)) and pins==result['pin_sha256']
             display[k]=dict(result,buttons=int(buttons),frame=int(frame))
         sample=key+str(SAVE[key])
-        size=22280 if mmc5_ram else 21264
+        size=79624 if banked_chr else 22280 if mmc5_ram else 21264
         spi=passed(sample+'-checkpoint',f'PASS cart SPI {size//8} words each way',OUT)
         assert arm[key]['menu']['menu_released'] and arm[key]['debug']==arm[key]['release']==size
         data=(OUT/(sample+'-gameplay.bin')).read_bytes()
@@ -105,9 +105,9 @@ def verify_boards(edition,PRIOR,ARGS,SAMPLES,SAVE,picture,scene,pad,*,routes,var
         trials.append(dict(game=key,rom_crc32=f'{crc:08x}',scene=f'after Start, stage gameplay, NMI {60*SAVE[key]}',spi=spi,
             continued=True,cold_load=True,saved_bytes=len(data),saved_sha256=digest(data),
             compared_pixels=61440,cpu_fetches=64,trace=trace,firmware=fw,board_sha256=boards[name]['board_sha256'],
-            battery_bytes=8192 if mmc5_ram else 0,
+            battery_bytes=8192 if mmc5_ram and not banked_chr else 0,
             reloaded={m:reload(key,m,data,**ARGS) for m in fw}))
-        if mmc5_ram:
+        if mmc5_ram and not banked_chr:
             from package_cart1136 import battery
             trials[-1]['sram']={m:battery(key,m,data,**ARGS) for m in fw}
     report=dict(edition=edition,release_timer_and_reset=True,baseline=edition-1,archives={},arm=arm,boards=boards,menu=menu,inventory=audit,
