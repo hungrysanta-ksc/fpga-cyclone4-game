@@ -3,8 +3,8 @@ import json,struct,sys
 from pathlib import Path
 def decode(data):
     magic,edition,frames,last,clock,failures,partial,gen=struct.unpack_from('<8I',data)
-    if len(data)!=7616 or magic!=0x3531425a or edition not in (1155,1156,1157):
-        raise ValueError('not a completed m5z debug1155-1157 RUN')
+    if len(data)!=7616 or magic!=0x3531425a or edition not in (1155,1156,1157,1158):
+        raise ValueError('not a completed m5z debug1155-1158 RUN')
     def ms(cycles):return round(cycles/84000,4) if clock else None
     def counters(base,names,wait=False):
         out={}
