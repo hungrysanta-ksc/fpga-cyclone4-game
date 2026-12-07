@@ -32,7 +32,7 @@ def traces():
     return result
 
 
-def state(board,crc,rom_size,size,root=None,battery_bytes=8192,mode="release",*,has_battery=None):
+def state(board,crc,rom_size,size,root=None,battery_bytes=8192,mode="release",*,has_battery=None,gameplay=None):
     disk=fat16()
     def boot():
         machine=Machine((root or OUT)/mode/"link/src",disk)
@@ -48,14 +48,18 @@ def state(board,crc,rom_size,size,root=None,battery_bytes=8192,mode="release",*,
         machine.battery=bytearray(battery_bytes)
         machine.state=bytearray(size)
         # External CHR SRAM boards wait for the cleared BOOT_HOLD status.
-        if board in (0x91,0xb6):machine.flags=3
+        if board in (0x91,0xb6,0xb8,0xb9):machine.flags=3
         return machine
-    payload=bytearray((i*31+(i>>8))&255 for i in range(size))
-    payload[:8]=struct.pack("<II",0,size//4)
-    payload[14]&=252
+    if gameplay is None:
+        payload=bytearray((i*31+(i>>8))&255 for i in range(size))
+        payload[:8]=struct.pack("<II",0,size//4)
+        payload[14]&=252
+    else:
+        assert len(gameplay)==size and struct.unpack_from("<I",gameplay,4)[0]==size//4
+        payload=bytearray(gameplay)
     m=boot()
     m.state[:]=payload
-    assert m.call("nes_menu_state_io",1,0,live=True)==1 and m.writes>0
+    assert m.call("nes_menu_state_io",1,0,live=True,instructions=120000000*max(1,size//65536))==1 and m.writes>0
     assert m.call("nes_menu_state_resume")==1
     if has_battery is None:
         has_battery=board in (0x7d,0x7e,0x83,0x84,0x85,0x86,0x87,0x88,0x8a,0x8c,0x8e,0x8f,0x90,0x91,0x92)
@@ -70,11 +74,11 @@ def state(board,crc,rom_size,size,root=None,battery_bytes=8192,mode="release",*,
         assert m.call("nes_menu_state_io",0,0,live=True,instructions=120000000*max(1,battery_bytes//8192))==0xffffffff
     m=boot()
     m.u.mem_write(m.sym["ff3_next_slot"],b"\1")
-    assert m.call("nes_restore_boot_battery",instructions=180000000*max(1,battery_bytes//8192))==1
+    assert m.call("nes_restore_boot_battery",instructions=180000000*max(1,battery_bytes//8192,size//65536))==1
     assert m.flags==0 and m.state==payload and not m.writes
     m.rom(crc^1)
     assert m.call("nes_menu_state_io",1,1,live=True)==0
-    return size
+    return bytes(m.state) if gameplay is not None else size
 
 
 if __name__=="__main__":

@@ -23,7 +23,7 @@ def controls(lua,key):
  emu.setInput({'''+pad+'''},0)
 end,emu.eventType.inputPolled)
 '''+lua[lua.index('local function dump'):]
-def capture(key):
+def capture(key,*,nmi_offset=None,interval=60,limit=7212):
     OUT.mkdir(parents=True,exist_ok=True)
     work=OUT/'nmi/tests/nes-functional'
     work.mkdir(parents=True,exist_ok=True)
@@ -60,9 +60,10 @@ end,emu.eventType.endFrame)
     # Read the NMI vector from the fixed end of PRG.
     end=16+raw[4]*16384
     assert not raw[6]&4 and len(raw)==end+raw[5]*8192
+    if nmi_offset is not None:end=16+nmi_offset
     nmi=int.from_bytes(raw[end-6:end-4],'little')
     assert nmi>=0x8000
-    lua=lua.replace('@VECTORS@',str(nmi))
+    lua=lua.replace('@VECTORS@',str(nmi)).replace('frame%60<2',f'frame%{interval}<2').replace('frame>=7212',f'frame>={limit}')
     ref.ROOT=OUT/'nmi'
     with tempfile.TemporaryDirectory() as folder:
         stats=Path(folder)/'frames'
@@ -89,7 +90,7 @@ end,emu.eventType.endFrame)
         i=n//60-1
         if not n%60:sheet.paste(Image.open(png).resize((128,120)),(i%10*128,i//10*120))
     sheet.save(OUT/(key+'-sheet.png'))
-    assert len((OUT/(key+'.stats')).read_bytes().splitlines())==7212
+    assert len((OUT/(key+'.stats')).read_bytes().splitlines())==limit
     print(key,len(trace),flush=True)
 def bank_trace():
     ref.ROOT=OUT/'nmi'

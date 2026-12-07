@@ -89,10 +89,9 @@ def trial(i):
     pins=(OUT/(key+'-pins.txt')).read_bytes()
     (OUT/(key+'-pad.txt')).write_text(f'{60*i} {buttons} {hashlib.sha256(pins).hexdigest()}')
 
-def boot(old=False):
-    root=OUT
+def boot(old=False,*,root=OUT,name='m5d',profile=0xb6,size=0x40000):
     bus=(spi.TESTS/'namco1099_loader.sv').read_text()
-    tb=bus[:bus.index(' nes_rom_spi_check')].replace("8'h92","8'hb6")
+    tb=bus[:bus.index(' nes_rom_spi_check')].replace("8'h92",f"8'h{profile:02x}")
     tb+="""
  localparam bit OLD=@OLD@;
  bit nes=0;
@@ -173,7 +172,8 @@ def boot(old=False):
 endmodule
 """
     files='nes_rom_loader nes_rom_physical nes_rom_boot nes_rom_spi nes_domain_reset124 nes_source_epoch207 nes_spi_boot nes_capture_lease201'
-    spi.run('boot-'+root.name,root/'m5d','namco1099_loader',tb.replace('@OLD@',str(int(old))),files,OUT=OUT)
+    tb=tb.replace("N='h40000",f"N='h{size:x}").replace("21'h03ffff",f"21'h{size-1:06x}")
+    spi.run('boot-'+(root.name if name=='m5d' else name),root/name,'namco1099_loader',tb.replace('@OLD@',str(int(old))),files,OUT=root)
 
 
 def loader():
@@ -283,9 +283,8 @@ module pattern_test;
 endmodule"""
     spi.run('snapshot',OUT/'m5d','pattern_test',tb,'nes_checkpoint_memory nes_chr_snapshot',OUT=OUT)
 
-def admission():
+def admission(*,root=OUT,name='m5d',key='dq137',size=0x40000):
     """Do not bypass ownership by replaying only the inner raster module."""
-    root=OUT
     tb=(spi.TESTS/'replay1106.sv').read_text().replace('@PINS@','pins.txt').replace('@CLIP@','0')
     tb=tb.replace('dut.','dut.frame.').replace('nes_native_frame201 #(.TILE_QUERY(0)) dut(', """
  bit start_load,go,send,retire;
@@ -308,7 +307,8 @@ def admission():
   $display("PASS 1153 live capture and retirement");$finish;
 """)
     files='nes_domain_reset124 nes_source_epoch207 nes_native_planes165 nes_native_compact181 nes_native_raster181 nes_patch_rows181 nes_patch_capture181 nes_native_frame201 nes_capture_lease201 nes_native_capture201'
-    spi.run('admit-'+root.name,root/'m5d','replay1106',tb,files,OUT=OUT,pins=OUT/'dq137-pins.txt')
+    tb=tb.replace("21'h040000",f"21'h{size:06x}")
+    spi.run('admit-'+(root.name if name=='m5d' else name),root/name,'replay1106',tb,files,OUT=root,pins=root/(key+'-pins.txt'))
 
 
 if __name__=='__main__':
