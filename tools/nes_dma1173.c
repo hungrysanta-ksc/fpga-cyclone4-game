@@ -57,6 +57,9 @@ unsigned stop1173(void) {
 /* Called under the lease lock. Never touch an unread destination. */
 static void launch(void) {
     if (active || done==26 || done-head>=2) return;
+#ifdef READY1174
+    if (!READY1174(done)) return;
+#endif
     unsigned n=done==24 ? 36 : 70;
     tx[0]=done;
     RX->M0AR=(uint32_t)rx[done&1];

@@ -57,7 +57,10 @@ def build(d, *, extension=None, roots=()):
                          "ST/STM32F4/stm32f401xc.h","ST/STM32F4/system_stm32f4xx.h"):
                 shutil.copyfile(inc/name,d/Path(name).name)
             shutil.copyfile(ROOT/"tools/nes_dma1173.c",d/"nes_dma1173.c")
-            sources.extend(["-I.","nes_dma1173.c"])
+            if "start1174" in roots:
+                shutil.copyfile(ROOT/"tools/nes_bus1174.c",d/"nes_bus1174.c")
+                sources.extend(["-I.","nes_bus1174.c"])
+            else:sources.extend(["-I.","nes_dma1173.c"])
         sources.append(extension.name)
         sources.extend('-Wl,-u,'+name for name in roots)
     for name,args in [

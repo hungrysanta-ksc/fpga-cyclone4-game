@@ -100,12 +100,12 @@ def verify(a,backend=None):
             ref[k]["trials"].append(rec)
             timeline=ref[k]["timing"] if not i else phase["input957"]
             timeline["spi"]=t["spi"]
-            status=pair.ack_bus(arm,dict(rec,ack_clocks=cpu["ack"]+master(rtl["drain"]+4)),ref["irq"],f.g)
+            status=getattr(backend,"ack_bus",pair.ack_bus)(arm,dict(rec,ack_clocks=cpu["ack"]+master(rtl["drain"]+4)),ref["irq"],f.g)
             phase["ack"+str(f.g)]=status
             axis.extend([op,start+i*FRAME,end+i*FRAME] for op,start,end in t["spi"]+status["spi"])
             t["checked_ack"]=status["checked"]
             t["rearmed"]=status["rearmed"]
-            t["spi"]=t["spi"][19:]
+            if not hasattr(backend,"ack_bus"):t["spi"]=t["spi"][19:]
             if not backend:
                 t["sensitivity"]={str(cost):early.schedule(jobs,prior,ref["irq"],delay,f,2,cost)["staged"]
                               for cost in (256,512,1024)}

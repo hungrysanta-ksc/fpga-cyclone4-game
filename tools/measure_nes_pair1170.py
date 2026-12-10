@@ -27,6 +27,8 @@ def init(a,out):
     extra=("issue1172",) if pilot else ()
     if getattr(a,"dma1173",False):
         extra+=("begin1173","irq1173","take1173","release1173","stop1173")
+    if getattr(a,"bus1174",False):
+        extra+=("start1174","abort1174","front1174","acquire1174","detach1174","send1174","control1174")
     m4.build(out,extension=pilot or SOURCE,roots=rows.ROOTS+extra+("open1170","seal1170","reply1170",
              "cancel1170","route1170","poll1170","rearm1170","suffix1168","prefix1168","tail1168"))
     arm=m4.Planner(out/"planner.elf",None)

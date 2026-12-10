@@ -91,7 +91,7 @@ def measure(a,arm,f,cap,prior,irq,delay):
     return jobs,t
 
 
-def finalize(a,result):
+def finalize(a,result,compare=True):
     ref=ROOT/"analysis/nes-early1172.json"
     old=json.loads(ref.read_bytes())
     # GCC's temporary stubs object has a random file symbol in .strtab.
@@ -123,7 +123,7 @@ def finalize(a,result):
         prior=old["phases"][lead]
         case["ack_delta1172"]=[x["ack"]-y["ack"] for x,y in zip(case["cpu"],prior["cpu"])]
         case["side_delta1172"]=[x["side"]-y["side"] for x,y in zip(case["timing"],prior["timing"])]
-        assert case["gap"]<=prior["gap"] and max(case["ack_delta1172"])<=0
+        if compare:assert case["gap"]<=prior["gap"] and max(case["ack_delta1172"])<=0
         assert all(t["staged"]<=0 for t in case["timing"])
 
 
