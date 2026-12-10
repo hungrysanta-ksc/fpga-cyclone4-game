@@ -175,6 +175,10 @@ def execute(a,arm,out,rows,seal,page,scratch,objbuf,mode):
                             (tail[0]&~(511<<13))|(169<<13)):
                     reject("tail1168",[objbuf,len(obj),169],addr,struct.pack("<Q",bad))
             step("tail1168" if split else "objects1167",[objbuf,len(obj),169],t,len(tail)*8+4)
+            if pair and getattr(a,"side",None):
+                prev,fine=a.side[pair]
+                arm.uc.mem_write(scratch+1024,prev)
+                step("issue1172",[objbuf,len(obj),rows[0]["column"]*8+fine,scratch+1024],t,0)
     if pair:
         step("seal1170",[],seal+work[-1]["at"],0)
         nw,nr=a.shape

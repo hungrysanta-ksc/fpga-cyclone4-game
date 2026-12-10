@@ -23,7 +23,9 @@ SHAPES={956:(8,8),957:(38,24)}
 
 def init(a,out):
     out.mkdir()
-    m4.build(out,extension=SOURCE,roots=rows.ROOTS+("open1170","seal1170","reply1170",
+    pilot=getattr(a,"early1172",None)
+    extra=("issue1172",) if pilot else ()
+    m4.build(out,extension=pilot or SOURCE,roots=rows.ROOTS+extra+("open1170","seal1170","reply1170",
              "cancel1170","route1170","poll1170","rearm1170","suffix1168","prefix1168","tail1168"))
     arm=m4.Planner(out/"planner.elf",None)
     arm.uc.hook_del(arm.instruction_hook)
@@ -50,7 +52,7 @@ def issue(a,arm,g,cap,case=None):
     if case:ram.verify(cap,events,case)
     tail=struct.unpack("<165H",arm.uc.mem_read(arm.symbols["input285"]+24*66,330))
     assert rows.valid(events,tail)
-    cfg=SimpleNamespace(pair=g,shape=SHAPES[g])
+    cfg=SimpleNamespace(pair=g,shape=SHAPES[g],side=getattr(a,"side",None))
     work,burst,plan=rows.execute(cfg,arm,None,events,seal,arm.page,SCRATCH,SCRATCH+512,"compact")
     pages=[(a.inputs/f"frame{i}.metadata").read_bytes()[2048:3584] for i in (g-2,g)]
     actual=bytes(arm.uc.mem_read(arm.page,1536))

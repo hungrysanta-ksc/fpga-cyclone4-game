@@ -114,7 +114,11 @@ unsigned objects1167(const uint64_t *records,unsigned count,unsigned y){
         unsigned top=(v>>13)&511;
         q.tag=v&8191;q.mask=(v>>38)&255;
         if(top+7>y || !q.mask)return 0;
-        if(nes_resident211_slot(&resident285,&video285,q.tag|((unsigned)q.mask<<13),&q)>=128)return 0;
+        unsigned slot=nes_resident211_slot(&resident285,&video285,q.tag|((unsigned)q.mask<<13),&q);
+        if(slot>=128)return 0;
+#ifdef REMEMBER1172
+        REMEMBER1172(i,slot);
+#endif
 
     }
     objects_ready=count;return 1;
@@ -193,6 +197,9 @@ unsigned tail1168(const uint64_t *records,unsigned count,unsigned y){
         unsigned slot=nes_resident211_slot(&resident285,&video285,
                                            q.tag|((unsigned)q.mask<<13),&q);
         if(slot>=128 || calls!=calls285)return 0;
+#ifdef REMEMBER1172
+        REMEMBER1172(i,slot);
+#endif
     }
     accepted_objects=resident285.serial;
     return 1;

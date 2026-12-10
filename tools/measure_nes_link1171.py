@@ -196,7 +196,7 @@ def bench(a,work):
     return [p.name for p in (*board,live.RTL,live.BENCH)]
 
 
-def rtl(a,frames,cases):
+def rtl(a,frames,cases,origin=-50000):
     with tempfile.TemporaryDirectory(prefix="link1171-") as tmp:
         work=Path(tmp)
         names=bench(a,work)
@@ -212,7 +212,6 @@ def rtl(a,frames,cases):
             rows,ts,lead=case["cpu"],case["timing"],case["lead"]
             access=(a.out/key/"access.txt").read_text().splitlines()
             axis=[]
-            origin=-50000
             def host(k):return math.ceil((k-origin)*HOST_HZ/MASTER_HZ)
             for i,f in enumerate(frames):
                 offset=i*FRAME

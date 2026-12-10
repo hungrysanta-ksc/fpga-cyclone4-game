@@ -12,7 +12,7 @@ from measure_nes_dma1162 import FRAME_CLOCKS
 TB=ROOT/"tests/nes-functional"
 
 
-def run(a, linked=None):
+def run(a, linked=None, adapter=None):
     root=a.pair
     result=linked if linked is not None else json.loads((root/"result.json").read_bytes())
     a.out.mkdir()
@@ -46,6 +46,7 @@ def run(a, linked=None):
             for ext in ("hex","palette"):
                 name=f"frame{g}.{ext}"
                 shutil.copyfile(a.stimulus/name,work/name)
+        if adapter:adapter.setup(work)
         def sim(tool,args,name):
             return run_process(a.bin/(tool+".exe"),args,work,a.out/(name+".log"))
         sim("vlib",["work"],"vlib")
@@ -74,10 +75,14 @@ def run(a, linked=None):
             text=sim("vsim",["-c","geometry230_tb","-do","onerror {quit -code 1}; run -all; quit -f"],lead)
             assert "PASS PAIR1170" in text
             observed=(work/"joined.txt").read_text().splitlines()
+            if adapter:adapter.decode(observed)
             assert observed==reference and len(observed)==52
             joined[lead]=dict(packets=len(observed),bytes=sum(len(s)//2 for s in observed),
                               spi=sha(path),responses=sha(work/"joined.txt"),
                               returns=[line for line in text.splitlines() if line.startswith("# RETURN ")])
+        if adapter:
+            text=sim("vsim",["-c","geometry230_tb","+CORRUPT","-do","onerror {quit -code 1}; run -all; quit -f"],"veto")
+            assert "PASS VETO1172" in text and "PASS PAIR1170" not in text
     if linked is not None:return joined
     result["continuous_collector"]=joined
     result["files"].update({p.name:sha(p) for p in (Path(__file__),TB/"pair1170.svh")})
