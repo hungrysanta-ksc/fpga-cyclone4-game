@@ -104,21 +104,21 @@ def master(host):
     return math.ceil(host*MASTER_HZ/HOST_HZ)
 
 
-def tile_plan(work, plan, rom):
+def tile_plan(work, plan, rom, gen=957):
     from run_nes_geometry230 import ROM_SHA
     assert sha(rom)==ROM_SHA
     chr_bytes=rom.read_bytes()[16+262144:]
     assert len(chr_bytes)==131072
     dump(work/"chr.hex",chr_bytes)
     length,count=struct.unpack_from("<HB",plan)
-    assert length+3==len(plan) and count==13
+    assert length+3==len(plan) and count==(12 if gen==956 else 13)
     i=3
     tiles=bytearray()
     reads=0
     with (work/"plans.txt").open("w") as fp:
         for _ in range(count):
             op,generation=struct.unpack_from("<BH",plan,i)
-            assert generation==53 and op in (128,129,130)
+            assert generation==gen-904 and op in (128,129,130)
             i+=3
             kind=op-128
             slot=tag=mask=0
@@ -137,7 +137,7 @@ def tile_plan(work, plan, rom):
                     tiles.append(chr_bytes[tag*16+plane*8+y] if present else 0)
             if kind==1:
                 tiles.extend(bytes(16))
-    assert i==len(plan) and len(tiles)==352
+    assert i==len(plan) and len(tiles)==(320 if gen==956 else 352)
     return bytes(tiles),reads
 
 
@@ -145,7 +145,10 @@ def dump(path,data):
     path.write_text("".join(f"{v:02x}\n" for v in data),encoding="ascii")
 
 
-def measure(a,early=None):
+def measure(a,early=None,*,gen=957,recover=None):
+    assert gen in (956,957)
+    prior=gen==956
+    chunks=snes.PRIOR_CHUNKS if prior else snes.CHUNKS
     assert os.environ.get("SALT_LICENSE_SERVER")=="18000@localhost"
     out=a.out.resolve()
     out.mkdir(parents=True,exist_ok=False)
@@ -153,17 +156,19 @@ def measure(a,early=None):
     costs=ar.get("arm_instructions")
     plan=(a.arm/"plan.bin").read_bytes()
     burst=(a.arm/"burst.bin").read_bytes()
-    frame=[(a.arm/f"page{g}.bin").read_bytes() for g in (955,957)]
-    assert sha(a.arm/"burst.bin")==ar["burst"] and len(burst)==292
+    frame=[(a.arm/f"page{g}.bin").read_bytes() for g in (gen-2,gen)]
+    assert sha(a.arm/"burst.bin")==ar["burst"] and len(burst)==(80 if prior else 292)
     oracle=independent_reference(*frame)
-    assert oracle==burst[160:]
+    if prior:
+        oracle=struct.pack("<4H",37,gen-2,gen,8)+oracle[8:]
+    assert oracle==burst[len(burst)//2 if prior else 160:]
     board=[a.board/(m+".sv") for m in MODULES]
     include=BENCH.with_name("live1166.svh")
     trials=[]
     cold={}
     with tempfile.TemporaryDirectory(prefix="nes1166-") as tmp:
         work=Path(tmp)
-        tiles,reads=tile_plan(work,plan,a.rom)
+        tiles,reads=tile_plan(work,plan,a.rom,gen)
         dump(work/"burst.hex",burst)
         for name in ("expect","candidate"):
             dump(work/f"{name}.hex",oracle)  # scoreboard only
@@ -180,7 +185,7 @@ def measure(a,early=None):
         def sim(tool,args,name):
             return run_process(a.bin/(tool+".exe"),args,work,out/(name+".log"))
         sim("vlib",["work"],"vlib")
-        sim("vlog",["-sv","+define+LIVE1166",*(["+define+EARLY1167"] if early else []),*[p.name for p in (*board,RTL,BENCH)]],"vlog")
+        sim("vlog",["-sv","+define+LIVE1166",*(["+define+PRIOR1170"] if prior else []),*(["+define+EARLY1167"] if early else []),*[p.name for p in (*board,RTL,BENCH)]],"vlog")
 
         def replay(phase,delay,mode,key):
             text=sim("vsim",["-c","map_aperture1164_tb",f"-gPHASE_PS={phase}",f"-gARM_DELAY={delay}",
@@ -217,12 +222,17 @@ def measure(a,early=None):
                 packet=readback("bus")
                 actual=readback("tile")
                 assert actual==tiles and packet==oracle*2 and initial["tile_reads"]==reads
-                data=[actual[:16],actual[16:64],packet,actual[64:]]
-                heads=[struct.pack("<4HI",kind*256+1,length,offset,957,1701+i)
-                       for i,(kind,length,offset) in enumerate(snes.CHUNKS)]
+                data=[actual[:16],actual[16:64],packet]
+                off=64
+                for _,length,_ in chunks[3:]:
+                    data.append(actual[off:off+length])
+                    off+=length
+                assert off==len(actual)
+                heads=[struct.pack("<4HI",kind*256+1,length,offset,gen,1701+i-(len(chunks) if prior else 0))
+                       for i,(kind,length,offset) in enumerate(chunks)]
                 def run(fault):
                     return snes.run(a,folder,lead,True,frame,data,heads,fault,
-                                    map_at=master(initial["ready_delay"]),prefix=prefix)
+                                    map_at=master(initial["ready_delay"]),prefix=prefix,prior=prior)
                 row=run("normal")
                 trace=folder/f"port-{lead}-normal"/"access.txt"
                 with (work/"host.txt").open("w") as fp:
@@ -236,7 +246,13 @@ def measure(a,early=None):
                            display_clocks=prefix+row["show"],ack_clocks=prefix+row["ack_or_reject"],
                            trace_sha256=sha(trace))
                 print(key,elapsed,row["margin"],row["period"],row["line"],flush=True)
-                if policy==policies[0][0]:
+                if prior:
+                    row["guards"]={}
+                    for fault in ("reference","data","stop_check","stop_upload"):
+                        bad=run(fault)
+                        assert bad["show"]==-1
+                        row["guards"][fault]=bad["destinations"]
+                elif policy==policies[0][0]:
                     stop=replay(phase,delay,"stop",key+"-stop")
                     assert stop["stop"]==1 and stop["return_delay"]==0
                     partial=replay(phase,delay,"partial",key+"-partial")
@@ -249,7 +265,10 @@ def measure(a,early=None):
                         row["guards"][fault]=bad["destinations"]
                     dirty=folder/f"port-{lead}-stop_upload"/"hidden.bin"
                     local=work/f"cold{lead}"
-                    cold[lead]=cold_restore(a.mesen,a.legacy_client_trace,a.legacy_packets,dirty,local)
+                    if recover:
+                        cold[lead]=recover(lead,row,dirty,local)
+                    else:
+                        cold[lead]=cold_restore(a.mesen,a.legacy_client_trace,a.legacy_packets,dirty,local)
                     shutil.copytree(local,out/f"cold{lead}")
                 trials.append(row)
     paths=[*board,RTL,BENCH,include,SOURCE,Path(__file__),ROOT/"tools/measure_nes_port1165.py",

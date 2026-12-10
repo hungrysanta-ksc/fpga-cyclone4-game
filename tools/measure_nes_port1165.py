@@ -18,9 +18,17 @@ from measure_nes_sparse1163 import (Code, BANK, EPOCH, PREVIOUS, FIXTURE_GENERAT
 # This pilot fixes the descriptor schedule, never the changed words or their addresses.
 CHUNKS = [(0,16,0), (0,48,132*16), (0,264,0), (1,288,85*32)]
 TARGETS = (0x1000,0x1010,0x1080)
+PRIOR_CHUNKS = CHUNKS[:2]+[(0,80,0)]+[(1,32,s*32) for s in (72,74,76,78)]+[(1,128,81*32)]
+PRIOR_TARGETS = (0x1000,0x1010,0x1080,0x10a0,0x10c0,0x10e0,0x1110)
 
 
-def rom(port, poll_map=False):
+def rom(port, poll_map=False, *, prior=False):
+    chunks,targets=(PRIOR_CHUNKS,PRIOR_TARGETS) if prior else (CHUNKS,TARGETS)
+    gen=FIXTURE_GENERATION-int(prior)
+    first_token=1701-len(chunks) if prior else 1701
+    runs=8 if prior else 24
+    half=chunks[2][1]//2
+    base=0x40 if prior else 0x60
     c = Code(0x8000)
     mem = c.absolute
 
@@ -40,9 +48,9 @@ def rom(port, poll_map=False):
         require(0xf0, label)
 
     def descriptor(i):
-        kind, size, offset = CHUNKS[i]
+        kind, size, offset = chunks[i]
         c.emit(0xc2, 0x20)
-        for j, value in enumerate([1 | kind<<8, size, offset, FIXTURE_GENERATION, 1701+i, 0]):
+        for j, value in enumerate([1 | kind<<8, size, offset, gen, first_token+i, 0]):
             mem(0xad, 0x6040+j*2)
             mem(0xc9, value)
             require(0xf0, f"desc_{i}_{j}")
@@ -50,7 +58,7 @@ def rom(port, poll_map=False):
     def retire(i):
         live(f"release_{i}")
         c.emit(0xc2, 0x20)
-        word(0x604c, 1701+i)
+        word(0x604c, first_token+i)
         word(0x604e, 0)
         c.emit(0xe2, 0x20)
         c.store(0x6050, 0xa5)
@@ -72,7 +80,7 @@ def rom(port, poll_map=False):
     mem(0xa9, 0)
     c.emit(0x5b,0xe2,0x20)
     for register,value in ((0x4200,0),(0x4201,0x80),(0x420c,0),(0x2100,15),
-                           (0x2115,0x80),(0x2107,0x40)):
+                           (0x2115,0x80),(0x2107,base^0x20)):
         c.store(register,value)
     for suffix,op in (("active",0x30),("blank",0x10)):
         c.label(suffix)
@@ -84,7 +92,7 @@ def rom(port, poll_map=False):
     mem(0xad,0x6060)
     c.branch(0xf0,"wait")
     c.emit(0xc2,0x20)
-    for address,value in ((0x10,PREVIOUS),(0x12,EPOCH),(0x14,BANK)):
+    for address,value in ((0x10,gen-2),(0x12,EPOCH),(0x14,gen&1)):
         mem(0xad,address)
         mem(0xc9,value)
         require(0xf0,f"base_{address}")
@@ -101,7 +109,7 @@ def rom(port, poll_map=False):
         descriptor(i)
         word(0x2181,dest)
         word(0x4302,0x0800)
-        word(0x4305,CHUNKS[i][1])
+        word(0x4305,chunks[i][1])
         c.emit(0xe2,0x20)
         c.store(0x420b,1)
         c.emit(0xea)
@@ -109,11 +117,11 @@ def rom(port, poll_map=False):
             retire(i)
 
     c.label("verify")
-    for start in range(0,132,20):
+    for start in range(0,half,20):
         c.emit(0xc2,0x20)
-        for offset in range(start,min(132,start+20),2):
+        for offset in range(start,min(half,start+20),2):
             mem(0xad,WRAM+offset)
-            mem(0xcd,WRAM+132+offset)
+            mem(0xcd,WRAM+half+offset)
             c.branch(0xd0,f"bad_{start}")
         c.branch(0x80,f"verified_{start}")
         c.label(f"bad_{start}")
@@ -143,14 +151,14 @@ def rom(port, poll_map=False):
     c.emit(0xe2,0x20)
     c.store(0x4304,0x7e)
     mem(0xa2,0)
-    mem(0xa0,WRAM+56)
+    mem(0xa0,WRAM+8+runs*2)
     c.label("span")
     live("span_live")
     c.emit(0xc2,0x20)
     mem(0xbd,WRAM+8)
     mem(0x29,1023)
     assert TARGET_WORD & 1023 == 0
-    mem(0x09,TARGET_WORD)
+    mem(0x09,base*256+FIXTURE_OFFSET//2)
     mem(0x8d,0x2116)
     mem(0xbd,WRAM+8)
     if port:
@@ -178,31 +186,31 @@ def rom(port, poll_map=False):
         c.store(0x420b,1)
         mem(0xac,0x4302)
     c.emit(0xe8,0xe8)
-    mem(0xe0,48)
+    mem(0xe0,runs*2)
     c.branch(0xd0,"span")
-    mem(0xc0,WRAM+132)
+    mem(0xc0,WRAM+half)
     require(0xf0,"length_ok")
-    for i,source in enumerate((0x1000,0x1010,0x0800)):
+    for i,source in enumerate((0x1000,0x1010)+(0x0800,)*(len(chunks)-3)):
         live(f"tiles_{i}")
-        if i==2:
-            descriptor(3)
+        if i>=2:
+            descriptor(i+1)
             c.emit(0xe2,0x20)
             c.store(0x4304,0x40)
         c.emit(0xc2,0x20)
-        word(0x2116,TARGETS[i])
+        word(0x2116,targets[i])
         word(0x4302,source)
-        word(0x4305,CHUNKS[(0,1,3)[i]][1])
+        word(0x4305,chunks[i+(i>=2)][1])
         c.emit(0xe2,0x20)
         c.store(0x420b,1)
         c.emit(0xea)
-    retire(3)
+        if i>=2:retire(i+1)
     mem(0xad,0x4212)
     require(0x30,"still_blank")
     guard_line(246,"reject")
     live("before_show")
-    c.store(0x2107,0x60)
+    c.store(0x2107,base)
     c.emit(0xc2,0x20)
-    word(0x10,FIXTURE_GENERATION)
+    word(0x10,gen)
     c.emit(0xe2,0x20)
     c.store(0x6062,1)
     c.jump("done")
@@ -251,10 +259,10 @@ local rd,wr,exec=emu.callbackType.read,emu.callbackType.write,emu.callbackType.e
 bind(exec,REF_PC,REF_PC,function()
     ref=now()
     for i=0,1535 do
-        emu.write(0xc800+i,hex(OLD,i),emu.memType.snesVideoRam)
-        emu.write(0x8800+i,57,emu.memType.snesVideoRam)
+        emu.write(HIDDEN+i,hex(OLD,i),emu.memType.snesVideoRam)
+        emu.write(FRONT+i,57,emu.memType.snesVideoRam)
     end
-    w(16,FAULT=="base" and 954 or 955);w(18,37);w(20,1)
+    w(16,FAULT=="base" and GEN-3 or GEN-2);w(18,37);w(20,GEN&1)
 end)
 bind(rd,0x6060,0x6060,function()
     if not ref or tick()<50 then return 0 end
@@ -273,7 +281,7 @@ bind(rd,0x6040,0x604b,function(a)
         if v==1 then MAP_AT=0 end
         return rec(a,v,0)
     end
-    assert(a==0x6040+desc and idx<=4,"descriptor order")
+    assert(a==0x6040+desc and idx<=COUNT,"descriptor order")
     local v=hex(HEADS[idx],desc)
     desc=desc+1
     return rec(a,v,0)
@@ -297,11 +305,11 @@ end)
 bind(wr,0x2116,0x2116,function()
     opened=opened+1
     if opened==1 then first=tick() end
-    if opened==25 then last=tick() end
+    if opened==NR+1 then last=tick() end
 end)
 bind(wr,0x420b,0x420b,function() dmas[#dmas+1]=tick() end)
 bind(wr,0x2107,0x2107,function(_,v)
-    if v==96 then
+    if v==DISPLAY then
         shown=tick()
         line=emu.getState()["ppu.scanline"]
         assert(line>=225 and line<=246,"late publish "..line)
@@ -311,10 +319,11 @@ bind(wr,0x6062,0x6062,function(_,v)
     local normal=FAULT=="normal"
     assert((v==1)==normal and (shown~=nil)==normal,"unexpected ACK "..v.." spans "..opened.." tick "..tick())
     local kept=emu.read(16,emu.memType.snesWorkRam)+256*emu.read(17,emu.memType.snesWorkRam)
-    assert(kept==(normal and 957 or 0),"retained generation")
+    assert(kept==(normal and GEN or 0),"retained generation")
     if normal then
-        assert(idx==5 and opened==27 and #dmas==(PORT and 6 or 30),"traffic")
-        for j,q in ipairs({1,2,4}) do
+        assert(idx==COUNT+1 and opened==NR+COUNT-1 and #dmas==(PORT and COUNT+2 or COUNT+2+NR),"traffic")
+        for j=1,COUNT-1 do
+            local q=j<3 and j or j+1
             for k=0,#DATA[q]//2-1 do assert(vr(ADDR[j]*2+k)==hex(DATA[q],k),"tile data") end
         end
     elseif FAULT=="stop_upload" then assert(opened==1 and idx==4,"stop_upload")
@@ -323,10 +332,10 @@ bind(wr,0x6062,0x6062,function(_,v)
     else assert(opened==0 and idx<=3,"premature writes") end
     local dirty={}
     for i=0,1535 do
-        local updated=opened>=24 or (opened==1 and i>=LEFT and i<RIGHT)
-        local actual=vr(0xc800+i)
+        local updated=opened>=NR or (opened==1 and i>=LEFT and i<RIGHT)
+        local actual=vr(HIDDEN+i)
         assert(actual==hex(updated and NEW or OLD,i),"map mismatch "..i)
-        assert(vr(0x8800+i)==57,"front map changed")
+        assert(vr(FRONT+i)==57,"front map changed")
         dirty[#dirty+1]=string.char(actual)
     end
     local function save(path,data)
@@ -342,17 +351,17 @@ end)
 """
 
 
-def run(a,out,lead,port,frame,data,heads,fault="normal",*,map_at=0,prefix=0):
+def run(a,out,lead,port,frame,data,heads,fault="normal",*,map_at=0,prefix=0,prior=False):
     folder=out/f"{'port' if port else 'dma'}-{lead}-{fault}"
     folder.mkdir()
-    image,size,labels=rom(port,map_at>0)
+    image,size,labels=rom(port,map_at>0,prior=prior)
     data,heads=list(data),list(heads)
     if fault in ("reference","data","identity","address","overlap"):
         corrupt=bytearray(data[2])
         if fault=="overlap":
             corrupt[10:12]=corrupt[8:10]
         else:
-            corrupt[dict(reference=263,data=131,identity=4,address=8)[fault]]^=1
+            corrupt[dict(reference=len(corrupt)-1,data=len(corrupt)//2-1,identity=4,address=8)[fault]]^=1
         data[2]=bytes(corrupt)
     if fault in ("token","partial"):
         corrupt=bytearray(heads[2])
@@ -364,7 +373,10 @@ def run(a,out,lead,port,frame,data,heads,fault="normal",*,map_at=0,prefix=0):
     const=dict(HEADS=array(heads),DATA=array(data),OLD=json.dumps(frame[0].hex()),NEW=json.dumps(frame[1].hex()),
                FAULT=json.dumps(fault),LEAD=lead*1364-prefix,MAP_AT=map_at,PERIOD=FRAME_CLOCKS,LEFT=left,RIGHT=right,
                REF_PC=labels["reference"],VERIFY_PC=labels["verify"],PORT=json.dumps(port),
-               ADDR="{"+",".join(map(str,TARGETS))+"}")
+               ADDR="{"+",".join(map(str,PRIOR_TARGETS if prior else TARGETS))+"}",
+               GEN=956 if prior else 957,FRONT=0xc800 if prior else 0x8800,
+               HIDDEN=0x8800 if prior else 0xc800,NR=8 if prior else 24,
+               COUNT=len(data),DISPLAY=64 if prior else 96)
     with tempfile.TemporaryDirectory(prefix="port1165-") as tmp:
         work=Path(tmp)
         (work/"pilot.sfc").write_bytes(image)

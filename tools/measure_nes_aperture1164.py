@@ -101,7 +101,7 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def cold_restore(mesen, client_trace, packets, dirty, output):
+def cold_restore(mesen, client_trace, packets, dirty, output, *, replacement=None):
     output.mkdir()
     client = client_trace / "client.sfc"
     old_script = client_trace / "capture.lua"
@@ -116,6 +116,10 @@ def cold_restore(mesen, client_trace, packets, dirty, output):
         for field in ("map", "expected", "colors636"):
             name = f"{field}-{generation}.bin"
             shutil.copyfile(client_trace/name, output/name)
+    if replacement is not None:
+        assert len(replacement)==2 and all(len(p)==4096 for p in replacement)
+        for g,page in zip(coverage,replacement):
+            (output/f"map-{g}.bin").write_bytes(page)
     with (output/"arrivals.tsv").open("w",encoding="ascii",newline="\n") as f:
         for line in packets.read_text(encoding="utf-8").splitlines():
             _,at,encoded,tile = json.loads(line)
@@ -123,6 +127,16 @@ def cold_restore(mesen, client_trace, packets, dirty, output):
             g = int.from_bytes(request[8:10],"little")
             if g not in coverage:
                 break
+            if replacement is not None and request[1]==2 and request[0] in (2,4,5):
+                first=int.from_bytes(request[10:12],"little")
+                width=12 if request[0]==2 else 14
+                size=int.from_bytes(request[width:width+2],"little")
+                data=replacement[g-905][first:first+size]
+                if request[0]!=2:
+                    assert request[0]==4 and data==data[:2]*(size//2)
+                    data=data[:2]
+                assert len(request)==16+len(data)
+                encoded=(request[:16]+data).hex()
             starts.setdefault(g,at)
             assert at >= clock
             clock = at

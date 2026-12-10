@@ -15,7 +15,14 @@ module map_aperture1164_tb;
  integer produce_at=0, seal_at=0, ready_at=0, tile_at=0, tile_during_map=0, returned_at=0;
  reg [15:0] previous [0:767];
  reg [15:0] current [0:767];
- reg [7:0] oracle [0:131], candidate [0:131];
+ `ifdef PRIOR1170
+ localparam [15:0] GEN=956;
+ localparam integer HALF=40, TILE_COUNT=12, TILE_BYTES=320, WINDOWS=8, SEED=1693;
+ `else
+ localparam [15:0] GEN=957;
+ localparam integer HALF=132, TILE_COUNT=13, TILE_BYTES=352, WINDOWS=4, SEED=1701;
+ `endif
+ reg [7:0] oracle [0:HALF-1], candidate [0:HALF-1];
  reg [1:0] kinds[0:12];
  reg [9:0] slots[0:12];
  wire [9:0] map_index;
@@ -29,7 +36,7 @@ module map_aperture1164_tb;
  `include "live1166.svh"
  `else
  nes_map_chunk1164 map(.clk(host_clk),.reset(reset),.stop(stop),.start(start),
-  .context_valid(1'b1),.epoch(16'd37),.previous_generation(16'd955),.generation(16'd957),.target_bank(1'b1),
+  .context_valid(1'b1),.epoch(16'd37),.previous_generation(16'd955),.generation(GEN),.target_bank(1'b1),
   .map_index(map_index),.pair_valid(pair_valid),
   .previous_word(previous[map_index]),.current_word(current[map_index]),
   .reference_index(reference_index),.reference_byte(oracle[reference_index]),.reference_valid(pair_valid),
@@ -58,14 +65,14 @@ module map_aperture1164_tb;
  wire [21:0] core_address=22'h002000+22'(core_cycles%101);
  wire core_slot=core_cycles%13<8;
  nes_source_tile192 #(.EXTERNAL_PLAN(0)) source(
-  .clk(clk),.reset(reset),.stop(stop),.frame_owned(!stop),.geometry_valid(!stop),.frame_generation(16'd957),
+  .clk(clk),.reset(reset),.stop(stop),.frame_owned(!stop),.geometry_valid(!stop),.frame_generation(GEN),
   .hint(1'b0),.hint_tag(14'd0),.hint_mask(8'd0),.hint_ready(),.evt905(),
-  .cap_start(1'b0),.cap_seal(1'b0),.cap_sample(1'b0),.cap_generation(16'd957),
-  .cap_address(18'd0),.cap_data(8'd0),.cap_release(stop),.cap_release_generation(16'd957),
+  .cap_start(1'b0),.cap_seal(1'b0),.cap_sample(1'b0),.cap_generation(GEN),
+  .cap_address(18'd0),.cap_data(8'd0),.cap_release(stop),.cap_release_generation(GEN),
   .cap_ready(),.cap_sample_ready(),.page963(1'b0),.page_base963(11'd0),
   .source_ready(!stop),.source_is_rom(1'b1),.source_writing(1'b0),.captured_epoch(32'd37),.live_epoch(32'd37),
   .plan_short(1'b0),.plan_valid(plan_valid&&plan_permit),.plan_ready(tile_plan_ready),
-  .plan_kind(plan_kind),.plan_generation(16'd957),.plan_slot(plan_slot),.plan_tag(plan_tag),
+  .plan_kind(plan_kind),.plan_generation(GEN),.plan_slot(plan_slot),.plan_tag(plan_tag),
 `ifdef LIVE1166
   .plan_rows(plan_kind==2?48'd0:48'hff6b646d2240),.plan_mask(real_mask),
 `else
@@ -115,17 +122,17 @@ module map_aperture1164_tb;
  nes_tile_bulk206 bulk(
   .nes_clk(clk),.host_clk(host_clk),.reset(reset),.active(1'b1),.stop(stop),.source_fault(tile_fault||map_error),
   .plan_valid(plan_valid),.plan_taken(taken),.plan_kind(plan_kind),.plan_slot(plan_slot),
-  .plan_generation(16'd957),.plan_permit(plan_permit),
+  .plan_generation(GEN),.plan_permit(plan_permit),
   .tile_valid(tv),.tile_ready(tr),.tile_data(tile_data),.tile_index(tile_index),.tile_length(tile_length),
   .tile_kind(tile_kind),.tile_slot(tile_slot),.tile_generation(tile_generation),
-  .end_valid(end_valid),.end_ready(end_ready),.end_generation(16'd957),.token_seed(32'd1701),
+  .end_valid(end_valid),.end_ready(end_ready),.end_generation(GEN),.token_seed(SEED),
   .chunk_ready(ready),.chunk_map(is_map),.chunk_length(size),.chunk_token(token),.chunk_kind(is_obj),
   .chunk_slot(first_slot),.chunk_generation(generation),
   .consume(consume),.consume_token(retired_token),.consume_error(consume_error),
   .address(address),.read_n(read_n),.write_n(write_n),.data_out(raw_data),.oe_n(raw_oe),.dir(raw_dir),
   .fault(bulk_error),.end_sealed(sealed),.sealed_generation(),.group1034(),.writer903(),.reader903(),
   .witness_host(),.witness_reject(),.map_begin(map_begin),.map_put(map_put),.map_seal(map_seal),
-  .map_length(map_length),.map_generation(16'd957),.map_data(map_data),
+  .map_length(map_length),.map_generation(GEN),.map_data(map_data),
   .map_begin_ready(map_begin_ready),.map_byte_ready(map_byte_ready));
  nes_bulk_control194 control(.clk(host_clk),.reset(reset),.active(1'b1),.stop(stop),.fault(bulk_error),
   .chunk_ready(ready),.chunk_kind(is_obj),.chunk_length(size),.chunk_slot(first_slot),.chunk_generation(generation),
@@ -146,10 +153,10 @@ module map_aperture1164_tb;
   .dst_valid(receipt_nes),.dst_ready(1'b1),.dst_data(receipt_generation));
  nes_capture_lease201 lease(
   .clk(clk),.reset(reset),.stop(stop),.capture_begin(begin_cap),.frame_owned(capture_owned),
-  .geometry_valid(capture_owned),.frame_generation(capture_owned?16'd957:16'd956),
-  .export_release(receipt_nes&&receipt_generation==957),.export_error(4'd0),
+  .geometry_valid(capture_owned),.frame_generation(capture_owned?GEN:(GEN-1'b1)),
+  .export_release(receipt_nes&&receipt_generation==GEN),.export_error(4'd0),
   .source_ready(1'b1),.source_is_rom(1'b1),.source_writing(1'b0),.live_epoch(32'd37),
-  .reader_drained(drained),.retire_commit(1'b0),.retire_generation(16'd957),
+  .reader_drained(drained),.retire_commit(1'b0),.retire_generation(GEN),
   .release_frame(release_frame),.lease_valid(display_lease),.retire_permitted(),
   .export_permitted(),.waiting_display(),.fault(lease_error),.captured_generation(),.captured_epoch());
  always @(posedge clk)begin
@@ -157,7 +164,7 @@ module map_aperture1164_tb;
   else begin
    if(begin_cap)begin started_capture<=1;capture_owned<=1;end
    if(release_frame)begin
-    if(!capture_owned||!receipt_nes||receipt_generation!=957)$fatal(1,"unexpected release");
+    if(!capture_owned||!receipt_nes||receipt_generation!=GEN)$fatal(1,"unexpected release");
     capture_owned<=0;returned_at=host_cycle;
    end
    if(lease_error)$fatal(1,"lease error");
@@ -219,11 +226,11 @@ module map_aperture1164_tb;
   for(int i=0;i<4;i++)begin
    bus_read('h006048+i,data);observed_token[i*8+:8]=data;
   end
-  if({len2,len1}!=n||observed_token!=saved||generation!=957)$fatal(1,"descriptor mismatch");
+  if({len2,len1}!=n||observed_token!=saved||generation!=GEN)$fatal(1,"descriptor mismatch");
   for(int i=0;i<n;i++)begin
    bus_read('h400800+i,data);
    if(map_owned)begin
-    if(data!==(i<132?candidate[i]:oracle[i-132]))$fatal(1,"map payload index %0d",i);
+    if(data!==(i<HALF?candidate[i]:oracle[i-HALF]))$fatal(1,"map payload index %0d",i);
     $fwrite(f,"%02x\n",data);map_reads++;
     if(STOP_CASE&&map_reads==16)begin
      @(negedge host_clk);address=24'h400810;read_n=0;stop=1;#1000;
@@ -290,7 +297,7 @@ module map_aperture1164_tb;
   $fclose(fd);
   repeat(12)@(negedge host_clk);
 `ifdef LIVE1166
-  if(seen!=684+polls||!polled||chunks!=4||ready||!tile_end)$fatal(1,"incomplete 65816 trace");
+  if(seen!=TILE_BYTES+2*HALF+17*WINDOWS+polls||!polled||chunks!=WINDOWS||ready||!tile_end)$fatal(1,"incomplete 65816 trace");
   $display("POLL_COUNT %0d",polls);
 `else
   if(seen!=684||chunks!=4||ready||!tile_end)$fatal(1,"incomplete 65816 trace");
@@ -316,7 +323,7 @@ module map_aperture1164_tb;
   wait(approved);
 `endif
   plan_fd=$fopen("plans.txt","r");if(!plan_fd)$fatal(1,"plans");
-  for(int i=0;i<13;i++)begin
+  for(int i=0;i<TILE_COUNT;i++)begin
 `ifdef LIVE1166
    @(negedge clk);
    if($fscanf(plan_fd,"%d,%d,%d,%d\n",plan_kind,plan_slot,plan_tag,real_mask)!=4)$fatal(1,"live plan");
@@ -377,7 +384,7 @@ module map_aperture1164_tb;
    if(pending||map.finished||map.claimed)$fatal(1,"stale staged map");
 `endif
    if(ready||consume||map_begin||map_complete||display_lease)$fatal(1,"stale context after STOP");
-  end else if(!saw_map||map_reads!=264||tiles!=13||tile_in!=352||tile_out!=tile_in||
+  end else if(!saw_map||map_reads!=2*HALF||tiles!=TILE_COUNT||tile_in!=TILE_BYTES||tile_out!=tile_in||
               !tile_end||tile_during_map==0||core_reads==0||tile_requests==0||
               returned_at==0||capture_owned||!display_lease)$fatal(1,"insufficient competition or missing receipt");
   $display("RESULT ready_delay=%0d seal_delay=%0d tile_reads=%0d core_reads=%0d tile_during=%0d spans_bytes=%0d tile_bytes=%0d chunks=%0d stop=%0d return_delay=%0d finish_delay=%0d",

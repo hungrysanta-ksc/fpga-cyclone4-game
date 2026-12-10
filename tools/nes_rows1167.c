@@ -3,6 +3,11 @@
  * displayed bank. After a failed attempt discard the scratch resident index.
  */
 #include "nes_live1166.c"
+#ifdef NES_PAIR1170
+static unsigned limit_words,limit_runs;
+#define VALUES limit_words
+#define RUNS limit_runs
+#endif
 extern struct nes_native165 input285;
 extern unsigned begin285(void),calls285;
 extern bool close_batch1167(void);

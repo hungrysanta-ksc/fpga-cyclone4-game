@@ -131,8 +131,12 @@ def execute(a,arm,out,rows,seal,page,scratch,objbuf,mode):
         rc=arm.call(name,args)
         assert rc==1,(name,args,rc,arm.word("calls285"))
         work.append(dict(name=name,at=at-seal,rx=n,ins=arm.instructions-before))
-    step("start1167",[37,955],rows[0]["t"],0)
-    if mode=="compact":
+    pair=getattr(a,"pair",None)
+    if pair:
+        step("open1170",[pair-2,*a.shape],rows[0]["t"],0)
+    else:
+        step("start1167",[37,955],rows[0]["t"],0)
+    if mode=="compact" and not pair:
         # Probe the rollback path without charging injected faults to the successful run.
         def reject(fn,args,addr,data):
             ctx=arm.uc.context_save()
@@ -164,13 +168,19 @@ def execute(a,arm,out,rows,seal,page,scratch,objbuf,mode):
             obj=row["objects"]
             tail=obj[len(front):]
             arm.uc.mem_write(objbuf+len(front)*8,struct.pack(f"<{len(tail)}Q",*tail))
-            if mode=="compact":
+            if mode=="compact" and not pair:
                 # New late tag, late mask loss and a record not yet at its final row.
                 addr=objbuf+len(front)*8
                 for bad in ((tail[0]&~8191)|8191,tail[0]&~(255<<38),
                             (tail[0]&~(511<<13))|(169<<13)):
                     reject("tail1168",[objbuf,len(obj),169],addr,struct.pack("<Q",bad))
             step("tail1168" if split else "objects1167",[objbuf,len(obj),169],t,len(tail)*8+4)
+    if pair:
+        step("seal1170",[],seal+work[-1]["at"],0)
+        nw,nr=a.shape
+        def buf(sym,n):return bytes(arm.uc.mem_read(arm.symbols[sym],n))
+        return (work,buf("wire1166",8+4*nw)+buf("check1166",8+2*(nr+nw)),
+                buf("output285",arm.word("output_size285")))
     if suffix:
         step("finish1168",[int(split)],seal+work[-1]["at"],0)
     else:
