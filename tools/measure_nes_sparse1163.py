@@ -87,8 +87,10 @@ def reference(previous, desired, ranges, compact=False):
     return b"".join(w.to_bytes(2, "little") for w in header + desc + words)
 
 
-def rom(expected, style):
+def rom(expected, style, shared_reference=False, tile_chunks=()):
     n = len(expected)
+    receive_length = n * (2 if shared_reference else 1)
+    compare_address = WRAM + n if shared_reference else EXPECTED
     compact = style.startswith("compact")
     allow_late = style == "compact_late"
     span_count = struct.unpack_from("<H", expected, 6 if compact else 8)[0] & 0x7fff
@@ -149,7 +151,7 @@ def rom(expected, style):
     require_equal("offer_good")
 
     c.emit(0xc2, 0x20)
-    for label, address, value in (("length", 0x6044, n), ("base_generation", 0x10, PREVIOUS),
+    for label, address, value in (("length", 0x6044, receive_length), ("base_generation", 0x10, PREVIOUS),
                                   ("base_epoch", 0x12, EPOCH), ("base_bank", 0x14, BANK)):
         mem(0xad, address)
         imm(0xc9, value)
@@ -157,7 +159,7 @@ def rom(expected, style):
     c.emit(0xe2, 0x20)
     for a, v in ((0x2181, 0), (0x2182, WRAM >> 8), (0x2183, 0),
                  (0x4300, 0), (0x4301, 0x80), (0x4302, 0), (0x4303, 8), (0x4304, 0x40),
-                 (0x4305, n & 255), (0x4306, n >> 8), (0x420b, 1)):
+                 (0x4305, receive_length & 255), (0x4306, receive_length >> 8), (0x420b, 1)):
         c.store(a, v)
     c.emit(0xea)
     c.label("verify")
@@ -169,7 +171,7 @@ def rom(expected, style):
             bad, good = f"group_bad_{start}", f"group_good_{start}"
             for offset in range(start, min(start+20, n), 2):
                 mem(0xad, WRAM+offset)
-                mem(0xcd, EXPECTED+offset)
+                mem(0xcd, compare_address+offset)
                 c.branch(0xd0, bad)
             c.branch(0x80, good)
             c.label(bad)
@@ -183,7 +185,7 @@ def rom(expected, style):
         imm(0xa2, n - 2)
         c.label("word_check")
         mem(0xbd, WRAM)
-        mem(0xdd, EXPECTED)
+        mem(0xdd, compare_address)
         require_equal("word_good")
         c.emit(0xca, 0xca)
         c.branch(0x30, "checked")
@@ -281,6 +283,20 @@ def rom(expected, style):
     c.branch(0xd0, "span")
     c.emit(0xe2, 0x20)
     ready("publish_still_live")
+    if tile_chunks:
+        c.label("tiles")
+        mem(0xad, 0x6046)
+        c.emit(0xc9, 1)
+        require_equal("tiles_staged")
+        # A timed diagnostic of the real tile payload returned by the FPGA.
+        # Destination words are in unused VRAM in this test ROM.
+        for source, target, size in tile_chunks:
+            c.emit(0xc2, 0x20)
+            for address, value in ((0x2116,target),(0x4302,source),(0x4305,size)):
+                imm(0xa9,value)
+                mem(0x8d,address)
+            c.emit(0xe2, 0x20)
+            c.store(0x420b,1)
     if allow_late:
         mem(0xad, 0x4212)
         c.branch(0x10, "publish_late")
@@ -309,7 +325,8 @@ def rom(expected, style):
     assert len(program) < 0x2000 and n <= 2048
     image = bytearray([255]) * 32768
     image[:len(program)] = program
-    image[0x2000:0x2000 + n] = expected
+    if not shared_reference:
+        image[0x2000:0x2000 + n] = expected
     image[0x7fc0:0x7fd5] = b"NES1163 MAP TEST".ljust(21)
     image[0x7fd5:0x7fdc] = bytes((0x20, 0, 5, 0, 1, 0, 0))
     for offset in range(0x7fe0, 0x8000, 2):
@@ -327,6 +344,7 @@ local packet, old, desired = decode(PACKET), decode(OLD), decode(NEW)
 local ref, offer, checked, shown, verify, elapsed = nil,nil,nil,nil,nil,nil
 local readCount, opened, dmas, stopped = 0, 0, {}, false
 local firstSpan, lastSpan, lineShown, lineFirst = nil,nil,nil,nil
+local tiles, staged = decode(TILE_BYTES), false
 local target=0xc000+DEST
 local front=0x8000+DEST
 local function now() return emu.getState().masterClock end
@@ -356,6 +374,14 @@ emu.addMemoryCallback(function(a)
     local length=#packet-(FAULT=="partial" and 2 or 0)
     return a==0x6044 and length&255 or length>>8
 end,emu.callbackType.read,0x6044,0x6045)
+emu.addMemoryCallback(function()
+    if now() < ref+PERIOD-LEAD+TILE_READY then return 0 end
+    if not staged then
+        for i=1,#tiles do emu.write(0x1000+i-1,tiles[i],emu.memType.snesWorkRam) end
+        staged=true
+    end
+    return 1
+end,emu.callbackType.read,0x6046)
 emu.addMemoryCallback(function(a)
     assert(a==0x400800+readCount and readCount<#packet,"aperture order")
     readCount=readCount+1
@@ -381,12 +407,23 @@ emu.addMemoryCallback(function(_,v)
 end,emu.callbackType.write,0x2107)
 emu.addMemoryCallback(function(_,v)
     elapsed=now()
-    local good=FAULT=="normal"
+    local complete=(FAULT=="normal")
+    local good=complete and (#tiles==0 or shown~=nil)
     assert(v==(good and 1 or 0) and (shown~=nil)==good,"incorrect visibility or success ACK")
     assert(readCount==((FAULT=="base" or FAULT=="partial") and 0 or #packet),"unexpected source reads")
-    if good then
-        assert(checked and opened==SPANS and shown>lastSpan,"missing or unverified range")
-        assert(#dmas==1+(MODE~="cpu" and SPANS or 0),"DMA count")
+    if complete then
+        assert(checked and opened==SPANS+#TILE_CHUNKS and (not shown or shown>lastSpan),
+               string.format("range count=%d expected=%d checked=%s time=%d published=%s tile_ready=%s",
+                opened,SPANS+#TILE_CHUNKS,tostring(checked),elapsed,tostring(shown),tostring(staged)))
+        assert(#dmas==1+(MODE~="cpu" and SPANS or 0)+#TILE_CHUNKS,"DMA count")
+        local at=1
+        for _,chunk in ipairs(TILE_CHUNKS) do
+            for i=0,chunk[2]-1 do
+                assert(vram(chunk[1]*2+i)==tiles[at],"wrong tile VRAM")
+                at=at+1
+            end
+        end
+        assert(at==#tiles+1,"tile coverage")
     elseif FAULT=="stop_upload" then
         assert(stopped and checked and opened==1,"missing partial update")
     else
@@ -396,7 +433,7 @@ emu.addMemoryCallback(function(_,v)
     local kept=emu.read(0x10,emu.memType.snesWorkRam) | (emu.read(0x11,emu.memType.snesWorkRam)<<8)
     assert(kept==(good and GENERATION or 0),"history did not match result")
     for i=1,#old do
-        local expected=(good or (FAULT=="stop_upload" and i>FIRST and i<=LAST)) and desired[i] or old[i]
+        local expected=(complete or (FAULT=="stop_upload" and i>FIRST and i<=LAST)) and desired[i] or old[i]
         assert(vram(target+i-1)==expected,"wrong target byte "..i)
         assert(vram(front+i-1)==0x39,"active bank write")
     end
@@ -407,21 +444,34 @@ emu.addMemoryCallback(function(_,v)
                rel(shown),rel(elapsed),opened,math.max(0,#dmas-1),readCount,lineFirst or -1,lineShown or -1}
     f:write(table.concat(row,",").."\n")
     f:close()
+    if SAVE_DIRTY and FAULT=="stop_upload" then
+        local dirty=assert(io.open(REPORT..".dirty","wb"))
+        for i=1,#old do dirty:write(string.char(vram(target+i-1))) end
+        dirty:close()
+    end
     emu.stop(0)
 end,emu.callbackType.write,0x6042)
 """
 
 
-def attempt(mesen, work, output, frame, mode, gap, lead, fault):
+def attempt(mesen, work, output, frame, mode, gap, lead, fault, *,
+            physical_dump=None, producer_clocks=0, tile_bytes=b"", tile_ready_clocks=0):
     previous, desired = frame
     ranges = spans(previous, desired, gap)
     compact = mode.startswith("compact")
     payload = encode(previous, desired, ranges, compact)
     expected = reference(previous, desired, ranges, compact)
     assert payload == expected and ranges
-    image, labels, size = rom(expected, mode)
-    packet = bytearray(payload)
+    if physical_dump is not None:
+        assert physical_dump == payload + expected
+    tile_chunks = ((0x1000,0x1000,16),(0x1010,0x1010,48),(0x1040,0x1080,288)) if tile_bytes else ()
+    assert sum(chunk[2] for chunk in tile_chunks)==len(tile_bytes)
+    image, labels, size = rom(expected, mode, shared_reference=physical_dump is not None, tile_chunks=tile_chunks)
+    packet = bytearray(payload if physical_dump is None else physical_dump)
     if fault == "data":
+        packet[len(payload)-1] ^= 1
+    elif fault == "reference":
+        assert physical_dump is not None
         packet[-1] ^= 1
     elif fault == "address":
         packet[COMPACT_HEADER.size if compact else HEADER.size] ^= 1
@@ -430,17 +480,32 @@ def attempt(mesen, work, output, frame, mode, gap, lead, fault):
         packet[begin + stride:begin + stride + 2] = packet[begin:begin + 2]
     elif fault == "identity":
         packet[6] ^= 1
-    test = f"{mode}-gap{gap}-lead{lead}-{fault}"
+    test = f"{mode}-gap{gap}-lead{lead}-{fault}"+("-tiles" if tile_bytes else "")
     (work / "trial.sfc").write_bytes(image)
     result = work / f"{test}.csv"
     constants = dict(PACKET=json.dumps(packet.hex()), OLD=json.dumps(previous.hex()),
                      NEW=json.dumps(desired.hex()), LABELS="{" + ",".join(f"{k}={v}" for k, v in labels.items()) + "}",
                      REPORT=json.dumps(result.as_posix()), PERIOD=FRAME_CLOCKS, DEST=FIXTURE_OFFSET,
-                     LEAD=lead*1364, MODE=json.dumps(mode), FAULT=json.dumps(fault), PREVIOUS=PREVIOUS,
+                     LEAD=lead*1364-producer_clocks, MODE=json.dumps(mode), FAULT=json.dumps(fault), PREVIOUS=PREVIOUS,
                      EPOCH=EPOCH, BANK=BANK, GENERATION=FIXTURE_GENERATION, SPANS=len(ranges),
-                     FIRST=ranges[0][0], LAST=ranges[0][1])
+                     FIRST=ranges[0][0], LAST=ranges[0][1],
+                     SAVE_DIRTY="true" if physical_dump is not None else "false",
+                     TILE_BYTES=json.dumps(tile_bytes.hex()), TILE_READY=tile_ready_clocks,
+                     TILE_CHUNKS="{"+",".join(f"{{{target},{length}}}" for _,target,length in tile_chunks)+"}")
     script = work / "fixture.lua"
-    script.write_text("".join(f"local {k}={v}\n" for k, v in constants.items()) + LUA, encoding="utf-8")
+    guard = """
+local function checkedMem(f,...)
+    return emu.addMemoryCallback(function(...)
+        local ok,value=pcall(f,...)
+        if ok then return value end
+        local log=assert(io.open(REPORT..".error","w"))
+        log:write(tostring(value));log:close()
+        emu.stop(1)
+    end,...)
+end
+"""
+    script.write_text("".join(f"local {k}={v}\n" for k, v in constants.items()) +
+                      guard + LUA.replace("emu.addMemoryCallback(", "checkedMem("), encoding="utf-8")
     with (output / f"{test}.log").open("wb") as log:
         process = subprocess.run(
             [str(mesen), "--testRunner", str(script), str(work / "trial.sfc"), "--timeout=10",
@@ -451,20 +516,27 @@ def attempt(mesen, work, output, frame, mode, gap, lead, fault):
             env=dict(os.environ, DOTNET_ROOT="C:/works/dotnet", DOTNET_ROOT_X64="C:/works/dotnet"))
     if process.returncode or not result.exists():
         (output / f"{test}.lua").write_bytes(script.read_bytes())
+        error = Path(str(result)+".error")
+        if error.exists():
+            (output / error.name).write_bytes(error.read_bytes())
         raise RuntimeError(f"{test}: missing result or emulator error; see log")
     raw = result.read_text(encoding="ascii")
     (output / result.name).write_text(raw, encoding="ascii")
+    if physical_dump is not None and fault == "stop_upload":
+        dirty = result.with_suffix(result.suffix + ".dirty")
+        (output / dirty.name).write_bytes(dirty.read_bytes())
     observed = {key: int(value) for key, value in next(csv.DictReader(io.StringIO(raw))).items()}
-    if fault == "normal":
+    if fault == "normal" and observed["show"] >= 0:
         assert observed["offer"] <= observed["receive_dma"] < observed["verify"] < observed["checked"]
         assert observed["checked"] < observed["first_span"] <= observed["last_span"] < observed["show"]
         index, position = divmod(observed["show"], FRAME_CLOCKS)
-        assert position < 21*1364, observed
+        assert position < 22*1364 and 225 <= observed["publication_line"] <= 246, observed
         observed.update(offer_to_checked=observed["checked"] - observed["offer"],
                         publication_period=index, approximate_line=225+position//1364,
                         ack_after_show=observed["ack_or_reject"] - observed["show"])
-    return dict(style=mode, gap_words=gap, lead_lines=lead, fault=fault,
-                ranges=len(ranges), packet_bytes=len(payload), payload_bytes=sum(b-a for a,b in ranges),
+    return dict(style=mode, gap_words=gap, lead_lines=lead, fault=fault, producer_clocks=producer_clocks,
+                companion_tile_bytes=len(tile_bytes), tile_ready_clocks=tile_ready_clocks,
+                ranges=len(ranges), packet_bytes=len(packet), payload_bytes=sum(b-a for a,b in ranges),
                 program_bytes=size, expected_bytes=len(expected), **observed)
 
 
