@@ -4,6 +4,7 @@
 module map_aperture1164_tb;
  parameter integer PHASE_PS=0;
  parameter integer STOP_CASE=0;
+ parameter integer BUS_REPLAY=0;
  parameter integer CHECK_HOST_TICKS=0;
  reg clk=0, host_clk=0, mem_clk=0;
  always #23280 clk=~clk;
@@ -200,6 +201,7 @@ module map_aperture1164_tb;
   integer n;
   bit map_owned;
   saved=token;map_owned=is_map;n=int'(size);
+  $display("WINDOW map=%0d token=%0d bytes=%0d slot=%0d kind=%0d start=%0d",is_map,token,size,first_slot,is_obj,host_cycle-produce_at);
   bus_read('h006042,len1);bus_read('h006043,len2);
   for(int i=0;i<4;i++)begin
    bus_read('h006048+i,data);observed_token[i*8+:8]=data;
@@ -229,6 +231,44 @@ module map_aperture1164_tb;
   else if(tile_at==0)tile_at=host_cycle;
   for(int i=0;i<4;i++)bus_write('h00604c+i,saved[i*8+:8]);
   bus_write('h006050,8'ha5);chunks++;
+ endtask
+
+ // Issue the actual 65816 descriptor, aperture and consume accesses at
+ // their measured offsets from produce_at. Never wait for a late slot.
+ task automatic replay_bus;
+  integer fd, at, wr, count, seen;
+  reg [23:0] addr;
+  reg [7:0] value;
+  fd=$fopen("host.txt","r");
+  if(!fd)$fatal(1,"missing 65816 access trace");
+  seen=0;
+  while(!$feof(fd))begin
+   count=$fscanf(fd,"%d %h %h %d\n",at,addr,value,wr);
+   if(count!=4)$fatal(1,"bad 65816 access");
+   while(host_cycle-produce_at<at)@(negedge host_clk);
+   if(host_cycle-produce_at!=at||!ready)$fatal(1,"late slot %0d at %0d",seen,at);
+   if(wr)begin
+    bus_write(addr,value);
+    if(addr==24'h006050)chunks++;
+   end else begin
+    address=addr;read_n=0;
+    repeat(6)@(negedge host_clk);
+    if(addr[22])begin
+     if(raw_oe||!raw_dir||raw_data!==value)$fatal(1,"aperture mismatch %0d",seen);
+     if(is_map)begin
+      saw_map=1;map_reads++;
+     end else begin
+      if(tile_out>=tile_in||value!==tile_result[tile_out])$fatal(1,"tile replay mismatch");
+      tile_out++;
+     end
+    end else if(ctrl_oe||!ctrl_dir||ctrl_data!==value)$fatal(1,"descriptor mismatch %0d at %0d addr=%h actual=%h want=%h",seen,at,addr,ctrl_data,value);
+    read_n=1;
+   end
+   seen++;
+  end
+  $fclose(fd);
+  repeat(12)@(negedge host_clk);
+  if(seen!=684||chunks!=4||ready||!tile_end)$fatal(1,"incomplete 65816 trace");
  endtask
 
  initial begin:send_plans
@@ -262,7 +302,8 @@ module map_aperture1164_tb;
   wait(tile_busy);
   @(negedge host_clk);start=1;produce_at=host_cycle;
   @(negedge host_clk);start=0;
-  while(!(tile_end&&!ready&&saw_map)&&!stopped)begin
+  if(BUS_REPLAY)replay_bus();
+  else while(!(tile_end&&!ready&&saw_map)&&!stopped)begin
    @(negedge host_clk);
    if(ready)drain();
   end
@@ -282,5 +323,5 @@ module map_aperture1164_tb;
            map_reads,tile_out,chunks,STOP_CASE,returned_at==0?0:returned_at-produce_at,host_cycle-produce_at);
   $display("PASS map_aperture1164");$finish;
  end
- initial begin #(64'd10000000000);$fatal(1,"bounded replay timeout");end
+ initial begin #(BUS_REPLAY ? 64'd22000000000 : 64'd10000000000);$fatal(1,"bounded replay timeout");end
 endmodule

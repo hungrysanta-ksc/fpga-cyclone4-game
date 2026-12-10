@@ -220,6 +220,7 @@ def trial(a):
             tiles=bytes(int(x,16) for x in (work/"tile.hex").read_text().split())
             assert len(tiles)==info["tile_bytes"]
             shutil.copyfile(work/"bus.hex",out/(key+".hex"))
+            shutil.copyfile(work/"tile.hex",out/(key+"-tile.hex"))
             return info,data,tiles
 
         for offset, lead in ((0,24),(3500,6)):
