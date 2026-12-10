@@ -12,8 +12,8 @@ from unicorn import UC_HOOK_MEM_READ,UC_HOOK_MEM_WRITE
 from unicorn.arm_const import UC_ARM_REG_PC,UC_ARM_REG_SP,UC_ARM_REG_LR,UC_ARM_REG_XPSR
 
 class IRQ:
- def __init__(self):
-  self.path=BASE/'probes/nes-runtime233/arm01/src/obj-nes-100/sd2snes.elf'
+ def __init__(self,path=None):
+  self.path=path or BASE/'probes/nes-runtime233/arm01/src/obj-nes-100/sd2snes.elf'
   self.u=Uc(UC_ARCH_ARM,UC_MODE_THUMB|UC_MODE_MCLASS)
   for a,n in [(0x08000000,0x100000),(0x20000000,0x10000),(0x40000000,0x4000000),(0xe0000000,0x100000)]:self.u.mem_map(a,n)
   with self.path.open('rb') as f:

@@ -21,6 +21,9 @@ module geometry230_tb;
  wire observe_collecting180,scroll_seen;wire [7:0] row_count,object_count,exception_count,patch_errors;
  wire [5:0] group_count,palette_count;wire [2:0] patch_count;
  wire exporter_release;wire release_frame=manual_release|exporter_release;
+ `ifdef RAM1169
+ wire [12:0] export_index;
+ `endif
  nes_native_frame201 frame(.*);
  reg enable=0;wire tx_valid;reg tx_ready=1;wire [95:0] tx_data;
  reg ack_valid=0;wire ack_accept=1;reg [15:0] ack_generation=0;wire ack_ready,busy;
@@ -29,7 +32,13 @@ module geometry230_tb;
   .frame_owned(owned),.geometry_valid(geometry_valid),.frame_generation(generation),
   .patch_count(patch_count),.row_count(row_count),.object_count(object_count),.exception_count(exception_count),
   .group_count(group_count),.palette_count(palette_count),.release_frame(exporter_release),
-  .query(query),.query_kind(query_kind),.query_index(query_index),.query_generation(query_generation),
+  .query(query),.query_kind(query_kind),
+  `ifdef RAM1169
+  .query_index(export_index),
+  `else
+  .query_index(query_index),
+  `endif
+  .query_generation(query_generation),
   .response(response),.hit(hit),.data(data),.tx_valid(tx_valid),.tx_ready(tx_ready),.tx_data(tx_data),
   .ack_valid(ack_valid),.ack_accept(ack_accept),.ack_generation(ack_generation),.ack_ready(ack_ready),
   .observe_state177(observe_state177),.busy(busy),.error(export_error));
@@ -72,6 +81,9 @@ module geometry230_tb;
  integer tap=0,ticks=0;
  `ifdef ROWS1167
  `include "rows1167.svh"
+ `ifdef RAM1169
+ `include "ram1169.svh"
+ `endif
  `endif
  initial if($test$plusargs("ROWS1167"))tap=$fopen("rows1167.txt","w");
  always @(posedge clk)begin

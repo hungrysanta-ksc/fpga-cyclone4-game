@@ -60,7 +60,7 @@ def valid(rows,tail):
     return expected==29
 
 
-def arm_run(a):
+def arm_run(a, before_issue=None):
     out=a.out.resolve()
     out.mkdir(parents=True,exist_ok=False)
     assert "ROWS1167 guard prior=165 suffix=165 objects=22/26" in (a.capture/"vsim.log").read_text(errors="replace")
@@ -75,12 +75,19 @@ def arm_run(a):
     page=arm.symbols["video285"]+arm.call("layout285",[0])+2048
     scratch=0x20028000
     objbuf=scratch+512
+    previous={}
     for gen in range(905,957):
         path,raw=m4.wire(gen,a.wire)
         arm.uc.mem_write(scratch,raw)
         for fn,args in (("load285",[scratch,len(raw)]),("begin285",[]),("plan285",[4]),
                         ("commit285",[]),("acknowledge1166",[37])):
+            if gen==956 and before_issue and fn=="commit285":
+                arm.uc.hook_add(UC_HOOK_CODE,arm.hook,begin=0x08000000,end=0x0800ffef)
+                arm.uc.ctl_remove_cache(0x08000000,0x0800ffff)
+            start=arm.instructions
             assert arm.call(fn,args)==1,(fn,gen)
+            if gen==956 and fn in ("commit285","acknowledge1166"):
+                previous[fn]=arm.instructions-start
         assert bytes(arm.uc.mem_read(page,1536))==(a.inputs/f"frame{gen}.metadata").read_bytes()[2048:3584]
     tail=struct.unpack("<165H",arm.uc.mem_read(arm.symbols["input285"]+24*66,330))
     assert valid(rows,tail)
@@ -88,6 +95,10 @@ def arm_run(a):
         bad=rows.copy()
         bad[y]=dict(bad[y],**{field:change})
         assert not valid(bad,tail)
+    if before_issue:
+        before_issue(previous,rows,seal)
+        assert valid(rows,tail)
+        return execute(a,arm,out,rows,seal,page,scratch,objbuf,"compact")
     arm.uc.hook_add(UC_HOOK_CODE,arm.hook,begin=0x08000000,end=0x0800ffef)
     arm.uc.ctl_remove_cache(0x08000000,0x0800ffff)
     if not a.advance:
