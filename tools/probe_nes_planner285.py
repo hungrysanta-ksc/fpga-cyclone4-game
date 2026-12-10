@@ -51,6 +51,13 @@ def build(d, *, extension=None, roots=()):
         if extension.name in ("nes_rows1167.c","nes_pair1170.c","nes_early1172.c"):
             shutil.copyfile(extension.with_name("nes_live1166.c"),d/"nes_live1166.c")
             sources.append("-DNES_ROWS1167")
+        if "begin1173" in roots:
+            inc=BASE/"probes/nes-cart1160/debug/link/src/include/arm"
+            for name in ("core_cm4.h","cmsis_version.h","cmsis_compiler.h","cmsis_gcc.h","mpu_armv7.h",
+                         "ST/STM32F4/stm32f401xc.h","ST/STM32F4/system_stm32f4xx.h"):
+                shutil.copyfile(inc/name,d/Path(name).name)
+            shutil.copyfile(ROOT/"tools/nes_dma1173.c",d/"nes_dma1173.c")
+            sources.extend(["-I.","nes_dma1173.c"])
         sources.append(extension.name)
         sources.extend('-Wl,-u,'+name for name in roots)
     for name,args in [

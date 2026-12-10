@@ -127,10 +127,13 @@ def execute(a,arm,out,rows,seal,page,scratch,objbuf,mode):
     suffix=mode in ("suffix","both","compact")
     work=[]
     def step(name,args,at,n):
+        dma=getattr(arm,"dma1173",None)
+        if dma:dma.before(name,args,n)
         before=arm.instructions
         rc=arm.call(name,args)
         assert rc==1,(name,args,rc,arm.word("calls285"))
         work.append(dict(name=name,at=at-seal,rx=n,ins=arm.instructions-before))
+        if dma:dma.after(work[-1])
     pair=getattr(a,"pair",None)
     if pair:
         step("open1170",[pair-2,*a.shape],rows[0]["t"],0)

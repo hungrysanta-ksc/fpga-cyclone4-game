@@ -49,12 +49,12 @@ def decode(observed,frames):
         observed[idx*26]=b.hex()
 
 
-def verify(a):
+def verify(a,backend=None):
     a.out.mkdir()
     a.early1172=early.SOURCE
     ref=json.loads(link.REF.read_bytes())
     base=json.loads(BASE.read_bytes())
-    arm=pair.init(a,a.out/"arm")
+    arm=(backend or pair).init(a,a.out/"arm")
     frames=[]
     for g in (956,957):
         src=a.pair/str(g)/"arm"
@@ -68,24 +68,26 @@ def verify(a):
                         "Metadata retention comparison charged as 1171. Scroll suffix provisional until row 223.",
                         "Same fixture scope as 1171, non-map retry packets from legacy client."],
                 phases={})
-    first=early.generate(a,arm,frames[0],a.capture)
+    if not backend:first=early.generate(a,arm,frames[0],a.capture)
     held=pair.snapshot(arm)
     for k in ("first","second"):ref[k]["trials"]=[]
     for lead in ("6","24"):
         pair.restore(arm,held)
         case=json.loads((a.link/(lead+".json")).read_bytes())
         phase=ref["timing"][lead]
-        jobs=first
+        if not backend:jobs=first
         prior=arm.prior
         delay=0
         axis=[]
         for i,f in enumerate(frames):
-            if i:
-                jobs=early.generate(a,arm,f,a.second)
-                pending=pair.snapshot(arm)
+            if backend:
+                jobs,t=backend.measure(a,arm,f,a.second if i else a.capture,prior,ref["irq"],delay)
+            else:
+                if i:jobs=early.generate(a,arm,f,a.second)
+                t=early.schedule(jobs,prior,ref["irq"],delay,f,2)
+            if i:pending=pair.snapshot(arm)
             cpu=case["cpu"][i]
             rtl=case["rtl"][i]
-            t=early.schedule(jobs,prior,ref["irq"],delay,f,2)
             observed=case["timing"][i]
             assert observed["spi"][19:]==t["spi"][19:] and t["start"]==observed["start"]
             assert rtl["margin"]>=0 and rtl["gen"]==f.g and rtl["rom"]==[128,144][i]
@@ -104,9 +106,10 @@ def verify(a):
             t["checked_ack"]=status["checked"]
             t["rearmed"]=status["rearmed"]
             t["spi"]=t["spi"][19:]
-            t["sensitivity"]={str(cost):early.schedule(jobs,prior,ref["irq"],delay,f,2,cost)["staged"]
+            if not backend:
+                t["sensitivity"]={str(cost):early.schedule(jobs,prior,ref["irq"],delay,f,2,cost)["staged"]
                               for cost in (256,512,1024)}
-            t["one_buffer"]=early.schedule(jobs,prior,ref["irq"],delay,f,1)["staged"]
+                t["one_buffer"]=early.schedule(jobs,prior,ref["irq"],delay,f,1)["staged"]
             case["timing"][i]=t
             prior=pair.reply(arm,f.g)
             delay=max(0,status["rearmed"]-phase["first_commit957"])
@@ -130,6 +133,7 @@ def verify(a):
             Path(link.__file__),Path(collector.__file__),Path(pair.__file__),Path(pair.rows.__file__),
             pair.SOURCE,pair.rows.SOURCE,Path(pair.m4.__file__),BASE,link.REF,link.SIDE,link.LUA,
             TB/"link1171.svh",a.link/"arm/planner.elf")}
+    if backend:backend.finalize(a,result)
     (a.out/"result.json").write_bytes((json.dumps(result,indent=2)+"\n").encode())
 
 
