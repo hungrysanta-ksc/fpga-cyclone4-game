@@ -20,7 +20,7 @@ CHUNKS = [(0,16,0), (0,48,132*16), (0,264,0), (1,288,85*32)]
 TARGETS = (0x1000,0x1010,0x1080)
 
 
-def rom(port):
+def rom(port, poll_map=False):
     c = Code(0x8000)
     mem = c.absolute
 
@@ -93,6 +93,11 @@ def rom(port):
     c.store(0x4304,0x40)
     c.store(0x2183,0)
     for i,dest in enumerate((0x1000,0x1010,WRAM)):
+        if i==2 and poll_map:
+            c.label("map_wait")
+            live("receiving")
+            mem(0xad,0x6040)
+            c.branch(0xf0,"map_wait")
         descriptor(i)
         word(0x2181,dest)
         word(0x4302,0x0800)
@@ -262,6 +267,12 @@ bind(rd,0x6060,0x6060,function()
 end)
 bind(exec,VERIFY_PC,VERIFY_PC,function() verify=tick() end)
 bind(rd,0x6040,0x604b,function(a)
+    if idx==3 and MAP_AT>0 then
+        assert(a==0x6040 and desc==0)
+        local v=tick()>=MAP_AT and 1 or 0
+        if v==1 then MAP_AT=0 end
+        return rec(a,v,0)
+    end
     assert(a==0x6040+desc and idx<=4,"descriptor order")
     local v=hex(HEADS[idx],desc)
     desc=desc+1
@@ -331,10 +342,10 @@ end)
 """
 
 
-def run(a,out,lead,port,frame,data,heads,fault="normal"):
+def run(a,out,lead,port,frame,data,heads,fault="normal",*,map_at=0,prefix=0):
     folder=out/f"{'port' if port else 'dma'}-{lead}-{fault}"
     folder.mkdir()
-    image,size,labels=rom(port)
+    image,size,labels=rom(port,map_at>0)
     data,heads=list(data),list(heads)
     if fault in ("reference","data","identity","address","overlap"):
         corrupt=bytearray(data[2])
@@ -351,7 +362,7 @@ def run(a,out,lead,port,frame,data,heads,fault="normal"):
         return "{"+",".join(json.dumps(x.hex()) for x in seq)+"}"
     left,right=spans(*frame,0)[0]
     const=dict(HEADS=array(heads),DATA=array(data),OLD=json.dumps(frame[0].hex()),NEW=json.dumps(frame[1].hex()),
-               FAULT=json.dumps(fault),LEAD=lead*1364,PERIOD=FRAME_CLOCKS,LEFT=left,RIGHT=right,
+               FAULT=json.dumps(fault),LEAD=lead*1364-prefix,MAP_AT=map_at,PERIOD=FRAME_CLOCKS,LEFT=left,RIGHT=right,
                REF_PC=labels["reference"],VERIFY_PC=labels["verify"],PORT=json.dumps(port),
                ADDR="{"+",".join(map(str,TARGETS))+"}")
     with tempfile.TemporaryDirectory(prefix="port1165-") as tmp:
@@ -372,7 +383,7 @@ def run(a,out,lead,port,frame,data,heads,fault="normal"):
     keys="offer verify bg16 bg48 map_return first_span tile_start obj_return show line ack_or_reject dmas destinations"
     row=dict(zip(keys.split(),map(int,(folder/"timing.txt").read_text().split(",")),strict=True))
     if fault=="normal":
-        row.update(period=1+(row["show"]-lead*1364)//FRAME_CLOCKS,
+        row.update(period=1+(row["show"]+prefix-lead*1364)//FRAME_CLOCKS,
                    map_cost=row["tile_start"]-row["first_span"],ack_after_show=row["ack_or_reject"]-row["show"])
     return dict(lead=lead,port=port,rom_bytes=size,fault=fault,**row)
 

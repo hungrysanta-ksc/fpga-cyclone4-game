@@ -24,6 +24,9 @@ module map_aperture1164_tb;
  wire [11:0] map_length;
  wire [7:0] map_data;
  wire pair_valid=(host_cycle[1:0]!=0);
+ `ifdef LIVE1166
+ `include "live1166.svh"
+ `else
  nes_map_chunk1164 map(.clk(host_clk),.reset(reset),.stop(stop),.start(start),
   .context_valid(1'b1),.epoch(16'd37),.previous_generation(16'd955),.generation(16'd957),.target_bank(1'b1),
   .map_index(map_index),.pair_valid(pair_valid),
@@ -33,6 +36,7 @@ module map_aperture1164_tb;
   .byte_valid(map_put),.byte_data(map_data),.byte_ready(map_byte_ready),.seal(map_seal),
   .complete(map_complete),.reg_error(map_error));
 
+ `endif
  reg plan_valid=0, end_valid=0;
  reg [1:0] plan_kind=0;
  reg [9:0] plan_slot=0;
@@ -61,7 +65,11 @@ module map_aperture1164_tb;
   .source_ready(!stop),.source_is_rom(1'b1),.source_writing(1'b0),.captured_epoch(32'd37),.live_epoch(32'd37),
   .plan_short(1'b0),.plan_valid(plan_valid&&plan_permit),.plan_ready(tile_plan_ready),
   .plan_kind(plan_kind),.plan_generation(16'd957),.plan_slot(plan_slot),.plan_tag(plan_tag),
+`ifdef LIVE1166
+  .plan_rows(plan_kind==2?48'd0:48'hff6b646d2240),.plan_mask(real_mask),
+`else
   .plan_rows(plan_kind==2?48'd0:48'hfac688fac688),.plan_mask(plan_kind==2?8'd0:8'hff),
+`endif
   .plan_alt_mask(8'd0),.plan_alt_tags(112'd0),
   .qualified_slot(core_slot),.core_safe(1'b1),.core_request(core_request),.core_address(core_address),
   .core_ready(core_ready),.core_response(core_response),.core_error(core_error),
@@ -73,7 +81,11 @@ module map_aperture1164_tb;
   .busy(tile_busy),.done(tile_done),.fault(tile_fault),.drained(drained));
 
  function automatic [7:0] contents(input [21:0] a);
+`ifdef LIVE1166
+  contents=a[21]?chr[a[16:0]]:a[7:0]^a[13:6]^a[19:12]^8'hb3;
+`else
   contents=a[7:0]^a[13:6]^a[19:12]^8'hb3;
+`endif
  endfunction
  wire [21:0] psram_address;
  wire ce1,ce2,oe,we,bhe,ble;
@@ -246,7 +258,15 @@ module map_aperture1164_tb;
    count=$fscanf(fd,"%d %h %h %d\n",at,addr,value,wr);
    if(count!=4)$fatal(1,"bad 65816 access");
    while(host_cycle-produce_at<at)@(negedge host_clk);
+`ifdef LIVE1166
+   if(host_cycle-produce_at!=at||(!ready&&(wr||addr!='h6040||value!=0)))$fatal(1,"late slot %0d at %0d",seen,at);
+   if(!wr&&addr=='h6040&&chunks==2&&seen>0&&!polled)begin
+    polls++;
+    if(value==1)polled=1;
+   end
+`else
    if(host_cycle-produce_at!=at||!ready)$fatal(1,"late slot %0d at %0d",seen,at);
+`endif
    if(wr)begin
     bus_write(addr,value);
     if(addr==24'h006050)chunks++;
@@ -268,17 +288,35 @@ module map_aperture1164_tb;
   end
   $fclose(fd);
   repeat(12)@(negedge host_clk);
+`ifdef LIVE1166
+  if(seen!=684+polls||!polled||chunks!=4||ready||!tile_end)$fatal(1,"incomplete 65816 trace");
+  $display("POLL_COUNT %0d",polls);
+`else
   if(seen!=684||chunks!=4||ready||!tile_end)$fatal(1,"incomplete 65816 trace");
+`endif
  endtask
 
+`ifdef LIVE1166
+ initial if(STOP_CASE==2)begin
+  wait(map.pos==200);
+  @(negedge host_clk);
+  if(map_complete||saw_map||!map.claimed)$fatal(1,"expected partial transfer");
+  stop=1;stopped=1;
+ end
+`endif
  initial begin:send_plans
   integer plan_fd, kind_value, slot_value, unused;
   wait(!reset);
   plan_fd=$fopen("plans.txt","r");if(!plan_fd)$fatal(1,"plans");
   for(int i=0;i<13;i++)begin
+`ifdef LIVE1166
+   @(negedge clk);
+   if($fscanf(plan_fd,"%d,%d,%d,%d\n",plan_kind,plan_slot,plan_tag,real_mask)!=4)$fatal(1,"live plan");
+`else
    if($fscanf(plan_fd,"%d,%d,%d\n",kind_value,slot_value,unused)!=3)$fatal(1,"plans data");
    @(negedge clk);plan_kind=kind_value==0&&slot_value==0?2:2'(kind_value);
    plan_slot=10'(slot_value);plan_tag=plan_kind==2?14'd0:14'(200+i);
+`endif
    plan_valid=1;
    do @(posedge clk);while(!taken);
    @(negedge clk);plan_valid=0;
@@ -293,7 +331,12 @@ module map_aperture1164_tb;
   end
  end
  initial begin
+`ifdef LIVE1166
+  $readmemh("chr.hex",chr);
+  $readmemh("burst.hex",burst);
+`else
   $readmemh("previous.hex",previous);$readmemh("current.hex",current);
+`endif
   $readmemh("expect.hex",oracle);$readmemh("candidate.hex",candidate);
   f=$fopen("bus.hex","w");if(!f)$fatal(1,"trace file");
   t=$fopen("tile.hex","w");if(!t)$fatal(1,"tile trace file");
@@ -309,7 +352,7 @@ module map_aperture1164_tb;
   end
   $fclose(f);$fclose(t);
   if(STOP_CASE)begin
-   if(!stopped||map_reads!=16||returned_at!=0)$fatal(1,"no STOP coverage or early return");
+   if(!stopped||map_reads!=(STOP_CASE==2?0:16)||returned_at!=0)$fatal(1,"no STOP coverage or early return");
    repeat(12)@(negedge clk);
    if(!drained)$fatal(1,"physical request did not drain");
    @(negedge clk);stop=0;

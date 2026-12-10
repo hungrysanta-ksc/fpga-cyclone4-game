@@ -82,7 +82,7 @@ class ARM:
    for seg in e.iter_segments():
     if seg['p_type']=='PT_LOAD':self.uc.mem_write(seg['p_vaddr'],seg.data())
    self.symbols={s.name:s['st_value'] for s in e.get_section_by_name('.symtab').iter_symbols()}
-  self.endpoint=endpoint;self.instructions=0;self.low_sp=0x2003f000;self.uc.hook_add(UC_HOOK_CODE,self.hook)
+  self.endpoint=endpoint;self.instructions=0;self.low_sp=0x2003f000;self.instruction_hook=self.uc.hook_add(UC_HOOK_CODE,self.hook)
  def hook(self,uc,address,size,user):
   self.instructions+=1;self.low_sp=min(self.low_sp,uc.reg_read(UC_ARM_REG_SP))
   if address==0x0800fff0:uc.emu_stop();return

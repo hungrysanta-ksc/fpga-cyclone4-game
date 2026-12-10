@@ -29,7 +29,7 @@ class Planner(ARM):
     def word(self,name):return struct.unpack('<I',self.uc.mem_read(self.symbols[name],4))[0]
 
 
-def build(d):
+def build(d, *, extension=None, roots=()):
     old=BASE/'probes/nes-wholepath247/jointdecode-host01';pins={}
     for p in old.iterdir():
         if p.suffix in ('.h','.inc') or p.name in ('nes_planner211.c','nes_resident211.c','nes_native165.c','nes_trace166.c','nes_delta231.c'):
@@ -41,6 +41,10 @@ def build(d):
     lib=tool.parent/'lib/gcc/arm-none-eabi/13.3.1/thumb/v7e-m/nofp/libgcc.a'
     shutil.copyfile(lib,d/'libgcc.a');pins[str(lib)]=sha(lib)
     sources=['nes_planner285.c','nes_planner211.c','nes_resident211.c','nes_native165.c','nes_trace166.c','nes_delta231.c','stubs.s']
+    if extension:
+        shutil.copyfile(extension,d/extension.name)
+        sources.append(extension.name)
+        sources.extend('-Wl,-u,'+name for name in roots)
     for name,args in [
       ('gcc',['-std=c11','-Os','-Wall','-Wextra','-Werror','-Wno-misleading-indentation','-mthumb','-mcpu=cortex-m4','-mfloat-abi=soft','-ffunction-sections','-fdata-sections','-fstack-usage','-fno-builtin','-nostdlib','-Wl,--gc-sections,-e,reset285','-Wl,-u,load285,-u,begin285,-u,plan285,-u,commit285,-u,layout285,-u,io259','-Wl,-T,layout.ld','-Wl,-Map,planner.map',*sources,'libgcc.a','-o','planner.elf']),
       ('size',['planner.elf']),('objdump',['-dr','planner.elf'])]:
@@ -49,8 +53,8 @@ def build(d):
     return pins
 
 
-def wire(f):
-    p=BASE/f'probes/nes-geometry230/rtl02/frame{f}.wire';out=bytearray();widths=[2,1,7,4,7,1,2,8]
+def wire(f, directory=BASE/'probes/nes-geometry230/rtl02'):
+    p=directory/f'frame{f}.wire';out=bytearray();widths=[2,1,7,4,7,1,2,8]
     for line in p.read_text().splitlines():
         raw=int(line,16);hi=raw>>64;value=raw&((1<<64)-1)
         k=hi>>29;index=hi&8191;gen=(hi>>13)&65535;n=8 if k==0 and index&4096 else widths[k]
