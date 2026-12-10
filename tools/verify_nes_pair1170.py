@@ -12,9 +12,9 @@ from measure_nes_dma1162 import FRAME_CLOCKS
 TB=ROOT/"tests/nes-functional"
 
 
-def run(a):
+def run(a, linked=None):
     root=a.pair
-    result=json.loads((root/"result.json").read_bytes())
+    result=linked if linked is not None else json.loads((root/"result.json").read_bytes())
     a.out.mkdir()
     joined={}
     with tempfile.TemporaryDirectory(prefix="joint1170-") as tmp:
@@ -78,6 +78,7 @@ def run(a):
             joined[lead]=dict(packets=len(observed),bytes=sum(len(s)//2 for s in observed),
                               spi=sha(path),responses=sha(work/"joined.txt"),
                               returns=[line for line in text.splitlines() if line.startswith("# RETURN ")])
+    if linked is not None:return joined
     result["continuous_collector"]=joined
     result["files"].update({p.name:sha(p) for p in (Path(__file__),TB/"pair1170.svh")})
     result["limits"][0]="Continuous capture RTL replay. M4 state retained. Output RTL and 65816 restarted per trace."

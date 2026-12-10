@@ -22,14 +22,15 @@ PRIOR_CHUNKS = CHUNKS[:2]+[(0,80,0)]+[(1,32,s*32) for s in (72,74,76,78)]+[(1,12
 PRIOR_TARGETS = (0x1000,0x1010,0x1080,0x10a0,0x10c0,0x10e0,0x1110)
 
 
-def rom(port, poll_map=False, *, prior=False):
+def rom(port, poll_map=False, *, prior=False, linked=False, side=None):
     chunks,targets=(PRIOR_CHUNKS,PRIOR_TARGETS) if prior else (CHUNKS,TARGETS)
     gen=FIXTURE_GENERATION-int(prior)
     first_token=1701-len(chunks) if prior else 1701
     runs=8 if prior else 24
     half=chunks[2][1]//2
     base=0x40 if prior else 0x60
-    c = Code(0x8000)
+    tag=0x16 if linked and not prior else 0x10
+    c = Code(0x9000 if linked and not prior else 0x8000)
     mem = c.absolute
 
     def word(address, value):
@@ -74,6 +75,8 @@ def rom(port, poll_map=False, *, prior=False):
         c.emit(0xa5, 0x1c, 0xc9, limit+1)
         c.branch(0xb0, label)
 
+    if linked and not prior:
+        c.jump("resume")
     c.emit(0x78,0x18,0xfb,0xc2,0x30)
     mem(0xa2, 0x1fff)
     c.emit(0x9a)
@@ -88,11 +91,46 @@ def rom(port, poll_map=False, *, prior=False):
         c.branch(op,suffix)
     c.label("reference")
     c.emit(0xea)
+    c.label("resume")
+    if side:
+        # Hidden staging for this generation only, before capture approval.
+        addr=0x1200 if prior else 0x1500
+        c.label("side_wait")
+        mem(0xad,0x6064)
+        c.branch(0xf0,"side_wait")
+        c.emit(0xc2,0x20)
+        for reg,value in ((0x4300,0x8000),(0x4302,0x1800),(0x4305,len(side)),(0x2181,addr)):
+            word(reg,value)
+        c.emit(0xe2,0x20)
+        c.store(0x4304,0x40)
+        c.store(0x2183,0)
+        c.store(0x420b,1)
+        # Diagnostic expected bytes are assembled from independent metadata.
+        # No publication is permitted on an incomplete or corrupt side copy.
+        c.emit(0xc2,0x20)
+        for k in range(0,len(side)-1,2):
+            mem(0xad,addr+k)
+            mem(0xc9,int.from_bytes(side[k:k+2],"little"))
+            require(0xf0,f"side_{k}")
+        c.emit(0xe2,0x20)
+        mem(0xad,addr+len(side)-1)
+        c.emit(0xc9,side[-1])
+        require(0xf0,"side_done")
+        hd=0x4320 if prior else 0x4330
+        # Preconfigure the changed OAM prefix and the next HDMA table.
+        c.emit(0xc2,0x20)
+        for reg,value in ((0x4310,0x0400),(0x4312,addr),(0x4315,112),
+                          (hd,0x0d03),(hd+2,addr+116)):
+            word(reg,value)
+        c.emit(0xe2,0x20)
+        c.store(0x4314,0x7e)
+        c.store(hd+4,0x7e)
+        c.label("side_checked")
     c.label("wait")
     mem(0xad,0x6060)
     c.branch(0xf0,"wait")
     c.emit(0xc2,0x20)
-    for address,value in ((0x10,gen-2),(0x12,EPOCH),(0x14,gen&1)):
+    for address,value in ((tag,gen-2),(tag+2,EPOCH),(tag+4,gen&1)):
         mem(0xad,address)
         mem(0xc9,value)
         require(0xf0,f"base_{address}")
@@ -146,7 +184,7 @@ def rom(port, poll_map=False, *, prior=False):
 
     c.label("upload")
     c.emit(0xc2,0x20)
-    mem(0x9c,0x10)
+    mem(0x9c,tag)
     word(0x4300,0x1801)
     c.emit(0xe2,0x20)
     c.store(0x4304,0x7e)
@@ -206,17 +244,28 @@ def rom(port, poll_map=False, *, prior=False):
         if i>=2:retire(i+1)
     mem(0xad,0x4212)
     require(0x30,"still_blank")
+    if side:
+        # Test the line before touching the visible OAM.
+        guard_line(245,"reject")
+        live("side_live")
+        c.store(0x2102,0)
+        c.store(0x2103,0)
+        c.store(0x420b,2)
+        c.store(0x420c,4 if prior else 8)
     guard_line(246,"reject")
     live("before_show")
     c.store(0x2107,base)
     c.emit(0xc2,0x20)
-    word(0x10,gen)
+    word(tag,gen)
     c.emit(0xe2,0x20)
     c.store(0x6062,1)
-    c.jump("done")
+    if linked and prior:
+        mem(0x4c,0x9000)
+    else:
+        c.jump("done")
     c.label("reject")
     c.emit(0xc2,0x20)
-    mem(0x9c,0x10)
+    mem(0x9c,tag)
     c.emit(0xe2,0x20)
     c.store(0x6062,0)
     c.label("done")
