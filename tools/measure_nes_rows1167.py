@@ -65,7 +65,8 @@ def arm_run(a):
     out.mkdir(parents=True,exist_ok=False)
     assert "ROWS1167 guard prior=165 suffix=165 objects=22/26" in (a.capture/"vsim.log").read_text(errors="replace")
     rows,seal=capture(a.capture/"rows1167.txt")
-    m4.build(out,extension=SOURCE,roots=ROOTS)
+    extra=("suffix1168","tail1168","finish1168","prefix1168") if a.advance else ()
+    m4.build(out,extension=SOURCE,roots=ROOTS+extra)
     arm=m4.Planner(out/"planner.elf",None)
     arm.uc.hook_del(arm.instruction_hook)
     arm.uc.hook_add(UC_HOOK_CODE,arm.hook,begin=0x0800fff0,end=0x0800fff1)
@@ -89,6 +90,30 @@ def arm_run(a):
         assert not valid(bad,tail)
     arm.uc.hook_add(UC_HOOK_CODE,arm.hook,begin=0x08000000,end=0x0800ffef)
     arm.uc.ctl_remove_cache(0x08000000,0x0800ffff)
+    if not a.advance:
+        return execute(a,arm,out,rows,seal,page,scratch,objbuf,"base")
+    saved=bytes(arm.uc.mem_read(0x20000000,0x40000))
+    ctx=arm.uc.context_save()
+    controls={}
+    for mode in ("base","obj","suffix","both","compact"):
+        arm.uc.context_restore(ctx)
+        arm.uc.mem_write(0x20000000,saved)
+        result=execute(a,arm,out,rows,seal,page,scratch,objbuf,mode)
+        controls[mode]=dict(schedule=schedule(result,3),instructions=result["instructions"],
+                            after_169=sum(item["ins"] for item in result["work"]
+                                          if item["at"]>=rows[169]["t"]-seal))
+    assert controls["base"]["schedule"]["staged"]==18148
+    result["controls"]=controls
+    result["faults_rejected"]=["suffix miss","late OBJ miss","zero mask","unfinished OBJ",
+                               "later exception","object mutation","suffix mutation","early raw row"]
+    assert controls["compact"]["schedule"]["staged"]<0
+    print(controls)
+    (out/"arm.json").write_text(json.dumps(result,indent=2)+"\n")
+
+
+def execute(a,arm,out,rows,seal,page,scratch,objbuf,mode):
+    split=mode in ("obj","both","compact")
+    suffix=mode in ("suffix","both","compact")
     work=[]
     def step(name,args,at,n):
         before=arm.instructions
@@ -96,6 +121,20 @@ def arm_run(a):
         assert rc==1,(name,args,rc,arm.word("calls285"))
         work.append(dict(name=name,at=at-seal,rx=n,ins=arm.instructions-before))
     step("start1167",[37,955],rows[0]["t"],0)
+    if mode=="compact":
+        # Probe the rollback path without charging injected faults to the successful run.
+        def reject(fn,args,addr,data):
+            ctx=arm.uc.context_save()
+            state=bytes(arm.uc.mem_read(0x20000000,0x40000))
+            arm.uc.mem_write(addr,data)
+            assert arm.call(fn,args)==0,fn
+            assert arm.call("abort1167",[])==1
+            assert arm.call("finish1168",[1])==0
+            arm.uc.mem_write(0x20000000,state)
+            arm.uc.context_restore(ctx)
+        reject("suffix1168",[],arm.symbols["input285"]+24*66,struct.pack("<H",8191))
+    if suffix:
+        step("suffix1168",[],rows[0]["t"],0)
     for row in rows:
         t=row["t"]
         if row["cells"] and row["group"]<24:
@@ -106,13 +145,25 @@ def arm_run(a):
         if row["y"]==137:
             front=row["objects"]
             arm.uc.mem_write(objbuf,struct.pack(f"<{len(front)}Q",*front))
-            work.append(dict(name="OBJ prefix",at=t-seal,rx=len(front)*8+4,ins=0))
+            if split:
+                step("prefix1168" if mode=="compact" else "objects1167",[objbuf,len(front),137],t,len(front)*8+4)
+            else:
+                work.append(dict(name="OBJ prefix",at=t-seal,rx=len(front)*8+4,ins=0))
         if row["y"]==169:
             obj=row["objects"]
             tail=obj[len(front):]
             arm.uc.mem_write(objbuf+len(front)*8,struct.pack(f"<{len(tail)}Q",*tail))
-            step("objects1167",[objbuf,len(obj),169],t,len(tail)*8+4)
-    step("finish1167",[],seal+work[-1]["at"],0)
+            if mode=="compact":
+                # New late tag, late mask loss and a record not yet at its final row.
+                addr=objbuf+len(front)*8
+                for bad in ((tail[0]&~8191)|8191,tail[0]&~(255<<38),
+                            (tail[0]&~(511<<13))|(169<<13)):
+                    reject("tail1168",[objbuf,len(obj),169],addr,struct.pack("<Q",bad))
+            step("tail1168" if split else "objects1167",[objbuf,len(obj),169],t,len(tail)*8+4)
+    if suffix:
+        step("finish1168",[int(split)],seal+work[-1]["at"],0)
+    else:
+        step("finish1167",[],seal+work[-1]["at"],0)
     def read(name,n):
         return bytes(arm.uc.mem_read(arm.symbols[name],n))
     burst=read("wire1166",160)+read("check1166",132)
@@ -122,31 +173,57 @@ def arm_run(a):
         assert data==(a.baseline/(name+".bin")).read_bytes(),name
         (out/(name+".bin")).write_bytes(data)
     assert arm.call("abort1167",[])==1
+    if mode=="compact":
+        assert arm.call("finish1168",[1])==arm.call("suffix1168",[])==0
     assert arm.call("finish1167",[])==arm.call("check_row1167",[0])==0
     result=dict(elf=sha(out/"planner.elf"),burst=sha(out/"burst.bin"),plan=sha(out/"plan.bin"),
                 row_trace=sha(a.capture/"rows1167.txt"),seal=seal,work=work,
                 instructions=sum(r["ins"] for r in work),rx_bytes=sum(r["rx"] for r in work),
                 size=(out/"size.log").read_text().splitlines()[-1].split()[:3])
     (out/"arm.json").write_text(json.dumps(result,indent=2)+"\n")
-    print(result["instructions"],work[-6:],flush=True)
+    print(mode,result["instructions"],schedule(result,3),flush=True)
+    return result
 
 
 def schedule(ar,cpi):
     # Single shared SPI. No parallel calls or hidden CPU/SPI overlap.
     cursor=-ar["seal"]
+    pending=[]
+    peak=0
     for step in ar["work"]:
         cursor=max(cursor,step["at"])
+        if step["rx"]:
+            pending=[item for item in pending if item[0]>step["at"]]
+            pending.append((cursor+master(256*step["rx"]),step["rx"]))
+            peak=max(peak,sum(n for _,n in pending))
         cursor+=master(256*step["rx"]+step["ins"]*cpi)
     # Include 4 bytes of overhead per outbound transfer and a final 4B gate.
     staged=cursor+master((292+4+99+4)*256)
-    return dict(cpi=cpi,generated=cursor,staged=staged,prefix=max(0,staged)+master(4*256))
+    return dict(cpi=cpi,generated=cursor,staged=staged,
+                prefix=max(0,staged)+master(4*256),peak_unread_packet_bytes=peak)
 
 
 def bus(a):
     ar=json.loads((a.arm/"arm.json").read_text())
     assert sha(a.arm/"plan.bin")==ar["plan"]
-    schedules=[schedule(ar,c) for c in (1,2,3)]
-    result=prev.measure(a,early={f"cpi{x['cpi']}":x["prefix"] for x in schedules})
+    if a.advance:
+        schedules=[dict(mode=key,**ar["controls"][key]["schedule"])
+                   for key in ("compact","both","base")]
+        assert ar["controls"]["compact"]["schedule"]==schedule(ar,3)
+        result=prev.measure(a,early={x["mode"]:x["prefix"] for x in schedules})
+        primary=[row for row in result["trials"] if row["policy"]=="compact"]
+        assert len(primary)==2
+        for row in primary:
+            assert row["period"]==1 and row["line"]<=246 and row["margin"]>=0
+            assert row["cancel_map_bytes"]==[0,16] and row["rtl"]["tile_reads"]==144
+            assert row["rtl"]["core_reads"]>0 and row["rtl"]["tile_during"]>0
+            assert row["ack_clocks"]>row["display_clocks"]
+            cold=result["cold_restore"][row["lead"]]
+            assert cold["final_status"]==1 and sorted(cold["map_coverage"].values())==[4096,4096]
+    else:
+        assert "controls" not in ar
+        schedules=[schedule(ar,c) for c in (1,2,3)]
+        result=prev.measure(a,early={f"cpi{x['cpi']}":x["prefix"] for x in schedules})
     result.update(scope=__doc__,schedule=schedules)
     result["limits"]=result["limits"][:2]+[
         "Page 2048..3583 only, 24 groups, identity fine rows, one palette, immutable CHR",
@@ -165,5 +242,6 @@ if __name__=="__main__":
     for name in ("out","capture","baseline","inputs","wire","arm","rom","board","bin","mesen",
                  "legacy-client-trace","legacy-packets"):
         p.add_argument("--"+name,type=Path,required=name=="out")
+    p.add_argument("--advance",action="store_true",help="1168 early suffix and guarded OBJ prefix")
     args=p.parse_args()
     (bus if args.arm else arm_run)(args)

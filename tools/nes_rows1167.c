@@ -126,6 +126,81 @@ unsigned finish1167(void){
     return calls==calls285 && close_batch1167();
 }
 
+/* 1168. Reserve only already resident suffix slots. A missing tile, a
+ * replacement, or an extra E9 invalidates this attempt. Capture still checks
+ * every copied cell at its original time, including the last group. */
+static unsigned suffix_ready,accepted_objects;
+
+unsigned suffix1168(void){
+    suffix_ready=0;
+    if(!resident285.open || !valid || groups || resident285.bg_slots>=1024)return 0;
+    unsigned calls=calls285;
+    for(unsigned g=24;g<29;g++)
+        if(!cells(input285.maps+33*g,0,g) || calls!=calls285)return 0;
+    suffix_ready=resident285.serial;
+    return 1;
+}
+
+/* Encode identity OBJ directly in the same 8-byte format as plan199.
+ * Preserve all shape checks, ordered insertion and bounded batch framing.
+ * The prefix never publishes a partial batch. */
+#include "order247.h"
+extern uint8_t batch285[240];
+extern unsigned batch_size285,batch_count285;
+extern void trace259(unsigned,unsigned);
+static bool emit_obj1168(void *ctx,unsigned bank,const struct nes_plan191 *p){
+    (void)ctx;
+    if(bank!=resident285.target || p->generation!=resident285.generation ||
+       p->kind!=1 || p->slot>=128 || p->tag>=8192 || !p->mask ||
+       batch_count285>=14 || batch_size285>232)return false;
+    for(unsigned i=0;i<8;i++)
+        if(p->alt[i]!=UINT16_MAX || p->row[2*i]!=i || p->row[2*i+1]!=i)return false;
+    uint8_t b[8]={129,p->generation,p->generation>>8,p->slot,0,p->tag,p->tag>>8,p->mask};
+    calls285++;trace259(1,p->kind);
+    order247_insert(batch285,batch_size285,b,sizeof b);
+    batch_size285+=sizeof b;batch_count285++;
+    return true;
+}
+
+unsigned prefix1168(const uint64_t *records,unsigned count,unsigned y){
+    if(!resident285.open || !valid || resident285.obj_slots>=128)return 0;
+    nes_resident211_write_fn prior=resident285.write;
+    resident285.write=emit_obj1168;
+    unsigned ok=objects1167(records,count,y);
+    if(!resident285.fault)resident285.write=prior;
+    return ok && !resident285.fault;
+}
+
+/* The prefix has already gone through the usual rank-ordered allocation.
+ * Lower-ranked fragments arriving later may not change the allocation.
+ * Require an existing resident hit or a duplicate and no new plan. */
+unsigned tail1168(const uint64_t *records,unsigned count,unsigned y){
+    accepted_objects=0;
+    if(!resident285.open || !valid || !objects_ready ||
+       count<=objects_ready || count>128 || y>=224 || resident285.obj_slots>=128)return 0;
+    unsigned calls=calls285;
+    q.kind=1;
+    for(unsigned i=objects_ready;i<count;i++){
+        uint64_t v=records[i];
+        if(v>>49 || ((v>>13)&511)+7>y)return 0;
+        q.tag=v&8191;q.mask=(v>>38)&255;
+        if(!q.mask)return 0;
+        unsigned slot=nes_resident211_slot(&resident285,&video285,
+                                           q.tag|((unsigned)q.mask<<13),&q);
+        if(slot>=128 || calls!=calls285)return 0;
+    }
+    accepted_objects=resident285.serial;
+    return 1;
+}
+
+unsigned finish1168(unsigned split){
+    if(!resident285.open || !valid || !objects_ready || groups!=24 ||
+       pairs!=VALUES || values!=VALUES || runs!=RUNS ||
+       suffix_ready!=resident285.serial ||
+       (split && accepted_objects!=resident285.serial))return 0;
+    return close_batch1167();
+}
+
 unsigned abort1167(void){
     cancel1166();nes_resident211_abort(&resident285);
     return !valid && !resident285.open;
