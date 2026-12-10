@@ -145,12 +145,12 @@ def dump(path,data):
     path.write_text("".join(f"{v:02x}\n" for v in data),encoding="ascii")
 
 
-def measure(a):
+def measure(a,early=None):
     assert os.environ.get("SALT_LICENSE_SERVER")=="18000@localhost"
     out=a.out.resolve()
     out.mkdir(parents=True,exist_ok=False)
     ar=json.loads((a.arm/"arm.json").read_text())
-    costs=ar["arm_instructions"]
+    costs=ar.get("arm_instructions")
     plan=(a.arm/"plan.bin").read_bytes()
     burst=(a.arm/"burst.bin").read_bytes()
     frame=[(a.arm/f"page{g}.bin").read_bytes() for g in (955,957)]
@@ -180,7 +180,7 @@ def measure(a):
         def sim(tool,args,name):
             return run_process(a.bin/(tool+".exe"),args,work,out/(name+".log"))
         sim("vlib",["work"],"vlib")
-        sim("vlog",["-sv","+define+LIVE1166",*[p.name for p in (*board,RTL,BENCH)]],"vlog")
+        sim("vlog",["-sv","+define+LIVE1166",*(["+define+EARLY1167"] if early else []),*[p.name for p in (*board,RTL,BENCH)]],"vlog")
 
         def replay(phase,delay,mode,key):
             text=sim("vsim",["-c","map_aperture1164_tb",f"-gPHASE_PS={phase}",f"-gARM_DELAY={delay}",
@@ -198,11 +198,15 @@ def measure(a):
         plan_clocks=master(len(plan)*per_byte)
         # In the best case pair creation overlaps the 99-byte plan, and the
         # reference scan overlaps the 160-byte pair transfer. No IRQ gaps.
-        assert costs["pairs"]<=len(plan)*per_byte and costs["reference"]<=160*per_byte
-        build=costs["pairs"]+costs["reference"]
-        for policy,delay,pre in (("overlap",0,0),("serial",build,0),
-                                 ("planner",build,costs["begin"]+costs["planner"])):
-            prefix=plan_clocks+master(pre)
+        if early:
+            policies=[(key,0,clocks) for key,clocks in early.items()]
+        else:
+            assert costs["pairs"]<=len(plan)*per_byte and costs["reference"]<=160*per_byte
+            build=costs["pairs"]+costs["reference"]
+            policies=[("overlap",0,0),("serial",build,0),
+                      ("planner",build,costs["begin"]+costs["planner"])]
+        for policy,delay,pre in policies:
+            prefix=pre if early else plan_clocks+master(pre)
             folder=out/policy
             folder.mkdir()
             for lead,phase in ((24,0),(6,3500)):
@@ -226,13 +230,13 @@ def measure(a):
                         t,access=event.split(" ",1)
                         fp.write(f"{math.ceil(int(t)*HOST_HZ/MASTER_HZ)} {access}\n")
                 rtl=replay(phase,delay,"cpu",key+"-bus")
-                assert rtl["ready_delay"]==initial["ready_delay"] and rtl["tile_reads"]==reads
+                assert (early or rtl["ready_delay"]==initial["ready_delay"]) and rtl["tile_reads"]==reads
                 elapsed=prefix+master(rtl["return_delay"])
                 row.update(policy=policy,rtl=rtl,prefix=prefix,collector_clocks=elapsed,margin=RELEASE_CLOCKS-elapsed,
                            display_clocks=prefix+row["show"],ack_clocks=prefix+row["ack_or_reject"],
                            trace_sha256=sha(trace))
                 print(key,elapsed,row["margin"],row["period"],row["line"],flush=True)
-                if policy=="overlap":
+                if policy==policies[0][0]:
                     stop=replay(phase,delay,"stop",key+"-stop")
                     assert stop["stop"]==1 and stop["return_delay"]==0
                     partial=replay(phase,delay,"partial",key+"-partial")
@@ -259,6 +263,8 @@ def measure(a):
                         "overlap and serial start at E9, planner starts before diagnostic begin285",
                         "ARM instruction count at CPI 1 is a sensitivity only, not elapsed device time",
                         "legacy full refresh is the archived MMC643 reset path, no deployed switch"])
+    if early:
+        return result
     (out/"result.json").write_text(json.dumps(result,indent=2)+"\n",encoding="utf-8")
 
 

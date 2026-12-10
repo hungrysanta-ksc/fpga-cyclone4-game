@@ -7,15 +7,31 @@ reg [7:0] real_mask=0,rx=0;
 reg valid=0,last_byte=0,polled=0;
 integer polls=0;
 assign map_length=264;
+`ifdef EARLY1167
+reg ingest=0,approved=0;
+wire pending;
+wire map_start=ingest;
+assign map_begin=pending && approved;
+`else
+wire map_start=start;
+wire pending;
+assign map_begin=pending;
+`endif
 nes_map_stream1166 map(
- .clk(host_clk),.reset(reset),.stop(stop),.start(start),
+ .clk(host_clk),.reset(reset),.stop(stop),.start(map_start),
  .epoch(16'd37),.base_gen(16'd955),.generation(16'd957),.bank(1'b1),
  .valid(valid),.rx(rx),.last(last_byte),
- .begin_valid(map_begin),.begin_ready(map_begin_ready),.byte_valid(map_put),
+ .begin_valid(pending),.begin_ready(map_begin_ready),.byte_valid(map_put),
  .byte_ready(map_byte_ready),.data(map_data),.seal(map_seal),
  .complete(map_complete),.fault(map_error));
 initial begin
+`ifdef EARLY1167
+ wait(!reset);
+ @(negedge host_clk);ingest=1;
+ @(negedge host_clk);ingest=0;
+`else
  wait(start);
+`endif
  repeat(ARM_DELAY)@(negedge host_clk);
  for(int i=0;i<292;i++)begin
   repeat(256)@(negedge host_clk);
@@ -23,4 +39,13 @@ initial begin
   @(posedge host_clk);#1;valid=0;
   if(STOP_CASE==2 && i==199)break;
  end
+`ifdef EARLY1167
+ if(STOP_CASE!=2)begin
+  if(!map.finished || map.claimed || map_put || ready)$fatal(1,"early window");
+  // E9 is serialized after the map. Seal confirmation is a separate 4B receipt.
+  repeat(103*256)@(negedge host_clk);
+  if(map.claimed || map_put || ready)$fatal(1,"premature publish");
+  approved=1;
+ end
+`endif
 end

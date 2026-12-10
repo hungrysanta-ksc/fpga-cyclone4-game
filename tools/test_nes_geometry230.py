@@ -14,6 +14,7 @@ def main():
     p=argparse.ArgumentParser()
     for n in ('stimulus','out','questa-bin'):p.add_argument('--'+n,type=Path,required=True)
     p.add_argument('--first',type=int,default=905);p.add_argument('--last',type=int,default=975)
+    p.add_argument('--rows1167',action='store_true')
     a=p.parse_args();d=a.out.resolve();assert str(d).isascii()
     assert os.environ.get('SALT_LICENSE_SERVER')=='18000@localhost'
     d.mkdir(parents=True,exist_ok=False)
@@ -25,11 +26,17 @@ def main():
         shutil.copyfile(src,d/src.name);sources.append(src.name)
     src=ROOT/'tests/nes-functional/geometry230_tb.sv';pins[str(src.relative_to(BASE))]=sha(src)
     shutil.copyfile(src,d/src.name);sources.append(src.name)
+    if a.rows1167:
+        assert a.last==a.first+1
+        tap=ROOT/"tests/nes-functional/rows1167.svh"
+        shutil.copyfile(tap,d/tap.name)
+        pins[str(tap.relative_to(BASE))]=sha(tap)
+        sources.insert(0,"+define+ROWS1167")
     for f in prepared['frames']:
         if a.first<=f['frame']<=a.last:
             name=f"frame{f['frame']}";assert sha(a.stimulus/(name+'.hex'))==f['stimulus_sha256']
             for ext in ['hex','palette']:shutil.copyfile(a.stimulus/(name+'.'+ext),d/(name+'.'+ext))
-    for tool,args in [('vlib',['work']),('vlog',['-sv',*sources]),('vsim',['-c','work.geometry230_tb',f'+FIRST={a.first}',f'+LAST={a.last}','-do','onerror {quit -code 1}; run -all; quit -f'])]:
+    for tool,args in [('vlib',['work']),('vlog',['-sv',*sources]),('vsim',['-c','work.geometry230_tb',f'+FIRST={a.first}',f'+LAST={a.last}',*(['+ROWS1167'] if a.rows1167 else []),'-do','onerror {quit -code 1}; run -all; quit -f'])]:
         with (d/(tool+'.log')).open('wb') as log:
             run=subprocess.run([str(a.questa_bin/(tool+'.exe')),*args],cwd=d,stdout=log,stderr=subprocess.STDOUT,timeout=600,creationflags=subprocess.CREATE_NO_WINDOW)
         text=(d/(tool+'.log')).read_text(errors='replace')

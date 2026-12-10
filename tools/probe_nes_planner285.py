@@ -43,6 +43,9 @@ def build(d, *, extension=None, roots=()):
     sources=['nes_planner285.c','nes_planner211.c','nes_resident211.c','nes_native165.c','nes_trace166.c','nes_delta231.c','stubs.s']
     if extension:
         shutil.copyfile(extension,d/extension.name)
+        if extension.name=="nes_rows1167.c":
+            shutil.copyfile(extension.with_name("nes_live1166.c"),d/"nes_live1166.c")
+            sources.append("-DNES_ROWS1167")
         sources.append(extension.name)
         sources.extend('-Wl,-u,'+name for name in roots)
     for name,args in [

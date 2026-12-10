@@ -68,5 +68,29 @@ module geometry230_tb;
   end
   $display("PASS GEOMETRY230 frames=%0d",frames);$finish;
  end
+ // Optional read-only trace of the signals available at pixel commit.
+ integer tap=0,ticks=0;
+ `ifdef ROWS1167
+ `include "rows1167.svh"
+ `endif
+ initial if($test$plusargs("ROWS1167"))tap=$fopen("rows1167.txt","w");
+ always @(posedge clk)begin
+  ticks++;
+  if(tap!=0 && f==last && frame.row_commit)begin
+   $fwrite(tap,"line %0d %0d %0d %0d %0d %0d %0d %0d %0d %0d",ticks,frame.committed_row,
+    frame.row_patched,frame.compact.changed,frame.compact.row_fine,frame.raster.line_v,
+    frame.raster.bank,exception_count,group_count,object_count);
+   if(!frame.row_patched && frame.compact.changed)
+    for(int x=0;x<33;x++)$fwrite(tap," %0d",frame.compact.previous[x]);
+   $fwrite(tap,"\n");
+  end
+  if(tap!=0 && f==last && frame.compact.accept && frame.compact.obj)
+   $fwrite(tap,"obj %0d %0d %0d %h\n",ticks,frame.compact.row,
+    frame.compact.same_object?frame.compact.rank_slot[frame.compact.rank]:object_count,
+    {frame.compact.rank,frame.compact.mask,frame.compact.key});
+  if(tap!=0 && f==last && owned && geometry_valid)begin
+   $fwrite(tap,"seal %0d\n",ticks);$fclose(tap);tap=0;
+  end
+ end
  initial begin #1000000000;$fatal(1,"watchdog");end
 endmodule

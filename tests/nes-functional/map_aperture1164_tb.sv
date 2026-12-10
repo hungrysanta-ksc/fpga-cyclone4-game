@@ -20,6 +20,7 @@ module map_aperture1164_tb;
  reg [9:0] slots[0:12];
  wire [9:0] map_index;
  wire [10:0] reference_index;
+ wire ready;
  wire map_begin, map_put, map_seal, map_complete, map_error, map_begin_ready, map_byte_ready;
  wire [11:0] map_length;
  wire [7:0] map_data;
@@ -104,7 +105,7 @@ module map_aperture1164_tb;
  reg [23:0] address=0;
  reg read_n=1, write_n=1;
  reg [7:0] bus_in=0;
- wire ready, is_map, is_obj, consume, consume_error, bulk_error, end_ready, sealed;
+ wire is_map, is_obj, consume, consume_error, bulk_error, end_ready, sealed;
  wire [11:0] size;
  wire [31:0] token, retired_token;
  wire [9:0] first_slot;
@@ -300,13 +301,20 @@ module map_aperture1164_tb;
  initial if(STOP_CASE==2)begin
   wait(map.pos==200);
   @(negedge host_clk);
+`ifdef EARLY1167
+  if(map_complete||saw_map||map.claimed||ready)$fatal(1,"early publication during abort");
+`else
   if(map_complete||saw_map||!map.claimed)$fatal(1,"expected partial transfer");
+`endif
   stop=1;stopped=1;
  end
 `endif
  initial begin:send_plans
   integer plan_fd, kind_value, slot_value, unused;
   wait(!reset);
+`ifdef EARLY1167
+  wait(approved);
+`endif
   plan_fd=$fopen("plans.txt","r");if(!plan_fd)$fatal(1,"plans");
   for(int i=0;i<13;i++)begin
 `ifdef LIVE1166
@@ -342,7 +350,12 @@ module map_aperture1164_tb;
   t=$fopen("tile.hex","w");if(!t)$fatal(1,"tile trace file");
   repeat(10)@(negedge clk);reset=0;
   // Start map production only when a tile already occupies the shared path.
+`ifdef EARLY1167
+  wait(tile_busy||stopped);
+  if(!stopped)begin
+`else
   wait(tile_busy);
+`endif
   @(negedge host_clk);start=1;produce_at=host_cycle;
   @(negedge host_clk);start=0;
   if(BUS_REPLAY)replay_bus();
@@ -350,6 +363,9 @@ module map_aperture1164_tb;
    @(negedge host_clk);
    if(ready)drain();
   end
+`ifdef EARLY1167
+  end
+`endif
   $fclose(f);$fclose(t);
   if(STOP_CASE)begin
    if(!stopped||map_reads!=(STOP_CASE==2?0:16)||returned_at!=0)$fatal(1,"no STOP coverage or early return");
@@ -357,6 +373,9 @@ module map_aperture1164_tb;
    if(!drained)$fatal(1,"physical request did not drain");
    @(negedge clk);stop=0;
    repeat(20)@(negedge host_clk);
+`ifdef EARLY1167
+   if(pending||map.finished||map.claimed)$fatal(1,"stale staged map");
+`endif
    if(ready||consume||map_begin||map_complete||display_lease)$fatal(1,"stale context after STOP");
   end else if(!saw_map||map_reads!=264||tiles!=13||tile_in!=352||tile_out!=tile_in||
               !tile_end||tile_during_map==0||core_reads==0||tile_requests==0||
