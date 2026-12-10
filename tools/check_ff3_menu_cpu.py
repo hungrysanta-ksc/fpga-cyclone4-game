@@ -7,9 +7,10 @@ import tempfile
 from pathlib import Path
 from build_ff3_menu_client import CHARS, ROOT
 
-def run_case(client, mesen, mode):
+def run_case(client, mesen, mode, *, shoulders=False):
     labels=json.loads((client/'menu-labels.json').read_text())
     source=(ROOT/'tests/nes-functional/ff3_menu_cpu.lua').read_text()
+    source=source.replace('@SHOULDERS@',json.dumps(shoulders))
     with tempfile.TemporaryDirectory(prefix='ff3-menu-') as tmp:
         work=Path(tmp)
         result=work/'result.txt'
@@ -20,7 +21,9 @@ def run_case(client, mesen, mode):
         lua=work/'test.lua'
         lua.write_text(source)
         proc=subprocess.run([str(mesen.resolve()),'--testRunner',str(lua),str((client/'sink165.sfc').resolve()),
-            '--timeout=15','--doNotSaveSettings','--enableStdout','--debug.scriptWindow.allowIoOsAccess=true'],
+            # The title pixel check samples a short sequence at unrestricted speed.
+            # Require every PPU frame, even when the host renders in under 10 ms.
+            '--snes.disableFrameSkipping=true','--timeout=15','--doNotSaveSettings','--enableStdout','--debug.scriptWindow.allowIoOsAccess=true'],
             stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=35,creationflags=subprocess.CREATE_NO_WINDOW,
             env=dict(os.environ,DOTNET_ROOT='C:/works/dotnet',DOTNET_ROOT_X64='C:/works/dotnet'))
         outcome=result.read_text() if result.exists() else 'no completion record'

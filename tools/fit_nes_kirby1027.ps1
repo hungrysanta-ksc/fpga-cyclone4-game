@@ -1,9 +1,14 @@
-param([Parameter(Mandatory)] [string]$Board, [Parameter(Mandatory)] [string]$Out)
+param([Parameter(Mandatory)] [string]$Board, [Parameter(Mandatory)] [string]$Out, [switch]$KeepInputs)
 $ErrorActionPreference='Stop'
 $src=(Resolve-Path -LiteralPath $Board).Path
 $report=(New-Item -ItemType Directory -Path $Out -ErrorAction Stop).FullName
 $job=Join-Path $env:TEMP ('nes-kirby1027-'+[guid]::NewGuid().ToString('N'))
 Copy-Item -LiteralPath $src -Destination $job -Recurse
+if ($KeepInputs) {
+ # The sandbox removes its temporary build directory on exit. Keep the exact
+ # project passed to Quartus beside the reports for later byte comparison.
+ Copy-Item -LiteralPath $job -Destination (Join-Path $report 'inputs') -Recurse
+}
 Copy-Item "$PSScriptRoot/report_nes_kirby1023_io.tcl" "$job/io.tcl"
 $q='C:/altera_lite/25.1std/quartus/bin64'
 Push-Location -LiteralPath $job

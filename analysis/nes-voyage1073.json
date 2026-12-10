@@ -1,0 +1,192 @@
+{
+  "edition": 1073,
+  "board_sources": {
+    "board.qsf": "dfc1dc481a1d9c4e030b2fa328544adb7eeaab179126c61f689c2006cdec8b4f",
+    "cart_nrom.sv": "17ed18fd807626f825fd9982f7f531651b7d785a8b2a97f904a9e26f49685c2b",
+    "nes_probe.sv": "27a16763761b6b144a22af7ad9d0f3e32909ed66e4bad1ce33932c8025090713",
+    "nes_exrom_voyage1073.sv": "b38c35ca8bb235b9f061a2836a2fc50967d55d80673f7fc13b549dc0d385bf76",
+    "rtl/nes.v": "bfa86fbdea38041288a311f1353de515d128dd301bc8ea16022239559e4524fe",
+    "rtl/savestates.vhd": "5029e4768148856a93d9bbd6e3732bf6d99e99510b4b082d60a526398ce7caf6",
+    "nes_rom_loader.sv": "899526deca7bd34d5b290d0963c74c5b87e924086e1289a67e4e9b6c0b35c046",
+    "nes_rom_boot.sv": "8449eba4cc75259a397e16249b67f6bef38f7c7f3867ba011a50ad9b7bfb954e",
+    "nes_checkpoint_memory.sv": "ad3688e1e907b9fa576a3ea9e7298e0f88bcb26c24e24f4b3cff770d4a69a439",
+    "nes_rom_service.sv": "73ce58edf0ee45b10d1aebb52336ed234bd7e531185c38082a2f85c5320b1164",
+    "nes_rom_physical.sv": "c90684b00e7547ff66306ec3fde7b0fe606763167580b4cbf3547b379bc04a58"
+  },
+  "fit": {
+    "LE": 15287,
+    "LAB": 963,
+    "M9K": 56,
+    "STA_checks": 57,
+    "min_slack_ns": 0.163,
+    "io": {
+      "8_slow_1200mv_85c": {
+        "address": 16.905,
+        "upper": 11.692,
+        "active": 10.201,
+        "capture": 6.08,
+        "address_margin_ns": 4.199,
+        "upper_margin_ns": 9.412,
+        "active_margin_ns": 4.951
+      },
+      "8_slow_1200mv_0c": {
+        "address": 15.238,
+        "upper": 10.684,
+        "active": 8.94,
+        "capture": 5.393,
+        "address_margin_ns": 6.553,
+        "upper_margin_ns": 11.107,
+        "active_margin_ns": 6.899
+      },
+      "MIN_fast_1200mv_0c": {
+        "address": 8.672,
+        "upper": 5.624,
+        "active": 5.731,
+        "capture": 3.377,
+        "address_margin_ns": 15.135,
+        "upper_margin_ns": 18.183,
+        "active_margin_ns": 12.124
+      }
+    }
+  },
+  "identical_preinit_rbf": true,
+  "programmer": {
+    "passed": true,
+    "image_sha256": "6d774e983599749006a0ee116bc5b9849779468de9f0a894e2cb5c8f80042e08",
+    "rbf_sha256": "a052a58f523fdc9c48d958b1f1b45edda4413ab5df2118918e4c39bc94f81426",
+    "programmer_sha256": "854146b52103c8bd281f2aad85ef2fdb6fbcebef8fc116fce1514b3c59fb885e",
+    "scope": "actual 227 programmer/FatFS with selected diagnostic BI3/RBF and modeled GPIO/DONE; not physical reconfiguration or base token"
+  },
+  "opening": {
+    "frame": 55,
+    "width": 256,
+    "height": 224,
+    "normalized_colors": 4,
+    "mismatches": 0
+  },
+  "tests": {
+    "pins": "PASS Voyage 35249 writes, 6120 address checks; ExRAM CPU/PPU, sprite isolation, status and multiply",
+    "load": "PASS FF3 loader 1310720 accepted bytes, START and retained STOP length",
+    "readback": "PASS readback mapping 1310720 offsets",
+    "boot": "PASS Voyage running CPU and PPU fields=55 visible=15 status=136/18 products=4 ExRAM writes=1052",
+    "physical": "PASS mixed boot CPU=748768 CHR_ROM=4096 CHR_RAM=0 fill=8731 IRQ=0",
+    "resume": "PASS cartridge CPU resume 64 fetches and 2785 words"
+  },
+  "archives": {
+    "debug": {
+      "zip": "NES-1073-DEBUG-SD-ROOT.zip",
+      "sha256": "dc06be0e0a6e2b281725e0fbaed8b8ad6a84a9d7f3025c4b9d7ac74aaad58143",
+      "edition": 1073,
+      "profile": "debug",
+      "files": {
+        "firmware.stm": "0fe8cfb73de1a44443edfe781938458d4e60ba97524219f311a0562ba8b3ffd0",
+        "nes-chrram.bi3": "1daae77402749cc83bf8044d36e8754ac30f9e79b5824d2ae890a0a7521eeeaf",
+        "fpga_base.bi3": "eff3f675c93a0209caf4987d72e0f277492c3dddc2b4c2aff334a667b4dbfbc7",
+        "m3nu.bin": "f53b777a0bbe37668cd88cf8c80c5e5a0a60f861f58d1d4d3d9b082e9d1b4325",
+        "fpga_egbc.bi3": "cd98e5b6a0db18d931dcc9ba72f1d39f513842f5eb3405dc8539a3bb8542a69c",
+        "gbc_snes.bin": "730564d2b2efe60d73ff3aa2bd55b0639fd951480227023303909c8bf448af1c",
+        "nes-chrrom.bi3": "d296fad8ceec2c96fd2c0db4dfee7d34501ad2cd0d19f5b47c93ecc255235621",
+        "nes-m3.bi3": "0b54300b0911950c6d209885672ab5964df74cfba30a1047828b53b8c0da151f",
+        "nes-m7.bi3": "6a7dcde40702031944f5d6f1a8a0dc4571b50a63f2a51460443d92866788f80c",
+        "nes-m21.bi3": "3711aeb3d59c55b1a1a74038c2746701aa3eea31e038b05e3f46c5e10456e1c9",
+        "nes-m5.bi3": "686f3d8b9d41982f3911f775704630fbf41cbfdae698c4c3f7bde9dda0cb07a7",
+        "nes-m1.bi3": "349308c01c88e5139c473b688a07aefe2e66e3a4c048c6213c8792c1c235cd16",
+        "nes-sx.bi3": "60c0cbddef0296694a2d65059c663ad2927e0048e6dd9f28dbb1512d5c821900",
+        "nes-191.bi3": "e73a709bc8707ea7596c0717f201c7a37e244ff39fd1dacb2a0e8331081977c9",
+        "nes-192.bi3": "99e24e759008c00042c893beab2da72b26825e172e54e27beeac6da7ae5d7c6a",
+        "nes-tb.bi3": "91d95c4f06e2ef4a6523b9e7f5d782120990a42e28570a76d2a6131ce432cc2a",
+        "nes-tf.bi3": "d148812a16790ac1996ac06474749ad735089d674b140ec25057930f7a7a7670",
+        "nes-m4-32.bi3": "9f7428284ee953190a1d003831adfc78dad38f1569abb00e164d99d6d76f9794",
+        "nes-ex5.bi3": "6d774e983599749006a0ee116bc5b9849779468de9f0a894e2cb5c8f80042e08"
+      }
+    },
+    "release": {
+      "zip": "NES-1073-RELEASE-SD-ROOT.zip",
+      "sha256": "2bd3491ec5a5b63b0a9eacdcd04e432f1df761ad2a405ba96220a7fe9374fb3f",
+      "edition": 1073,
+      "profile": "release",
+      "files": {
+        "firmware.stm": "5dd6e21aea8b35f8aba6773a94e85a410e436bfef118d6761e7c2eb49a724d16",
+        "nes-chrram.bi3": "30e141193f2d49b2d8ffaadfef7dda7a185298acbac2f04a8b106726551ce60a",
+        "fpga_base.bi3": "eff3f675c93a0209caf4987d72e0f277492c3dddc2b4c2aff334a667b4dbfbc7",
+        "m3nu.bin": "f53b777a0bbe37668cd88cf8c80c5e5a0a60f861f58d1d4d3d9b082e9d1b4325",
+        "fpga_egbc.bi3": "cd98e5b6a0db18d931dcc9ba72f1d39f513842f5eb3405dc8539a3bb8542a69c",
+        "gbc_snes.bin": "730564d2b2efe60d73ff3aa2bd55b0639fd951480227023303909c8bf448af1c",
+        "nes-chrrom.bi3": "d823f90228b803b8b1f03b77ce3c190ccfa40133a1f53d0e873a15dbede917d2",
+        "nes-m3.bi3": "0b54300b0911950c6d209885672ab5964df74cfba30a1047828b53b8c0da151f",
+        "nes-m7.bi3": "6a7dcde40702031944f5d6f1a8a0dc4571b50a63f2a51460443d92866788f80c",
+        "nes-m21.bi3": "3711aeb3d59c55b1a1a74038c2746701aa3eea31e038b05e3f46c5e10456e1c9",
+        "nes-m5.bi3": "f8a066677b99e25a89c13fa768a79b7b4c029ae645ec16964d4aba186c1a084e",
+        "nes-m1.bi3": "349308c01c88e5139c473b688a07aefe2e66e3a4c048c6213c8792c1c235cd16",
+        "nes-sx.bi3": "60c0cbddef0296694a2d65059c663ad2927e0048e6dd9f28dbb1512d5c821900",
+        "nes-191.bi3": "e73a709bc8707ea7596c0717f201c7a37e244ff39fd1dacb2a0e8331081977c9",
+        "nes-192.bi3": "99e24e759008c00042c893beab2da72b26825e172e54e27beeac6da7ae5d7c6a",
+        "nes-tb.bi3": "91d95c4f06e2ef4a6523b9e7f5d782120990a42e28570a76d2a6131ce432cc2a",
+        "nes-tf.bi3": "d148812a16790ac1996ac06474749ad735089d674b140ec25057930f7a7a7670",
+        "nes-m4-32.bi3": "9f7428284ee953190a1d003831adfc78dad38f1569abb00e164d99d6d76f9794",
+        "nes-ex5.bi3": "6d774e983599749006a0ee116bc5b9849779468de9f0a894e2cb5c8f80042e08"
+      }
+    }
+  },
+  "arm": {
+    "debug": {
+      "previous_board_paths": {
+        "7c": "/sd2snes/nes-chrrom.bi3",
+        "7d": "/sd2snes/nes-chrram.bi3",
+        "81": "/sd2snes/nes-m3.bi3",
+        "82": "/sd2snes/nes-m7.bi3",
+        "83": "/sd2snes/nes-m21.bi3",
+        "84": "/sd2snes/nes-m5.bi3",
+        "85": "/sd2snes/nes-m1.bi3",
+        "86": "/sd2snes/nes-sx.bi3",
+        "87": "/sd2snes/nes-191.bi3",
+        "88": "/sd2snes/nes-192.bi3",
+        "89": "/sd2snes/nes-tf.bi3",
+        "8a": "/sd2snes/nes-tb.bi3",
+        "8b": "/sd2snes/nes-m4-32.bi3"
+      },
+      "flash": 212764,
+      "sha256": "0fe8cfb73de1a44443edfe781938458d4e60ba97524219f311a0562ba8b3ffd0",
+      "battery": 8192,
+      "state": 22280,
+      "crc_blocks": 5120
+    },
+    "release": {
+      "previous_board_paths": {
+        "7c": "/sd2snes/nes-chrrom.bi3",
+        "7d": "/sd2snes/nes-chrram.bi3",
+        "81": "/sd2snes/nes-m3.bi3",
+        "82": "/sd2snes/nes-m7.bi3",
+        "83": "/sd2snes/nes-m21.bi3",
+        "84": "/sd2snes/nes-m5.bi3",
+        "85": "/sd2snes/nes-m1.bi3",
+        "86": "/sd2snes/nes-sx.bi3",
+        "87": "/sd2snes/nes-191.bi3",
+        "88": "/sd2snes/nes-192.bi3",
+        "89": "/sd2snes/nes-tf.bi3",
+        "8a": "/sd2snes/nes-tb.bi3",
+        "8b": "/sd2snes/nes-m4-32.bi3"
+      },
+      "flash": 212816,
+      "sha256": "5dd6e21aea8b35f8aba6773a94e85a410e436bfef118d6761e7c2eb49a724d16",
+      "battery": 8192,
+      "state": 22280,
+      "launch": {
+        "commands": [
+          96,
+          98,
+          99,
+          100
+        ],
+        "stage_blocks": 2560,
+        "base": "/sd2snes/fpga_base.bi3",
+        "sd_writes": 0,
+        "menu_released": true
+      },
+      "changed": {
+        "rejected_before_start": true,
+        "base": "/sd2snes/fpga_base.bi3"
+      }
+    }
+  }
+}

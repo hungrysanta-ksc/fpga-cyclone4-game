@@ -6,6 +6,8 @@
 
 ## 현재 진행 상황
 
+[1092 시험판](docs/nes-cart1092.ko.md)부터 GBC와 코어 메뉴를 지원하는 NES 보드에서 **L+R**로 메뉴를 엽니다. START는 게임에서 사용할 수 있습니다.
+
 2026-11-22 기준 **추가·공개 완료된 코어는 GB/GBC이며, NES는 개발 중입니다.**
 
 | 코어 | 상태 | 확인된 범위 | 다음 목표 |
@@ -28,6 +30,7 @@ PR155 병합 후 개발 기준은 MMC690이며, 다음 수치는 보존 대조�
 |---|---|
 | 현재 완료·미완료·측정값 | [프로젝트 현황](docs/PROJECT-STATUS.ko.md) |
 | FF3 실기판과 이동 성능 | [NES 코어 메뉴와 슬롯 사용법](docs/nes-ff3-play1045.ko.md) · [1050 전투 경계·연사](docs/nes-ff3-1050.ko.md) · [1051 마을·필드·비공정 타일 갱신과 실측](docs/nes-ff3-airship1051.ko.md) |
+| NES 게임별 실행·저장 확인 및 미지원 보드 | [카트리지 호환성 현황과 다음 실기 대상](docs/progress/pr-187.md) |
 | 다른 PC·새 작업에서 이어가기 | [재개 안내](docs/development/RESUME.ko.md) |
 | NES 선택 소스·산출물·남은 작업 | [현재 NES 인계](cores/nes/HANDOFF.ko.md) |
 | PR별 진척과 결정 | [PR 기록 폴더](docs/progress/README.md) |
