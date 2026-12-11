@@ -21,6 +21,9 @@ module geometry230_tb;
  wire observe_collecting180,scroll_seen;wire [7:0] row_count,object_count,exception_count,patch_errors;
  wire [5:0] group_count,palette_count;wire [2:0] patch_count;
  wire exporter_release;wire release_frame=manual_release|exporter_release;
+ `ifdef RAM1169
+ wire [12:0] export_index;
+ `endif
  nes_native_frame201 frame(.*);
  reg enable=0;wire tx_valid;reg tx_ready=1;wire [95:0] tx_data;
  reg ack_valid=0;wire ack_accept=1;reg [15:0] ack_generation=0;wire ack_ready,busy;
@@ -29,7 +32,13 @@ module geometry230_tb;
   .frame_owned(owned),.geometry_valid(geometry_valid),.frame_generation(generation),
   .patch_count(patch_count),.row_count(row_count),.object_count(object_count),.exception_count(exception_count),
   .group_count(group_count),.palette_count(palette_count),.release_frame(exporter_release),
-  .query(query),.query_kind(query_kind),.query_index(query_index),.query_generation(query_generation),
+  .query(query),.query_kind(query_kind),
+  `ifdef RAM1169
+  .query_index(export_index),
+  `else
+  .query_index(query_index),
+  `endif
+  .query_generation(query_generation),
   .response(response),.hit(hit),.data(data),.tx_valid(tx_valid),.tx_ready(tx_ready),.tx_data(tx_data),
   .ack_valid(ack_valid),.ack_accept(ack_accept),.ack_generation(ack_generation),.ack_ready(ack_ready),
   .observe_state177(observe_state177),.busy(busy),.error(export_error));
@@ -67,6 +76,33 @@ module geometry230_tb;
    frames++;$display("GEOMETRY230 frame=%0d records=%0d",f,records);
   end
   $display("PASS GEOMETRY230 frames=%0d",frames);$finish;
+ end
+ // Optional read-only trace of the signals available at pixel commit.
+ integer tap=0,ticks=0;
+ `ifdef ROWS1167
+ `include "rows1167.svh"
+ `ifdef RAM1169
+ `include "ram1169.svh"
+ `endif
+ `endif
+ initial if($test$plusargs("ROWS1167"))tap=$fopen("rows1167.txt","w");
+ always @(posedge clk)begin
+  ticks++;
+  if(tap!=0 && f==last && frame.row_commit)begin
+   $fwrite(tap,"line %0d %0d %0d %0d %0d %0d %0d %0d %0d %0d",ticks,frame.committed_row,
+    frame.row_patched,frame.compact.changed,frame.compact.row_fine,frame.raster.line_v,
+    frame.raster.bank,exception_count,group_count,object_count);
+   if(!frame.row_patched && frame.compact.changed)
+    for(int x=0;x<33;x++)$fwrite(tap," %0d",frame.compact.previous[x]);
+   $fwrite(tap,"\n");
+  end
+  if(tap!=0 && f==last && frame.compact.accept && frame.compact.obj)
+   $fwrite(tap,"obj %0d %0d %0d %h\n",ticks,frame.compact.row,
+    frame.compact.same_object?frame.compact.rank_slot[frame.compact.rank]:object_count,
+    {frame.compact.rank,frame.compact.mask,frame.compact.key});
+  if(tap!=0 && f==last && owned && geometry_valid)begin
+   $fwrite(tap,"seal %0d\n",ticks);$fclose(tap);tap=0;
+  end
  end
  initial begin #1000000000;$fatal(1,"watchdog");end
 endmodule

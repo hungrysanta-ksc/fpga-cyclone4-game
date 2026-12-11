@@ -25,6 +25,9 @@ static bool flush285(void){
  memcpy(output285+output_size285,batch285,batch_size285);output_size285+=batch_size285;
  trace259(2,batch_count285);batch_size285=batch_count285=0;return true;
 }
+#ifdef NES_ROWS1167
+bool close_batch1167(void){return flush285();}
+#endif
 static bool emit285(void *ctx,unsigned bank,const struct nes_plan191 *q){
  (void)ctx;if(bank!=resident285.target)return false;
  uint8_t b[32];unsigned n=nes_plan199_encode(q,b);if(!n)return false;
