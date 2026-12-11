@@ -11,7 +11,12 @@ extern unsigned cancel1170(unsigned);
 extern uint8_t patch1172[],output285[];
 extern uint16_t wire1166[],check1166[];
 
+#ifdef NES_STREAM1175
+const unsigned stream1175=1;
+static _Alignas(4) uint8_t block[72];
+#else
 static _Alignas(4) uint8_t block[180];
+#endif
 uint8_t fine1174;
 static uint8_t ordinal, blocked, serial_phase;
 static uint16_t capture_id;
@@ -47,7 +52,13 @@ static __attribute__((noinline)) void push(uint8_t v) {
     SPI1->DR=v;
 }
 
+#ifdef NES_STREAM1175
+static unsigned chain(const uint8_t *data,uint8_t *dest,unsigned len,unsigned prefix,
+                      const uint8_t *first,unsigned bytes,const uint8_t *second) {
+    unsigned cut=first?4:len;
+#else
 static unsigned move(const uint8_t *data,uint8_t *dest,unsigned len,unsigned prefix) {
+#endif
     if (blocked || !idle()) return 0;
     unsigned left=128,rd=0,wr=0;
     (void)SPI1->DR;(void)SPI1->SR;
@@ -76,7 +87,18 @@ static unsigned move(const uint8_t *data,uint8_t *dest,unsigned len,unsigned pre
             left=128;
         }
         if ((s&SPI_SR_TXE) && wr<len) {
+#ifdef NES_STREAM1175
+            if (wr==cut) {
+                data=first;
+                first=second;
+                cut+=bytes;
+                bytes=len; /* no more cuts after the last span */
+            }
+            push(*data++);
+            ++wr;
+#else
             push(data[wr++]);
+#endif
             left=128;
         }
     }
@@ -98,13 +120,27 @@ static unsigned move(const uint8_t *data,uint8_t *dest,unsigned len,unsigned pre
     return 1;
 }
 
+#ifdef NES_STREAM1175
+static unsigned move(const uint8_t *data,uint8_t *dest,unsigned len,unsigned prefix) {
+    return chain(data,dest,len,prefix,0,0,0);
+}
+#endif
+
 unsigned front1174(unsigned id,unsigned ready,uint8_t *dest) {
     static uint8_t command[180];
     if (id!=ordinal || id>=20 || !ready || !READY1174(id)) return 0;
     unsigned prefix=id==19;
     command[0]=id;command[1]=capture_id>>8;command[2]=capture_id;
-    if (!move(command,block,prefix?180:70,prefix) ||
-        block[0] || block[1] || block[2] || block[3]>>6!=(prefix?3u:2u)) {
+#ifdef NES_STREAM1175
+    /* RX19 caller reserves a 4-byte header immediately before its aligned
+     * 176-byte record area. Other packets continue using the row scratch. */
+    if (prefix && (!dest || ((uint32_t)dest&7)!=4)) return 0;
+    uint8_t *in=prefix?dest:block;
+#else
+    uint8_t *in=block;
+#endif
+    if (!move(command,in,prefix?180:70,prefix) ||
+        in[0] || in[1] || in[2] || in[3]>>6!=(prefix?3u:2u)) {
         if (!blocked) abort1174();
         return 0;
     }
@@ -116,7 +152,11 @@ unsigned front1174(unsigned id,unsigned ready,uint8_t *dest) {
         }
     }
     ++ordinal;
+#ifdef NES_STREAM1175
+    if (prefix) return (uint32_t)(in+4);
+#else
     if (prefix) { memcpy(dest,block+4,176);return (uint32_t)dest; }
+#endif
     return (uint32_t)(block+4);
 }
 
@@ -134,7 +174,13 @@ unsigned detach1174(void) {
     if (ordinal!=21 || blocked || !lease || active || done!=26) return 0;
     const uint8_t *p=(const uint8_t *)take1173(25,0);
     if (!p) return 0;
+#ifdef NES_STREAM1175
+    /* The old DMA slot can be reused once ownership returns to SPI. */
+    for (unsigned i=0;i<64;i+=4) __builtin_memcpy(block+4+i,p+i,4);
+    __builtin_memcpy(block+68,p+64,2);
+#else
     memcpy(block,p-4,70);
+#endif
     if (!release1173(25) || !stop1173() || !idle()) return 0;
     RX->M0AR=saved[0];TX->M0AR=saved[1];
     RX->PAR=saved[2];TX->PAR=saved[3];
@@ -145,6 +191,9 @@ unsigned detach1174(void) {
 
 /* The output RTL consumes decoded payloads. The 4-byte envelope is a
  * diagnostic command, capture ID and operation, not a shipping opcode. */
+#ifdef NES_STREAM1175
+#include "nes_stream1175.h"
+#else
 unsigned send1174(unsigned op,unsigned generation,unsigned seq,unsigned size) {
     uint8_t packet[296];
     if (blocked || ordinal!=26 || op!=serial_phase || op>4 || !idle()) return 0;
@@ -169,6 +218,7 @@ unsigned send1174(unsigned op,unsigned generation,unsigned seq,unsigned size) {
     return 1;
 }
 
+#endif
 unsigned control1174(const uint8_t *txbuf,uint8_t *reply,unsigned len) {
     return serial_phase==5 && (len==7 || len==20) && move(txbuf,reply,len,0);
 }

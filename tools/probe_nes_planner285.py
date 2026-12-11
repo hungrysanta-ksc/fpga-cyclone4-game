@@ -59,6 +59,9 @@ def build(d, *, extension=None, roots=()):
             shutil.copyfile(ROOT/"tools/nes_dma1173.c",d/"nes_dma1173.c")
             if "start1174" in roots:
                 shutil.copyfile(ROOT/"tools/nes_bus1174.c",d/"nes_bus1174.c")
+                if "stream1175" in roots:
+                    shutil.copyfile(ROOT/"tools/nes_stream1175.h",d/"nes_stream1175.h")
+                    sources.append("-DNES_STREAM1175")
                 sources.extend(["-I.","nes_bus1174.c"])
             else:sources.extend(["-I.","nes_dma1173.c"])
         sources.append(extension.name)

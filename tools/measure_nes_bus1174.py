@@ -27,7 +27,7 @@ class Port(dma.Engine):
             self.edges.append((when,value))
             return
         arrived=0 if not self.tx else min(len(self.tx),(when-self.first)//256)
-        if self.fault and arrived>=8:arrived=8
+        if self.fault and arrived>=self.cut:arrived=self.cut
         if event!=UC_MEM_READ:
             assert address==SPI+12 and len(self.edges)==1
             if not self.tx:self.first=when
@@ -48,8 +48,8 @@ class Port(dma.Engine):
         if address==SPI+8:
             status=(2 if len(self.tx)-arrived<2 else 0)|(128 if len(self.tx)>arrived else 0)
             if arrived>self.read:status|=1
-            if self.fault=="timeout" and arrived>=8:status=0
-            if self.fault=="overrun" and arrived>=8:status|=64
+            if self.fault=="timeout" and arrived>=self.cut:status=0
+            if self.fault=="overrun" and arrived>=self.cut:status|=64
             self.put(address,status)
         elif self.tx:
             assert arrived>self.read
@@ -61,7 +61,7 @@ class Port(dma.Engine):
         self.edges=[]
         self.read=0
         self.reply=reply if reply is not None else bytes(len(expected))
-        self.fault=fault
+        self.fault,self.cut=fault if isinstance(fault,tuple) else (fault,8)
         self.prefix=fn=="front" and args[0]==19
         self.enabled=True
         self.base=self.arm.instructions
@@ -146,7 +146,8 @@ class Bus(dma.Queue):
             dest=args[0]
             expected=bytes(self.uc.mem_read(dest,n-4))
             self.uc.mem_write(dest,bytes(n-4))
-            ptr=self.move("rx"+str(i),"front",[i,1,dest],
+            direct=i==19 and "stream1175" in self.arm.symbols
+            ptr=self.move("rx"+str(i),"front",[i,1,dest-4 if direct else dest],
                           bytes([i,0,self.gen])+bytes(n-3),self.packets[i])
             assert bytes(self.uc.mem_read(ptr,n-4))==expected
             if i<19:
@@ -154,6 +155,7 @@ class Bus(dma.Queue):
                 args[0]=ptr
             else:
                 assert ptr==dest and name=="prefix1168"
+                if direct:assert self.get(RX+12)==dest-4
                 self.config=self.registers()
                 self.running=True
                 self.invoke("acquire")
@@ -212,11 +214,12 @@ class Bus(dma.Queue):
                     overhead=self.overhead,arbitration=self.stall,extra_check=self.f.ins)
 
 
-def measure(a,arm,f,cap,previous,irq,delay,stall=2):
+def measure(a,arm,f,cap,previous,irq,delay,stall=2,latency=0):
     held=pair.snapshot(arm)
     reference=early.generate(a,arm,f,cap)
     pair.restore(arm,held)
     q=Bus(arm,irq,f,dma.replies(a,f.g),reference[0],stall,previous,delay,a.headers)
+    q.entry+=latency
     arm.dma1173=q
     try:
         actual=early.generate(a,arm,f,cap)
@@ -286,7 +289,7 @@ def ack_bus(arm,r,irq,g):
     transfer("EA",tx,bytes(7))
     transfer("E8",b"\xe8"+bytes(19),bytes(rx))
     return dict(spi=transfers,checked=valid,rearmed=cursor)
-if __name__=="__main__":
+def run(init=init,measure=measure):
     p=argparse.ArgumentParser()
     for k in ("out","pair","capture","second","stimulus","inputs","wire","following","rom","board","bin","mesen","legacy-client-trace","legacy-packets"):
         p.add_argument("--"+k,type=Path,required=True)
@@ -302,7 +305,7 @@ if __name__=="__main__":
         print("DMA",f.g,t["staged"],t["side"],t["start"],t["overhead"],flush=True)
         jobs_list.append(t)
         prior=pair.reply(arm,f.g)
-    if a.arm_only:quit()
+    if a.arm_only:return
     for lead in (6,24):
         ts=jobs_list
         key=str(lead)
@@ -314,3 +317,7 @@ if __name__=="__main__":
             assert bad[1]["opened"]==int(fault=="stop")
             cases[key]["guards"]["stop_upload" if fault=="stop" else fault]=bad[1]["opened"]
     link.rtl(a,frames,cases,origin=-80000)
+
+
+if __name__=="__main__":
+    run()
