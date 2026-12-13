@@ -22,7 +22,57 @@ PRIOR_CHUNKS = CHUNKS[:2]+[(0,80,0)]+[(1,32,s*32) for s in (72,74,76,78)]+[(1,12
 PRIOR_TARGETS = (0x1000,0x1010,0x1080,0x10a0,0x10c0,0x10e0,0x1110)
 
 
-def rom(port, poll_map=False, *, prior=False, linked=False, side=None):
+def emit_span1180(c, header, target, runs, prefix, live, require):
+    mem = c.absolute
+    # Four dynamic descriptors, no embedded offsets, lengths or payload.
+    # Compare the length while A still holds the offset. AND, ORA and
+    # STA preserve carry, so the 2/3 split needs no WRAM reload.
+    c.label(prefix+"batch1180")
+    for lane in range(4):
+        def mark(k):
+            return f"{prefix}{k}_at_{lane}"
+        c.label(mark("span"))
+        live(mark("span_live"))
+        c.emit(0xc2,0x20)
+        mem(0xbd,header+8+lane*2)
+        c.label(mark("length_test"))
+        mem(0xc9,0x0800)
+        c.branch(0x90,mark("single"))
+        mem(0xc9,0x1000)
+        require(0x90,mark("valid"))
+        mem(0xc9,0x0c00)
+        c.label(mark("wide"))
+        mem(0x29,1023)
+        mem(0x09,target)
+        mem(0x8d,0x2116)
+        c.branch(0x90,mark("two"))
+        for name in ("third","two"):
+            c.label(mark(name))
+            mem(0xb9,0)
+            mem(0x8d,0x2118)
+            c.emit(0xc8,0xc8)
+        c.label(mark("skip"))
+        c.branch(0x80,mark("one"))
+        # The single-word length bit is also the right page bit.
+        c.label(mark("single"))
+        mem(0x09,target)
+        mem(0x8d,0x2116)
+        c.label(mark("one"))
+        mem(0xb9,0)
+        mem(0x8d,0x2118)
+        c.emit(0xc8,0xc8)
+        c.label(mark("advance"))
+        if lane==3:
+            c.emit(0x8a,0x18)  # TXA, CLC
+            mem(0x69,8)
+            c.emit(0xaa)       # TAX
+        c.emit(0xe2,0x20)
+    mem(0xe0,runs*2)
+    c.branch(0xf0,prefix+"span_end")
+    c.jump(prefix+"batch1180")
+
+
+def rom(port, poll_map=False, *, prior=False, linked=False, side=None, gate_seal=False, span1180=False, dma_cut=None):
     chunks,targets=(PRIOR_CHUNKS,PRIOR_TARGETS) if prior else (CHUNKS,TARGETS)
     gen=FIXTURE_GENERATION-int(prior)
     first_token=1701-len(chunks) if prior else 1701
@@ -167,7 +217,21 @@ def rom(port, poll_map=False, *, prior=False, linked=False, side=None):
         c.label(f"verified_{start}")
         c.emit(0xe2,0x20)
         live(f"live_{start}")
+    if gate_seal:
+        c.label("capture_gate")
+        live("gate_ok")
+        mem(0xad,0x6066)
+        c.branch(0xf0,"capture_gate")
+        c.emit(0xc9,1)
+        require(0xf0,"capture_valid")
     retire(2)
+    if dma_cut is not None:
+        from nes_span1181 import prepare
+        c.emit(0xc2,0x20)
+        word(0x4300,0x1801)
+        c.emit(0xe2,0x20)
+        c.store(0x4304,0x7e)
+        prepare(c,WRAM,"hybrid")
     mem(0xad,0x4212)
     c.branch(0x10,"blank_wait")
     # Admission is identical for both variants. Keep the final publication guard.
@@ -185,47 +249,58 @@ def rom(port, poll_map=False, *, prior=False, linked=False, side=None):
     c.label("upload")
     c.emit(0xc2,0x20)
     mem(0x9c,tag)
-    word(0x4300,0x1801)
-    c.emit(0xe2,0x20)
-    c.store(0x4304,0x7e)
-    mem(0xa2,0)
-    mem(0xa0,WRAM+8+runs*2)
-    c.label("span")
-    live("span_live")
-    c.emit(0xc2,0x20)
-    mem(0xbd,WRAM+8)
-    mem(0x29,1023)
-    assert TARGET_WORD & 1023 == 0
-    mem(0x09,base*256+FIXTURE_OFFSET//2)
-    mem(0x8d,0x2116)
-    mem(0xbd,WRAM+8)
-    if port:
-        # X indexes descriptors. Y advances through the packed data only.
-        # The fixed pilot admits only runs of 1..3 words, checked against the oracle.
-        mem(0xc9,0x0800)
-        c.branch(0x90,"one")
-        mem(0xc9,0x0c00)
-        c.branch(0x90,"two")
-        mem(0xc9,0x1000)
-        require(0x90,"three")
-        for name in ("third","two","one"):
-            c.label(name)
-            mem(0xb9,0)
-            mem(0x8d,0x2118)
-            c.emit(0xc8,0xc8)
+    if dma_cut is None:
+        word(0x4300,0x1801)
         c.emit(0xe2,0x20)
+        c.store(0x4304,0x7e)
+        mem(0xa2,0)
+        mem(0xa0,WRAM+8+runs*2)
+    if dma_cut is not None:
+        from nes_span1181 import emit
+        emit(c,WRAM,base*256+FIXTURE_OFFSET//2,"hybrid",dma_cut)
+    elif span1180:
+        assert port and runs%4==0 and FIXTURE_OFFSET//2==0x0400
+        emit_span1180(c, WRAM, base*256+FIXTURE_OFFSET//2, runs, "", live, require)
     else:
-        # Same two cursors as the port path, with the DMA source auto-increment.
-        c.emit(0xeb,0x4a)
-        mem(0x29,0x7e)
-        mem(0x8d,0x4305)
-        mem(0x8c,0x4302)
-        c.emit(0xe2,0x20)
-        c.store(0x420b,1)
-        mem(0xac,0x4302)
-    c.emit(0xe8,0xe8)
-    mem(0xe0,runs*2)
-    c.branch(0xd0,"span")
+        c.label("span")
+        live("span_live")
+        c.emit(0xc2,0x20)
+        mem(0xbd,WRAM+8)
+        mem(0x29,1023)
+        assert TARGET_WORD & 1023 == 0
+        mem(0x09,base*256+FIXTURE_OFFSET//2)
+        mem(0x8d,0x2116)
+        c.label("length_test")
+        mem(0xbd,WRAM+8)
+        if port:
+            # X indexes descriptors. Y advances through the packed data only.
+            # The fixed pilot admits only runs of 1..3 words, checked against the oracle.
+            mem(0xc9,0x0800)
+            c.branch(0x90,"one")
+            mem(0xc9,0x0c00)
+            c.branch(0x90,"two")
+            mem(0xc9,0x1000)
+            require(0x90,"three")
+            for name in ("third","two","one"):
+                c.label(name)
+                mem(0xb9,0)
+                mem(0x8d,0x2118)
+                c.emit(0xc8,0xc8)
+            c.label("advance")
+            c.emit(0xe2,0x20)
+        else:
+            # Same two cursors as the port path, with the DMA source auto-increment.
+            c.emit(0xeb,0x4a)
+            mem(0x29,0x7e)
+            mem(0x8d,0x4305)
+            mem(0x8c,0x4302)
+            c.emit(0xe2,0x20)
+            c.store(0x420b,1)
+            mem(0xac,0x4302)
+        c.emit(0xe8,0xe8)
+        mem(0xe0,runs*2)
+        c.branch(0xd0,"span")
+    c.label("span_end")
     mem(0xc0,WRAM+half)
     require(0xf0,"length_ok")
     for i,source in enumerate((0x1000,0x1010)+(0x0800,)*(len(chunks)-3)):

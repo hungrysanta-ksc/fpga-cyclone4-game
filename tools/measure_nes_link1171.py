@@ -118,7 +118,9 @@ def run_cpu(a,frames,lead,timing,enabled,out,fault="ok"):
     rom=None
     labels=[]
     for i,f in enumerate(frames):
-        binary,size,lab=snes.rom(True,True,prior=i==0,linked=True,side=f.side if enabled else None)
+        binary,size,lab=snes.rom(True,True,prior=i==0,linked=True,side=f.side if enabled else None,
+                                 gate_seal=getattr(a,"gate1178",False),span1180=getattr(a,"span1180",False),
+                                 dma_cut=getattr(a,"dma_cut",None))
         assert size<4096
         if i==0:rom=binary
         else:rom[4096:4096+size]=binary[:size]
@@ -128,6 +130,7 @@ def run_cpu(a,frames,lead,timing,enabled,out,fault="ok"):
                    CHECK=[l.get("side_checked",0) for l in labels],
                    TARGETS=[snes.PRIOR_TARGETS,snes.TARGETS],
                    PAL=frames[0].pal,BEFORE=frames[0].before,
+                   APPROVAL=[t.get("approval",0) for t in timing],
                    START=[t["start"] for t in timing],SIDE_AT=[t["side"] for t in timing])
     for key in ("old","new","side","oam","data","heads"):
         constants[key.upper()]=[getattr(f,key) for f in frames]
@@ -196,10 +199,12 @@ def bench(a,work):
     return [p.name for p in (*board,live.RTL,live.BENCH)]
 
 
-def rtl(a,frames,cases,origin=-50000):
+def rtl(a,frames,cases,origin=-50000,adapter=None):
     with tempfile.TemporaryDirectory(prefix="link1171-") as tmp:
         work=Path(tmp)
         names=bench(a,work)
+        if adapter:
+            names=adapter(work,names,frames)
         def sim(tool,args,name):
             return run_process(a.bin/(tool+".exe"),args,work,a.out/(name+".log"))
         sim("vlib",["work"],"vlib")
@@ -217,12 +222,14 @@ def rtl(a,frames,cases,origin=-50000):
                 offset=i*FRAME
                 t=ts[i]
                 spi={op:end for op,begin,end in t["spi"]}
-                count=137 if "OAM" in spi else 0
-                first=host(offset+spi["changes"])-256*len(f.burst)
+                count=137 if adapter or "OAM" in spi else 0
+                first=host(offset) if adapter else host(offset+spi["changes"])-256*len(f.burst)
                 stage=host(t["start"])
                 axis.append([count,first,stage,host(rows[i]["show"]+offset),host(rows[i]["ack"]+offset)])
                 side=[]
-                for op,buf in (("OAM",f.side[:116]),("scroll",f.side[116:])):
+                if adapter:
+                    side.extend(f"{host(t['side'])-(len(f.side)-1-j)} {v:x}" for j,v in enumerate(f.side))
+                for op,buf in (() if adapter else (("OAM",f.side[:116]),("scroll",f.side[116:]))):
                     if count:
                         side.extend(f"{host(offset+spi[op])-(len(buf)-1-j)*256} {v:x}" for j,v in enumerate(buf))
                 bus=[]

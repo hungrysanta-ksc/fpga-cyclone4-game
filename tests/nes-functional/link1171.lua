@@ -52,6 +52,12 @@ for g=1,2 do
   assert(received==137);if check==-1 then check=tick() end
  end) end
 end
+-- Pilot capture seal status, separate from the map receipt.
+bind(rd,0x6066,0x6066,function()
+ if tick()<(i-1)*PERIOD+APPROVAL[i] then return 0 end
+ if i==2 and FAULT=="veto" then return 2 end
+ return 1
+end)
 bind(rd,0x6060,0x6060,function()
  if not ref or tick()<START[i]+50 then return 0 end
  if FAULT=="stop" and i==2 and OPEN==1 then return 0 end
