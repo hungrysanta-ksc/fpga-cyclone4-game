@@ -3,7 +3,7 @@
 import measure_nes_port1165 as snes
 
 
-def image(continuous=False, prefixes=False):
+def image(continuous=False, prefixes=False, fast_blank=False):
     c = snes.Code(0x8000)
     m = c.absolute
 
@@ -25,6 +25,16 @@ def image(continuous=False, prefixes=False):
         m(0xad, 0x213f)
         m(0xad, 0x2137)
         m(0xad, 0x213d)
+        if fast_blank:
+            # Even a 313-line field wraps to low bytes 0..56. A low
+            # byte in [225, limit) cannot be from lines 256 and up.
+            # STAT78 above resets the counter read flip-flop each pass.
+            assert 225 < limit <= 255
+            c.emit(0xc9, 225)
+            c.branch(0x90, name)
+            c.emit(0xc9, limit)
+            c.branch(0xb0, name)
+            return
         c.emit(0x85, 0x58)
         m(0xad, 0x213d)
         c.emit(0x29, 1)
