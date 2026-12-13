@@ -1479,3 +1479,43 @@ python -B tools/test_nes_sink1218.py "$w/sink01" $QuestaBin "$w/fit01/inputs" "$
 python -B tools/report_nes_sram1211.py prepare "$w/cap01" "$w/timed01"
 python -B tools/report_nes_service1218.py analysis/nes-window1218.json
 ```
+
+## 1219 — 직접 표시와 E9가 같은 슬롯 요청을 읽는 경로
+
+[검증 결과](../../analysis/nes-window1219.json) · [보드 생성](../../tools/build_nes_slot1219.py) · [요청·복구 시험](../../tests/nes-functional/slot1219_tb.sv)
+
+- 수집기의 검색 포인터를 슬롯 번호로 그대로 사용한다. 224행의 보정 여부는 8행마다 직전 16행을 BG FIFO의 미사용 주소 128–155에 기록한다. 기존 한 개 M9K를 쓰며, 첫 검색과 겹쳐 OBJ의 가시 행을 검사한다. 같은 클록에 셀과 행을 함께 쓰려 하면 거부한다. OBJ 요청과 OAM이 겹치면 다음 ADVANCE까지 유지되는 값을 사용한다.
+- E9 내부의 새 4B 기록은 `84 genLo genHi index`다. 이미 확정된 요청 RAM의 0–127번에서 슬롯·태그·마스크를 읽고 기존 디코더가 타일 소비 완료까지 값을 유지한다. 65816이 같은 창을 읽으면 양보한다. 기존 짧은 형식과 대체 행이 있는 긴 형식은 유지한다. 직접 창은 기존대로 13비트 태그만 허용한다.
+- 1218 시각을 대조하니 69장 모두 ARM 입력 COMMIT의 마지막 D2가 화면 ACK보다 45,935–88,485 / 38,069–64,005클록 늦었다. 기존 소유권만으로는 그 화면에 쓸 수 없다. 이전 표시 소유자가 없고 수집과 슬롯 확정이 끝나며 세대와 ROM 변경 횟수가 일치할 때만 먼저 읽는다. 이 권한은 참조와 해당 묶음의 END에만 쓰며, 일반 요청이나 EA를 앞당기지 않는다.
+
+| 전체 보드 | 조합 논리 | 초과 | 레지스터 | M9K |
+|---|---:|---:|---:|---:|
+| 1218 | 16,107 | 699 | 8,168 | 56 |
+| 참조만 연결 | 15,646 | 238 | 7,864 | 56 |
+| COMMIT 전 읽기 포함 | 15,681 | 273 | 7,865 | 56 |
+
+슬롯 검색 모듈은 989→512개, 그 상위 직접 표시 창은 1,719→1,233개다. 기존 전송 경로는 1,802→1,868개로 늘었다. 상위와 하위 수치는 중복된다. 전체 보드는 조합 논리 426개 감소, M9K 56/56, 메모리 316,624비트다. Quartus Lite 전체 컴파일은 EP4CE15의 조합 논리 15,408개 한도에서 170011로 중단됐다. 배선 후 STA와 실기 FPS는 미확인이다. 남은 273개를 줄인 뒤에도 LE·LAB과 배선을 확인해야 한다.
+
+### 검증 범위
+
+1. 905–975 수집과 공유 SPI 재생에서 모든 슬롯 RAM을 인덱스로 읽어 7,241건을 대조했다. 원본 반환 최대 6,707/35,102클록, 이력과 큐 동시 요청 1,318건, 최대 대기 7클록이다. 1218과 수집 파일 전체, 타일 요청 시각, 입력과 출력 SPI 일정이 일치했다. 변경이 없는 1218의 65816 채널 4 선설정 기록과 1215의 공유 ROM 기록을 다시 검사했다. 907–975 두 위상에서 68개 간격이 모두 1 VBlank, 최대 244 / 234선, ACK 24,610,756 / 24,610,744클록이다. 1218과 같고 1217보다 216 / 140클록 빠르다.
+2. 별도 두 클록 위상에서 COMMIT 전 권한과 실제 E9 배치 디코더·타일 생성기를 사용해 요청 7,241건, CHR 출력 129,456B를 비교했다. 전체 재생은 동기 ROM 응답과 요청 RAM을 사용한다. 수집기에서 디코더까지 직접 연결한 별도 시험에서 연속된 참조·일반·참조, 동시 읽기, 잘린 기록, 잘못된 인덱스·세대, ROM 변경과 STOP을 검사했다. 512B 일반 묶음과 대체 태그, 큐 정지, 독립 역검사, 오류·STOP 20조건과 42회 4KiB 전체 복구도 통과했다.
+3. 모든 요청을 재전송한다고 가정하면 본문은 51,537→28,964B다. 실측 SPI 절감량으로 해석하지 않는다. **기존 68 VBlank 재생에는 새 ARM E9 전송이 들어 있지 않다.** 실제 교체 타일만 슬롯 확정 후 첫 타일 DMA 전에 전부 발행하는 조건도 따로 계산했다. 기존 SPI 점유를 빼고 16개마다 헤더 등 8B를 포함했다. END·E8·CPU·ROM 지연을 0으로 두고 빈 시간들을 합쳐도 위상 1은 13장, 위상 2는 0장이 부족하다. 955는 23개, 최소 108B에 7,126클록이 필요하고 4,164클록만 비어 있다. 이는 일괄 선발행 조건의 한계다. 실제 지연 장수나 분할 공급의 실패를 뜻하지 않는다.
+4. 다음에는 FPGA가 확정된 요청을 순서대로 읽고, 대상 뱅크의 미반영 슬롯만 기존 타일 생성기에 넘기는 방법을 검증한다. 첫 타일 DMA부터 범위별 마감으로 비교하고 STOP 때 두 이력을 무효화한다. ARM의 전체 재전송을 전제로 두지 않는다.
+
+### 재현
+
+1218의 수집·CPU·ROM 기록을 유지한다. Questa 명령은 기존 FLOAT 래퍼에서 순차 실행한다. fit01은 생성 오류, fit02는 문법 오류다. fit03의 수집기와 창은 최종본과 동일하다. fit04에서 COMMIT 전 권한을 추가하고 fit05에서 Questa가 먼저 참조한 상태 레지스터의 선언 위치를 고쳤다. refs01은 선언 순서, refs02·03은 시험이 STOP을 상승 에지보다 먼저 해제해 실패했다. refs04는 STOP을 두 에지 동안 유지하고 refs05는 전체 요청을 COMMIT 전 권한으로 재검사했다. 아래는 정리한 소스로 재현하는 순서다.
+
+```powershell
+$w = '../probes/nes-window1219'
+$p = '../probes/nes-window1218'
+New-Item -ItemType Directory -Path $w -Force | Out-Null
+python -B tools/build_nes_slot1219.py "$w/fit03" --postcommit-only
+python -B tools/build_nes_slot1219.py "$w/fit05"
+python -B tools/test_nes_slot1219.py "$w/cap01" $QuestaBin "$w/fit03/inputs"
+python -B tools/report_nes_sram1211.py prepare "$w/cap01" "$w/timed01"
+python -B tools/test_nes_refs1219.py "$w/refs04" $QuestaBin "$w/fit05/inputs" "$p/timed01"
+python -B tools/test_nes_refs1219.py "$w/refs05" $QuestaBin "$w/fit05/inputs" "$p/timed01" --refs-only
+python -B tools/report_nes_slot1219.py "$w/refs05" "$w/refs04/guard" analysis/nes-window1219.json
+```
