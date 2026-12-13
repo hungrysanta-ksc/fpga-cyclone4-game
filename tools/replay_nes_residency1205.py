@@ -115,6 +115,13 @@ def stage(wd,rtl,stride,lead,contest,delay,stream=None):
 def run(args,stream=None):
     args.out.mkdir()
     rom,entry=image(args.continuous,stream is not None and stream.prefix)
+    trace=getattr(stream,"trace",False)
+    if trace:
+        rom=bytearray(rom)
+        for address,base in ((0x52,906),(0x54,905)):
+            init=struct.pack("<BHBH",0xa9,base,0x8d,address)
+            assert rom.count(init)==1
+            rom=rom.replace(init,struct.pack("<BHBH",0xa9,base-904,0x8d,address))
     tb=BENCH.parent
     for stride in args.strides:
         for lead in args.leads:
@@ -141,6 +148,8 @@ def run(args,stream=None):
                     (wd/"dma.lua").write_text(dma)
                     (wd/"test.sfc").write_bytes(rom)
                     params=dict(COUNT=len(summary),ENTRY=entry,BASE=json.dumps(wd.as_posix()+"/"),LEAD=lead)
+                    if trace:
+                        params["TRACE"]="true"
                     if stream is not None:
                         params["CADENCE"]=stream.cadence
                         params["PREFIX"]="true" if stream.prefix else "false"
@@ -152,7 +161,7 @@ def run(args,stream=None):
                             "--debug.scriptWindow.allowIoOsAccess=true","--debug.scriptWindow.scriptTimeout=15"],
                             cwd=wd,stdout=log,stderr=subprocess.STDOUT,timeout=175,
                             env=dict(os.environ,DOTNET_ROOT="C:/works/dotnet",DOTNET_ROOT_X64="C:/works/dotnet"))
-                    for name in ("events","sides.txt","dma-events","oam-port","error"):
+                    for name in ("events","sides.txt","dma-events","oam-port","error","access"):
                         if (wd/name).exists():
                             shutil.copy(wd/name,dst)
                     if (dst/"error").exists():

@@ -31,7 +31,8 @@ module nes_stream1206(
  reg [7:0] bg_size,obj_size;
  reg [255:0] used_bg;
  reg [127:0] used_obj;
- reg [20:0] dictionary[0:383],q;
+ (* ramstyle="M9K" *) reg [20:0] dictionary[0:383];
+ reg [20:0] q;
  reg [7:0] ptr,found;
  reg object,closed;
  reg [223:0] patches;
@@ -66,6 +67,14 @@ module nes_stream1206(
      end
    end
  endfunction
+ // POP and CHECK prime one synchronous read. SEARCH consumes it and
+ // issues only the next in-bounds address, never a parallel third port.
+ wire [8:0] lookup=state==POP ? 9'd1 : state==CHECK ? 9'd256 :
+                   (ptr+1'b1<limit ? {object,ptr}+9'd1 : 9'd0);
+ always @(posedge clk)begin
+   q<=dictionary[lookup];
+   if(emit_live)dictionary[{object,found}]<=key;
+ end
  always @(posedge clk)begin
    if(reset||stop)begin
      state<=IDLE;done<=0;fault<=0;bg_size<=1;obj_size<=0;closed<=0;
@@ -100,7 +109,7 @@ module nes_stream1206(
      case(state)
        POP:if(rd!=wr)begin
          cell_q<=fifo[rd[6:0]];rd<=rd+1'b1;
-         ptr<=1;q<=dictionary[1];state<=SEARCH;
+         ptr<=1;state<=SEARCH;
        end else if(closed)begin
          if(nobj==0)begin state<=IDLE;done<=1;end
          else begin object<=1;state<=READ_OBJ;end
@@ -118,11 +127,9 @@ module nes_stream1206(
          state<=EMIT;
        end else if(q==key)begin found<=ptr;state<=EMIT;end
        else begin
-         if(ptr+1'b1<limit)q<=dictionary[{object,ptr}+9'd1];
          ptr<=ptr+1'b1;
        end
        EMIT:begin
-         dictionary[{object,found}]<=key;
          if(object)begin
            used_obj[found[6:0]]<=1;number<=number+1'b1;state<=ADVANCE;
          end else begin used_bg[found]<=1;state<=POP;end
@@ -131,7 +138,7 @@ module nes_stream1206(
        CHECK:if(piece[48:46]!=rank)state<=ADVANCE;
        else begin
          if(bad_mask(piece))fault<=1;
-         q<=dictionary[256];ptr<=0;state<=SEARCH;
+         ptr<=0;state<=SEARCH;
        end
        ADVANCE:begin
          state<=READ_OBJ;index<=index+1'b1;

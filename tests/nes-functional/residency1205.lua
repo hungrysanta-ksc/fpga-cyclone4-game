@@ -4,6 +4,8 @@ local mt,cb=emu.memType,emu.callbackType
 local side=assert(loadfile(BASE.."side.lua"))(BASE)
 local f=assert(io.open(BASE.."maps.bin","rb"))
 local events=assert(io.open(BASE.."events","w"))
+local access=TRACE and assert(io.open(BASE.."access","w"))
+local g
 local done=false
 local function now()return emu.getState().masterClock end
 local function bind(kind,a,b,fn)
@@ -11,6 +13,11 @@ local function bind(kind,a,b,fn)
   if done then return end
   local ok,val=pcall(fn,...)
   if ok and kind==cb.read and a==0x42a000 then ok,val=pcall(side.read,...) end
+  if access and ok and ((a>=0x6060 and a<=0x6073) or (a>=0x410000 and a<=0x41040b)) then
+   local addr,value=...
+   access:write(table.concat({g,now(),kind==cb.read and 1 or 2,addr,kind==cb.read and val or value}," "),"\n")
+   if addr==0x6062 then access:flush() end
+  end
   if ok then return val end
   done=true
   local log=assert(io.open(BASE.."error","w"));log:write(tostring(val));log:close();emu.stop(1)
@@ -32,6 +39,7 @@ local function tiles()
  end
  return a
 end
+local bias=TRACE and 904 or 0
 local active=0
 local gen={[0]=906,[1]=905}
 local prev,old_tiles
@@ -43,7 +51,7 @@ for bank=1,0,-1 do
  old_tiles=tiles()
  for _,r in ipairs(old_tiles) do fill(mt.snesVideoRam,r[1],r[2]) end
 end
-local g,bank,start,scan,n,at,reads,map,data,shown,line,expected,closed,history,confirmed
+local bank,start,scan,n,at,reads,map,data,shown,line,expected,closed,history,confirmed
 local ack,first,last,packets,frames={},nil,nil,0,0
 bind(cb.exec,ENTRY,ENTRY,function()
  g,bank,scan,n=string.unpack("<I2BI4I2",f:read(9))
@@ -87,7 +95,7 @@ bind(cb.read,0x6069,0x6069,function()
 end)
 bind(cb.read,0x410400,0x41040b,function(a)
  assert(not closed and (available or now()>=start+scan))
- local desc=string.pack("<I2I2I2I2I2I2",g,history,bank,at,available or math.min(128,n-at),(PREFIX and not final or n-at>128) and 1 or 0)
+ local desc=string.pack("<I2I2I2I2I2I2",g-bias,history-bias,bank,at,available or math.min(128,n-at),(PREFIX and not final or n-at>128) and 1 or 0)
  return desc:byte(a-0x410400+1)
 end)
 bind(cb.read,0x410000,0x4103ff,function(a)
@@ -125,7 +133,7 @@ end)
 bind(cb.write,0x6070,0x6073,function(a,v)ack[a-0x606f]=v end)
 bind(cb.write,0x606b,0x606b,function()error("CPU rejected "..g)end)
 bind(cb.write,0x6062,0x6062,function()
- assert(shown and now()>shown and string.char(table.unpack(ack))==string.pack("<I2I2",g,bank))
+ assert(shown and now()>shown and string.char(table.unpack(ack))==string.pack("<I2I2",g-bias,bank))
  events:write(table.concat({g,bank,start,confirmed,first,last,shown,now(),line,packets}," "),"\n")
  events:flush()
  gen[bank]=g;active=bank;prev=map;old_tiles=expected;frames=frames+1

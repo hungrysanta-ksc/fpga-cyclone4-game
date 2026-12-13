@@ -8,7 +8,7 @@
 // ROW_MODE closes each pair of 64-byte map rows independently. The caller
 // remaps address bits, withholds grant before row commitment, bounds the
 // combined journal at the consumer, and withholds final receipt until seal.
-module nes_split1204 #(parameter bit ROW_MODE=0) (
+module nes_split1204 #(parameter bit ROW_MODE=0,parameter bit MAP_ONLY=0) (
  input wire clk, reset, stop, start, owned,
  input wire [31:0] ticket, side_ticket, ack_ticket,
  input wire side_done, side_bank, ack, ack_bank,
@@ -98,7 +98,7 @@ module nes_split1204 #(parameter bit ROW_MODE=0) (
        else begin check_q<={pos,page_q};state<=OFFER;end
      end else advance(count);
      OFFER:if(write)advance(count-1'b1);
-     DRAIN:if(&received)state<=DISPLAY;
+     DRAIN:if(MAP_ONLY?received[4]:&received)state<=DISPLAY;
      DISPLAY:if(ack && ack_ticket==owner && ack_bank==target)begin
        usable[target]<=1;active<=target;state<=IDLE;retired<=1;
      end
