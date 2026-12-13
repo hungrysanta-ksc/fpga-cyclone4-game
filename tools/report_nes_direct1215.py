@@ -51,8 +51,15 @@ def negatives(packets,elf=CANDIDATE):
     return tests
 
 
-def measure(root,bus,wire,cpu,rtl,paced=False):
-    if paced:
+def measure(root,bus,wire,cpu,rtl,paced=False,service=False):
+    if service:
+        assert paced
+        from build_nes_service1217 import compact as generate
+        from test_nes_service1217 import pace,ELF as elf
+        from verify_nes_service1217 import validate
+        pace.ELF=elf
+        host=pace.schedule
+    elif paced:
         from build_nes_paced1216 import borrow as generate
         from test_nes_paced1216 import schedule as host,ELF as elf
         from verify_nes_paced1216 import validate
@@ -113,7 +120,7 @@ def measure(root,bus,wire,cpu,rtl,paced=False):
         return sum(len(b) for g,page in stream.items() if (g<907)==first for b in page)
     old_arm=prev["arm"]
     arm["nonempty_wire_old_new"]=[old_arm["wire_bytes"]-8*old_arm["idle_D0"],counts[1]-8*counts[2]]
-    arm["link"]=json.loads((root/"link01/link.json").read_text())["candidate"]
+    arm["link"]=json.loads((root/("link02" if service else "link01")/"link.json").read_text())["candidate"]
     assert arm["link"]["free"]>=0
     arm["payload_cold_old_new"]=[payload(s,True) for s in (old_packets,packets)]
     arm["payload_warm_old_new"]=[payload(s,False) for s in (old_packets,packets)]

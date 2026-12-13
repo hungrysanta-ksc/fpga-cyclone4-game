@@ -1,4 +1,4 @@
-# PR 188 실험 기록 1161–1216
+# PR 188 실험 기록 1161–1217
 
 현재 판단과 후속 순서는 [PR 188 요약](pr-188.md)을 따른다. 아래 결과는 각 단계의 측정 범위에서만 비교한다.
 
@@ -1410,4 +1410,29 @@ python -B tools/test_nes_late1215.py "$w/guard01" $QuestaBin "$w/fit01/inputs" -
 python -B tools/replay_nes_window1207.py "$w/cap01" "$w/cpu01" $Mesen --capture "$w/timed01" --fast-blank --echo-registers --fast-side --rtl "$old/rtl01"
 python -B tools/replay_nes_window1207.py "$w/cap01" "$w/cpu02" $Mesen --capture "$w/timed01" --fast-blank --echo-registers --fast-side --paired-side --rtl "$old/rtl01"
 python -B tools/report_nes_paced1216.py $w cap01 guard01 "$w/cpu02" "$old/rtl01" analysis/nes-window1216.json
+```
+
+## 1217 — 첫 입력 대기 중 출력과 타이머 처리
+
+- [검증 결과](../../analysis/nes-window1217.json). 1216의 첫 블록 재시도 간격 13,110 ARM 사이클과 D0·D1·D2·D3 거래 일정을 대조 조건으로 고정했다. 전면 수신과 출력 대기의 호출부에서 먼저 검사한다. 출력 루프는 다음 큐 작업으로 돌아가고, 전면 수신은 남은 시간에만 TIM2 단발 인터럽트를 사용한다. 이미 타이머가 사용 중이거나 IRQ를 받을 수 없으면 타이머를 건드리지 않는다. IRQ가 먼저 깨우면 제어를 서비스 루프로 돌려준다. 수신 중인 블록과 토큰 확인은 미루지 않는다.
+- 84MHz, 명령당 3클록. 초기 12,000사이클은 전체 호출과 SysTick이 겹치는 경우 여유가 부족해 11,200사이클로 줄였다. 최종 링크 211,172B(여유 1,820B)의 입력 일정과 출력 바이트가 핀 재생에 사용한 값과 일치한다. 전면 호출 457명령과 TIM2·가장 긴 SysTick, 인터럽트 진입/복귀 각 24사이클까지 계산한 전면 대기 여유 157사이클, E1을 포함한 별도 수신 간격의 최소 여유 151사이클이다. 다른 콜백이 이보다 길어질 수 있다.
+- 71장 수신기 호출 620,275→5,363회. 전송 없는 614,912회가 사라졌다. 수신과 호출 조건 3,628,342명령, 출력 66,447명령, TIM2 4,735회와 SysTick 119회 57,361명령으로 합계 3,752,150명령이다. 예외 진입·복귀는 별도 116,496사이클이다. IRQ 본문은 링크한 코드로 실행했고 타이머 경과와 NVIC는 모델로 처리했다. 1216의 수신 시험은 23,537,972명령이었다.
+- 907–975 각각 직전 입력 COMMIT 뒤의 확정 스크롤 21B를 실은 E1 40B 한 건과 E0 20B 한 건을 첫 블록 대기 중에 보냈다. ARM의 enqueue·drain으로 만든 거래를 실제 입력·출력 RTL에 같은 핀으로 재생했다. 입력 105,214B, 빈 D0 5,236회 유지, 출력 4,140B 추가로 합계 109,354B다. 출력 큐를 읽어 바이트와 ACK를 대조하는 시험 소비자를 사용했다. E0 CRC·명령·세대·서명 손상도 거부했다. 핀 시험 경고 12건은 사용하지 않는 출력 포트에 관한 것이다.
+- 각 행이 최대 128B이므로 128항목 검사 목록이 행 중간에 넘치지 않는다. 행 내부는 하위 7비트만 증감하고, 큐 깊이는 0–128이므로 하위 8비트의 차로 계산한다. 절대 위치와 누적 한도 검사는 유지했다. ACK 세대·뱅크를 바이트별로 즉시 확인하고 오류가 난 뒤 같은 바이트를 다시 써도 허용하지 않는다. 양방향 독립 대조, STOP과 늦은 오류 20조건, 4KiB 전체 갱신 42회 통과. 별도 4개 응답 바이트 손상과 누락 1건 거부 후 두 뱅크 복구 통과.
+- 원본 반환 최대 6,707/35,102클록. 기록, 시각, 타일 요청과 입력 전송이 일치해 1216의 65816 Mesen과 공유 ROM 기록을 다시 대조했다. 두 위상 모두 69장 68 VBlank, 최대 244 / 234선, 최종 ACK 24,610,972 / 24,610,884클록이다. 1216과 동일하고 1215 대비 128 / 232클록 개선을 유지한다. 주 루프가 출력 패킷을 준비하는 비용과 실제 65816의 추가 큐 소비를 한 시간축에 연결하는 검증은 남아 있다.
+- Quartus Lite 25.1 전체 컴파일에서 19,870 LE(−63), 조합 논리 16,170/15,408(−35), 레지스터 8,187(−41), M9K 56/56이다. **762개 초과로 FIT 실패(170011)**. 배선 후 STA와 실기 FPS는 확인하지 못했다.
+
+아래 세 가지 Questa 작업은 기존 FLOAT 래퍼로 하나씩 실행한다. 전체 빌드는 용량 오류로 종료된다.
+
+```powershell
+$w = '../probes/nes-window1217'
+New-Item -ItemType Directory -Path $w -Force | Out-Null
+python -B tools/build_nes_service1217.py "$w/fit01"
+python -B tools/stage_nes_service1217.py "$w/link02"
+python -B tools/test_nes_service1217.py
+python -B tools/test_nes_late1215.py "$w/guard01" $QuestaBin "$w/fit01/inputs" --borrowed
+python -B tools/test_nes_service1217.py "$w/cap01" $QuestaBin "$w/fit01/inputs"
+python -B tools/test_nes_echo1217.py "$w/echo03" $QuestaBin "$w/fit01/inputs"
+python -B tools/report_nes_sram1211.py prepare "$w/cap01" "$w/timed01"
+python -B tools/report_nes_service1217.py analysis/nes-window1217.json
 ```
