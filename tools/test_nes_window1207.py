@@ -20,6 +20,9 @@ def simulate(out,questa,board,replay,guards_only,export=False):
         shutil.copy(TB/"window1207_bus.svh",wd)
         shutil.copy(P/"nes-stream1206/rtl01/pages.bin",wd)
         modules=MODULES.copy()
+        packed=(board/"nes_side1210.sv").exists()
+        if packed:
+            modules.append("nes_side1210")
         shared=(board/"nes_obj1209.sv").exists()
         if export:
             assert shared
@@ -54,6 +57,9 @@ def simulate(out,questa,board,replay,guards_only,export=False):
         raster.write_text(code.replace(line,"").replace(" wire line_start=",line+"\n wire line_start="))
         sim("vlib",["work"],"library")
         opts=["+define+TRANSCRIPT"] if replay else []
+        if packed:
+            opts.append("+define+SLOTS1210")
+            shutil.copy(TB/"side1210_check.svh",wd)
         if export:
             opts.append("+define+EXPORT1209")
         if shared:
@@ -70,8 +76,11 @@ def simulate(out,questa,board,replay,guards_only,export=False):
         if shared:
             shutil.copy(TB/"obj1209_tb.sv",wd)
             checks.append("obj1209_tb.sv")
+        if packed:
+            shutil.copy(TB/"slots1210_tb.sv",wd)
+            checks.append("slots1210_tb.sv")
         sim("vlog",["-sv",*opts,*sources,"driver.sv","window1207_guard_tb.sv",*checks],"compile")
-        for bench,success in zip(checks,["PASS1208 masks 2105344","PASS1206 stop","PASS1209 arbitration"]):
+        for bench,success in zip(checks,["PASS1208 masks 2105344","PASS1206 stop","PASS1209 arbitration","PASS1210 choices=640 bytes=1024"]):
             unit=Path(bench).stem
             check=sim("vsim",["-c",unit,"-do","run -all; quit -f"],unit)
             if success not in check:

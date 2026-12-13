@@ -62,6 +62,9 @@
  `ifdef TRANSCRIPT
   `include "window1207_mirror.svh"
  `endif
+ `ifdef SLOTS1210
+ `include "side1210_check.svh"
+ `endif
  always @(posedge clk)begin
    ticks++;
    `ifdef OBJ1209

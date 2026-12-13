@@ -11,7 +11,12 @@
  `ifdef OBJ1209
  wire [6:0] alt_index;
  wire alt_req;
- nes_port1207 #(.SHARED_OBJ(1)) other(.shared_req(alt_req),.shared_index(alt_index),
+ `ifdef SLOTS1210
+ nes_port1207 #(.SHARED_OBJ(1),.PACKED_SLOTS(1))
+ `else
+ nes_port1207 #(.SHARED_OBJ(1))
+ `endif
+ other(.shared_req(alt_req),.shared_index(alt_index),
   .shared_data(frame.shared_data),.shared_grant(frame.shared_grant),
  `else
  nes_port1207 other(.shared_data(49'd0),.shared_grant(1'b0),

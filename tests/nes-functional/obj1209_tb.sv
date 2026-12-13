@@ -13,7 +13,12 @@ module obj1209_tb;
  always #5 clk=~clk;
  always @(posedge clk)data<={read_index[2:0],8'hff,25'd0,6'd0,read_index};
  nes_obj1209 arbiter(.capture_begin(start),.valid(1'b1),.source_free(sampled),.*);
- nes_stream1206 #(.SHARED_OBJ(1)) slots(.clk(clk),.reset(reset),.stop(stop),.start(start),
+ `ifdef SLOTS1210
+ nes_stream1206 #(.SHARED_OBJ(1),.PACKED_SLOTS(1))
+ `else
+ nes_stream1206 #(.SHARED_OBJ(1))
+ `endif
+ slots(.clk(clk),.reset(reset),.stop(stop),.start(start),
    .seal(owned),.valid_geometry(1'b1),.line(1'b0),.patched(1'b0),.changed(1'b0),
    .y(8'd0),.group_no(6'd0),.col(6'd0),.copying(1'b0),.x(6'd0),.cell_in(15'd0),
    .sprite(1'b0),.spr_index(7'd0),.spr_data(49'd0),.count(count),

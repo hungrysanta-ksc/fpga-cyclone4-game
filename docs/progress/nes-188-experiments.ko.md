@@ -1,4 +1,4 @@
-# PR 188 실험 기록 1161–1209
+# PR 188 실험 기록 1161–1210
 
 현재 판단과 후속 순서는 [PR 188 요약](pr-188.md)을 따른다. 아래 결과는 각 단계의 측정 범위에서만 비교한다.
 
@@ -1231,4 +1231,22 @@ python -B tools/prepare_nes_obj1209.py "$w/exp01" "$w/timed01"
 python -B tools/test_nes_stream1206.py "$w/rtl01" $QuestaBin "$w/timed01"
 python -B tools/replay_nes_window1207.py "$w/exp01" "$w/cpu02" $Mesen --capture "$w/timed01" --rtl "$w/rtl01"
 python -B tools/report_nes_obj1209.py $a "$w/exp01" "$w/timed01" "$w/rtl01" "$w/cpu02"
+```
+
+## 1210 타일 요청과 OAM 저장 통합
+
+- 타일 요청과 OAM을 256×32 RAM의 앞뒤 128단어에 배치했다. 한 OBJ에서 두 쓰기가 겹치면 타일 요청을 먼저 쓰고 다음 ADVANCE 클록에 OAM을 쓴다. 보류 중에는 완료를 막고 STOP이면 쓰기를 취소한다. 기존 1209 경로는 대조용으로 남겼다.
+- 384개 사용 비트를 슬롯 사전의 22번째 비트로 옮겼다. 수집 시작 시 BG 예약 슬롯 0을 제외하고 383클록에 걸쳐 사용 비트를 지운다. 첫 BG 셀 도착 전 초기화가 완료됐으며 새 화면의 재사용 후보는 오름차순 탐색 중 기록한다. 128개가 꽉 찬 경우에도 끝까지 일치 항목이 없을 때만 첫 미사용 슬롯을 선택한다.
+- 905–975세대의 첫 두 장은 전체 갱신으로 준비했다. 두 위상의 map 이력 581,632단어와 저장소 16,454단어를 대조했다. 화면당 최대 116개 요청을 사용했고, OAM 쓰기를 1클록 보류한 850회 모두 완료 전에 기록했다. 슬롯 선택 640건과 창 전체 1,024바이트를 별도 비교했다. 사용 비트 초기화 중 STOP, 보류한 OAM 기록 직전 STOP, 부분 기록 17건 후 STOP과 양쪽 4,096바이트 전체 복구를 검증했다.
+- 기존 송신기를 항상 수신 가능한 조건으로 구동했다. 조회 1,901회 중 충돌 72회, 반환 요청 지연 5장으로 원본 반환은 최대 2,546클록이고 32,556클록 남았다. 1209의 수집·발행 기록과 입력 스트림이 바이트 단위로 일치했다. 동일 입력의 ROM 공급 및 Mesen 65816 실행 기록을 사용해 새 RTL에 두 위상 버스 접근 676,528건을 재생했다. 907–975의 68개 간격이 모두 1 VBlank이고 가장 늦은 공개는 244 / 234선, 최종 ACK는 24,611,814 / 24,611,670클록으로 1209와 같다. 이 버스 기록에는 보조 창을 읽는 동작이 없다. 보조 창 읽기는 별도 시험으로 검증했고 실기 보조 DMA와 ARM 수신 지연은 포함하지 않았다.
+- Quartus Lite 25.1 전체 컴파일 결과 슬롯 검색기의 조합 논리 1,829→969, 레지스터 829→457, 보드 전체 조합 논리 17,765→16,966, 레지스터 8,956→8,621, LE 21,601→20,837, M9K 64→63이다. EP4CE15에서 RAM 배치 오류 170040으로 FIT 실패했다. M9K 7개와 조합 논리 1,558개가 초과해 배선 후 STA는 없다.
+
+[검증 결과](../../analysis/nes-window1210.json) 재현에는 1209의 원본 기록과 새 출력 경로가 필요하다. 전체 컴파일은 실패해도 합성 입력과 배치 보고서를 남긴다. 시뮬레이션은 기존 FLOAT 래퍼 안에서 실행한다.
+
+```powershell
+$w = '../probes/nes-window1210'
+python -B tools/build_nes_window1207.py "$w/fit01" --packed-slots
+python -B tools/test_nes_window1207.py "$w/bus01" $QuestaBin "$w/fit01/inputs" --export --replay ../probes/nes-window1209/cpu02
+python -B tools/test_nes_window1207.py "$w/guards01" $QuestaBin "$w/fit01/inputs" --guards-only
+python -B tools/report_nes_slots1210.py "$w/fit01" "$w/bus01" "$w/guards01" analysis/nes-window1210.json
 ```

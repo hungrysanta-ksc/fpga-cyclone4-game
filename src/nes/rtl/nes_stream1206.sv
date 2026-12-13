@@ -2,7 +2,7 @@
 // Restricted path for immutable ordinary tiles. Emit speculative map words
 // and slot descriptors during capture. Commit only after seal and checked DMA.
 // On cancel, discard the journal and reseed BOTH banks from a complete page.
-module nes_stream1206 #(parameter bit SHARED_OBJ=0)(
+module nes_stream1206 #(parameter bit SHARED_OBJ=0, PACKED_SLOTS=0)(
  input wire clk,reset,stop,start,seal,valid_geometry,
  input wire line,patched,changed,input wire [7:0] y,
  input wire [5:0] group_no,col,
@@ -17,7 +17,7 @@ module nes_stream1206 #(parameter bit SHARED_OBJ=0)(
  output wire [12:0] tag,output wire [7:0] mask,
  output reg done,fault
 );
- localparam IDLE=0,POP=1,SEARCH=2,EMIT=3,READ_OBJ=4,CHECK=5,ADVANCE=6;
+ localparam IDLE=0,POP=1,SEARCH=2,EMIT=3,READ_OBJ=4,CHECK=5,ADVANCE=6,WIPE=7;
  reg [2:0] state;
  (* ramstyle="M9K" *) reg [25:0] fifo[0:127];
  reg [7:0] rd,wr;
@@ -30,10 +30,10 @@ module nes_stream1206 #(parameter bit SHARED_OBJ=0)(
  reg [7:0] nobj,index,number;
  reg [2:0] rank;
  reg [7:0] bg_size,obj_size;
- reg [255:0] used_bg;
- reg [127:0] used_obj;
- (* ramstyle="M9K" *) reg [20:0] dictionary[0:383];
- reg [20:0] q;
+ wire [20:0] q;
+ wire free_valid;
+ wire [6:0] free_index;
+ wire wipe_last;
  reg [7:0] ptr,found;
  reg object,closed;
  reg [223:0] patches;
@@ -72,10 +72,8 @@ module nes_stream1206 #(parameter bit SHARED_OBJ=0)(
  wire emit_live=state==EMIT && !reset && !stop && !fault;
  assign obj_put=emit_live && object;
  assign map_put=emit_live && !object;
- assign issue=emit_live && !(object?used_obj[found[6:0]]:used_bg[found]);
  assign word_at=cell_q[25:15];
  assign value={4'b0010,cell_q[14:13],2'b00,slot};
- wire [127:0] free_obj=~used_obj;
  function automatic [6:0] lowest(input [127:0] bits);
    integer j;
    begin lowest=0;for(j=127;j>=0;j=j-1)if(bits[j])lowest=j[6:0];end
@@ -101,10 +99,55 @@ module nes_stream1206 #(parameter bit SHARED_OBJ=0)(
  // issues only the next in-bounds address, never a parallel third port.
  wire [8:0] lookup=state==POP ? 9'd1 : state==CHECK ? 9'd256 :
                    (ptr+1'b1<limit ? {object,ptr}+9'd1 : 9'd0);
- always @(posedge clk)begin
-   q<=dictionary[lookup];
-   if(emit_live)dictionary[{object,found}]<=key;
- end
+ generate if(PACKED_SLOTS)begin: packed_lookup
+   // Read slot 383 at start. Each subsequent beat clears just the used
+   // flag of the previous read, without ever reading the write address.
+   // BG slot 0 is reserved. Sizes invalidate stale keys on STOP.
+   (* ramstyle="M9K" *) reg [21:0] entries[0:383];
+   reg [21:0] entry;
+   reg [8:0] cursor;
+   reg [7:0] first_unused;
+   reg fresh;
+   wire wiping=state==WIPE;
+   wire [8:0] next_addr=start ? 9'd383 : wiping ? cursor-9'd1 : lookup;
+   assign wipe_last=cursor==1;
+   assign q=entry[20:0];
+   assign issue=emit_live && fresh;
+   assign free_valid=first_unused[7];
+   assign free_index=first_unused[6:0];
+   always @(posedge clk)begin
+     entry<=entries[next_addr];
+     if(start)cursor<=383;
+     else if(wiping)cursor<=cursor-9'd1;
+     if(!start && !reset && !stop && !fault && (wiping || emit_live))
+       entries[wiping ? cursor : {object,found}]<=wiping ? {1'b0,q} : {1'b1,key};
+     if(state==CHECK)first_unused<=0;
+     if(state==SEARCH)begin
+       // A later hit always beats a possible replacement. Only use the
+       // saved index on a miss after all 128 OBJ keys have been visited.
+       if(object && ptr<limit && !entry[21] && !free_valid)
+         first_unused<={1'b1,ptr[6:0]};
+       fresh<=ptr==limit || !entry[21];
+     end
+   end
+ end else begin: legacy_lookup
+   reg [255:0] used_bg;
+   reg [127:0] used_obj;
+   (* ramstyle="M9K" *) reg [20:0] dictionary[0:383];
+   reg [20:0] entry;
+   assign q=entry;
+   assign wipe_last=1'b1;
+   assign free_valid=|(~used_obj);
+   assign free_index=lowest(~used_obj);
+   assign issue=emit_live && !(object?used_obj[found[6:0]]:used_bg[found]);
+   always @(posedge clk)begin
+     entry<=dictionary[lookup];
+     if(emit_live)dictionary[{object,found}]<=key;
+     if(start)begin used_bg<=0;used_obj<=0;end
+     else if(obj_put)used_obj[found[6:0]]<=1;
+     else if(map_put)used_bg[found]<=1;
+   end
+ end endgenerate
  always @(posedge clk)begin
    if(reset||stop)begin
      state<=IDLE;done<=0;fault<=0;bg_size<=1;obj_size<=0;closed<=0;
@@ -113,7 +156,7 @@ module nes_stream1206 #(parameter bit SHARED_OBJ=0)(
    end else if(start)begin
      if(state!=IDLE)fault<=1;
      done<=0;object<=0;closed<=0;rd<=0;wr<=0;received<=0;
-     used_bg<=0;used_obj<=0;patches<=0;state<=POP;
+     patches<=0;state<=PACKED_SLOTS?WIPE:POP;
      number<=0;rank<=0;index<=0;
    end else if(state!=IDLE)begin
      if(line)begin
@@ -136,6 +179,7 @@ module nes_stream1206 #(parameter bit SHARED_OBJ=0)(
        if(!valid_geometry || received!=group_no*33 || count>128)fault<=1;
      end
      case(state)
+       WIPE:if(wipe_last)state<=POP;
        POP:if(rd!=wr)begin
          cell_q<=fifo[rd[6:0]];rd<=rd+1'b1;
          ptr<=1;state<=SEARCH;
@@ -146,8 +190,8 @@ module nes_stream1206 #(parameter bit SHARED_OBJ=0)(
        SEARCH:if(ptr==limit)begin
          if(!object && &bg_size)fault<=1;
          else if(object && obj_size==128)begin
-           if(!(|free_obj))fault<=1;
-           found<={1'b0,lowest(free_obj)};
+           if(!free_valid)fault<=1;
+           found<={1'b0,free_index};
          end else begin
            found<=ptr;
            if(object)obj_size<=obj_size+1'b1;
@@ -160,8 +204,8 @@ module nes_stream1206 #(parameter bit SHARED_OBJ=0)(
        end
        EMIT:begin
          if(object)begin
-           used_obj[found[6:0]]<=1;number<=number+1'b1;state<=ADVANCE;
-         end else begin used_bg[found]<=1;state<=POP;end
+           number<=number+1'b1;state<=ADVANCE;
+         end else state<=POP;
        end
        READ_OBJ:if(!SHARED_OBJ || shared_grant)state<=CHECK;
        CHECK:if(piece[48:46]!=rank)state<=ADVANCE;

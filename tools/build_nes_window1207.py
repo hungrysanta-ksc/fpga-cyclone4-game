@@ -111,15 +111,25 @@ def share_objects(b):
         (".release_frame(effective_release),.lease_valid", ".release_frame(release_request),.lease_valid")])
 
 
-def build(out,rows=False,shared_obj=False):
+def pack_slots(b):
+    shutil.copy(ROOT/"src/nes/rtl/nes_side1210.sv",b)
+    with (b/"board.qsf").open("a") as qsf:
+        print("set_global_assignment -name SYSTEMVERILOG_FILE nes_side1210.sv",file=qsf)
+    replace(b/"nes_native_frame201.sv",[("nes_port1207 #(.SHARED_OBJ(1))",
+         "nes_port1207 #(.SHARED_OBJ(1),.PACKED_SLOTS(1))")])
+
+
+def build(out,rows=False,shared_obj=False,packed_slots=False):
     out.mkdir()
     with tempfile.TemporaryDirectory(prefix="whole1207-") as tmp:
         b=Path(tmp)/"board"
         stage(b)
-        if rows or shared_obj:
+        if rows or shared_obj or packed_slots:
             compact(b)
-        if shared_obj:
+        if shared_obj or packed_slots:
             share_objects(b)
+        if packed_slots:
+            pack_slots(b)
         shutil.copytree(b,out/"inputs")
         with (out/"compile.log").open("wb") as log:
             rc=subprocess.run([QUARTUS/"quartus_sh.exe","--flow","compile","board"],
@@ -134,5 +144,6 @@ if __name__=="__main__":
     p.add_argument("out",type=Path)
     p.add_argument("--rows",action="store_true")
     p.add_argument("--shared-obj",action="store_true")
+    p.add_argument("--packed-slots",action="store_true")
     args=p.parse_args()
-    raise SystemExit(build(args.out,args.rows,args.shared_obj))
+    raise SystemExit(build(args.out,args.rows,args.shared_obj,args.packed_slots))

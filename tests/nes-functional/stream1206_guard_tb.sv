@@ -16,7 +16,11 @@ module stream1206_guard_tb;
  wire [12:0] tag;
  wire shared_req,sampled;
  wire [6:0] shared_index;
- nes_stream1206 dut(.shared_grant(1'b0),.shared_data(49'd0),.*);
+ nes_stream1206
+ `ifdef SLOTS1210
+   #(.PACKED_SLOTS(1))
+ `endif
+ dut(.shared_grant(1'b0),.shared_data(49'd0),.*);
  always #5 clk=~clk;
  task automatic step;@(negedge clk);endtask
  task automatic restart;
@@ -53,5 +57,5 @@ module stream1206_guard_tb;
    restart();if(dut.bg_size!=1 || dut.obj_size!=0)$fatal(1,"stale slots");
    $display("PASS1206 stop");$finish;
  end
- initial begin repeat(1000)step();$fatal(1,"timeout");end
+ initial begin repeat(3000)step();$fatal(1,"timeout");end
 endmodule
