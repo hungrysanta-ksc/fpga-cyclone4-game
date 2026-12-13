@@ -227,7 +227,31 @@ module rows1187_tb #(parameter NEG=0);
         bytes[plen[0]-2]=crc>>8;bytes[plen[0]-1]=crc&255;
       end
       for(int j=0;j<p;j++)begin while(edges-origin<send_at[j])tick();ss=0;repeat(5)tick();
-       for(int k=0;k<plen[j];k++)begin sendbyte(bytes[j0]);j0++;end
+       for(int k=0;k<plen[j];k++)begin
+        sendbyte(bytes[j0]);j0++;
+        if($test$plusargs("partial_e1") && g==3 && j==0 && k==plen[j]-3)begin
+          // The entire payload arrived, but neither CRC byte did. Tentative
+          // records must not become a display lease or survive cancellation.
+          ss=1;repeat(40)tick();
+          if(!fault || released || cart.hist_valid!=0 || cart.count!=0)
+            $fatal(1,"partial E1 retained authority");
+          stop=1;repeat(STOP_TICKS)tick();stop=0;repeat(3100)tick();
+          if(!fault || released || cart.hist_valid!=0)$fatal(1,"partial E1 STOP containment");
+          // Transport CRC faults are sticky for the whole RUN lifetime. Match
+          // the real common-session restart, rather than clearing one endpoint.
+          reset=1;repeat(STOP_TICKS)tick();reset=0;repeat(3100)tick();
+          if(fault || released || cart.hist_valid!=0)$fatal(1,"partial E1 restart");
+          begin : recover_partial
+            integer image;
+            image=$fopen("frame907.metadata","rb");if(!image)$fatal(1,"missing full recovery");
+            for(int a=0;a<4096;a++)begin cold[a]=$fgetc(image);if(cold[a]<0)$fatal(1,"short recovery");end
+            $fclose(image);
+          end
+          seed(0);final_ack=1;tick();final_ack=0;tick();
+          if(!cart.hist_valid[g%2])$fatal(1,"partial E1 full ACK");
+          $display("PASS1198 partial E1 invalidates history and recovers with full independent update");$finish;
+        end
+       end
        ss=1;repeat(8)tick();end
       if(NEG==3 && g==3)begin
         snapshot_rejected=1;repeat(12)tick();

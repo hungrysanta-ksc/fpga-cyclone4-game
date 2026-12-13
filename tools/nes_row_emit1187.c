@@ -22,12 +22,28 @@ static void send1187(unsigned close){
     packet[11]=ordinal;packet[12]=ordinal>>8;packet[13]=bytes;packet[16]=close;
     unsigned crc=65535;
     for(unsigned i=0;i<17+bytes;i++){
+#ifdef NES_ROW_CRC1198
+        /* Same CCITT polynomial/seed and byte order; two 4-bit steps. */
+        static const unsigned short step[16]={0x0000,0x1021,0x2042,0x3063,
+            0x4084,0x50a5,0x60c6,0x70e7,0x8108,0x9129,0xa14a,0xb16b,
+            0xc18c,0xd1ad,0xe1ce,0xf1ef};
+        crc^=(unsigned)packet[i]<<8;
+        crc=((crc<<4)^step[crc>>12])&65535;
+        crc=((crc<<4)^step[crc>>12])&65535;
+#else
         crc^=(unsigned)packet[i]<<8;
         for(unsigned j=0;j<8;j++)crc=((crc<<1)^((crc&32768)?0x1021:0))&65535;
+#endif
     }
     packet[17+bytes]=crc>>8;packet[18+bytes]=crc;
     if(!io259(packet,19+bytes))failed=1;
     ordinal+=n;n=0;
+}
+void flush1198(void){
+#ifdef NES_ROW_FLUSH1198
+    /* Only publish already fixed changes. E1 remains non-final until seal. */
+    if(n && !failed)send1187(0);
+#endif
 }
 static void change(unsigned at,unsigned v){
     if(failed)return;
@@ -39,6 +55,18 @@ static void change(unsigned at,unsigned v){
 void slot1187(unsigned at,unsigned word){
     unsigned bank=resident285.target;
     if(!valid[bank] || !valid[1-bank])return;
+#ifdef NES_ROW_WORD1198
+    if(!(at&1)){
+        /* One aligned map word occupies one visited byte. Preserve byte-order
+         * callbacks and retain the general path for an odd address. */
+        visited[at/8]|=3u<<(at%8);
+        unsigned old=history[bank][at]|((unsigned)history[bank][at+1]<<8);
+        unsigned different=old^word;
+        if(different&255)change(at,word&255);
+        if(different&65280)change(at+1,(word>>8)&255);
+        return;
+    }
+#endif
     for(unsigned lane=0;lane<2;lane++,at++,word>>=8){
         visited[at/8]|=1u<<(at%8);
         if(history[bank][at]!=(unsigned char)word)change(at,word&255);

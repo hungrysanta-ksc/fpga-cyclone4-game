@@ -25,7 +25,7 @@ def run(args):
     extra=None
     if cart_ticks:
         from build_nes_cart1186 import list_routine
-        extra=list_routine()
+        extra=list_routine(compact=getattr(args,"compact_list",False))
     row=getattr(args,"row_ticks",False)
     rom,entry=image(args.direct,args.scatter,extra,row_history=row,boot_lead_only=getattr(args,"boot_lead_only",False),reentry_floor=bool(getattr(args,"reentry_clocks",0)))
     # Use the same measured input front end for candidate and control. Column
@@ -103,7 +103,8 @@ def run(args):
             rpc=nullcontext()
             if oracle:
                 from replay_nes_overlap1192 import arm_dispatch
-                rpc=arm_dispatch(wd,dst,args)
+                dispatcher = getattr(args, "dispatch", arm_dispatch)
+                rpc = dispatcher(wd, dst, args)
             with (dst/"mesen.log").open("wb") as log,rpc:
                 result=subprocess.run([args.mesen,"--testRunner",wd/"test.lua",wd/"lease.sfc","--timeout=180" if oracle else "--timeout=90",
                     "--doNotSaveSettings","--enableStdout","--snes.disableFrameSkipping=true",

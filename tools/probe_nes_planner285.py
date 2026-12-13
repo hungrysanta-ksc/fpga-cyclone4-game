@@ -29,7 +29,7 @@ class Planner(ARM):
     def word(self,name):return struct.unpack('<I',self.uc.mem_read(self.symbols[name],4))[0]
 
 
-def build(d, *, extension=None, roots=(), carry1188=False):
+def build(d, *, extension=None, roots=(), carry1188=False, defines=(), debug=False):
     old=BASE/'probes/nes-wholepath247/jointdecode-host01';pins={}
     for p in old.iterdir():
         if p.suffix in ('.h','.inc') or p.name in ('nes_planner211.c','nes_resident211.c','nes_native165.c','nes_trace166.c','nes_delta231.c'):
@@ -41,6 +41,22 @@ def build(d, *, extension=None, roots=(), carry1188=False):
     lib=tool.parent/'lib/gcc/arm-none-eabi/13.3.1/thumb/v7e-m/nofp/libgcc.a'
     shutil.copyfile(lib,d/'libgcc.a');pins[str(lib)]=sha(lib)
     sources=['nes_planner285.c','nes_planner211.c','nes_resident211.c','nes_native165.c','nes_trace166.c','nes_delta231.c','stubs.s']
+    sources.extend('-D'+name for name in defines)
+    if debug:sources.append('-g')
+    if 'NES_RAW1199' in defines:
+        shutil.copyfile(ROOT/'tools/nes_raw1199.h',d/'nes_raw1199.h')
+        planner=d/'nes_planner211.c';body=planner.read_text()
+        anchor='''   for(unsigned x=0;x<256;x++)for(unsigned plane=0;plane<8;plane++)
+    p->patch.chr[(x/8)*64+(plane/2)*16+slot*2+plane%2]|=(uint8_t)((((64+pixels[x])>>plane)&1)<<(7-x%8));'''
+        assert body.count(anchor)==1
+        body=body.replace('#include <stddef.h>\n','#include <stddef.h>\n#include "nes_raw1199.h"\n')
+        planner.write_text(body.replace(anchor,'   raw1199(p->patch.chr,pixels,slot);'))
+    if 'NES_ROW_FLUSH1198' in defines:
+        planner=d/'nes_planner285.c'
+        body=planner.read_text()
+        anchor=' trace259(2,batch_count285);'
+        assert body.count(anchor)==1
+        planner.write_text(body.replace(anchor,' extern void flush1198(void);flush1198();\n'+anchor))
     if extension:
         shutil.copyfile(extension,d/extension.name)
         if carry1188:

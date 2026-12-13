@@ -99,7 +99,9 @@ def main():
     p.add_argument("--prefix", choices=("early","late"), help="Exercise the tentative map prefix and record source-seal relative block timings")
     p.add_argument("--raster-period",action="store_true",help="Clock 1364 source cycles per row in the prefix fixture")
     p.add_argument("--positive-only",action="store_true",help="Skip faults when replaying a second MCU schedule")
+    p.add_argument("--record-calendar",action="store_true",help="Trace per-record match and CRC acceptance relative to output origin")
     p.add_argument("--guards-only",action="store_true",help="Run the source and recovery guards using the same frame inputs")
+    p.add_argument("--partial-e1",action="store_true",help="Cut the payload before both CRC bytes and require STOP/full recovery")
     a=p.parse_args()
     if a.positive_only and a.guards_only:p.error("positive and guard-only selections conflict")
     if a.prefix and not a.row_reuse:p.error("--prefix requires --row-reuse")
@@ -135,6 +137,44 @@ def main():
         if a.native_queue:files.extend(["nes_native_queue1191.sv" if a.row_reuse else "nes_native_queue1190.sv","nes_domain_reset124.sv"])
         for name in files:shutil.copy(a.board/name,wd)
         shutil.copy(ROOT/"tests/nes-functional/rows1187_tb.sv",wd)
+        if a.partial_e1:
+            shutil.copy(ROOT.parent/"probes/nes-delta231/test07/frame907.metadata",wd)
+        if a.record_calendar:
+            bench=wd/"rows1187_tb.sv"
+            source=bench.read_text()
+            trace='''
+ integer record_trace;
+ integer mem_trace,mp_total,mp_req,mp_cell,mp_other,mp_own,mp_idle,mp_rest;
+ bit mp_active=0;
+ initial mem_trace=$fopen("memory-calendar","w");
+ always @(posedge clk)begin
+   if(cart.start)begin
+     mp_active=1;mp_total=0;mp_req=0;mp_cell=0;mp_other=0;mp_own=0;mp_idle=0;mp_rest=0;
+   end
+   if(mp_active)begin
+     mp_total++;
+     if(cart.scanner.request)begin
+       mp_req++;
+       if(cart.mem_phase==0)mp_idle++;
+       else if(cart.mem_client==0)mp_own++;
+       else mp_other++;
+     end else if(cart.scanner.cell_want)mp_cell++;
+     else mp_rest++;
+     if(released)begin
+       $fdisplay(mem_trace,"%0d %0d %0d %0d %0d %0d %0d %0d",g+904,mp_total,mp_req,mp_cell,mp_own,mp_other,mp_idle,mp_rest);
+       mp_active=0;
+     end
+   end
+   if(reset || stop)mp_active=0;
+ end
+ initial record_trace=$fopen("record-calendar","w");
+ always @(posedge clk)begin
+   if(cart.start)$fdisplay(record_trace,"start %0d %0d",g+904,edges-origin);
+   if(cart.take)$fdisplay(record_trace,"match %0d %0d %0d %0d %0d %0h",g+904,edges-origin,cart.idx,cart.first,cart.matched,{cart.at,cart.val});
+   if(last)$fdisplay(record_trace,"crc %0d %0d %0d %0d",g+904,edges-origin,cart.count,closed);
+ end
+'''
+            bench.write_text(source.replace("endmodule",trace+"\nendmodule"))
         def run(cmd,args,name):
             if a.prefix and cmd=="vsim":
                 args=["-L","altera_mf_ver",*args]
@@ -223,11 +263,17 @@ def main():
             assert "PASS1187" in log
             shutil.copy(wd/"durations",a.out/f"durations{i}")
             shutil.copy(wd/"journal",a.out/f"journal{i}.txt")
+            if a.record_calendar:
+                shutil.copy(wd/"record-calendar",a.out/f"record-calendar{i}.txt")
+                shutil.copy(wd/"memory-calendar",a.out/f"memory-calendar{i}.txt")
             if a.row_spool:shutil.copy(wd/"returns",a.out/f"returns{i}.txt")
             if a.native_timing:
                 for name in ("input-timing","d1.hex"):shutil.copy(wd/name,a.out/name)
             if a.shared_port:shutil.copy(wd/"port-times",a.out/f"port{i}.txt")
         if a.positive_only:return
+        if a.partial_e1:
+            log=run("vsim",["-c","rows1187_tb","+partial_e1","-do","run -all;quit -f"],"partial_e1")
+            assert "PASS1198 partial E1" in log
         if a.prefix:
             log=run("vsim",["-c","rows1187_tb","+prefix_stop","+during_capture","+raster_period","-do","run -all;quit -f"],"prefix_stop")
             assert "PASS1194 STOP after tentative D2" in log

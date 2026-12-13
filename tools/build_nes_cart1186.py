@@ -9,19 +9,26 @@ from build_nes_verify1183 import ROOT, QUARTUS, replace
 from measure_nes_port1165 import Code
 
 
-def list_routine():
+def list_routine(compact=False):
     # JSL with DBR=0, D=0, M=X=16, X=2*record, Y=checked byte offset.
     # $20/$24 point to the two WRAM maps; carry set rejects the frame.
     c=Code(0x8000)
-    c.emit(0xda,0x98);c.absolute(0x29,0xfffe);c.emit(0xa8,0x4a,0x18,0x65,0x4c)
-    c.emit(0x85,0x84,0x8a,0x0a,0xaa,0xa5,0x84);c.absolute(0x9d,0x1800)
+    if compact:
+        # Establish the destination index before computing the VRAM address.
+        # X is restored on both exits. Y remains the aligned source offset.
+        c.emit(0xda,0x8a,0x0a,0xaa,0x98)
+        c.absolute(0x29,0xfffe);c.emit(0xa8,0x4a,0x18,0x65,0x4c)
+    else:
+        c.emit(0xda,0x98);c.absolute(0x29,0xfffe);c.emit(0xa8,0x4a,0x18,0x65,0x4c)
+        c.emit(0x85,0x84,0x8a,0x0a,0xaa,0xa5,0x84)
+    c.absolute(0x9d,0x1800)
     c.emit(0xb7,0x20,0xd7,0x24);c.branch(0xd0,"reject")
     c.absolute(0x9d,0x1802);c.emit(0xfa,0x18,0x6b)
     c.label("reject");c.emit(0xfa,0x38,0x6b)
     return bytes(c.finish())
 
 
-def stage(src,dst):
+def stage(src,dst,compact=False):
     shutil.copytree(src,dst)
     modules=["nes_capture_delta1185.sv","nes_cart_delta1186.sv"]
     for name in modules:
@@ -31,7 +38,7 @@ def stage(src,dst):
     with (dst/"board.qsf").open("a") as f:
         for name in modules:
             print("set_global_assignment -name SYSTEMVERILOG_FILE",name,file=f)
-    code=list_routine()
+    code=list_routine(compact=compact)
     assert len(code)<=64
     (dst/"list1186.hex").write_text(code.ljust(64,b"\xff").hex("\n")+"\n")
     # Byte counts include the E1 command. Bytes 1..16 are the E1 header.
@@ -98,10 +105,11 @@ def stage(src,dst):
 
 def main():
     p=argparse.ArgumentParser()
+    p.add_argument("--compact-list",action="store_true")
     p.add_argument("src",type=Path);p.add_argument("out",type=Path)
     a=p.parse_args();a.out.mkdir(parents=True,exist_ok=False)
     with tempfile.TemporaryDirectory(prefix="cart1186-") as tmp:
-        wd=Path(tmp)/"board";stage(a.src,wd);shutil.copytree(wd,a.out/"inputs")
+        wd=Path(tmp)/"board";stage(a.src,wd,compact=a.compact_list);shutil.copytree(wd,a.out/"inputs")
         with (a.out/"compile.log").open("wb") as log:
             result=subprocess.run([QUARTUS/"quartus_sh.exe","--flow","compile","board"],
                                   cwd=wd,stdout=log,stderr=subprocess.STDOUT)

@@ -12,6 +12,7 @@ from replay_nes_lease1185 import run
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("out", type=Path)
+    parser.add_argument("--compact-list", action="store_true")
     parser.add_argument("--mesen", type=Path, required=True)
     parser.add_argument("--series", type=Path, required=True,
                         help="Selected RTL journal, durations and source returns")
