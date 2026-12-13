@@ -17,12 +17,12 @@ def span(values):
     return [min(xs),max(xs)]
 
 
-def negatives(packets):
+def negatives(packets,elf=CANDIDATE):
     from test_nes_input1195 import Receiver,reset
     tests=[]
     for case in ("control","crc","token","late_header","generation","zero_groups",
                  "multiple_palettes","exception","mixed_map"):
-        cpu=Receiver(CANDIDATE)
+        cpu=Receiver(elf)
         reset(cpu)
         cpu.gen=907
         cpu.blocks=packets[907].copy()
@@ -51,8 +51,14 @@ def negatives(packets):
     return tests
 
 
-def measure(root,bus,wire,cpu,rtl):
-    fit=root/"fit02"
+def measure(root,bus,wire,cpu,rtl,paced=False):
+    if paced:
+        from build_nes_paced1216 import borrow as generate
+        from test_nes_paced1216 import schedule as host,ELF as elf
+        from verify_nes_paced1216 import validate
+    else:
+        generate,host,elf,validate=direct,schedule,CANDIDATE,verify.validate
+    fit=root/("fit01" if paced else "fit02")
     inputs=fit/"inputs"
     prev=json.loads((ROOT/"analysis/nes-window1214.json").read_text())
     first=json.loads((ROOT/"analysis/nes-window1210.json").read_text())
@@ -71,9 +77,10 @@ def measure(root,bus,wire,cpu,rtl):
         assert marker in guards
     assert "PASS1211 stall 401 records 4812 bytes" in (wire/"stall.log").read_text()
     late=(wire/"late.log").read_text()
-    assert "PASS1215 late 8 cold 18" in late and "** Fatal:" not in late
+    cases=20 if paced else 8
+    assert f"PASS1215 late {cases} cold {2*cases+2}" in late and "** Fatal:" not in late
     faults=re.findall(r"LATE1215 (\d+) (\d+) (\d+) (\d+)",late)
-    assert [int(x[0]) for x in faults]==list(range(8))
+    assert [int(x[0]) for x in faults]==list(range(cases))
     timing=root/"timed01"
     # The pin replay drives the frame module directly; the later wrapper
     # changes are exercised by the separate late-fault bench and full build.
@@ -82,11 +89,11 @@ def measure(root,bus,wire,cpu,rtl):
         assert not changed-{"nes_native_capture201.sv","nes_live_joint.sv","fxpak_nes_screen137_top.sv"}
     with tempfile.TemporaryDirectory() as tmp:
         tmp=Path(tmp)
-        direct(tmp/"stage")
+        generate(tmp/"stage")
         for src in (tmp/"stage").iterdir():
             if src.is_file():
                 assert digest(src)==digest(inputs/src.name),src.name
-        schedule(tmp)
+        host(tmp)
         assert digest(tmp/"direct.hex")==digest(root/"direct.hex")
         assert digest(tmp/"receiver.txt")==digest(root/"receiver.txt")
         prepare(bus,tmp/"timing")
@@ -96,12 +103,12 @@ def measure(root,bus,wire,cpu,rtl):
     assert "PASS1207 capture" in log and "** Fatal:" not in log
     counts=list(map(int,re.search(r"PASS1214 ARM (\d+) (\d+) (\d+)",log).groups()))
     verify.WIRE=root/"direct.hex"
-    verify.CANDIDATE=CANDIDATE
+    verify.CANDIDATE=elf
     packets=read_blocks(verify.WIRE)
     old_packets=read_blocks(ORIGINAL)
     assert counts[0]==sum(map(len,packets.values())) and counts[1]>8*counts[2]
-    arm=verify.validate(root,log)
-    arm["receiver_cases"]=negatives(packets)
+    arm=validate(root,log)
+    arm["receiver_cases"]=negatives(packets,elf)
     def payload(stream,first):
         return sum(len(b) for g,page in stream.items() if (g<907)==first for b in page)
     old_arm=prev["arm"]
@@ -121,7 +128,7 @@ def measure(root,bus,wire,cpu,rtl):
     for g in start:
         assert start[g]+cap[g]["E"][0][2] < d3[g] < commit[g]
     arm.update(blocks=counts[0],wire_bytes=counts[1],idle_D0=counts[2],
-               receiver_elf=digest(CANDIDATE),payload_sha256=digest(verify.WIRE),
+               receiver_elf=digest(elf),payload_sha256=digest(verify.WIRE),
                schedule_sha256=digest(root/"receiver.txt"),clock_MHz=84,cycles_per_instruction=3,
                spi_half_period_ns=192,setup_hold_gap_ns=[200,200,2000],
                commit_D2_after_seal=span(commit[g]-armed[g] for g in start if g>=907))
@@ -144,16 +151,20 @@ def measure(root,bus,wire,cpu,rtl):
     phases={}
     for lead in (6,24):
         assert issues==[tuple(r[:3]) for r in rows(rtl/f"timing{lead}.txt")]
-        control=root/"cpu01"
-        path=f"s1-p{lead}-c1"
-        assert cpu!=control and digest(control/path/"inputs.json")==digest(cpu/path/"inputs.json")
-        baseline=audit(control,lead,cap,rtl,first["phases"][str(lead)])
+        if paced:
+            baseline=json.loads((ROOT/"analysis/nes-window1215.json").read_text())["phases"][str(lead)]
+        else:
+            control=root/"cpu01"
+            path=f"s1-p{lead}-c1"
+            assert cpu!=control and digest(control/path/"inputs.json")==digest(cpu/path/"inputs.json")
+            baseline=audit(control,lead,cap,rtl,first["phases"][str(lead)])
         stats=audit(cpu,lead,cap,rtl,first["phases"][str(lead)])
         for k in ("map_bus","tile_bus","palette","oam"):
             assert stats[k]==baseline[k]==prev["phases"][str(lead)][k]
-        stats["control_1214_receiver"]={k:baseline[k] for k in
+        label="control_1215" if paced else "control_1214_receiver"
+        stats[label]={k:baseline[k] for k in
               ("intervals","latest_display_line","final_ack","trace_sha256","events_sha256")}
-        stats["control_1214_receiver"]["ack_delta_1214"]=baseline["final_ack"]-prev["phases"][str(lead)]["final_ack"]
+        stats[label]["ack_delta_1214"]=baseline["final_ack"]-prev["phases"][str(lead)]["final_ack"]
         stats["ack_delta_control"]=stats["final_ack"]-baseline["final_ack"]
         events=rows(cpu/f"s1-p{lead}-c1/events")
         stats["display_to_ack_clocks"]=span(e[7]-e[6] for e in events)
@@ -177,7 +188,7 @@ def measure(root,bus,wire,cpu,rtl):
         for line in range(314):
             assert (225 <= line < limit)==(225 <= (line & 255) < limit)
     return dict(scope="Collected 71 PPU stimuli with queue, SRAM, live SPI pins and D3 mailbox. "
-                "Linked 1215 receiver gaps plus idle polls, checked again with busy replies. "
+                f"Linked {1216 if paced else 1215} receiver gaps plus idle polls, checked again with busy replies. "
                 "Direct 65816 display replay uses separate FPGA history checks and does not await ARM COMMIT. "
                 "Individual side DMA admits low beam bytes 225..limit-1 after STAT78. Channel 4, live checks and X/Y echo unchanged. "
                 "Not a full live firmware, output SPI/IRQ, physical timing or FPS test.",
@@ -187,7 +198,7 @@ def measure(root,bus,wire,cpu,rtl):
                                  "STOP while COMMIT queued","SRAM corruption in queued END"],
                 injection_results_mode_generation_bank_delay=faults,
                 guards=["independent payload, ordered reads and mirror",
-                        "401 records full and wrap, damaged SRAM", "18 complete 4096-byte reseeds"],
+                        "401 records full and wrap, damaged SRAM", f"{2*cases+2} complete 4096-byte reseeds"],
                 sources={name:digest(inputs/name) for name in sorted(set(prev["sources"])|
                   {"nes_native_capture201.sv","nes_live_joint.sv","fxpak_nes_screen137_top.sv",
                    "nes_native_frame201.sv","nes_port1207.sv","nes_window1207.sv","nes_split1204.sv"})})

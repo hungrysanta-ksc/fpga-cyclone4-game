@@ -7,7 +7,7 @@ import shutil
 from test_nes_sram1211 import bench,run_process,TB
 
 
-def test(out,questa,board):
+def test(out,questa,board,borrowed=False):
     out.mkdir()
     with tempfile.TemporaryDirectory(prefix="late1215-") as tmp:
         wd=Path(tmp)
@@ -43,11 +43,12 @@ def test(out,questa,board):
             "!(testing && ((mode==2 && op==209)||(mode==3 && op==211)||(mode==5 && op==210))))))")
         (wd/"spi1215.svh").write_text(host)
         sim("vlib",["work"],"library")
-        sim("vlog",["-sv","+define+ROWS1208",*sources,"window1207_guard_tb.sv"],"compile")
+        opts=["+define+PACED1216"] if borrowed else []
+        sim("vlog",["-sv","+define+ROWS1208",*opts,*sources,"window1207_guard_tb.sv"],"compile")
         run("queue1211_tb","stall","PASS1211 stall 401 records 4812 bytes")
         run("window1207_guard_tb","guards","PASS1207 guards")
-        run("late1215_tb","late","PASS1215 late 8 cold 18")
+        run("late1215_tb","late","PASS1215 late 20 cold 42" if borrowed else "PASS1215 late 8 cold 18")
 
 
 if __name__=="__main__":
-    test(*map(Path,sys.argv[1:]))
+    test(*map(Path,sys.argv[1:4]),borrowed=sys.argv[4:]==["--borrowed"])

@@ -29,6 +29,19 @@ module late1215_tb;
  always @(posedge dst_clk)
    if(hard)storage_fault<=0;else storage_fault<={storage_fault[0],qmem_fault};
  `include "spi1215.svh"
+`ifdef PACED1216
+ localparam CASES=20;
+ reg [95:0] lease_word;
+ always @(posedge dst_clk)if(!hard && !cart_stop)begin
+   if(spi.begin_record && host_valid)lease_word<=host_data;
+   if(spi.encoding && (!host_valid || host_data!==lease_word))
+     $fatal(1,"queue lease changed while encoding");
+   if(host_ready!==(spi.encoding && spi.position==11))
+     $fatal(1,"early queue ACK");
+ end
+`else
+ localparam CASES=8;
+`endif
  nes_native_queue1191 fifo(.src_clk(clk),.reset(hard||cart_stop),.*);
  nes_domain_reset124 sync(.clk(clk),.raw_reset(hard||halt||receiver_fault),.reset(cart_stop));
  nes_late1215 quarantine(.clk(clk),.reset(reset),.stop(cart_stop),.error(error),.invalidate(stop));
@@ -116,13 +129,23 @@ module late1215_tb;
  initial begin
    repeat(4)cycle();reset=0;hard=0;
    reseed();reseed();
-   for(mode=0;mode<8;mode++)begin
+   for(mode=0;mode<CASES;mode++)begin
      if(dut.check_map.usable!=3)$fatal(1,"not warm");
      testing=1;old=active;before_commit=commits;before_abort=aborts;
      page(0);
      if(mode>0 && (active==old || busy || fault))$fatal(1,"not displayed");
      if(mode==1)halt=1;
-     if(mode==7)begin
+     if(mode>=8)begin
+       // Start draining the prepared page. Interrupt each of the 12
+       // borrowed lanes in turn, including the final ACK edge.
+       pop(0);
+       do @(negedge dst_clk);while(!spi.encoding || spi.position!=mode-8);
+       if(!host_valid || host_data!==fifo.assembled)$fatal(1,"missing borrowed word");
+       hard=1;
+       repeat(2)cycle();
+       if(spi.available || spi.encoding || host_valid || ack_in || commits!=before_commit)
+         $fatal(1,"partial packet survived reset");
+     end else if(mode==7)begin
        if(!fifo.check_pending || fifo.reader==fifo.writer)$fatal(1,"END not in queue");
        mem[{1'b1,fifo.check_at}]=mem[{1'b1,fifo.check_at}]^8'h01;
        while(!receiver_fault)begin
@@ -159,8 +182,8 @@ module late1215_tb;
      end
      reseed();reseed();
    end
-   if(full!=18 || shorts!=8 || aborts!=1)$fatal(1,"coverage");
-   $display("PASS1215 late 8 cold 18");$finish;
+   if(full!=2+2*CASES || shorts!=CASES || aborts!=1)$fatal(1,"coverage");
+   $display("PASS1215 late %0d cold %0d",shorts,full);$finish;
  end
  initial begin #60000000;$fatal(1,"late timeout %d %d",mode,generation);end
 endmodule

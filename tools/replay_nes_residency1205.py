@@ -98,7 +98,8 @@ def stage(wd,rtl,stride,lead,contest,delay,stream=None):
             runs=transfers(bank,tiles[g],old_meta,new_meta,False)
             # Merge only strictly contiguous VRAM destinations in this bank.
             body=routine(runs,reuse_channel=True,group_blank=True,visible_budget=True,
-                         fast_side=getattr(stream,"fast_side",False))
+                         fast_side=getattr(stream,"fast_side",False),
+                         paired_side=getattr(stream,"paired_side",False))
             # Read the staged bytes over the cartridge bus, not WRAM.
             bank_set = bytes.fromhex("a9 7e 8d 44 43")
             assert body.count(bank_set)==1

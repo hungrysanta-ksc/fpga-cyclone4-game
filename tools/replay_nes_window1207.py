@@ -83,6 +83,7 @@ if __name__=="__main__":
     p.add_argument("--fast-blank",action="store_true")
     p.add_argument("--echo-registers",action="store_true")
     p.add_argument("--fast-side",action="store_true")
+    p.add_argument("--paired-side",action="store_true")
     p.add_argument("--capture",type=Path,default=BASE/"capture03")
     p.add_argument("--rtl",type=Path,default=BASE/"rtl01")
     p.set_defaults(strides=[1],leads=[6,24],
@@ -90,5 +91,6 @@ if __name__=="__main__":
     args=p.parse_args()
     stream=Window(args)
     stream.fast_side=args.fast_side
+    stream.paired_side=args.paired_side
     run(args,stream)
     traces(args.out,stream.log)

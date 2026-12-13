@@ -41,7 +41,8 @@ def transfers(g, tiles, old, new, refresh):
     return runs
 
 
-def routine(runs, reuse_channel=False, group_blank=False, visible_budget=False, fast_side=False):
+def routine(runs, reuse_channel=False, group_blank=False, visible_budget=False, fast_side=False,
+            paired_side=False):
     c=maps.snes.Code(0x2800)
     m=c.absolute
     def check_live(name):
@@ -56,6 +57,15 @@ def routine(runs, reuse_channel=False, group_blank=False, visible_budget=False, 
     # For fewer than five transfers the added beam test takes more WRAM code
     # than channel reuse saves. Keep the smaller per-transfer admission path.
     group_blank=group_blank and len(runs)>=5
+    # A lone tile run and final OAM run need no permit flag or fallback
+    # branches. Admit both against one conservative beam cutoff. Retain
+    # check_live immediately before *each* DMA and before publication.
+    pair_limit=None
+    if paired_side and reuse_channel and [x[0] for x in runs]==[0,2]:
+        work=8*sum(len(buf) for _,_,buf in runs)+416*2+640
+        cutoff=245-(work+1323)//1324
+        if cutoff>225:
+            pair_limit=cutoff
     if group_blank:
         if not reuse_channel:
             raise ValueError("blank group budget requires channel reuse")
@@ -99,7 +109,9 @@ def routine(runs, reuse_channel=False, group_blank=False, visible_budget=False, 
             complete_lines=(1024+8*reserve+1319)//1320
             limit=246-complete_lines
         poll=f"poll{i}"
-        if i<=visible_start:
+        if pair_limit is not None:
+            limit=min(limit,pair_limit)
+        if i<=visible_start and (pair_limit is None or i==0):
             if group_blank:
                 c.emit(0xa5,0x5b);c.branch(0xd0,f"admitted{i}")
             c.label(poll)

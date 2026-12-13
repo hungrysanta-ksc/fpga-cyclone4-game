@@ -50,6 +50,8 @@ def infer(folder,log):
 
 
 class Busy(Receiver):
+    max_calls=1024
+
     def transfer(self,uc,addr,size,userdata):
         self.op=uc.mem_read(uc.reg_read(REGS[1]),1)[0]
         if self.op!=208:
@@ -73,7 +75,7 @@ class Busy(Receiver):
 
     def poll(self):
         at=self.index
-        for _ in range(1024):
+        for _ in range(self.max_calls):
             if not super().poll():
                 return 0
             if self.index!=at:
@@ -81,10 +83,10 @@ class Busy(Receiver):
         raise AssertionError("stalled poll")
 
 
-def validate(folder,log):
+def validate(folder,log,receiver=Busy):
     events,empty,charged=infer(folder,log)
     frames=read_blocks(WIRE)
-    cpu=Busy(CANDIDATE)
+    cpu=receiver(CANDIDATE)
     cpu.actual=[]
     cpu.last=0
     cpu.empty=empty.copy()

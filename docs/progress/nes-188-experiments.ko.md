@@ -1,4 +1,4 @@
-# PR 188 실험 기록 1161–1215
+# PR 188 실험 기록 1161–1216
 
 현재 판단과 후속 순서는 [PR 188 요약](pr-188.md)을 따른다. 아래 결과는 각 단계의 측정 범위에서만 비교한다.
 
@@ -1382,4 +1382,32 @@ python -B tools/test_nes_late1215.py "$w/guard02" $QuestaBin "$w/fit02/inputs"
 python -B tools/replay_nes_window1207.py "$w/cap02" "$w/cpu01" $Mesen --capture "$w/timed01" --fast-blank --echo-registers --rtl "$w/rtl01"
 python -B tools/replay_nes_window1207.py "$w/cap02" "$w/cpu02" $Mesen --capture "$w/timed01" --fast-blank --echo-registers --fast-side --rtl "$w/rtl01"
 python -B tools/report_nes_direct1215.py $w cap02 guard02 cpu02 "$w/rtl01" analysis/nes-window1215.json
+```
+
+## 1216 — 첫 블록의 빈 D0 억제와 큐 수명 연장
+
+- 1215에서 빈 D0 28,151회 중 27,770회는 첫 블록 대기였다. 정상 화면에는 조기 map 데이터가 빠져 첫 블록은 화면 수집 후반에야 찬다. 송신 여부는 항상 실제 D0 상태로 판단한다. 게임이나 세대 번호로 시각을 정하지 않는다.
+- 링크한 ARM 수신기는 IDLE에서 빈 상태를 확인했을 때만 다음 조회를 미룬다. 유효한 응답이 없는 동안만 상태 캐시를 사용한다. 84MHz의 16,384사이클(약 195µs) 경과 또는 전송 없는 128회 반환 중 먼저 도달한 조건에서 조회를 재개한다. 수신 도중과 D2 토큰·D3 승인은 계속 즉시 처리한다. STOP 초기화, 시계 정지와 32비트 경계, CRC·토큰·헤더 오류를 검사했다. 전체 링크 210,932B, 여유 2,060B다.
+- SPI 측은 큐의 조립된 96비트를 마지막 레코드 바이트가 블록 RAM에 들어가는 에지까지 유지하고 그때만 반환한다. 큐 쓰기에는 입력 스냅숏을 유지하고 시프트 대신 위치별 바이트를 선택한다. SRAM 체크섬·독립 역방향 검사·상태/데이터 CRC와 클록 경계 제약은 유지했다.
+- 입력 SPI 71장의 빈 D0 28,151→5,236회(−81.4%). 첫 블록 27,770→4,804회, 후속 381→432회다. 유효 거래 63,326B는 같고 빈 조회를 포함한 입력 전체는 288,534→105,214B(−63.5%)다. 183,320B에 해당하는 618.15ms는 71장 누적 선로 점유 감소량이다. 출력 SPI와 IRQ를 포함한 실행 시간은 미측정이다.
+- 84MHz·명령당 3클록으로 연속 호출하면 128회 제한이 먼저 작동한다. 빈 조회 간격 183.047µs, 69장 첫 D1은 평균 68.83µs, 최대 171.6µs 늦다. COMMIT 시각 차이는 −109..+4,293클록이다. 전송 없이 614,912회 반환하면서 20,292,096명령을 썼고 전체가 6,239,627→23,537,972명령으로 늘었다. 이 경로를 계속 호출하면 CPU 사용량은 늘어난다.
+- 같은 1216 수집을 1215의 65816 루틴으로 재생하면 975 최종 ACK는 1215보다 +40 / 0클록이다. 그래서 타일 전송 한 건과 마지막 OAM만 이어지는 경우 두 전송의 바이트·설정·리프레시를 합산해 첫 VBlank 검사로 처리했다. 각 DMA 직전 STOP 확인과 최종 공개 검사는 유지했다. 975의 타일 16B와 OAM 62B는 두 위상 모두 226선에 시작해 227선에 끝났다. 69장 68 / 68 VBlank, 가장 늦은 공개 244 / 234선, 마지막 ACK 24,610,972 / 24,610,884클록으로 1215보다 128 / 232클록 빨라졌다.
+- 원본 반환 최대 6,707클록으로 35,102클록까지 28,395클록 남았다. 이력과 입력 큐 동시 요청 2,979→1,318회, 최대 대기 양쪽 7클록이다. 늦은 COMMIT 오류와 공통 리셋으로 12개 바이트 각각에서 일으킨 STOP 등 20조건과 4KiB 전체 갱신 42회를 검증했다. 1215와 타일 발행 시각과 공유 ROM 입력이 같아 해당 RTL 결과를 해시 확인 후 재사용했다. 기록 도착 시각이 50장 179건 달라져 65816은 두 구성 모두 다시 실행했다.
+- Quartus Lite 전체 빌드에서 M9K 56/56, 조합 논리 16,205/15,408개, 레지스터 8,228개, 합성 LE 19,933개다. 1215보다 각각 조합 논리 55개, 레지스터 96개, LE 47개 감소했다. **797개 초과로 FIT 실패(170011)**, 배선 후 STA는 없다. 배포판과 실기 FPS는 변경·확인하지 않았다.
+
+[측정 결과](../../analysis/nes-window1216.json). 아래 Questa 작업은 기존 FLOAT 래퍼 안에서 하나씩 실행한다. 전체 빌드는 용량 오류로 종료된다.
+
+```powershell
+$w = '../probes/nes-window1216'
+$old = '../probes/nes-window1215'
+New-Item -ItemType Directory -Path $w -Force | Out-Null
+python -B tools/build_nes_paced1216.py "$w/fit01"
+python -B tools/stage_nes_paced1216.py "$w/link01"
+python -B tools/test_nes_paced1216.py
+python -B tools/test_nes_paced1216.py "$w/cap01" $QuestaBin "$w/fit01/inputs"
+python -B tools/report_nes_sram1211.py prepare "$w/cap01" "$w/timed01"
+python -B tools/test_nes_late1215.py "$w/guard01" $QuestaBin "$w/fit01/inputs" --borrowed
+python -B tools/replay_nes_window1207.py "$w/cap01" "$w/cpu01" $Mesen --capture "$w/timed01" --fast-blank --echo-registers --fast-side --rtl "$old/rtl01"
+python -B tools/replay_nes_window1207.py "$w/cap01" "$w/cpu02" $Mesen --capture "$w/timed01" --fast-blank --echo-registers --fast-side --paired-side --rtl "$old/rtl01"
+python -B tools/report_nes_paced1216.py $w cap01 guard01 "$w/cpu02" "$old/rtl01" analysis/nes-window1216.json
 ```
