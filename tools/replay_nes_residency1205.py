@@ -100,7 +100,8 @@ def stage(wd,rtl,stride,lead,contest,delay,stream=None):
             body=routine(runs,reuse_channel=True,group_blank=True,visible_budget=True,
                          fast_side=getattr(stream,"fast_side",False),
                          paired_side=getattr(stream,"paired_side",False),
-                         prime=getattr(stream,"prime",False))
+                         prime=getattr(stream,"prime",False),
+                         zero_address=getattr(stream,"zero_address",False))
             # Read the staged bytes over the cartridge bus, not WRAM.
             bank_set = bytes.fromhex("a9 7e 8d 44 43")
             if getattr(stream,"prime",False):

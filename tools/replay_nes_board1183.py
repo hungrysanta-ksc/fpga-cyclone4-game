@@ -42,7 +42,7 @@ def transfers(g, tiles, old, new, refresh):
 
 
 def routine(runs, reuse_channel=False, group_blank=False, visible_budget=False, fast_side=False,
-            paired_side=False, prime=False):
+            paired_side=False, prime=False, zero_address=False):
     if prime:
         assert reuse_channel
     c=maps.snes.Code(0x2800)
@@ -146,7 +146,11 @@ def routine(runs, reuse_channel=False, group_blank=False, visible_budget=False, 
         if kind!=1:
             regs.append((0x2116 if kind==0 else 0x2102,addr//2))
         for reg,value in regs:
-            m(0xa9,value);m(0x8d,reg)
+            if zero_address and reg in (0x2116,0x2102) and value==0:
+                # REP #$20 above. Write both destination bytes with STZ.
+                m(0x9c,reg)
+            else:
+                m(0xa9,value);m(0x8d,reg)
         c.emit(0xe2,0x20)
         if not prime and (not reuse_channel or i==0):c.store(0x4344,0x7e)
         check_live(f"dma_live{i}");c.store(0x420b,16)
