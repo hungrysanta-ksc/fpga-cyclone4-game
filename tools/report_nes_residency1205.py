@@ -51,7 +51,7 @@ def tile_check(rtl,stride,lead,needed):
                 pair_sha256=[digest(p) for p in paths])
 
 
-def screen(folder,stride,delay):
+def screen(folder,stride,delay,prefixes=False):
     inputs=json.loads((folder/"inputs.json").read_text())
     events=rows(folder/"events")
     assert [e[0] for e in events]==[r[1] for r in rows(HISTORY) if r[0]==stride and not r[3]]
@@ -65,7 +65,8 @@ def screen(folder,stride,delay):
     checked=[]
     for g,bank,start,done,first,last,show,ack,line,chunks in events:
         scan,b,ready,_,_,_,_,count,runs=inputs[str(g)]
-        assert bank==b and chunks==(count+127)//128
+        assert bank==b
+        assert (1<=chunks<=count+1 if prefixes else chunks==(count+127)//128)
         wait=0 if g==907 else round(delay*CLOCK/1000)
         assert start+wait+scan<=done<first<=last<show<ack and 225<=line<=246
         assert dma[g][-1]==("show",show,line)

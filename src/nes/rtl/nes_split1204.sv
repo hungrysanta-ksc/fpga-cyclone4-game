@@ -5,7 +5,10 @@
 // Contract: a single clock, non-repeating tickets, a one-cycle paired read,
 // and an upstream lease covering map AND side data through 'released'.
 // Downstream must verify actual tile/side/map consumption before side_done.
-module nes_split1204 (
+// ROW_MODE closes each pair of 64-byte map rows independently. The caller
+// remaps address bits, withholds grant before row commitment, bounds the
+// combined journal at the consumer, and withholds final receipt until seal.
+module nes_split1204 #(parameter bit ROW_MODE=0) (
  input wire clk, reset, stop, start, owned,
  input wire [31:0] ticket, side_ticket, ack_ticket,
  input wire side_done, side_bank, ack, ack_bank,
@@ -60,7 +63,7 @@ module nes_split1204 (
      else if(left!=0)fault<=1;
      else if(&last)state<=DRAIN;
      else begin
-       pos<=last+1'b1;first<=last+1'b1;backwards<=0;tail<=second;second<=1;state<=FETCH;
+       pos<=last+1'b1;first<=last+1'b1;backwards<=0;tail<=second;second<=!ROW_MODE;state<=FETCH;
      end
    end
  endtask
@@ -84,7 +87,7 @@ module nes_split1204 (
      FETCH:if(grant)state<=SAMPLE;
      SAMPLE:if(!backwards)begin
        if(different)count<=count+1'b1;
-       if(&pos || (different && count==127))begin
+       if(&pos || (ROW_MODE && &pos[6:0]) || (different && count==127))begin
          last<=pos;backwards<=1;state<=FETCH;
        end else begin pos<=pos+1'b1;state<=FETCH;end
        // Overflow after two chunks may have touched the inactive bank.

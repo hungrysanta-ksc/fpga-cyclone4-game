@@ -3,7 +3,7 @@
 import measure_nes_port1165 as snes
 
 
-def image(continuous=False):
+def image(continuous=False, prefixes=False):
     c = snes.Code(0x8000)
     m = c.absolute
 
@@ -90,6 +90,12 @@ def image(continuous=False):
     c.long(0xaf,0x410408)
     m(0xc9,129)
     require(0x90,"bound")
+    if prefixes:
+        # Check cumulative size before either WRAM mirror can be touched.
+        c.emit(0x85,0x7a,0x18,0x65,0x74)
+        m(0xc9,129)
+        require(0x90,"total")
+        c.emit(0xa5,0x7a)
     c.emit(0x0a,0x85,0x76)
     m(0xa2,0)
     c.label("loop")
@@ -125,9 +131,17 @@ def image(continuous=False):
     c.store(0x606a,1)
     c.emit(0xc2,0x20,0xa5,0x78)
     c.branch(0xf0,"sealed")
-    c.emit(0xa5,0x74)
-    m(0xc9,128)
-    require(0xf0,"more")
+    if prefixes:
+        c.emit(0xe2,0x20)
+        c.label("more")
+        live("more_live")
+        m(0xad,0x6069)
+        c.branch(0xf0,"more")
+        c.emit(0xc2,0x20)
+    else:
+        c.emit(0xa5,0x74)
+        m(0xc9,128)
+        require(0xf0,"more")
     c.jump("chunk")
     c.label("sealed")
     c.emit(0xa5,0x74)

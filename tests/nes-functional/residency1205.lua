@@ -56,26 +56,53 @@ bind(cb.exec,ENTRY,ENTRY,function()
  emu.write(0x4e,225-LEAD,mt.snesWorkRam)
 end)
 bind(cb.read,0x6060,0x6060,function()return 1 end)
-bind(cb.read,0x6068,0x6068,function()start=now();side.started(start);return 1 end)
-bind(cb.read,0x6069,0x6069,function()return now()>=start+scan and 1 or 0 end)
+local origin,available,final,produced
+local ready=PREFIX and assert(io.open(BASE.."prefix.txt","r"))
+bind(cb.read,0x6068,0x6068,function()
+ start=now()
+ if CADENCE then
+  origin=origin or start
+  local seal=origin+(g-907)*CADENCE
+  start=PREFIX and seal or math.max(start,seal)
+ end
+ side.started(math.max(now(),start))
+ if PREFIX then
+  available=nil;produced={}
+  for i=1,n do produced[i]=assert(ready:read("*n")) end
+ end
+ return 1
+end)
+bind(cb.read,0x6069,0x6069,function()
+ local t=now()-start
+ if not PREFIX then return t>=scan and 1 or 0 end
+ assert(available==nil and not closed)
+ local j=at
+ while j<n and produced[j+1]<=t do j=j+1 end
+ -- Expose only the checked prefix. The terminal empty descriptor can
+ -- retire the last prefix only after the final reverse scan and seal.
+ if j==at and t<scan then return 0 end
+ available=j-at;final=t>=scan
+ assert(not final or j==n)
+ return 1
+end)
 bind(cb.read,0x410400,0x41040b,function(a)
- assert(not closed and now()>=start+scan)
- local desc=string.pack("<I2I2I2I2I2I2",g,history,bank,at,math.min(128,n-at),n-at>128 and 1 or 0)
+ assert(not closed and (available or now()>=start+scan))
+ local desc=string.pack("<I2I2I2I2I2I2",g,history,bank,at,available or math.min(128,n-at),(PREFIX and not final or n-at>128) and 1 or 0)
  return desc:byte(a-0x410400+1)
 end)
 bind(cb.read,0x410000,0x4103ff,function(a)
  local lane={0,1,256,257,512,768,768}
  local i=reads//7
- assert(not closed and i<math.min(128,n-at) and a==0x410000+2*i+lane[1+reads%7],"bad record read")
+ assert(not closed and i<(available or math.min(128,n-at)) and a==0x410000+2*i+lane[1+reads%7],"bad record read")
  local plane=(a>>8)&3
  local pos=(at+i)*6+3*(plane%2)+1
  reads=reads+1
  return data:byte(pos+(plane<2 and (a&1) or 2))
 end)
 bind(cb.write,0x606a,0x606a,function()
- assert(not closed and reads==7*math.min(128,n-at))
+ assert(not closed and reads==7*(available or math.min(128,n-at)))
  at=at+reads//7;reads=0;packets=packets+1
- closed=at==n
+ closed=at==n and (not PREFIX or final);available=nil
  if closed then confirmed=now() end
 end)
 assert(loadfile(BASE.."dma.lua"))(BASE,function()return g end,bind,true)

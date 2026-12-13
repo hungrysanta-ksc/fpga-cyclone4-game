@@ -53,13 +53,18 @@ def tilelist(file,bank,slots):
         file.write(struct.pack("<HB",addr,len(data))+data)
 
 
-def stage(wd,rtl,stride,lead,contest,delay):
+def stage(wd,rtl,stride,lead,contest,delay,stream=None):
     pages,oracle,h=load_pages(P)
     _,needed,side=scene(P,oracle,h)
     trace=[r for r in rows(HISTORY) if r[0]==stride]
     changes=records(rtl/"map.txt",stride)
-    tiles,times=supply(rtl/f"tiles{lead}-{contest}.txt",stride)
+    key=lead if stream is None else stream.tile_key(lead)
+    tiles,times=supply(rtl/f"tiles{key}-{contest}.txt",stride)
+    if stream is not None:
+        pages,side,times=stream.prepare(pages,side,times)
     summary={}
+    if stream is not None and stream.prefix:
+        changes=stream.schedule(wd,changes)
     old=906
     maps=[pages[906],pages[905]]
     with (wd/"maps.bin").open("wb") as f,(wd/"side.bin").open("wb") as out:
@@ -77,6 +82,8 @@ def stage(wd,rtl,stride,lead,contest,delay):
             assert {u>>8:u&255 for u,_,_ in raw}=={i:v for i,v in enumerate(pages[g]) if v!=prev[i]}
             maps[bank]=pages[g]
             scan=math.ceil(ticks*21477272/84000000)
+            if stream is not None and stream.prefix:
+                scan=stream.drained[g]
             # Controlled sensitivity: withhold BOTH compiled inputs after each
             # ACK. The first release stays locked to the selected beam phase.
             wait = delay if g > 907 else 0
@@ -105,9 +112,9 @@ def stage(wd,rtl,stride,lead,contest,delay):
     return summary
 
 
-def run(args):
+def run(args,stream=None):
     args.out.mkdir()
-    rom,entry=image(args.continuous)
+    rom,entry=image(args.continuous,stream is not None and stream.prefix)
     tb=BENCH.parent
     for stride in args.strides:
         for lead in args.leads:
@@ -116,7 +123,7 @@ def run(args):
                 dst.mkdir()
                 with tempfile.TemporaryDirectory(prefix="cpu1205-") as tmp:
                     wd=Path(tmp)
-                    summary=stage(wd,args.rtl,stride,lead,contest,round(args.delay_ms*21477.272))
+                    summary=stage(wd,args.rtl,stride,lead,contest,round(args.delay_ms*21477.272),stream)
                     (dst/"inputs.json").write_text(json.dumps(summary))
                     lua=(tb/"map_side1183.lua").read_text()
                     lua=lua.replace("local base=...", "local base=...; local window,index")
@@ -134,6 +141,9 @@ def run(args):
                     (wd/"dma.lua").write_text(dma)
                     (wd/"test.sfc").write_bytes(rom)
                     params=dict(COUNT=len(summary),ENTRY=entry,BASE=json.dumps(wd.as_posix()+"/"),LEAD=lead)
+                    if stream is not None:
+                        params["CADENCE"]=stream.cadence
+                        params["PREFIX"]="true" if stream.prefix else "false"
                     (wd/"test.lua").write_text("".join(f"local {k}={v}\n" for k,v in params.items())+
                                                (tb/"residency1205.lua").read_text())
                     with (dst/"mesen.log").open("wb") as log:
