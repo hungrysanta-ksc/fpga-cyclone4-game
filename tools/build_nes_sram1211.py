@@ -99,11 +99,11 @@ def external(b):
         " assign qmem_done=0;assign qmem_rdata=0;assign ram_addr=0;assign ram_data=0;assign soen=1;assign swen=1;")])
 
 
-def build(out):
+def build(out,generate=external):
     out.mkdir()
     with tempfile.TemporaryDirectory(prefix="external1211-") as tmp:
         b=Path(tmp)/"board"
-        external(b)
+        generate(b)
         shutil.copytree(b,out/"inputs")
         with (out/"compile.log").open("wb") as log:
             rc=subprocess.run([QUARTUS/"quartus_sh.exe","--flow","compile","board"],

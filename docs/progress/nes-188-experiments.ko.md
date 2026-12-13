@@ -1,4 +1,4 @@
-# PR 188 실험 기록 1161–1211
+# PR 188 실험 기록 1161–1212
 
 현재 판단과 후속 순서는 [PR 188 요약](pr-188.md)을 따른다. 아래 결과는 각 단계의 측정 범위에서만 비교한다.
 
@@ -1277,4 +1277,27 @@ python -B tools/report_nes_sram1211.py prepare "$w/cap02" "$w/timed01"
 python -B tools/replay_nes_window1207.py "$w/cap02" "$w/cpu01" $Mesen --capture "$w/timed01" --rtl ../probes/nes-stream1206/rtl01
 python -B tools/replay_nes_window1207.py "$w/cap02" "$w/cpu02" $Mesen --capture "$w/timed01" --rtl ../probes/nes-stream1206/rtl01 --fast-blank
 python -B tools/report_nes_sram1211.py report "$w/fit02" "$w/cap02" "$w/timed01" ../probes/nes-stream1206/rtl01 "$w/cpu01" "$w/guards02" analysis/nes-window1211.json --fast-cpu "$w/cpu02"
+```
+
+## 1212 큐 조립 레코드의 SPI 직접 수락
+
+- 외부 SRAM에서 읽은 96비트와 map 세대·순번을 원래 레지스터에 고정한다. 클록 경계에서는 요청과 수락만 주고받고, 수락이 동기화돼 돌아온 뒤에만 다음 레코드를 읽고 순번을 올린다. SPI가 map 하위·상위 바이트를 모두 저장해야 수락한다. END의 세대를 D3 대조와 ACK에 함께 쓰고 잘못된 세대는 거부한다. 수집기의 취소로 값이 바뀔 수 있는 입력 사본은 유지하며 수락 때 3바이트 map을 정렬하고 매 SRAM 쓰기 완료마다 8비트씩 이동한다.
+- fit01에서 이전 데이터 경로의 제약이 cdc576.sdc에 남아 읽기 오류가 났다. cdc181.sdc와 cdc576.sdc의 삭제된 레지스터 쌍을 모두 정리하고 조립 값·세대·순번·map 선택에서 SPI 수신부까지 11.904ns의 최대 지연 제약을 지정했다. 요청·수락 동기화는 그대로다. fit02에서 SDC를 읽었으며 두 빌드의 RTL은 동일하다.
+- 905·906 전체 갱신과 907–975 연속 수집 RTL을 실행했다. 호스트가 항상 수락하는 조건에서 72,085레코드와 큐의 읽기·쓰기 각 253,497바이트가 일치했다. 동시 요청 45,396회, SRAM 최대 대기 7클록, 최대 대기 레코드 2개였다. 원본은 952·953세대에서 최대 10,381클록에 반환해 35,102클록까지 24,721클록이 남았다. 두 검사 사이 이력 손상, 쓰기 중 STOP, 부분 소비 후 STOP과 양쪽 4,096바이트 전체 복구를 검증했다.
+- 생성 시각까지 포함한 수집 결과와 ROM 요청 스트림이 1211과 바이트 단위로 일치했다. 65816과 ROM을 새로 실행하지 않고 1211 cpu02의 실제 65816 버스 기록 676,170건을 새 결과에 다시 대조했다. 3,703개 변경 기록의 생성·소비, 최종 ACK 전 세대와 뱅크가 일치했다. 두 위상 모두 68개 간격이 각각 1 VBlank, 최대 244 / 234선 공개, 최종 ACK 24,611,466 / 24,611,442클록이다. 1210보다 348 / 228클록 빠르고 1211과 같다. 실기 FPS와 ARM이 수신을 지연할 때의 전체 일정은 미확인이다.
+- 별도 wire01에서 1211 SPI와 1212 큐·SPI에 D0–D3 거래를 보내 5개 블록을 포함한 448바이트 전송을 비트 단위로 비교했다. 두 map 바이트 사이의 STOP, 수락 지연 중 데이터 고정, 잘못된 D3 세대, 짧은 D1과 큐 SRAM 변조를 검증했다. 포화 후 큐가 순환해도 401건 4,812바이트가 일치했다.
+- Quartus Lite 25.1 EP4CE15 전체 컴파일 결과 M9K 56/56, 레지스터 8,684→8,471, LE 20,853→20,596, 조합 논리 16,883→16,858이다. 큐와 SPI의 레지스터가 각각 532→343, 431→407로 줄었지만 해당 계층의 조합 논리는 360→394, 1,013→1,022로 늘었다. 송신기는 661→622다. 계층별 합성 수치를 보드 전체 절감량으로 합산하지 않는다. 조합 논리 1,450개 초과로 FIT 오류 170011이 발생해 배선 후 STA 및 외부 SRAM·클록 경계의 물리 지연은 확인하지 못했다.
+
+[측정 결과](../../analysis/nes-window1212.json) 재현 시 1211과 동일한 자료를 사용한다. 원본 fit01은 실패 기록으로 남겨 두었다. 새 출력 경로에서는 동일한 RTL의 fit02만 생성해도 된다. Questa는 기존 FLOAT 래퍼 안에서 순차 실행한다.
+
+```powershell
+$w = '../probes/nes-window1212'
+New-Item -ItemType Directory -Path $w -Force | Out-Null
+python -B tools/build_nes_borrow1212.py "$w/fit02"
+python -B tools/test_nes_sram1211.py "$w/cap01" $QuestaBin "$w/fit02/inputs"
+python -B tools/test_nes_borrow1212.py "$w/wire01" $QuestaBin "$w/fit02/inputs"
+python -B tools/report_nes_sram1211.py prepare "$w/cap01" "$w/timed01"
+$rtl = '../probes/nes-stream1206/rtl01'
+$cpu = '../probes/nes-window1211/cpu02'
+python -B tools/report_nes_borrow1212.py $w wire01 $cpu $rtl analysis/nes-window1212.json
 ```

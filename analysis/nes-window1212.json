@@ -1,0 +1,257 @@
+{
+  "scope": "905-975 collector RTL and always-ready host, recorded shared ROM issues, 65816 fast-blank timing replay and access audit. Separate stalled D0-D3 RTL comparison. No live ARM, pin signoff, whole-board display or physical FPS claim.",
+  "traffic": {
+    "history_reads": 763976,
+    "history_writes": 11127,
+    "queue_bytes_each_way": 253497,
+    "records": 72085,
+    "peak_records": 2,
+    "simultaneous_requests": 45396,
+    "history_max_wait": 7,
+    "queue_max_wait": 7,
+    "changes": 3703,
+    "peak_changes": 126,
+    "bank_words": 290816,
+    "peak_release": 10381,
+    "margin": 24721,
+    "collected_sha256": "178a6933aff23ee69522bf3f8483eaf7d8e9b665af007e548181177654eca8c5",
+    "same_issues_as_1206": true,
+    "release_delta_1211": {
+      "min": 0,
+      "max": 0,
+      "same": 71
+    },
+    "ready_delta_1211": {
+      "min": 0,
+      "max": 0,
+      "same": 71
+    },
+    "worst_generations": [
+      952,
+      953
+    ],
+    "identical_capture_1211": true,
+    "changed_prefix_times": 0
+  },
+  "phases": {
+    "6": {
+      "map_bus": 14812,
+      "tile_bus": 9744,
+      "palette": 0,
+      "oam": 3816,
+      "frames": 69,
+      "intervals": 68,
+      "gap_histogram": {
+        "1": 68
+      },
+      "first_display_from_start_ms": 1.6075,
+      "latest_display_line": 244,
+      "final_ack": 24611466,
+      "slowest_map_check_ms": 1.2358,
+      "slowest_map_generation": 907,
+      "median_map_check_ms": 0.0521,
+      "missed_after": [],
+      "events_sha256": "a58a0f70e236d995376da20fac4dd93a6ed3412c6d73bf86f3905671f3f8a205",
+      "dma_sha256": "0c345b672a9d08623bf449e03393298a4464bd6feabc3fa5d42e8f3268c519d4",
+      "consume_vs_1210": {
+        "min_clocks": -100,
+        "max_clocks": 98,
+        "earlier": 31,
+        "later": 35
+      },
+      "show_vs_1210": {
+        "min_clocks": -464,
+        "max_clocks": -100,
+        "earlier": 69,
+        "later": 0
+      },
+      "ack_vs_1210": {
+        "min_clocks": -458,
+        "max_clocks": -100,
+        "earlier": 69,
+        "later": 0
+      },
+      "accesses": 352892,
+      "trace_sha256": "419a7c1935606acaf5941685691bbdc849ce64e7004636914563a623e688f979",
+      "tile_sha256": "12bd58c51afa9bbc963358fc7d316726500b9a71ea91ce47bb7ef1374d28f1f6",
+      "ack_delta_1210": -348,
+      "min_ack_to_capture": 16727,
+      "ack_delta_1211": 0,
+      "same_trace_as_1211": true
+    },
+    "24": {
+      "map_bus": 14812,
+      "tile_bus": 9744,
+      "palette": 0,
+      "oam": 3816,
+      "frames": 69,
+      "intervals": 68,
+      "gap_histogram": {
+        "1": 68
+      },
+      "first_display_from_start_ms": 1.784,
+      "latest_display_line": 234,
+      "final_ack": 24611442,
+      "slowest_map_check_ms": 1.2358,
+      "slowest_map_generation": 907,
+      "median_map_check_ms": 0.0516,
+      "missed_after": [],
+      "events_sha256": "f50be8add5b6dddc9f854b61af171a95108b55c1037abdedc8e76777493c15d5",
+      "dma_sha256": "7182ba0b1c01e5c8dd831ab9bdb38df20e7b1cd3c1fa0646ed45dc9466503e36",
+      "consume_vs_1210": {
+        "min_clocks": -98,
+        "max_clocks": 100,
+        "earlier": 36,
+        "later": 32
+      },
+      "show_vs_1210": {
+        "min_clocks": -452,
+        "max_clocks": -118,
+        "earlier": 69,
+        "later": 0
+      },
+      "ack_vs_1210": {
+        "min_clocks": -452,
+        "max_clocks": -118,
+        "earlier": 69,
+        "later": 0
+      },
+      "accesses": 323278,
+      "trace_sha256": "57e719d23c3abbd9de9a3be63b1fbea5a31db1d76a83ad732e1d620d0ff52e39",
+      "tile_sha256": "12bd58c51afa9bbc963358fc7d316726500b9a71ea91ce47bb7ef1374d28f1f6",
+      "ack_delta_1210": -228,
+      "min_ack_to_capture": 5847,
+      "ack_delta_1211": 0,
+      "same_trace_as_1211": true
+    }
+  },
+  "spi": {
+    "blocks": 5,
+    "bytes": 448,
+    "held_host_cycles": 83809
+  },
+  "guards": [
+    "401-record full and wrap",
+    "STOP between map bytes",
+    "stalled borrowed word",
+    "wrong D3 generation",
+    "short D1",
+    "SRAM byte corruption",
+    "prefix and history faults",
+    "STOP during write and partial update, full reseed of both banks"
+  ],
+  "area": {
+    "board": {
+      "inclusive_entities": {
+        "nes_port1207:cart": {
+          "comb": 1772,
+          "ff": 841
+        },
+        "nes_stream1206:slots": {
+          "comb": 968,
+          "ff": 457
+        },
+        "nes_window1207:journal": {
+          "comb": 688,
+          "ff": 331
+        },
+        "nes_native_export203:native_export": {
+          "comb": 622,
+          "ff": 189
+        },
+        "nes_native_queue1191:native_records": {
+          "comb": 394,
+          "ff": 343
+        },
+        "nes_native_spi165:native_spi": {
+          "comb": 1022,
+          "ff": 407
+        },
+        "nes_sink_bridge165:sink": {
+          "comb": 566,
+          "ff": 302
+        }
+      },
+      "cart_memories": {
+        "storage_rtl_0": {
+          "type": "M9K",
+          "blocks": 1
+        },
+        "fifo_rtl_0": {
+          "type": "M9K",
+          "blocks": 1
+        },
+        "packed_lookup.entries_rtl_0": {
+          "type": "M9K",
+          "blocks": 2
+        },
+        "records_rtl_0": {
+          "type": "M9K",
+          "blocks": 2
+        },
+        "scratch_rtl_0": {
+          "type": "M9K",
+          "blocks": 1
+        },
+        "journal_rtl_0": {
+          "type": "M9K",
+          "blocks": 1
+        }
+      },
+      "logic_elements": 20596,
+      "comb": 16858,
+      "registers": 8471,
+      "memory_bits": 315344,
+      "m9k": 56,
+      "fit": false,
+      "sta_report": false
+    },
+    "change_vs_1211": {
+      "logic_elements": -257,
+      "registers": -213,
+      "comb": -25,
+      "m9k": 0,
+      "memory_bits": 0
+    },
+    "entity_changes": {
+      "nes_port1207:cart": {
+        "comb": 9,
+        "ff": 0
+      },
+      "nes_stream1206:slots": {
+        "comb": 9,
+        "ff": 0
+      },
+      "nes_window1207:journal": {
+        "comb": 0,
+        "ff": 0
+      },
+      "nes_native_export203:native_export": {
+        "comb": -39,
+        "ff": 0
+      },
+      "nes_native_queue1191:native_records": {
+        "comb": 34,
+        "ff": -189
+      },
+      "nes_native_spi165:native_spi": {
+        "comb": 9,
+        "ff": -24
+      },
+      "nes_sink_bridge165:sink": {
+        "comb": 0,
+        "ff": 0
+      }
+    }
+  },
+  "sources": {
+    "nes_native_queue1191.sv": "ee31aed761e0295dcbcaa58799b81fe77280e56fd39fac8d660988d088356add",
+    "nes_native_mailbox165.sv": "3f2d2c4c979e1bdab9f640c6be4049a46ee7537fc670347b832bc039f16c53be",
+    "nes_native_spi165.sv": "bcf0153a13d252f5c4c48cfa3ef748ef6d9ce03f034bbcb731466536800ef57e",
+    "nes_history1211.sv": "fe3a60bcb29fbfc6eb50846cebfa94db8b650567fe233c6873074fa7a136bcf0",
+    "nes_sram1211.sv": "c6bf6f3447adc14788445f0bfa0a1154d79ffe2a5a9a8127920542c363c76116",
+    "board.sdc": "3889d53def385f6b4d12a7174f522e167b580ea0ce4997ae9327460c90bb514e",
+    "cdc181.sdc": "0cfb63a5521c149194f16c57a65909a21e1c6edebaab98d69235520d11b0c4a0",
+    "cdc576.sdc": "27e46e99a68c48a181bee1838bb6c88b9a6dfb3c912563bee4f3fe2efaad1f7a"
+  }
+}
