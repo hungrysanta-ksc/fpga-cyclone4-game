@@ -1,0 +1,439 @@
+{
+  "baseline": "1180 fixed right-map dispatch, 1181 other lengths, matched side DMA and ROM workload",
+  "placement": "failed",
+  "board": "MMC3 m4sv (1115), EP4CE15F17C8, Lite 25.1std.0 seed 1",
+  "source_hashes": {
+    "nes_map_bus1183.sv": "13ba444445a35f0cc209f2a546989254e26108b9a95650fff38ee8933cef800d",
+    "nes_map_verify1182.sv": "7cd634fcfa8ed6455ab4a3028dfbf35c1098ccb0aad8699faef54d44a90d2389",
+    "nes_sink_bus165.sv": "abe5282eb9bbff433903605890ee1b0f5eaaad9b6b96b5a03506a75070e7a59e",
+    "nes_sink_bridge165.sv": "b38baaaccf151b9d6bd8333e8dfdd2245a142dac65207ababfd0d701d865c0e0",
+    "board.qsf": "527205147f9b789acaa2378fedac9b0b9cf0ab9637a3b91864ab8b8ef8e03048",
+    "sink-program.hex": "3e4bede8860e931f9e1d28a64a4cda1b71a45cff30826065a0a86eed1098a9ba"
+  },
+  "fit": {
+    "baseline_LE": 15327,
+    "baseline_LAB": 963,
+    "LE_required": 15501,
+    "LE_available": 15408,
+    "LAB_required": 983,
+    "LAB_available": 963,
+    "total_ram_bits": 294608,
+    "verifier_ram_bits": 12288,
+    "registered_logic": 7832,
+    "final_routed_STA": null,
+    "fit_report_sha256": "a9c2ee2d561e0098b9c8332c28400faeabb0b1f9dbf4080531d31b52c08d01dc"
+  },
+  "qualification": {
+    "program": "Mesen 65816 verification image; production sink ROM kept in FIT",
+    "capture": "RTL scan duration; canonical WRAM current and previous-bank mirrors supplied per generation",
+    "bus": "synchronized physical sink bus RTL; retired generation and op events driven by the harness",
+    "ROM": "native planner, real ROM, physical reader RTL and concurrent periodic core traffic; tile plans ready at generation start. This is not an ARM or live game timing bound.",
+    "ppu": "actual map, tile, palette and OAM DMA; changed OAM extent, palette delta vs full 512B refresh; all visible bytes checked before publication",
+    "recovery": "old WRAM/VRAM last byte mismatch, STOP before VRAM verdict or before following PPU DMA -> 4KiB recovery; both map banks and full palette/OAM verified at publication. Packet and stale epoch faults also tested on map-only replay.",
+    "timebase": "SNES master clocks at 21,477,272 Hz; publish interval sum is 68 successive intervals from first to last publication. ACK is absolute since reset.",
+    "selection": "Keep 1180; no placed candidate or installable hardware image."
+  },
+  "matched": {
+    "ok-6": {
+      "candidate": {
+        "frames": 69,
+        "intervals": 68,
+        "vblanks": 196,
+        "gap_master_clocks": 70040976,
+        "final_ack": 70723898,
+        "last_public_line": 243,
+        "return_slack": 3662,
+        "full": 22
+      },
+      "bus_trace_sha256": "4b5a4569df04c00f3b984cadc33d8c1521015d70eedff39a0069b4237b21a014",
+      "control": {
+        "frames": 69,
+        "intervals": 68,
+        "vblanks": 199,
+        "gap_master_clocks": 71113086,
+        "final_ack": 71795752,
+        "last_public_line": 243,
+        "return_slack": 10924,
+        "full": 30
+      },
+      "ppu_bytes": {
+        "tiles": 9744,
+        "palette": 35328,
+        "oam": 3816
+      }
+    },
+    "ok-24": {
+      "candidate": {
+        "frames": 69,
+        "intervals": 68,
+        "vblanks": 158,
+        "gap_master_clocks": 56461024,
+        "final_ack": 56786610,
+        "last_public_line": 243,
+        "return_slack": 3662,
+        "full": 22
+      },
+      "bus_trace_sha256": "4b5a4569df04c00f3b984cadc33d8c1521015d70eedff39a0069b4237b21a014",
+      "control": {
+        "frames": 69,
+        "intervals": 68,
+        "vblanks": 161,
+        "gap_master_clocks": 57533164,
+        "final_ack": 57858472,
+        "last_public_line": 243,
+        "return_slack": 10924,
+        "full": 30
+      },
+      "ppu_bytes": {
+        "tiles": 9744,
+        "palette": 35328,
+        "oam": 3816
+      }
+    },
+    "prior-6": {
+      "candidate": {
+        "frames": 69,
+        "intervals": 68,
+        "vblanks": 197,
+        "gap_master_clocks": 70398336,
+        "final_ack": 71081258,
+        "last_public_line": 243,
+        "return_slack": 3662,
+        "full": 23
+      },
+      "bus_trace_sha256": "3e5a1204313539d6d2ac5933c4bfca6134b915e7c07f0a539ce9b5369a1b1ba3",
+      "ppu_bytes": {
+        "tiles": 9744,
+        "palette": 35328,
+        "oam": 3816
+      }
+    },
+    "prior-24": {
+      "candidate": {
+        "frames": 69,
+        "intervals": 68,
+        "vblanks": 158,
+        "gap_master_clocks": 56461024,
+        "final_ack": 56786610,
+        "last_public_line": 243,
+        "return_slack": 3662,
+        "full": 23
+      },
+      "bus_trace_sha256": "3e5a1204313539d6d2ac5933c4bfca6134b915e7c07f0a539ce9b5369a1b1ba3",
+      "ppu_bytes": {
+        "tiles": 9744,
+        "palette": 35328,
+        "oam": 3816
+      }
+    },
+    "vram-6": {
+      "candidate": {
+        "frames": 69,
+        "intervals": 68,
+        "vblanks": 197,
+        "gap_master_clocks": 70398336,
+        "final_ack": 71081258,
+        "last_public_line": 243,
+        "return_slack": 3662,
+        "full": 23
+      },
+      "bus_trace_sha256": "73ca86e67be1e029cd8b6d45c0aa71de4f8f64dc2f8ffd740426d0717fcabd47",
+      "ppu_bytes": {
+        "tiles": 9744,
+        "palette": 35328,
+        "oam": 3816
+      }
+    },
+    "vram-24": {
+      "candidate": {
+        "frames": 69,
+        "intervals": 68,
+        "vblanks": 159,
+        "gap_master_clocks": 56818398,
+        "final_ack": 57143984,
+        "last_public_line": 243,
+        "return_slack": 3662,
+        "full": 23
+      },
+      "bus_trace_sha256": "73ca86e67be1e029cd8b6d45c0aa71de4f8f64dc2f8ffd740426d0717fcabd47",
+      "ppu_bytes": {
+        "tiles": 9744,
+        "palette": 35328,
+        "oam": 3816
+      }
+    },
+    "stop-6": {
+      "candidate": {
+        "frames": 69,
+        "intervals": 68,
+        "vblanks": 197,
+        "gap_master_clocks": 70398336,
+        "final_ack": 71081258,
+        "last_public_line": 243,
+        "return_slack": 3662,
+        "full": 23
+      },
+      "bus_trace_sha256": "648f425470ad6da075317d3a7aeb0ea6d53d79f63dd75f5d9c60cd3dd3c19741",
+      "ppu_bytes": {
+        "tiles": 9744,
+        "palette": 35328,
+        "oam": 3816
+      }
+    },
+    "stop-24": {
+      "candidate": {
+        "frames": 69,
+        "intervals": 68,
+        "vblanks": 159,
+        "gap_master_clocks": 56818398,
+        "final_ack": 57143984,
+        "last_public_line": 243,
+        "return_slack": 3662,
+        "full": 23
+      },
+      "bus_trace_sha256": "648f425470ad6da075317d3a7aeb0ea6d53d79f63dd75f5d9c60cd3dd3c19741",
+      "ppu_bytes": {
+        "tiles": 9744,
+        "palette": 35328,
+        "oam": 3816
+      }
+    },
+    "stopside-6": {
+      "candidate": {
+        "frames": 69,
+        "intervals": 68,
+        "vblanks": 198,
+        "gap_master_clocks": 70755704,
+        "final_ack": 71438626,
+        "last_public_line": 243,
+        "return_slack": 3662,
+        "full": 23
+      },
+      "bus_trace_sha256": "2cb4756d6bf16228c23d33cebc03f7751f8dfaf5b95bb416b0dd96d4ba4004d7",
+      "ppu_bytes": {
+        "tiles": 9744,
+        "palette": 35328,
+        "oam": 3816
+      }
+    },
+    "stopside-24": {
+      "candidate": {
+        "frames": 69,
+        "intervals": 68,
+        "vblanks": 160,
+        "gap_master_clocks": 57175784,
+        "final_ack": 57501370,
+        "last_public_line": 243,
+        "return_slack": 3662,
+        "full": 23
+      },
+      "bus_trace_sha256": "2cb4756d6bf16228c23d33cebc03f7751f8dfaf5b95bb416b0dd96d4ba4004d7",
+      "ppu_bytes": {
+        "tiles": 9744,
+        "palette": 35328,
+        "oam": 3816
+      }
+    },
+    "delta-6": {
+      "candidate": {
+        "frames": 69,
+        "intervals": 68,
+        "vblanks": 175,
+        "gap_master_clocks": 62536320,
+        "final_ack": 63214546,
+        "last_public_line": 243,
+        "return_slack": 3662,
+        "full": 22
+      },
+      "bus_trace_sha256": "4b5a4569df04c00f3b984cadc33d8c1521015d70eedff39a0069b4237b21a014",
+      "control": {
+        "frames": 69,
+        "intervals": 68,
+        "vblanks": 177,
+        "gap_master_clocks": 63251014,
+        "final_ack": 63928984,
+        "last_public_line": 243,
+        "return_slack": 10924,
+        "full": 30
+      },
+      "ppu_bytes": {
+        "tiles": 9744,
+        "palette": 0,
+        "oam": 3816
+      }
+    },
+    "delta-24": {
+      "candidate": {
+        "frames": 69,
+        "intervals": 68,
+        "vblanks": 137,
+        "gap_master_clocks": 48956352,
+        "final_ack": 49277242,
+        "last_public_line": 243,
+        "return_slack": 3662,
+        "full": 22
+      },
+      "bus_trace_sha256": "4b5a4569df04c00f3b984cadc33d8c1521015d70eedff39a0069b4237b21a014",
+      "control": {
+        "frames": 69,
+        "intervals": 68,
+        "vblanks": 139,
+        "gap_master_clocks": 49671100,
+        "final_ack": 49991712,
+        "last_public_line": 243,
+        "return_slack": 10924,
+        "full": 30
+      },
+      "ppu_bytes": {
+        "tiles": 9744,
+        "palette": 0,
+        "oam": 3816
+      }
+    }
+  },
+  "linked_956_957": {
+    "6": {
+      "cpu": [
+        {
+          "side_rx": -73070,
+          "checked": -64874,
+          "map_return": 1586,
+          "oam_dma": 22290,
+          "show": 23644,
+          "line": 236,
+          "ack": 23840,
+          "opened": 15,
+          "period": 1
+        },
+        {
+          "side_rx": -72934,
+          "checked": -64586,
+          "map_return": 8628,
+          "oam_dma": 27742,
+          "show": 29096,
+          "line": 240,
+          "ack": 29292,
+          "opened": 27,
+          "period": 1
+        }
+      ],
+      "rtl": [
+        {
+          "gen": 956,
+          "returned": 319120,
+          "rom": 128,
+          "core": 6060,
+          "windows": 8,
+          "tile": 320,
+          "map": 80,
+          "side": 137,
+          "ready": 13213,
+          "drain": 3,
+          "release": 1594,
+          "margin": 33508
+        },
+        {
+          "gen": 957,
+          "returned": 1744371,
+          "rom": 144,
+          "core": 21282,
+          "windows": 4,
+          "tile": 352,
+          "map": 264,
+          "side": 137,
+          "ready": 13432,
+          "drain": 8,
+          "release": 8636,
+          "margin": 26466
+        }
+      ],
+      "gap": 362820
+    },
+    "24": {
+      "cpu": [
+        {
+          "side_rx": -73052,
+          "checked": -64856,
+          "map_return": 1610,
+          "oam_dma": 46830,
+          "show": 48184,
+          "line": 236,
+          "ack": 48380,
+          "opened": 15,
+          "period": 1
+        },
+        {
+          "side_rx": -72924,
+          "checked": -64576,
+          "map_return": 8582,
+          "oam_dma": 51510,
+          "show": 52864,
+          "line": 239,
+          "ack": 53020,
+          "opened": 27,
+          "period": 1
+        }
+      ],
+      "rtl": [
+        {
+          "gen": 956,
+          "returned": 319213,
+          "rom": 128,
+          "core": 7505,
+          "windows": 8,
+          "tile": 320,
+          "map": 80,
+          "side": 137,
+          "ready": 13307,
+          "drain": 2,
+          "release": 1617,
+          "margin": 33485
+        },
+        {
+          "gen": 957,
+          "returned": 1744190,
+          "rom": 144,
+          "core": 21235,
+          "windows": 4,
+          "tile": 352,
+          "map": 264,
+          "side": 137,
+          "ready": 13385,
+          "drain": 4,
+          "release": 8590,
+          "margin": 26512
+        }
+      ],
+      "gap": 362048
+    }
+  },
+  "tile_runs": {
+    "6": {
+      "plans_with_cold_seed": 598,
+      "plans_907_975": 416,
+      "frames": 69,
+      "shared_requests": 5612,
+      "core_responses": 1239,
+      "max_ticks": 3228,
+      "timing_sha256": "a6416a3e115f751f30feac9c8d76131735c4cb8a60fd137482850d7cf9aa5bf9"
+    },
+    "24": {
+      "plans_with_cold_seed": 598,
+      "plans_907_975": 416,
+      "frames": 69,
+      "shared_requests": 5612,
+      "core_responses": 1239,
+      "max_ticks": 3228,
+      "timing_sha256": "a6416a3e115f751f30feac9c8d76131735c4cb8a60fd137482850d7cf9aa5bf9"
+    }
+  },
+  "evidence": {
+    "ok": "ef9d6a8d44750a95888361f419fb28d7ec0104bb1a3c0e226ca6a4bde382bc54",
+    "prior": "06105fed8180ff0f8f2a36bbecca0ed1a46f5a781015b05aeb57e3d891036242",
+    "vram": "19d7c2b93db9285fcac4750174a03cc05e8b7a319f4c3f62571bac17fb7a7e29",
+    "stop": "19d7c2b93db9285fcac4750174a03cc05e8b7a319f4c3f62571bac17fb7a7e29",
+    "delta": "0ce3dc07fa797c08a728cbc9f6ef7aa94d234d753fcdbfa734bbf5dae92cf1fc",
+    "directed_bus": "83193213cdb432df193b17b231f3655f3d814b7f92cdbe57277fe27527dc5d30",
+    "stopside": "4f2c738eb61eecd0be4d2397f28e17b5803b28dab9241f725b0545eaf50963fd"
+  }
+}

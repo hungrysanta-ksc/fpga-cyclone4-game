@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // One outstanding target-region lease. Take the read-only snapshot from
 // the forward source scan. The independent reverse scan authorizes readback.
-module nes_map_verify1182(
+module nes_map_verify1182 #(parameter CHECK_BASE_FIRST=0) (
  input wire clk, reset, stop, owned, start, snapshot_word, area_seal, empty_seal,
  input wire [49:0] context_id, // epoch, acknowledged base, generation, bank, region
  input wire [9:0] source_index,
@@ -9,19 +9,20 @@ module nes_map_verify1182(
  input wire read_begin, byte_write,
  input wire [10:0] byte_offset,
  input wire [7:0] bus_data,
- output wire verified, rejected
+ output wire verified, rejected, base_checked
 );
  localparam IDLE=0, LOAD=1, READY=2, READBACK=3, DRAIN=4, PASS=5, FAIL=6;
  reg [2:0] state;
  reg [49:0] lease;
  reg [10:0] cursor;
- reg pending, high_lane;
+ reg pending, high_lane, base_pass;
  reg [7:0] actual;
  (* ramstyle="M9K" *) reg [15:0] words[0:767];
  reg [15:0] expected;
  // Source bank ownership ends at receipt. The separate retained snapshot
  // is owned until ACK/cancel; the scanner may visit the other region.
  wire current=owned && context_id[49:1]==lease[49:1];
+ assign base_checked=CHECK_BASE_FIRST && base_pass && current && !stop && !reset;
  wire same_region=context_id[0]==lease[0];
  wire second_scan=start && state==READY && !same_region;
 
@@ -36,13 +37,13 @@ module nes_map_verify1182(
  end
  always @(posedge clk) begin
   if(reset || stop || !owned)begin
-   state<=IDLE;cursor<=0;pending<=0;
+   state<=IDLE;cursor<=0;pending<=0;base_pass<=0;
   end else if(state!=IDLE && (!current || (start && !second_scan) || mismatch))begin
    state<=FAIL;pending<=0;
   end else begin
    pending<=0;
    case(state)
-    IDLE:if(start)begin lease<=context_id;cursor<=0;state<=LOAD;end
+    IDLE:if(start)begin lease<=context_id;cursor<=0;base_pass<=0;state<=LOAD;end
     LOAD:if(!same_region || byte_write || read_begin)state<=FAIL;
          else if(snapshot_word)begin
           if(source_index!=cursor || cursor>=768 || empty_seal)state<=FAIL;
@@ -62,7 +63,9 @@ module nes_map_verify1182(
                if(cursor==1535)state<=DRAIN;
               end
              end
-    DRAIN:if(byte_write || read_begin || !same_region)state<=FAIL;else state<=PASS;
+    DRAIN:if(byte_write || read_begin || !same_region)state<=FAIL;
+          else if(CHECK_BASE_FIRST && !base_pass)begin base_pass<=1;state<=READY;end
+          else state<=PASS;
     PASS:if(byte_write || read_begin || !same_region)state<=FAIL;
     default:state<=FAIL;
    endcase

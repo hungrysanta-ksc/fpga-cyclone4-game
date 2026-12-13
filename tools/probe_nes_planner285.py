@@ -29,7 +29,7 @@ class Planner(ARM):
     def word(self,name):return struct.unpack('<I',self.uc.mem_read(self.symbols[name],4))[0]
 
 
-def build(d, *, extension=None, roots=()):
+def build(d, *, extension=None, roots=(), carry1188=False):
     old=BASE/'probes/nes-wholepath247/jointdecode-host01';pins={}
     for p in old.iterdir():
         if p.suffix in ('.h','.inc') or p.name in ('nes_planner211.c','nes_resident211.c','nes_native165.c','nes_trace166.c','nes_delta231.c'):
@@ -43,6 +43,15 @@ def build(d, *, extension=None, roots=()):
     sources=['nes_planner285.c','nes_planner211.c','nes_resident211.c','nes_native165.c','nes_trace166.c','nes_delta231.c','stubs.s']
     if extension:
         shutil.copyfile(extension,d/extension.name)
+        if carry1188:
+            assert extension.name=="nes_row_emit1187.c"
+            sources.append("-DNES_ROW_CARRY1188")
+        if extension.name=="nes_row_emit1187.c":
+            planner=d/"nes_planner211.c"
+            body=planner.read_text()
+            anchor=" if(p->map[at]!="
+            assert body.count(anchor)==1
+            planner.write_text(body.replace(anchor," extern void slot1187(unsigned,unsigned);slot1187(at,word);\n"+anchor))
         if extension.name=="nes_early1172.c":
             shutil.copyfile(extension.with_name("nes_pair1170.c"),d/"nes_pair1170.c")
         if extension.name in ("nes_pair1170.c","nes_early1172.c"):

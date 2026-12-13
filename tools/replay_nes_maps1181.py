@@ -71,7 +71,7 @@ def vectors(inputs, dest, rtl, allow_empty=False):
     return stats
 
 
-def image(cut, allow_empty=False, fixed_control=False):
+def image(cut, allow_empty=False, fixed_control=False, board_window=False, side_dma=False, live_map=False):
     c=snes.Code(0x8000)
     m=c.absolute
     def wait(label):
@@ -107,6 +107,9 @@ def image(cut, allow_empty=False, fixed_control=False):
         word(0x52,906)
         word(0x54,905)
         c.emit(0xe2,0x20)
+    if live_map:
+        import receiver_nes1184 as receiver
+        receiver.seed(c)
     c.label("frame")
     c.emit(0xea)
     c.label("ready")
@@ -116,6 +119,8 @@ def image(cut, allow_empty=False, fixed_control=False):
     c.emit(0xc5,0x4e)
     c.branch(0xd0,"ready")
     m(0xad,0x6068)
+    if live_map:
+        receiver.call(c)
     c.label("export")
     m(0xad,0x6069)
     c.branch(0xf0,"export")
@@ -174,7 +179,12 @@ def image(cut, allow_empty=False, fixed_control=False):
         c.emit(0xc5,0x4a)
         require(0xf0,f"bank{j}")
     c.emit(0xe2,0x20)
+    if board_window:
+        from nes_verify1183 import transfer
+        transfer(c, prior=False, live_map=live_map)
     c.store(0x606a,1)
+    if board_window:
+        transfer(c, prior=True, live_map=live_map)
     if allow_empty:
         c.emit(0xc2,0x20)
         m(0xa9,0xffff)
@@ -221,7 +231,10 @@ def image(cut, allow_empty=False, fixed_control=False):
     c.emit(0xc2,0x20)
     m(0xa2,4094)
     c.label("fullcheck")
-    c.emit(0xbf,0,0x40,0x7e,0xdf,0,0x50,0x7e)
+    if live_map:
+        c.emit(0x8a,0x18,0x65,0x60,0xa8,0xda,0xbb,0xbf,0,0,0x7f,0xfa,0xdf,0,0x50,0x7e)
+    else:
+        c.emit(0xbf,0,0x40,0x7e,0xdf,0,0x50,0x7e)
     c.branch(0xd0,"failed")
     c.emit(0xca,0xca)
     c.branch(0x10,"fullcheck")
@@ -240,11 +253,20 @@ def image(cut, allow_empty=False, fixed_control=False):
             c.emit(0x18)
             m(0x69,1024)
         m(0x8d,0x2116)
-        word(0x4302,0x4000+2048*j)
+        if live_map:
+            c.emit(0xa5,0x60,0x18)
+            m(0x69,2048*j);m(0x8d,0x4302)
+        else:
+            word(0x4302,0x4000+2048*j)
         word(0x4305,2048)
         c.emit(0xe2,0x20)
+        if live_map:
+            c.store(0x4304,0x7f)
         c.store(0x420b,1)
     c.label("publish")
+    if side_dma:
+        c.emit(0x22, 0x00, 0x28, 0x7e)
+        c.label("side_complete")
     m(0xad,0x6060)
     c.emit(0xc9,1)
     require(0xf0,"current")
@@ -263,19 +285,27 @@ def image(cut, allow_empty=False, fixed_control=False):
         c.branch(0xb0,"inside_blank")
         c.label("late_publish")
         wait("retry_publish")
-        c.jump("publish")
+        c.jump("side_complete" if side_dma else "publish")
         c.label("inside_blank")
     c.emit(0xa5,0x4d)
     m(0x8d,0x2107)
+    if live_map:
+        receiver.call(c,final=True);receiver.call(c,confirm=True)
     c.store(0x6062,1)
     if allow_empty:
         c.emit(0xc2,0x20,0xa6,0x4f,0xa5,0x46)
         m(0x9d,0x52)
         c.emit(0xe2,0x20)
+    if live_map:
+        receiver.rotate(c)
     c.jump("frame")
     code=c.finish()
     binary=snes.rom(True)[0]
     binary[:len(code)]=code
+    if live_map:
+        routine=receiver.receive()
+        assert len(code)<0x3800
+        binary[0x3800:0x3800+len(routine)]=routine
     return binary,c.labels["frame"]
 
 

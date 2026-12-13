@@ -18,7 +18,7 @@ def run(a):
         scan = a.empty_scan if enabled else a.control_scan
         data = a.out / ("empty.bin" if enabled else "control.bin")
         shapes = maps.vectors(a.inputs, data, json.loads(scan.read_bytes()), enabled)
-        image, entry = maps.image(39, enabled, fixed_control=True)
+        image, entry = maps.image(39, enabled, fixed_control=True, board_window=a.board_window and enabled)
         for mode in (("ok", "vram", "stop", "stale", "packet") if enabled else ("ok",)):
             for lead in (6, 24):
                 key = f"{'empty' if enabled else 'control'}-{mode}-{lead}"
@@ -35,7 +35,7 @@ def run(a):
                         feedback = "{"+",".join(f"[{g}]={status}" for g,status in results.items())+"}"
                     fields = dict(BASE=json.dumps(wd.as_posix()+"/"), ENTRY=entry, LEAD=lead,
                                   FAULTS=str(mode=="packet").lower(), EMPTY=str(enabled).lower(),
-                                  MODE=json.dumps(mode), FEEDBACK=feedback)
+                                  BOARD=str(a.board_window and enabled).lower(), MODE=json.dumps(mode), FEEDBACK=feedback)
                     script = "".join(f"local {k}={v}\n" for k,v in fields.items())+maps.LUA.read_text()
                     (wd/"maps.lua").write_text(script, encoding="utf8")
                     cmd = [str(a.mesen),"--testRunner",str(wd/"maps.lua"),str(wd/"maps.sfc"),
@@ -45,7 +45,7 @@ def run(a):
                         proc = subprocess.run(cmd, cwd=wd, stdout=log, stderr=subprocess.STDOUT,
                             timeout=85,creationflags=subprocess.CREATE_NO_WINDOW,
                             env=dict(os.environ,DOTNET_ROOT="C:/works/dotnet",DOTNET_ROOT_X64="C:/works/dotnet"))
-                    for name in ("events","readback.txt","traffic.txt","error"):
+                    for name in ("events","readback.txt","board_bus.txt","traffic.txt","error"):
                         if (wd/name).exists():
                             shutil.copyfile(wd/name,dst/name)
                     if (dst/"error").exists():
@@ -62,5 +62,6 @@ if __name__=="__main__":
     p=argparse.ArgumentParser()
     for name in ("out","inputs","mesen","empty-scan","control-scan"):
         p.add_argument("--"+name,type=Path,required=True)
+    p.add_argument("--board-window",action="store_true")
     p.add_argument("--feedback",type=Path)
     run(p.parse_args())
