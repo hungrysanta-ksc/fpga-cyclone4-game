@@ -8,15 +8,55 @@
  reg cart_rd=1,cart_wr=1,cart_stop=0;
  reg [7:0] cart_in;
  wire [7:0] cart_out;
+ `ifdef OBJ1209
+ wire response,hit,release_frame;
+ `ifdef EXPORT1209
+ wire query,release_request;
+ wire [12:0] e_index;
+ wire [13:0] query_index={1'b0,e_index};
+ wire [2:0] query_kind;
+ wire [15:0] query_generation;
+ wire [3:0] export_error;
+ // Fastest always-ready sink. The real exporter drives the query port and
+ // the release pulse. No host stalls/ARM COMMIT timing inferred from this.
+ nes_native_export203 #(.MAX_CYCLES(33554432)) exporter(
+  .clk(clk),.reset(reset),.cancel(1'b0),.early_capture(active),
+  .enable(1'b1),.start_permitted(1'b1),.discard_permitted(1'b1),
+  .frame_owned(owned),.geometry_valid(geometry_valid),.frame_generation(generation),
+  .row_count(row_count),.object_count(object_count),.exception_count(exception_count),
+  .group_count(group_count),.palette_count(palette_count),.patch_count(patch_count),
+  .release_frame(release_request),.query(query),.query_kind(query_kind),.query_index(e_index),
+  .query_generation(query_generation),.response(response),.hit(hit),.data(data),
+  .tx_valid(),.tx_ready(1'b1),.tx_data(),.ack_valid(1'b1),.ack_accept(1'b1),
+  .ack_generation(query_generation),.ack_ready(),.observe_state177(),.busy(),.error(export_error),.detached());
+ `else
+ wire [13:0] query_index={7'd0,frame.shared_index};
+ wire [2:0] query_kind=2;
+ wire [15:0] query_generation=generation;
+ wire query=frame.shared_req;
+ wire release_request=manual_release;
+ `endif
+ `else
  wire [13:0] query_index=0;
  wire [2:0] query_kind=0;
  wire [15:0] query_generation=0;
  wire query=0;wire response,hit;
  wire release_frame=manual_release;
+ `endif
  nes_native_frame201 #(.TILE_QUERY(0)) frame(.*);
  reg [7:0] pages[0:71*4096-1];
  integer journal,origin,ticks=0,seal_at,done_at,ready_at,release_at,raw_at,fd,f,t,n;
  integer count_map,count_obj;
+ `ifdef OBJ1209
+ // This independent shadow exists only in simulation. Compare both readers
+ // against the original update stream, including merged sprite fragments.
+ reg [48:0] shadow[0:127];
+ integer last_obj,grants,total_grants=0;
+ reg check_read=0,check_export=0;
+ reg [6:0] export_index;
+ integer clashes,export_reads,first_export,release_requested;
+ reg [6:0] sampled_index;
+ `endif
  string name;
  `include "window1207_bus.svh"
  `ifdef TRANSCRIPT
@@ -24,6 +64,48 @@
  `endif
  always @(posedge clk)begin
    ticks++;
+   `ifdef OBJ1209
+   if(!reset)begin
+   if(capture_begin)begin
+     grants=0;last_obj=-1;clashes=0;export_reads=0;first_export=-1;release_requested=-1;
+   end
+   `ifdef EXPORT1209
+   if(export_error)$fatal(1,"export fault %d",export_error);
+   if(check_export && (!hit || !response || data[48:0]!==shadow[export_index]))$fatal(1,"query 2");
+   check_export=query && query_kind==2;
+   if(check_export)begin
+     export_index=e_index;export_reads++;
+     if(first_export<0)first_export=ticks-origin;
+   end
+   if(frame.shared_req && !frame.shared_grant)begin
+     if(!check_export || export_index==frame.shared_index)$fatal(1,"unexpected stall");
+     clashes++;
+   end
+   if(release_request)release_requested=ticks-origin;
+   if(release_frame)begin
+     if(export_reads<object_count || release_requested<0)$fatal(1,"export coverage");
+     $display("EX1209 %0d %0d %0d %0d %0d",f,export_reads,first_export,clashes,release_requested);
+   end
+   `endif
+   if(frame.stream_bus[66])shadow[frame.stream_bus[65:59]]=frame.stream_bus[58:10];
+   if(check_read && (
+                     `ifndef EXPORT1209
+                     !response || !hit || data[48:0]!==shadow[sampled_index] ||
+                     `endif
+                     frame.shared_data!==shadow[sampled_index]))$fatal(1,"object mismatch %d %d grant %d r/h=%b%b release=%b data %h %h ref %h",
+                       f,sampled_index,grants,response,hit,release_frame,data,frame.shared_data,shadow[sampled_index]);
+   check_read=frame.shared_grant;
+   if(frame.shared_grant)begin
+     if(!owned || release_frame)$fatal(1,"unowned grant");
+     sampled_index=frame.shared_index;grants++;total_grants++;
+     last_obj=ticks-origin;
+   end
+   if(release_frame)begin
+     if(!frame.cart.source_free || grants!=object_count*8)$fatal(1,"premature free");
+     $display("OBJ1209 %0d %0d %0d %0d",f,grants,last_obj,ticks-origin);
+   end
+ end
+   `endif
    if(capture_begin)begin
      `ifdef TRANSCRIPT
      if(f==907)epoch=ticks;
@@ -36,7 +118,7 @@
    if(frame.cart.fault)$fatal(1,"window fault g=%d t=%d slot=%d gen=%d row=%d",f,ticks-origin,frame.cart.failed,frame.cart.journal.gen,frame.cart.journal.rows_ready);
    if(cell_we || frame.stream_bus[66])raw_at=ticks-origin;
    if(owned && seal_at<0)seal_at=ticks-origin;
-   if(manual_release)release_at=ticks-origin;
+   if(release_frame)release_at=ticks-origin;
    if(frame.cart.finished && !capture_begin && done_at<0)done_at=ticks-origin;
    if(frame.cart.map_put)begin
      $fdisplay(journal,"M %0d %0d %0d %0d %0d",ticks-origin,frame.cart.word_at,frame.cart.value,frame.cart.tag,frame.cart.issue);
@@ -100,9 +182,18 @@
        cycle();scanline=t/341;dot=t%341;drive=stimulus[t];ppu_ce=1;
        cycle();ppu_ce=0;repeat(2)cycle();
      end
+     `ifdef OBJ1209
+     wait(frame.cart.staged_source);cycle();
+     `else
      wait(frame.cart.source_free);cycle();
+     `endif
      if(!geometry_valid || !owned || seal_at<0)$fatal(1,"source");
+     `ifndef EXPORT1209
      manual_release=1;cycle();manual_release=0;
+     `endif
+     `ifdef OBJ1209
+     wait(!owned);
+     `endif
      if(f>906)wait(frame.cart.journal.at_end);
      `ifdef ROWS1208
      if(f<907)wait(seeded==f-904);else
@@ -128,6 +219,9 @@
    `endif
    `ifdef ROWS1208
    $display("PASS1208 banks peak_rows=%0d",max_rows);
+   `endif
+   `ifdef OBJ1209
+   $display("PASS1209 shared %0d",total_grants);
    `endif
    $display("PASS1207 capture");$finish;
  end

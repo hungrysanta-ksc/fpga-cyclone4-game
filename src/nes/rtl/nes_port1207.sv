@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: MIT
 // Same raw clock for the collector and cartridge window. Keep display
 // ownership separate from the input buffer. Old transport still owns release.
-module nes_port1207(
+module nes_port1207 #(parameter bit SHARED_OBJ=0)(
  input wire clk,reset,stop,start,seal,valid_geometry,
  input wire [15:0] generation,input wire [5:0] groups,
  input wire line,patched,changed,input wire [7:0] y,input wire [5:0] col,
  input wire copying,input wire [5:0] x,input wire [14:0] cell_in,
  input wire sprite,input wire [6:0] spr_index,input wire [48:0] spr_data,
+ input wire [48:0] shared_data,input wire shared_grant,
+ output wire shared_req,output wire [6:0] shared_index,
  input wire [7:0] count,input wire unsupported,
  input wire [23:0] address,input wire read_n,write_n,input wire [7:0] din,
  output wire [7:0] dout,output wire selected,source_free,fault,retired);
@@ -17,6 +19,7 @@ module nes_port1207(
  wire [15:0] value;
  wire [31:0] oam;
  wire [6:0] oam_index;
+ wire staged_source,sampled;
  reg [5:0] frozen;
  reg reject;
  reg [7:0] plans;
@@ -25,10 +28,11 @@ module nes_port1207(
    if(reset||stop||take)begin reject<=0;plans<=0;end
    else if(unsupported || (issue && plans==128))reject<=1;
    else if(issue)plans<=plans+1'b1;
-   if(seal && !source_free)frozen<=groups;
+   if(seal && !staged_source)frozen<=groups;
  end
- nes_stream1206 slots(.start(take),.group_no(groups),.done(finished),.fault(failed),.*);
- nes_window1207 journal(.groups(source_free?frozen:groups),.failed(failed||reject),
+ assign source_free=staged_source && sampled;
+ nes_stream1206 #(.SHARED_OBJ(SHARED_OBJ)) slots(.start(take),.group_no(groups),.done(finished),.fault(failed),.*);
+ nes_window1207 journal(.source_free(staged_source),.groups(staged_source?frozen:groups),.failed(failed||reject),
     .dout(data),.selected(primary),.*);
  // Independent staging for issued slot identities and OAM. A consumer
  // may read these after completion and before the final display receipt.

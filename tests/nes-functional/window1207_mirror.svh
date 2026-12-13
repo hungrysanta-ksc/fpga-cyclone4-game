@@ -8,7 +8,15 @@
  wire [7:0] alt_out;
  wire alt_hit,alt_free,alt_fault;
  wire dual=f>=907;
- nes_port1207 other(.clk(clk),.reset(reset),.stop(cart_stop),.start(capture_begin),
+ `ifdef OBJ1209
+ wire [6:0] alt_index;
+ wire alt_req;
+ nes_port1207 #(.SHARED_OBJ(1)) other(.shared_req(alt_req),.shared_index(alt_index),
+  .shared_data(frame.shared_data),.shared_grant(frame.shared_grant),
+ `else
+ nes_port1207 other(.shared_data(49'd0),.shared_grant(1'b0),
+ `endif
+  .clk(clk),.reset(reset),.stop(cart_stop),.start(capture_begin),
   .seal(owned),.valid_geometry(frame.cart.valid_geometry),.generation(generation+16'd1),
   .groups(frame.real_groups),.line(frame.row_commit),.patched(frame.row_patched),
   .changed(group_we),.y(frame.committed_row),.col(column1187),.copying(cell_we),
@@ -19,6 +27,10 @@
   .din(dual?alt_in:cart_in),.dout(alt_out),.selected(alt_hit),.source_free(alt_free),
   .fault(alt_fault),.retired());
  always @(posedge clk)if(!reset)begin
+   `ifdef OBJ1209
+   if(alt_req!==frame.shared_req || (alt_req && alt_index!==frame.shared_index))
+     $fatal(1,"divergent OBJ request");
+   `endif
    if(alt_fault || alt_free!==frame.cart.source_free && owned)$fatal(1,"phase release %d",f);
 
  end

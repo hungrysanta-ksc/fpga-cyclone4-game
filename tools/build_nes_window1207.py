@@ -81,13 +81,45 @@ def compact(b):
                  ("cart1186?(list1186?instruction:value1186):","")])
 
 
-def build(out,rows=False):
+def share_objects(b):
+    shutil.copy(ROOT/"src/nes/rtl/nes_obj1209.sv",b)
+    with (b/"board.qsf").open("a") as qsf:
+        print("set_global_assignment -name SYSTEMVERILOG_FILE nes_obj1209.sv",file=qsf)
+    replace(b/"nes_native_compact181.sv",[
+        ("output wire [66:0] stream_bus", """input wire [6:0] read_index,output wire [48:0] shared_data,
+ output wire [66:0] stream_bus"""),
+        (" reg [63:0] object_q;", """ reg [63:0] object_q;
+ assign shared_data=object_q[48:0];"""),
+        ("object_q<=objects[owned ? query_address[6:0]", "object_q<=objects[owned ? read_index")])
+    replace(b/"nes_native_frame201.sv",[
+        ("input wire clk,reset,release_frame,ppu_ce,rom_fault,", """input wire clk,reset,release_request,ppu_ce,rom_fault,
+ output wire release_frame,"""),
+        (" nes_port1207 cart(", """ wire [6:0] shared_index,read_index;
+ wire [48:0] shared_data;
+ wire shared_req,shared_grant,source_free,cart_fault;
+ nes_obj1209 arbiter(.stop(cart_stop),.valid(geometry_valid && !rom_fault),
+   .fault(cart_fault),.querying(accept_query && query_kind==2),.query_index(query_index[6:0]),.*);
+ nes_port1207 #(.SHARED_OBJ(1)) cart(.shared_req(shared_req),.shared_grant(shared_grant),
+   .shared_data(shared_data),.shared_index(shared_index),"""),
+        (".source_free(),.fault(),.retired()",".source_free(source_free),.fault(cart_fault),.retired()"),
+        (" compact(.stream_bus(", " compact(.read_index(read_index),.shared_data(shared_data),.stream_bus(")])
+    # The export commit still establishes the display lease on its original
+    # edge. Keep physical ownership until both clients have finished.
+    replace(b/"nes_native_capture201.sv",[
+        (" nes_native_frame201 #"," wire release_request;\n nes_native_frame201 #"),
+        ("frame(.release_frame(effective_release)", "frame(.release_request(release_request),.release_frame(effective_release)"),
+        (".release_frame(effective_release),.lease_valid", ".release_frame(release_request),.lease_valid")])
+
+
+def build(out,rows=False,shared_obj=False):
     out.mkdir()
     with tempfile.TemporaryDirectory(prefix="whole1207-") as tmp:
         b=Path(tmp)/"board"
         stage(b)
-        if rows:
+        if rows or shared_obj:
             compact(b)
+        if shared_obj:
+            share_objects(b)
         shutil.copytree(b,out/"inputs")
         with (out/"compile.log").open("wb") as log:
             rc=subprocess.run([QUARTUS/"quartus_sh.exe","--flow","compile","board"],
@@ -101,5 +133,6 @@ if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("out",type=Path)
     p.add_argument("--rows",action="store_true")
+    p.add_argument("--shared-obj",action="store_true")
     args=p.parse_args()
-    raise SystemExit(build(args.out,args.rows))
+    raise SystemExit(build(args.out,args.rows,args.shared_obj))

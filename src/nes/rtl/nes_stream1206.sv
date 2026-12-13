@@ -2,13 +2,15 @@
 // Restricted path for immutable ordinary tiles. Emit speculative map words
 // and slot descriptors during capture. Commit only after seal and checked DMA.
 // On cancel, discard the journal and reseed BOTH banks from a complete page.
-module nes_stream1206(
+module nes_stream1206 #(parameter bit SHARED_OBJ=0)(
  input wire clk,reset,stop,start,seal,valid_geometry,
  input wire line,patched,changed,input wire [7:0] y,
  input wire [5:0] group_no,col,
  input wire copying,input wire [5:0] x,input wire [14:0] cell_in,
  input wire sprite,input wire [6:0] spr_index,input wire [48:0] spr_data,
  input wire [7:0] count,
+ input wire [48:0] shared_data,input wire shared_grant,
+ output wire shared_req,output wire [6:0] shared_index,output wire sampled,
  output wire map_put,obj_put,issue,output wire [10:0] word_at,
  output wire [15:0] value,output wire [31:0] oam,
  output wire [6:0] oam_index,output wire [7:0] slot,
@@ -23,8 +25,7 @@ module nes_stream1206(
  reg [5:0] column;
  reg [4:0] grp;
  wire [5:0] cx=column+x;
- (* ramstyle="M9K" *) reg [48:0] sprites[0:127];
- reg [48:0] piece;
+ reg [48:0] held_piece;
  reg [25:0] cell_q;
  reg [7:0] nobj,index,number;
  reg [2:0] rank;
@@ -37,6 +38,28 @@ module nes_stream1206(
  reg object,closed;
  reg [223:0] patches;
  reg [10:0] received;
+ // The compact collector's synchronous read is stable in CHECK.
+ // Latch it only when needed past that cycle. No request while stopped.
+ assign shared_index=index[6:0];
+ assign shared_req=SHARED_OBJ && state==READ_OBJ && !reset && !stop && !fault;
+ wire [48:0] piece=(SHARED_OBJ && state==CHECK)?shared_data:held_piece;
+ reg last_sample;
+ assign sampled=!SHARED_OBJ || last_sample;
+ generate if(SHARED_OBJ)begin: shared
+   always @(posedge clk)begin
+     if(reset || stop || start)last_sample<=0;
+     else if(seal && !closed && count==0)last_sample<=1;
+     // Hold ownership through the response, including the last multicast.
+     else if(state==CHECK && rank==7 && index+1'b1==nobj)last_sample<=1;
+     if(state==CHECK)held_piece<=shared_data;
+   end
+ end else begin: local_ram
+   (* ramstyle="M9K" *) reg [48:0] sprites[0:127];
+   always @(posedge clk)begin
+     if(sprite && state!=IDLE && !reset && !stop && !fault && !start)sprites[spr_index]<=spr_data;
+     if(state==READ_OBJ)held_piece<=sprites[index[6:0]];
+   end
+ end endgenerate
  wire [7:0] limit=object?obj_size:bg_size;
  wire [20:0] key={mask,tag};
  assign tag=object?piece[12:0]:cell_q[12:0];
@@ -107,7 +130,6 @@ module nes_stream1206(
      end
      if(sprite)begin
        if(closed)fault<=1;
-       sprites[spr_index]<=spr_data;
      end
      if(seal && !closed)begin
        closed<=1;nobj<=count;
@@ -141,7 +163,7 @@ module nes_stream1206(
            used_obj[found[6:0]]<=1;number<=number+1'b1;state<=ADVANCE;
          end else begin used_bg[found]<=1;state<=POP;end
        end
-       READ_OBJ:begin piece<=sprites[index[6:0]];state<=CHECK;end
+       READ_OBJ:if(!SHARED_OBJ || shared_grant)state<=CHECK;
        CHECK:if(piece[48:46]!=rank)state<=ADVANCE;
        else begin
          if(bad_mask(piece,patches))fault<=1;

@@ -11,7 +11,7 @@ from measure_nes_aperture1164 import run_process
 TB=ROOT/"tests/nes-functional"
 
 
-def simulate(out,questa,board,replay,guards_only):
+def simulate(out,questa,board,replay,guards_only,export=False):
     out.mkdir()
     with tempfile.TemporaryDirectory(prefix="window1207-") as tmp:
         wd=Path(tmp)
@@ -20,6 +20,12 @@ def simulate(out,questa,board,replay,guards_only):
         shutil.copy(TB/"window1207_bus.svh",wd)
         shutil.copy(P/"nes-stream1206/rtl01/pages.bin",wd)
         modules=MODULES.copy()
+        shared=(board/"nes_obj1209.sv").exists()
+        if export:
+            assert shared
+            modules.append("nes_native_export203")
+        if shared:
+            modules.append("nes_obj1209")
         compact=(board/"nes_rows1208.sv").exists()
         if compact:
             modules+=["nes_rows1208","nes_queue_ram1208"]
@@ -48,6 +54,10 @@ def simulate(out,questa,board,replay,guards_only):
         raster.write_text(code.replace(line,"").replace(" wire line_start=",line+"\n wire line_start="))
         sim("vlib",["work"],"library")
         opts=["+define+TRANSCRIPT"] if replay else []
+        if export:
+            opts.append("+define+EXPORT1209")
+        if shared:
+            opts.append("+define+OBJ1209")
         if compact:
             opts.append("+define+ROWS1208")
             shutil.copy(TB/"window1208_checks.svh",wd)
@@ -57,8 +67,11 @@ def simulate(out,questa,board,replay,guards_only):
             checks=["mask1208_tb.sv","stream1206_guard_tb.sv"]
             for bench in checks:
                 shutil.copy(TB/bench,wd)
+        if shared:
+            shutil.copy(TB/"obj1209_tb.sv",wd)
+            checks.append("obj1209_tb.sv")
         sim("vlog",["-sv",*opts,*sources,"driver.sv","window1207_guard_tb.sv",*checks],"compile")
-        for bench,success in zip(checks,["PASS1208 masks 2105344","PASS1206 stop"]):
+        for bench,success in zip(checks,["PASS1208 masks 2105344","PASS1206 stop","PASS1209 arbitration"]):
             unit=Path(bench).stem
             check=sim("vsim",["-c",unit,"-do","run -all; quit -f"],unit)
             if success not in check:
@@ -80,5 +93,6 @@ if __name__=="__main__":
         p.add_argument(k,type=Path)
     p.add_argument("--replay",type=Path)
     p.add_argument("--guards-only",action="store_true")
+    p.add_argument("--export",action="store_true")
     a=p.parse_args()
-    simulate(a.out,a.questa,a.board,a.replay,a.guards_only)
+    simulate(a.out,a.questa,a.board,a.replay,a.guards_only,a.export)

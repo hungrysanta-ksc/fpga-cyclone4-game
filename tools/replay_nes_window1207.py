@@ -80,7 +80,9 @@ if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     for k in ("rows","out","mesen"):
         p.add_argument(k,type=Path)
-    p.set_defaults(capture=BASE/"capture03",rtl=BASE/"rtl01",strides=[1],leads=[6,24],
+    p.add_argument("--capture",type=Path,default=BASE/"capture03")
+    p.add_argument("--rtl",type=Path,default=BASE/"rtl01")
+    p.set_defaults(strides=[1],leads=[6,24],
                    modes=[1],continuous=True,delay_ms=0,defer=False)
     args=p.parse_args()
     stream=Window(args)

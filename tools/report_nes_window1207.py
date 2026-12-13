@@ -51,6 +51,9 @@ def block_cost(folder):
 def report(source,cpu,bus,board):
     compact=(board/"inputs/nes_rows1208.sv").exists()
     modules=MODULES+(["nes_rows1208","nes_queue_ram1208"] if compact else [])
+    shared=(board/"inputs/nes_obj1209.sv").exists()
+    if shared:
+        modules.append("nes_obj1209")
     for m in modules:
         expected=(ROOT/"src/nes/rtl"/(m+".sv")).read_text()
         if compact and m=="nes_port1207":
@@ -74,7 +77,14 @@ def report(source,cpu,bus,board):
             assert x["M"]==reference[g]["M"] and x["O"]==reference[g]["O"]
             assert x["W"]==reference[g]["W"]
             end=4 if g<=906 else 5
-            assert x["E"][0][:end]==reference[g]["E"][0][:end]
+            actual=x["E"][0]
+            baseline=reference[g]["E"][0]
+            if shared:
+                # The prior owner returned the source on the first possible
+                # edge. The shared reader holds it through its final response.
+                assert actual[:2]+actual[3:]==baseline[:2]+baseline[3:]
+            else:
+                assert actual[:end]==baseline[:end]
     else:
         assert digest(bus/"collected.txt")==digest(source/"collected.txt")
     originals=load(BASE/"capture03/stream.txt")
@@ -159,6 +169,9 @@ def report(source,cpu,bus,board):
     elif (board.parent/"fit02").exists():
         result["area"]["register_lookup"]=placement(board.parent/"fit02")
     result["area"]["limit"]=dict(m9k=56,logic_elements=15408)
+    if shared:
+        from report_nes_obj1209 import check_shared
+        check_shared(result,source,board,bus,collected,trace)
     return result
 
 

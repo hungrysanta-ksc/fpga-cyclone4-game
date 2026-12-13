@@ -14,7 +14,9 @@ module stream1206_guard_tb;
  wire [6:0] oam_index;
  wire [7:0] slot,mask;
  wire [12:0] tag;
- nes_stream1206 dut(.*);
+ wire shared_req,sampled;
+ wire [6:0] shared_index;
+ nes_stream1206 dut(.shared_grant(1'b0),.shared_data(49'd0),.*);
  always #5 clk=~clk;
  task automatic step;@(negedge clk);endtask
  task automatic restart;
