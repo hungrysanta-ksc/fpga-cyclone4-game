@@ -115,7 +115,8 @@ def stage(wd,rtl,stride,lead,contest,delay,stream=None):
 def run(args,stream=None):
     args.out.mkdir()
     rom,entry=image(args.continuous,stream is not None and stream.prefix,
-                    fast_blank=getattr(args,"fast_blank",False))
+                    fast_blank=getattr(args,"fast_blank",False),
+                    echo_registers=getattr(args,"echo_registers",False))
     trace=getattr(stream,"trace",False)
     if trace:
         rom=bytearray(rom)

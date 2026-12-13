@@ -3,7 +3,7 @@
 import measure_nes_port1165 as snes
 
 
-def image(continuous=False, prefixes=False, fast_blank=False):
+def image(continuous=False, prefixes=False, fast_blank=False, echo_registers=False):
     c = snes.Code(0x8000)
     m = c.absolute
 
@@ -154,12 +154,20 @@ def image(continuous=False, prefixes=False, fast_blank=False):
         require(0xf0,"more")
     c.jump("chunk")
     c.label("sealed")
+    if echo_registers:
+        # The side DMA routine uses only A and preserves 16-bit X/Y.
+        # No bus echo until both the beam and sticky STOP have been checked.
+        c.emit(0xa6,0x46,0xa4,0x48)
     c.emit(0xa5,0x74)
     c.branch(0xf0,"no_map")
+    if echo_registers:
+        c.emit(0x0a,0x0a)
+        m(0x8d,0x4305)
     word(0x4300,0x1604)
     word(0x4302,0x1800)
-    c.emit(0xa5,0x74,0x0a,0x0a)
-    m(0x8d,0x4305)
+    if not echo_registers:
+        c.emit(0xa5,0x74,0x0a,0x0a)
+        m(0x8d,0x4305)
     c.emit(0xe2,0x20)
     c.store(0x4304,0x7e)
     window("map_blank",253)
@@ -171,11 +179,15 @@ def image(continuous=False, prefixes=False, fast_blank=False):
     live("display_live")
     c.emit(0xa5,0x4d)
     m(0x8d,0x2107)
-    c.emit(0xc2,0x20,0xa5,0x46)
-    m(0x8d,0x6070)
-    c.emit(0xa5,0x48)
-    m(0x8d,0x6072)
-    c.emit(0xe2,0x20)
+    if echo_registers:
+        m(0x8e,0x6070)
+        m(0x8c,0x6072)
+    else:
+        c.emit(0xc2,0x20,0xa5,0x46)
+        m(0x8d,0x6070)
+        c.emit(0xa5,0x48)
+        m(0x8d,0x6072)
+        c.emit(0xe2,0x20)
     c.store(0x6062,1)
     c.emit(0xc2,0x20,0xa6,0x4f,0xa5,0x46)
     m(0x9d,0x52)

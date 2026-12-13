@@ -81,6 +81,7 @@ if __name__=="__main__":
     for k in ("rows","out","mesen"):
         p.add_argument(k,type=Path)
     p.add_argument("--fast-blank",action="store_true")
+    p.add_argument("--echo-registers",action="store_true")
     p.add_argument("--capture",type=Path,default=BASE/"capture03")
     p.add_argument("--rtl",type=Path,default=BASE/"rtl01")
     p.set_defaults(strides=[1],leads=[6,24],
