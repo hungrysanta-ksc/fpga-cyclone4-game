@@ -30,7 +30,11 @@ if __name__ == "__main__":
     parser.add_argument("--pair-role", type=int, choices=(0, 1, 2), default=0)
     parser.add_argument("--pair-count", type=int, choices=(2,3), default=2)
     parser.add_argument("--mode", choices=("ok", "stopside"), default="ok")
+    parser.add_argument("--bridge",type=Path,help="Run the joined M4 output ELF at receiver consumption")
+    parser.add_argument("--planner-reference",type=Path,help="Checked plan and E1 byte streams")
+    parser.add_argument("--phase", type=int, choices=(1,2), help="Run just one phase into an empty phase directory")
     args = parser.parse_args()
+    if args.bridge and not args.planner_reference:parser.error("--bridge requires --planner-reference")
     args.scan = args.series.resolve()
     args.input_returns = args.scan / "returns0.txt"
     args.ready_profile = args.ready_profile or args.scan / "blocks0.txt"

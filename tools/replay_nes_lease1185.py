@@ -15,7 +15,8 @@ from replay_nes_board1183 import payload,routine,transfers
 
 
 def run(args):
-    args.out.mkdir()
+    single_phase = getattr(args, "phase", None)
+    args.out.mkdir(exist_ok=bool(single_phase))
     probes=ROOT.parent/"probes"
     data=probes/"nes-delta231/test07"
     pages=(probes/"nes-share1184/source02/cold.bin").read_bytes()
@@ -47,8 +48,12 @@ def run(args):
         if cold_input_ticks.keys() != input_ticks.keys():
             raise ValueError("Incomplete full recovery input timing")
     for phase,lead in enumerate((6,24)):
+        if single_phase and phase+1 != single_phase:
+            continue
         dst=args.out/f"phase{phase+1}"
-        dst.mkdir()
+        if single_phase and dst.exists() and any(dst.iterdir()):
+            raise FileExistsError(dst)
+        dst.mkdir(exist_ok=bool(single_phase))
         with tempfile.TemporaryDirectory(prefix="lease1185-") as folder:
             wd=Path(folder)
             ready={int(line.split()[0]):int(line.split()[3]) for line in (side/f"ready{lead}.txt").read_text().splitlines()}
@@ -56,6 +61,12 @@ def run(args):
             journal=args.scan if args.scan.is_file() else args.scan/f"journal{phase}.txt"
             src=iter(journal.read_text().splitlines())
             old=(data/"frame906.metadata").read_bytes()
+            if getattr(args,"bridge",None):
+                # All plan bindings have arrived at scanner start. Use that
+                # edge as a conservative tile supply fence for the side DMA.
+                marks=(args.scan/"record-calendar0.txt").read_text().splitlines()
+                ready.update({int(g):(int(t)*12*21477272+999999999)//1000000000
+                              for tag,g,t in (m.split() for m in marks if m.startswith("start "))})
             row_times={}
             with (wd/"frames.bin").open("wb") as f,(wd/"side.bin").open("wb") as s:
                 s.write(old[4096:5152])
@@ -91,7 +102,9 @@ def run(args):
             oracle = bool(overlap)
             if overlap:
                 from replay_nes_overlap1192 import write_schedule
-                write_schedule(wd, args.input_returns, journal, args.overlap, args.admission, args.fixed_captures,args.pair_dir,getattr(args,"capture_profile",None),getattr(args,"fixed_floor",False))
+                write_schedule(wd,args.input_returns,journal,args.overlap,args.admission,args.fixed_captures,
+                               args.pair_dir,getattr(args,"capture_profile",None),getattr(args,"fixed_floor",False),
+                               ready if getattr(args,"bridge",None) else None)
                 shutil.copy(tb/"input_calendar1192.lua",wd/"input_calendar.lua")
             shutil.copy(tb/"map_side1183.lua",wd/"side.lua")
             shutil.copy(tb/"map_readback1182.lua",wd/"verify.lua")
@@ -106,10 +119,10 @@ def run(args):
                 dispatcher = getattr(args, "dispatch", arm_dispatch)
                 rpc = dispatcher(wd, dst, args)
             with (dst/"mesen.log").open("wb") as log,rpc:
-                result=subprocess.run([args.mesen,"--testRunner",wd/"test.lua",wd/"lease.sfc","--timeout=180" if oracle else "--timeout=90",
+                result=subprocess.run([args.mesen,"--testRunner",wd/"test.lua",wd/"lease.sfc","--timeout=600" if getattr(args,"bridge",None) else "--timeout=180" if oracle else "--timeout=90",
                     "--doNotSaveSettings","--enableStdout","--snes.disableFrameSkipping=true",
                     "--debug.scriptWindow.allowIoOsAccess=true",*(["--debug.scriptWindow.scriptTimeout=15"] if oracle else [])],cwd=wd,stdout=log,stderr=subprocess.STDOUT,
-                    env=dict(os.environ,DOTNET_ROOT="C:/works/dotnet",DOTNET_ROOT_X64="C:/works/dotnet"),timeout=210 if oracle else 110)
+                    env=dict(os.environ,DOTNET_ROOT="C:/works/dotnet",DOTNET_ROOT_X64="C:/works/dotnet"),timeout=630 if getattr(args,"bridge",None) else 210 if oracle else 110)
             for name in ("events","packets","error","board_bus.txt","readback.txt","traffic.txt","sides.txt","dma-events","input-calendar","ready-events","oam-port"):
                 if (wd/name).exists():shutil.copy(wd/name,dst/name)
             if (dst/"error").exists():raise ValueError((dst/"error").read_text())

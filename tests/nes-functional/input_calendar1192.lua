@@ -12,7 +12,7 @@ local function dispatch(g,old_bus,ack,source,overlap,first,old)
  local temp=base.."request-"..g..".tmp"
  local f=assert(io.open(temp,"w"))
  f:write(table.concat({g,old_bus,ack,source,overlap and 1 or 0,first and 1 or 0,
-  old and old.op3 or 0,old and old.op7 or 0}," "));f:close()
+  old and old.op3 or 0,old and old.op7 or 0,old and old.cold and 1 or 0}," "));f:close()
  assert(os.rename(temp,base.."request-"..g))
  local response
  repeat response=io.open(base.."reply-"..g,"r") until response

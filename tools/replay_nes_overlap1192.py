@@ -20,7 +20,7 @@ def wire(n):
 def raw(n):
     return math.ceil(n*46_934*CLOCK/1_000_000_000_000)
 
-def write_schedule(wd, returns, journal, overlap, admission, fixed, pair, capture_profile=None, fixed_floor=False):
+def write_schedule(wd, returns, journal, overlap, admission, fixed, pair, capture_profile=None, fixed_floor=False, tile_ready=None):
     totals={r[0]:r[1]+r[-1] for r in rows(returns)}
     physical={r[0]:r[-1] for r in rows(returns.parent/"input-timing")}
     phase=int(journal.stem[-1])
@@ -28,6 +28,7 @@ def write_schedule(wd, returns, journal, overlap, admission, fixed, pair, captur
     scan={g:math.ceil(cycles*12*CLOCK/1_000_000_000) for g,cycles,_,_ in rows(returns.parent/f"durations{phase}")}
     side=ROOT.parent/"probes/nes-board1183/tiles02"
     tile={r[0]:r[3] for r in rows(side/f"ready{(6,24)[phase]}.txt")}
+    if tile_ready is not None:tile.update(tile_ready)
     partner='nil'
     if pair:
         shared=pair/f"phase{phase+1}"
@@ -52,6 +53,9 @@ def arm_dispatch(wd,dst,args):
     else:
         from nes_input_oracle1192 import Oracle
         oracle = Oracle(args.arm_input.parent, blocks, build=False, production=production)
+    if getattr(args, "bridge", None):
+        from run_nes_bridge1200 import attach
+        attach(oracle,args.planner_reference,args.bridge)
     old_tiles=Counter(row[0]+904 for row in rows(ROOT.parent/"probes/nes-board1183/tiles02/tiles.txt"))
     stop=Event()
     failures=[]
@@ -63,6 +67,7 @@ def arm_dispatch(wd,dst,args):
                 stop.wait(.002)
         return None
     def worker():
+        previous_output_end=0
         with (dst/"arm-timeline.jsonl").open("w") as out:
             for g in range(907,977):
                 if args.pair_dir and g!=976:
@@ -87,12 +92,16 @@ def arm_dispatch(wd,dst,args):
                     values=read_ready(path)
                     if values is None:return
                     values=values.split()
-                    gen,start,ack,capture,borrow,first,op3,op7=map(int,values)
+                    gen,start,ack,capture,borrow,first,op3,op7=map(int,values[:8])
                     request=dict(gen=gen,start=start,ack=ack,capture=capture,borrow=bool(borrow),first=bool(first),old_tiles=old_tiles[gen-1])
                     if g==976:request["final_only"]=True
                     if not first:
                         request["reservations"]=[[op3,op3+wire(20)+wire(19)],[op7,op7+wire(20)]]
+                    if getattr(args,"bridge",None):
+                        if args.mode=="stopside" and len(values)>8:request["previous_cold"]=bool(int(values[8]))
+                        request["start"]=max(request["start"],previous_output_end)
                     reply=oracle.request(request)
+                    if "first_output" in reply:previous_output_end=reply["exit_clock"]
                     out.write(json.dumps(dict(request=request,reply=reply,wire=oracle.trace))+"\n")
                     out.flush()
                     if g==976:
@@ -100,7 +109,7 @@ def arm_dispatch(wd,dst,args):
                     else:
                         issued_d3=next(start for op,start,*_ in oracle.trace if op=="D3")
                         answer=" ".join(map(str,(reply["first_input"],reply["end_d2"],issued_d3,reply["commit_d2"],
-                                                  reply["commit"],reply["ea"],reply["early_blocks"])))
+                                                  reply.get("first_output",reply["commit"]),reply["ea"],reply["early_blocks"])))
                 except Exception:
                     answer="ERROR "+traceback.format_exc()
                     failures.append(answer)
