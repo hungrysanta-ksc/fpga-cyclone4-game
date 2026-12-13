@@ -89,8 +89,28 @@ def main():
     p.add_argument("--arm-events",type=Path)
     p.add_argument("--shared-port",action="store_true")
     p.add_argument("--row-spool",action="store_true")
+    p.add_argument("--held-source",action="store_true",help="Exercise old display/new native input concurrently on the banked candidate")
+    p.add_argument("--block-calendar",action="store_true",help="Save ready and bus edges for every native input block")
     p.add_argument("--input-profile",action="store_true",help="Record D0, D1 and D2 timing on the twelve late-E1 captures")
+    p.add_argument("--native-timing",action="store_true",help="Record last original reads, D3 and COMMIT")
+    p.add_argument("--native-queue",action="store_true",help="Use capture-to-host input FIFO")
+    p.add_argument("--row-reuse",action="store_true",help="Use the native queue in the shared row scratch SRAM")
+    p.add_argument("--stop-write-only",action="store_true",help="Run only the mid-SRAM-write STOP on the row-reuse board")
+    p.add_argument("--prefix", choices=("early","late"), help="Exercise the tentative map prefix and record source-seal relative block timings")
+    p.add_argument("--raster-period",action="store_true",help="Clock 1364 source cycles per row in the prefix fixture")
+    p.add_argument("--positive-only",action="store_true",help="Skip faults when replaying a second MCU schedule")
+    p.add_argument("--guards-only",action="store_true",help="Run the source and recovery guards using the same frame inputs")
     a=p.parse_args()
+    if a.positive_only and a.guards_only:p.error("positive and guard-only selections conflict")
+    if a.prefix and not a.row_reuse:p.error("--prefix requires --row-reuse")
+    if a.held_source and a.prefix=="early":p.error("held-source holds D0 through return")
+    extra=(["+during_capture"] if a.prefix=="early" else [])+(["+raster_period"] if a.raster_period else [])
+    if a.stop_write_only and not a.row_reuse:p.error("--stop-write-only requires --row-reuse")
+    if a.held_source and not a.row_reuse:p.error("--held-source requires --row-reuse")
+    if a.block_calendar and not a.row_reuse:p.error("--block-calendar requires --row-reuse")
+    if a.row_reuse:a.native_queue=True
+    if a.native_queue:a.native_timing=True
+    if a.native_timing and not a.row_spool:p.error("native timing requires --row-spool")
     if a.shared_port and a.row_spool:p.error("choose one capture path")
     if a.input_profile and not a.row_spool:p.error("--input-profile requires --row-spool")
     a.out.mkdir()
@@ -99,6 +119,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="rows1187-") as folder:
         wd=Path(folder)
         files=["nes_e0_image1184.sv","nes_sink_spi165.sv","nes_row_scan1187.sv","nes_row_cart1187.sv"]
+        if (a.board/"nes_e0_store1194.sv").exists():files.append("nes_e0_store1194.sv")
         if a.shared_port:files.extend(["nes_row_scan1188.sv","nes_capture_port1188.sv"])
         if a.row_spool:
             files.extend(["nes_row_scan1188.sv","nes_row_spool1189.sv","nes_native_compact181.sv","nes_native_mailbox165.sv","nes_native_spi165.sv","nes_geometry_sender653.sv","nes_input_times1035.sv","nes_native_export203.sv","nes_capture_lease201.sv"])
@@ -107,11 +128,51 @@ def main():
                     shutil.copy(ROOT.parent/f"probes/nes-delta231/test07/frame{g}.{ext}",wd)
             for inc in ("export_rows1189.svh","input_bus1189.svh","spi200_bus.svh"):
                 shutil.copy(ROOT/"tests/nes-functional"/inc,wd)
+        if a.prefix:
+            from bench_nes_prefix1194 import stage_bench
+            stage_bench(wd)
+            shutil.copy(ROOT.parent/"probes/nes-delta231/test07/frame905.metadata",wd)
+        if a.native_queue:files.extend(["nes_native_queue1191.sv" if a.row_reuse else "nes_native_queue1190.sv","nes_domain_reset124.sv"])
         for name in files:shutil.copy(a.board/name,wd)
         shutil.copy(ROOT/"tests/nes-functional/rows1187_tb.sv",wd)
-        def run(cmd,args,name):return run_process(q/(cmd+".exe"),args,wd,a.out/(name+".log"),3200 if a.row_spool else 240)
+        def run(cmd,args,name):
+            if a.prefix and cmd=="vsim":
+                args=["-L","altera_mf_ver",*args]
+            return run_process(q/(cmd+".exe"),args,wd,a.out/(name+".log"),3200 if a.row_spool else 240)
         run("vlib",["work"],"library")
-        run("vlog",["-sv",*(["+define+ROW1189"] if a.row_spool else ["+define+ROW1188"] if a.shared_port else []),"C:/altera_lite/25.1std/quartus/eda/sim_lib/altera_mf.v",*files,"rows1187_tb.sv"],"compile")
+        run("vlog",["-sv",*(["+define+OVERLAP1192"] if a.held_source else []),*(["+define+RAM1191"] if a.row_reuse else []),*(["+define+ROW1189"]+(["+define+TRACE1190"] if a.native_timing else [])+(["+define+QUEUE1190"] if a.native_queue else []) if a.row_spool else ["+define+ROW1188"] if a.shared_port else []),"C:/altera_lite/25.1std/quartus/eda/sim_lib/altera_mf.v",*files,"rows1187_tb.sv"],"compile")
+        def capture_files(suffix=""):
+            if not a.prefix:return
+            origins={g:seal for g,start,seal in (map(int,r.split()) for r in (wd/"seal-times").read_text().splitlines())}
+            shutil.copy(wd/"seal-times",a.out/("seal-times"+suffix))
+            numbers=[list(map(int,r.split())) for r in (wd/"blocks").read_text().splitlines()]
+            for r in numbers:
+                for col in range(4,9):r[col]-=origins[r[0]]
+            (a.out/("blocks"+suffix)).write_text("".join(" ".join(map(str,r))+"\n" for r in numbers))
+            (a.out/("capture-ready"+suffix)).write_text("".join(f"{r[0]} {r[1]} {r[5]}\n" for r in numbers))
+        if a.held_source:
+            shutil.copy(ROOT.parent/"probes/nes-delta231/test07/frame964.metadata",wd)
+            fixture(wd,a.source,6,events)
+            with (wd/"targets").open("w") as dest:
+                lines=iter((wd/"frames").read_text().splitlines())
+                for _ in range(71):
+                    g,n,b,p,c=map(int,next(lines).split())
+                    group_rows=[next(lines) for _ in range(n)]
+                    if 950<=g+904<=963:
+                        print(g,n,file=dest)
+                        print(*group_rows,sep="\n",file=dest)
+                    for _ in range(b+p+(c if p else 1)):next(lines)
+            log=run("vsim",["-c","rows1187_tb","-do","onerror {quit -code 1};run -all;quit -f"],"held")
+            if "PASS1192 14 consecutive captures" not in log:raise ValueError("held source or recovery failed")
+            for name in ("returns","d1.hex","blocks"):
+                shutil.copy(wd/name,a.out/name)
+            capture_files()
+            return
+        if a.stop_write_only:
+            fixture(wd,a.source,6,events)
+            log=run("vsim",["-c","rows1187_tb","+stop_write","-do","run -all;quit -f"],"stop_write")
+            assert "PASS1191 STOP during SRAM write" in log
+            return
         if a.input_profile:
             shutil.copy(ROOT/"tests/nes-functional/spool1189_tb.sv",wd)
             run("vlog",["-sv","spool1189_tb.sv"],"spool-compile")
@@ -133,9 +194,12 @@ def main():
             log=run("vsim",["-c","rows1187_tb","+input_profile","-do","run -all;quit -f"],"input")
             if "PASS1189 native input profile 12 captures" not in log:raise ValueError("input profile failed")
             for name in ("returns","blocks"):shutil.copy(wd/name,a.out/f"{name}.txt")
+            if a.native_timing:
+                for name in ("input-timing","d1.hex"):shutil.copy(wd/name,a.out/name)
             return
         for i,lead in enumerate((6,24)):
             fixture(wd,a.source,lead,events)
+            if a.guards_only:break
             if a.row_spool:
                 fingerprint=hashlib.sha256((wd/"frames").read_bytes()).hexdigest()
                 if i==0:first_fixture=fingerprint
@@ -147,19 +211,32 @@ def main():
                     (a.out/"phase1-reuse.txt").write_text(fingerprint+"\n")
                     continue
             try:
-                log=run("vsim",["-c","rows1187_tb","-do","onerror {quit -code 1};run -all;quit -f"],f"phase{i}")
+                log=run("vsim",["-c","rows1187_tb",*extra,*(["+block_calendar"] if a.block_calendar else []),"-do","onerror {quit -code 1};run -all;quit -f"],f"phase{i}")
             except Exception:
                 if a.row_spool:
                     for name in ("returns","durations","journal"):
                         if (wd/name).is_file():shutil.copy(wd/name,a.out/f"{name}-last.txt")
                 raise
+            if a.block_calendar:
+                shutil.copy(wd/"blocks",a.out/f"blocks{i}.txt")
+                capture_files(f"{i}.txt")
             assert "PASS1187" in log
             shutil.copy(wd/"durations",a.out/f"durations{i}")
             shutil.copy(wd/"journal",a.out/f"journal{i}.txt")
             if a.row_spool:shutil.copy(wd/"returns",a.out/f"returns{i}.txt")
+            if a.native_timing:
+                for name in ("input-timing","d1.hex"):shutil.copy(wd/name,a.out/name)
             if a.shared_port:shutil.copy(wd/"port-times",a.out/f"port{i}.txt")
-        for neg in ((1,2,3,4) if a.shared_port or a.row_spool else (1,2,3) if "snapshot_rejected" in (wd/"nes_row_cart1187.sv").read_text() else (1,2)):
+        if a.positive_only:return
+        if a.prefix:
+            log=run("vsim",["-c","rows1187_tb","+prefix_stop","+during_capture","+raster_period","-do","run -all;quit -f"],"prefix_stop")
+            assert "PASS1194 STOP after tentative D2" in log
+        if a.native_queue:
+            for guard in (("next_capture","cancel_queue","damage_ring","stop_write") if a.row_reuse else ("next_capture","cancel_queue")):
+                log=run("vsim",["-c","rows1187_tb","+"+guard,"-do","run -all;quit -f"],guard)
+                assert ("PASS1191" if guard in ("damage_ring","stop_write") else "PASS1190") in log
+        for neg in ((1,2,3,4,5) if a.row_reuse else (1,2,3,4) if a.shared_port or a.row_spool else (1,2,3) if "snapshot_rejected" in (wd/"nes_row_cart1187.sv").read_text() else (1,2)):
             log=run("vsim",["-c","rows1187_tb","-gNEG="+str(neg),"-do","onerror {quit -code 1};run -all;quit -f"],f"guard{neg}")
-            assert "PASS1187 guard" in log
+            assert ("PASS1191 independent" if neg==5 else "PASS1187 guard") in log
 
 if __name__=="__main__":main()

@@ -10,12 +10,13 @@ module rows1187_tb #(parameter NEG=0);
 `endif
  reg reset=1,stop=0,ss=1,sck=0,mosi=0;
  wire put,last,abort_packet,packet_ready,closed,fault;wire [7:0] din;
- reg snapshot_rejected=0;wire [15:0] request_gen,gen,ordinal;
+ reg snapshot_rejected=0;wire request_owned;wire [15:0] request_gen,gen,ordinal;
  nes_sink_spi165 spi(.clk(clk),.reset(reset),.enable(1'b1),.stop(stop),
    .SPI_SS(ss),.SPI_SCK(sck),.SPI_MOSI(mosi),.fault(fault),.map_progress(1'b0),
    .ack_write(1'b0),.ack_publish(1'b0),.sn_address(7'b0),.ack_index(4'b0),.ack_byte(8'b0),
    .put1186(put),.finish1186(last),.abort1186(abort_packet),.accepting1186(packet_ready),
    .data1186(din),.owner1186(gen),.ordinal1186(ordinal),.close1187(closed));
+ wire plan_take;
  reg [4:0] group_addr;reg [5:0] column,groups;reg [13:0] plan_tag;reg [9:0] plan_slot;
  integer fd,ft,fj,v,g,n,b,p,c,start_t,j0,reads0,origin,err;
  function automatic integer getnum();integer u;begin if($fscanf(fd,"%d",u)!=1)$fatal(1,"fixture");return u;end endfunction
@@ -43,7 +44,7 @@ module rows1187_tb #(parameter NEG=0);
  reg [10:0] cell_addr,win=0;reg [15:0] raw_cell,snapshot_gen,plan_gen,ack_gen;
 `endif
  reg [11:0] full_addr;reg [7:0] full_data;wire [18:0] ram_addr;tri [7:0] ram_data;
- wire oe_n,we_n,plan_take,released,fallback;wire [7:0] dout;
+ wire oe_n,we_n,released,fallback;wire [7:0] dout;
 `ifdef ROW1189
  nes_row_cart1187 cart(.raw_clk(rawclk),.close_packet(closed),.*);
 `elsif ROW1188
@@ -54,6 +55,51 @@ module rows1187_tb #(parameter NEG=0);
  reg [7:0] mem[0:65535];
  assign ram_data=!oe_n?mem[ram_addr[15:0]]:8'bz;
  always @(posedge clk)if(!we_n)mem[ram_addr[15:0]]<=ram_data;
+`ifdef RAM1191
+ // Observe the real external bus and require both copies to occupy disjoint
+ // ranges throughout capture, not only when the independent checker starts.
+ bit qmem_written[0:8191];
+ always @(negedge clk)if($test$plusargs("damage_ring") && g==3 && !ring_damaged &&
+     cart.mem_phase==3 && cart.mem_client==6 && !cart.writing && records.at_end)begin
+     mem[ram_addr[15:0]]^=1;ring_damaged=1;
+ end
+ integer qmem_reads=0,qmem_writes=0;
+ initial if($test$plusargs("stop_write"))begin
+   wait(g==3 && cart.mem_client==6 && cart.writing && cart.mem_phase==2);
+   @(negedge clk);stop=1;#1;
+   if(!oe_n || !we_n || qmem_req || rec_valid)$fatal(1,"active SRAM pins after STOP");
+   repeat(STOP_TICKS)tick();stop=0;repeat(3100)tick();
+   if(spi_fault || qmem_fault || cart.hist_valid!=0 || ownership.waiting_display ||
+      !oe_n || !we_n || qmem_req || queued_records.size())$fatal(1,"old ownership after STOP");
+   seed(0);final_ack=1;tick();final_ack=0;tick();
+   if(!cart.hist_valid[g%2])$fatal(1,"full recovery after interrupted write");
+   $display("PASS1191 STOP during SRAM write disables pins and requires full recovery");$finish;
+ end
+ always @(posedge clk)begin
+   if(stop || reset)begin
+     // Reset the monitor on entry, with no O(depth) work on normal clocks.
+     if(qmem_writes!=0)foreach(qmem_written[i])qmem_written[i]=0;
+     qmem_reads=0;qmem_writes=0;
+   end else if(cart.mem_client==6 && cart.mem_phase!=0)begin
+     if(ram_addr[18:13]!==6'b111110 || ram_addr[11:0]<12'h880)
+       $fatal(1,"input backing store overlaps checker %h",ram_addr);
+     if(qmem_done)begin
+       if(!qmem_req || ram_addr[12:0]!==qmem_addr || cart.writing!==qmem_we)
+         $fatal(1,"completion for wrong SRAM request");
+       if(qmem_we)begin
+         if(mem[ram_addr[15:0]]!==qmem_wdata)$fatal(1,"write did not reach SRAM");
+         qmem_writes++;
+         qmem_written[ram_addr[12:0]]=1;
+       end else begin
+         if(!qmem_written[ram_addr[12:0]])$fatal(1,"read before write");
+         if(qmem_rdata!==mem[ram_addr[15:0]])$fatal(1,"wrong SRAM response");
+         qmem_reads++;
+       end
+     end
+   end else if(cart.mem_phase!=0 && ram_addr[15:13]==3'b110 && ram_addr[11:0]>=12'h880)
+     $fatal(1,"checker accessed private input bytes");
+ end
+`endif
  integer edges=0,reads=0,reltick=0;
  always @(posedge clk)begin edges<=edges+1;if(cart.scan_grant)reads<=reads+1;if(released)reltick<=edges;end
  integer knd[0:1023],slot[0:1023],tag[0:1023],due[0:1023];
@@ -94,6 +140,27 @@ module rows1187_tb #(parameter NEG=0);
   fd=$fopen("frames","r");ft=$fopen("durations","w");fj=$fopen("journal","w");
   repeat(8)tick();reset=0;repeat(3100)tick();
 `ifdef ROW1189
+ `ifdef OVERLAP1192
+  // A contiguous high-water subset includes all three maximum 3,735-byte
+  // record streams in this 71-generation capture.
+  fd=$fopen("targets","r");return_fd=$fopen("returns","w");profile_fd=$fopen("blocks","w");
+  for(int t=0;t<14;t++)begin
+    g=getnum();n=getnum();groups=n;frame_gen=g-1;capture_rows();
+  end
+  retiring_gen=frame_gen;retire_export();
+  stop=1;repeat(10)tick();stop=0;repeat(3100)tick();
+  g=g+1;ack_gen=g;fd=$fopen("frame964.metadata","rb");
+  if(fd==0 || g+904!=964)$fatal(1,"missing next full frame");
+  for(int a=0;a<4096;a++)begin cold[a]=$fgetc(fd);if(cold[a]<0)$fatal(1,"short recovery image");end
+  $fclose(fd);
+  seed(1);final_ack=1;tick();final_ack=0;tick();
+  if(cart.hist_valid!=0)$fatal(1,"corrupt cold recovery accepted");
+  stop=1;repeat(10)tick();stop=0;repeat(3100)tick();seed(0);
+  final_ack=1;tick();final_ack=0;tick();
+  if(!cart.hist_valid[g%2]||ownership.waiting_display||spi_fault)$fatal(1,"post-STOP cold recovery");
+  $display("PASS1192 14 consecutive captures without MCU reads through return; 128 competing old bindings; checked END, old EA, new COMMIT, STOP/full");$finish;
+ `endif
+  if($test$plusargs("block_calendar"))profile_fd=$fopen("blocks","w");
   if($test$plusargs("input_profile"))begin
     fd=$fopen("targets","r");return_fd=$fopen("returns","w");profile_fd=$fopen("blocks","w");
     for(int target=0;target<12;target++)begin
@@ -109,6 +176,16 @@ module rows1187_tb #(parameter NEG=0);
    snapshot_valid=0;groups=n;plan_gen=g;snapshot_gen=g;ack_gen=g;
 `ifdef ROW1189
    capture_rows();
+`ifdef RAM1191
+   if(NEG==5 && g==3)begin
+     // Corrupt only the checker side after complete, independently checked D1.
+     // All 13-bit CHR tags are changed to an unbound tag.
+     for(int a=0;a<n*33;a++)begin
+       mem[16'hd000+a*2]=8'hff;
+       mem[16'hd001+a*2]=8'h1f;
+     end
+   end
+`endif
 `elsif ROW1188
    if(frame==1)pr=$fopen("port-times","w");
    raw_return=-1;source_alive=1;raw_start=raw_reads;stall_start=raw_stalls;
@@ -174,6 +251,11 @@ module rows1187_tb #(parameter NEG=0);
         if(released||!oe_n||!we_n||cart.hist_valid!=0)$fatal(1,"STOP during read");
         stop=0;repeat(3100)tick();seed(0);$display("PASS1187 guard STOP during scan");$finish;end
       for(int j=0;!released && !fallback && j<500000;j++)tick();
+`ifdef RAM1191
+      if(NEG==5 && g==3)begin
+        if(fault || !fallback || released)$fatal(1,"damaged checker copy accepted");
+        $display("PASS1191 independent row corruption after D1");$finish;end
+`endif
       if(NEG==1 && g==3)begin
         if(fault || !fallback || released)$fatal(1,"bad independent value");
         $display("PASS1187 guard valid CRC wrong value");$finish;end
@@ -197,9 +279,20 @@ module rows1187_tb #(parameter NEG=0);
    final_ack=1;tick();final_ack=0;repeat(2000)tick();
 `ifdef ROW1189
    retire_export();
+`ifdef QUEUE1190
+   if($test$plusargs("next_capture") && g==3)begin
+     if(!started_successor || !ownership.capturing || ownership.waiting_display || lease_fault ||
+        detached || spi_fault || queued_records.size() || !cart.hist_valid[g%2])$fatal(1,"old COMMIT released successor");
+     $display("PASS1190 successor capture survived old D3, COMMIT and final retire");$finish;
+   end
+`endif
 `endif
    if(cart.state!=0 || !cart.hist_valid[g%2])$fatal(1,"commit g=%d",g);
   end
+`ifdef RAM1191
+  if(qmem_writes==0 || qmem_reads==0)$fatal(1,"no input SRAM traffic");
+  $display("1191 external input SRAM byte writes=%d reads=%d",qmem_writes,qmem_reads);
+`endif
   stop=1;repeat(STOP_TICKS)tick();stop=0;repeat(3100)tick();g++;snapshot_gen=g;ack_gen=g;
   if(cart.hist_valid!=0)$fatal(1,"STOP retained history");
   seed(1);final_ack=1;tick();final_ack=0;

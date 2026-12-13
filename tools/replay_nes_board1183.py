@@ -41,7 +41,7 @@ def transfers(g, tiles, old, new, refresh):
     return runs
 
 
-def routine(runs):
+def routine(runs, reuse_channel=False, group_blank=False, visible_budget=False):
     c=maps.snes.Code(0x2800)
     m=c.absolute
     def check_live(name):
@@ -53,6 +53,31 @@ def routine(runs):
     check_live("supply_live")
     m(0xad,0x606e)
     c.branch(0xf0,"tile_ready")
+    # For fewer than five transfers the added beam test takes more WRAM code
+    # than channel reuse saves. Keep the smaller per-transfer admission path.
+    group_blank=group_blank and len(runs)>=5
+    if group_blank:
+        if not reuse_channel:
+            raise ValueError("blank group budget requires channel reuse")
+        kinds=[kind for kind,_,_ in runs]
+        if kinds!=sorted(kinds) or kinds.count(1)>1 or kinds.count(2)>1:
+            raise ValueError("expected tiles followed by at most one palette and one OAM transfer")
+        # All accepted runs use incrementing A-bus DMA with a maximum of
+        # eight clocks per byte. Charge setup/STOP/branch/init, DMA alignment,
+        # a 40-clock refresh each line and one entire line for beam sampling.
+        # The group finishes before line 245, leaving the final public poll.
+        # A steady tile needs at most 41 CPU cycles plus DMA alignment.
+        # The 640 fixed clocks cover initial A-address/bank, the two possible
+        # port changes, the admission branch and return to the public poll.
+        work=8*sum(len(data) for _,_,data in runs)+416*len(runs)+640
+        latest=244-(work+1323)//1324
+        c.emit(0x64,0x5b)  # STZ temporary group permit, eight-bit accumulator
+        if latest>=225:
+            for reg in (0x213f,0x2137,0x213d):m(0xad,reg)
+            c.emit(0x85,0x58);m(0xad,0x213d);c.emit(0x29,1)
+            c.branch(0xd0,"individual");c.emit(0xa5,0x58,0xc9,225)
+            c.branch(0x90,"individual");c.emit(0xc9,latest+1)
+            c.branch(0xb0,"individual");c.emit(0xe6,0x5b);c.label("individual")
     src=0xa000
     visible_start=next((i for i,r in enumerate(runs) if r[0]!=0),len(runs))
     for i,(kind,addr,data) in enumerate(runs):
@@ -60,8 +85,23 @@ def routine(runs):
         # Reserve enough scanlines for the transfer, register setup and refresh.
         reserve=len(data) if kind==0 else sum(len(r[2]) for r in runs[i:])
         limit=245-(8*reserve+1363)//1364-(1 if kind==0 else 2)
+        if (visible_budget and reuse_channel and kind==2 and i==visible_start
+                and i==len(runs)-1 and 0<len(data) and addr+len(data)<=544):
+            # One OAM tail, no palette still to publish. Bound the instructions
+            # from the beam latch through MDMA, return, STOP and public latch.
+            # The longest emitted path needs at most 106 CPU cycles (<=848
+            # master clocks) plus 32 clocks of DMA startup/channel/resync.
+            # Reserve 1,024 master clocks for CPU/setup/alignment and charge
+            # DMA at 8 per byte. Each complete subsequent line gives at least
+            # 1,320 usable clocks after refresh (including the short line).
+            # Discount the sampled line completely. The next public sample
+            # must still be on line 245 at the latest.
+            complete_lines=(1024+8*reserve+1319)//1320
+            limit=246-complete_lines
         poll=f"poll{i}"
         if i<=visible_start:
+            if group_blank:
+                c.emit(0xa5,0x5b);c.branch(0xd0,f"admitted{i}")
             c.label(poll)
             check_live(f"blank_live{i}")
             m(0xad,0x213f);m(0xad,0x2137);m(0xad,0x213d)
@@ -70,16 +110,25 @@ def routine(runs):
             c.emit(0x29,1);c.branch(0xd0,poll)
             c.emit(0xa5,0x58,0xc9,225);c.branch(0x90,poll)
             c.emit(0xc9,limit);c.branch(0xb0,poll)
+            if group_blank:c.label(f"admitted{i}")
         if kind==1:
             c.store(0x2121,addr//2)
         c.emit(0xc2,0x20)
-        regs=[(0x4340,(0x1801,0x2200,0x0400)[kind]),(0x4342,src),(0x4345,len(data))]
+        # Channel 4 increments its A-address across contiguous payloads.
+        # A bank, mode or target change is programmed before the next strobe.
+        regs=[]
+        if not reuse_channel or i==0 or kind!=runs[i-1][0]:
+            regs.append((0x4340,(0x1801,0x2200,0x0400)[kind]))
+        if not reuse_channel or i==0:
+            regs.append((0x4342,src))
+        regs.append((0x4345,len(data)))
         if kind!=1:
             regs.append((0x2116 if kind==0 else 0x2102,addr//2))
         for reg,value in regs:
             m(0xa9,value);m(0x8d,reg)
         c.emit(0xe2,0x20)
-        c.store(0x4344,0x7e);check_live(f"dma_live{i}");c.store(0x420b,16)
+        if not reuse_channel or i==0:c.store(0x4344,0x7e)
+        check_live(f"dma_live{i}");c.store(0x420b,16)
         src+=len(data)
     c.emit(0x6b)
     binary=c.finish()

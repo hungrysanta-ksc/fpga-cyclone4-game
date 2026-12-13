@@ -16,8 +16,11 @@ local recovery_source=assert(io.open(BASE.."reacquire.bin","rb"))
 local g,bank,start,release,scan_end,shown,line,fault,live,recover
 local queue,head,ack,credit,seq={},nil,{},0,0
 local aperture_reads=0
+local poll_file=POLL_TRACE and assert(io.open(BASE.."ready-events","w"))
+local first_poll,n_polls
 local count,cycles,records,stop_latched,closed,data_payload,e0,first_send,done
 local function ticks(n) return math.ceil(n*8*21477272/2625000) end
+local calendar = INPUT_CALENDAR and assert(loadfile(BASE.."input_calendar.lua"))(BASE,ticks) or nil
 local function push(op,offset,data,total,previous)
  local id=string.pack("<BBI2I2I2I2I2I2I2",op,2,seq,g,previous or g-2,g,offset,#data,total)
  seq=(seq+1)%65536
@@ -65,6 +68,7 @@ local function bind(t,a,b,fn)
   if done then return end
   local ok,result=pcall(fn,...)
   if ok then return result end
+  done=true
   local f=assert(io.open(BASE.."error","w"));f:write(tostring(g)," ",tostring(result));f:close();emu.stop(1)
  end,t,a,b)
 end
@@ -88,8 +92,36 @@ bind(cb.exec,ENTRY,ENTRY,function()
  fault=((MODE=="packet" or MODE=="overflow" or MODE=="identity") and frames==3) or observe.recover()
  side.frame(g);emu.write(0x4e,225-LEAD,mt.snesWorkRam)
 end)
-bind(cb.read,0x6068,0x6068,function() start=clock();side.started(start);scan_end=start+math.ceil((ROW_TICKS and ROW_TICKS[g] or ((CART_TICKS or 0)>0 and CART_TICKS or cycles))*21477272/84000000);return 1 end)
-bind(cb.read,0x6069,0x6069,function() return clock()>=scan_end and 1 or 0 end)
+local final_packet
+if REENTRY_CLOCKS and REENTRY_CLOCKS>0 then
+ bind(cb.read,0x6067,0x6067,function()
+  return not final_packet and 1 or (clock()-final_packet>=REENTRY_CLOCKS and 1 or 0)
+ end)
+end
+bind(cb.read,0x6068,0x6068,function()
+ start=clock()
+ first_poll=nil;n_polls=0
+ if calendar then
+  local front,tile_origin=calendar.receive(g,start)
+  side.started(tile_origin)
+  scan_end=front
+ else
+  side.started(start)
+  scan_end=start+math.ceil((ROW_TICKS and ROW_TICKS[g] or ((CART_TICKS or 0)>0 and CART_TICKS or cycles))*21477272/84000000)
+ end
+ return 1
+end)
+bind(cb.read,0x6069,0x6069,function()
+ local t=clock()
+ if poll_file then
+  first_poll=first_poll or t;n_polls=n_polls+1
+  if t>=scan_end then
+   poll_file:write(table.concat({g,start,scan_end,first_poll,t,n_polls},' '),"\n")
+   poll_file:flush()
+  end
+ end
+ return t>=scan_end and 1 or 0
+end)
 bind(cb.write,0x606a,0x606a,function()
  release=clock();assert(release>=scan_end); if (CART_TICKS or 0)==0 then assert(release-start<35102) end
  delta()
@@ -99,8 +131,10 @@ bind(cb.write,0x606a,0x606a,function()
   local a=65536+bank*4096+(left and 2048 or 0)+1535;emu.write(a,read(a)~1,mt.snesWorkRam)
  end
 end)
+if DMA_TRACE then assert(loadfile(BASE.."dma.lua"))(BASE,function()return g end,bind,POLL_TRACE) end
 local restored=0
 local seeded=0
+local full_confirmed
 if ROW_TICKS then
  bind(cb.write,0x413000,0x413fff,function(a,v)
   assert(recover and a==0x413000+seeded and v==expected:byte(seeded+1),"cold WRAM seed")
@@ -112,7 +146,7 @@ if (CART_TICKS or 0)>0 then
   assert(recover and a==0x412000+restored and v==expected:byte(restored+1),"cold VRAM verification")
   restored=restored+1
  end)
- bind(cb.read,0x410406,0x410406,function() assert(restored==4096 and (not ROW_TICKS or seeded==4096));restored=0;seeded=0;return 1 end)
+ bind(cb.read,0x410406,0x410406,function() assert(restored==4096 and (not ROW_TICKS or seeded==4096));full_confirmed=g;restored=0;seeded=0;return 1 end)
 end
 bind(cb.read,0x410400,0x410405,function(a)
  assert(DIRECT and release and head and not recover and clock()>=credit)
@@ -149,13 +183,37 @@ bind(cb.write,0x601c,0x601c,function(_,v)
  assert(v==165 and head and clock()>=credit)
  assert(string.char(table.unpack(ack))==string.char(head:byte(1)==3 and 1 or 0)..head:sub(1,1)..head:sub(3,10)..string.char(101,154))
  bus:write(g," ",head:byte(1)," ",#head-16," ",clock(),"\n")
+ if calendar and head:byte(1)==2 then calendar.map_return(clock(),recover) end
+ if calendar and (head:byte(1)==3 or head:byte(1)==7) then calendar.output_return(head:byte(1),clock()) end
  credit=clock()+ticks(20)
  if DIRECT and not recover and head:byte(1)==2 then assert(aperture_reads==7*count) end
  observe.retire(g,head:byte(1))
  if head:byte(1)==3 then assert(shown);e0=credit;closed=true end
+ if head:byte(1)==7 and closed then final_packet=clock() end
  head=nil
 end)
-bind(cb.read,0x6060,0x6060,function() return live and 1 or 0 end)
+local tail_armed,tail_stopped,tail_cold=false,false,0
+if MODE=="stop_last_oam" then
+ local port,size_lo,size_hi
+ bind(cb.write,0x4341,0x4341,function(_,v)port=v end)
+ bind(cb.write,0x4345,0x4345,function(_,v)size_lo=v end)
+ bind(cb.write,0x4346,0x4346,function(_,v)size_hi=v end)
+ bind(cb.write,0x2103,0x2103,function()
+  if g==974 and not recover and port==4 and size_lo==62 and size_hi==0 then
+   assert(not tail_stopped and not tail_armed)
+   tail_armed=true
+  end
+ end)
+ bind(cb.write,0x420b,0x420b,function()assert(not tail_stopped or recover or g~=974,"DMA after STOP")end)
+ bind(cb.write,0x2104,0x2104,function()assert(not tail_stopped or recover or g~=974,"OAM after STOP")end)
+end
+bind(cb.read,0x6060,0x6060,function()
+ if tail_armed then
+  assert(g==974 and not recover and not shown and live)
+  tail_armed=false;tail_stopped=true;live=false;stop_latched=true
+ end
+ return live and 1 or 0
+end)
 if MODE=="stopside" then
  bind(cb.write,0x4344,0x4344,function() if observe.stop_pending() then live=false;stop_latched=true end end)
 end
@@ -166,6 +224,11 @@ bind(cb.write,0x606b,0x606b,function()
 end)
 bind(cb.write,0x2107,0x2107,function(_,v)
  assert(v==(bank==0 and 0x40 or 0x60) and not shown)
+ if MODE=="stop_last_oam" and g>=974 then
+  assert(tail_stopped and not tail_armed and recover and full_confirmed==g)
+  tail_cold=tail_cold+1
+  if g==975 then assert(tail_cold==2) end
+ end
  local own=(bank==0 and 0x8000 or 0xc000);local other=(bank==0 and 0xc000 or 0x8000)
  for i=1,4096 do
   assert(emu.read(own+i-1,mt.snesVideoRam)==expected:byte(i),"target VRAM "..i)
@@ -178,6 +241,7 @@ bind(cb.write,0x6062,0x6062,function(_,v)
  assert(v==1 and shown and closed and clock()>=e0 and not head and #queue==0)
  observe.ack();base[bank]=g;front=expected
  events:write(g," ",start," ",shown," ",clock()," ",line," ",release-start," ",scan_end-start," ",data_payload," ",recover and 1 or 0," ",e0," ",aperture_reads,"\n")
+ if calendar then calendar.retire(shown,clock(),recover) end
  events:flush();frames=frames+1
  if frames==69 then observe.finish();events:close();bus:close();done=true;emu.stop(0) end
 end)

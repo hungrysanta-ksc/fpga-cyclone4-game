@@ -6,6 +6,7 @@ import shutil
 import struct
 import subprocess
 import tempfile
+from contextlib import nullcontext
 from pathlib import Path
 
 from measure_nes_aperture1164 import ROOT
@@ -26,7 +27,7 @@ def run(args):
         from build_nes_cart1186 import list_routine
         extra=list_routine()
     row=getattr(args,"row_ticks",False)
-    rom,entry=image(args.direct,args.scatter,extra,row_history=row)
+    rom,entry=image(args.direct,args.scatter,extra,row_history=row,boot_lead_only=getattr(args,"boot_lead_only",False),reentry_floor=bool(getattr(args,"reentry_clocks",0)))
     # Use the same measured input front end for candidate and control. Column
     # 1 is owned-to-COMMIT and column 7 is COMMIT-to-output (raw clock ticks).
     input_ticks = {}
@@ -38,6 +39,13 @@ def run(args):
             raise ValueError("Incomplete input timing")
         if not row:
             raise ValueError("Input timing requires per-frame output timing")
+    cold_input_ticks = input_ticks
+    cold_returns = getattr(args, "cold_returns", None)
+    if cold_returns:
+        cold_input_ticks = {r[0]:r[1]+r[-1] for r in (
+            list(map(int,line.split())) for line in cold_returns.read_text().splitlines())}
+        if cold_input_ticks.keys() != input_ticks.keys():
+            raise ValueError("Incomplete full recovery input timing")
     for phase,lead in enumerate((6,24)):
         dst=args.out/f"phase{phase+1}"
         dst.mkdir()
@@ -60,7 +68,7 @@ def run(args):
                         assert gen==g and count<=128
                         if row:
                             assert reads>0 and cycles>0
-                            row_times[g]=cycles + (input_ticks.get(g, 0)*84000000 + 21477271)//21477272
+                            row_times[g]=cycles + (cold_input_ticks.get(g, 0)*84000000 + 21477271)//21477272
                             cycles=0
                         else:assert reads==8192
                         f.write(struct.pack("<HH",cycles,count))
@@ -69,7 +77,7 @@ def run(args):
                                 value=int(field,16)
                                 f.write(struct.pack("<HB",value>>8,value&255))
                         runs=transfers(g,tiles.get(g,[]),old,new,args.palette)
-                        body=routine(runs)
+                        body=routine(runs,reuse_channel=getattr(args,"reuse_channel",False),group_blank=getattr(args,"group_blank",False),**({'visible_budget':True} if getattr(args,'visible_budget',False) else {}))
                         s.write(struct.pack("<IHH",ready.get(g,0)+input_ticks.get(g,0),len(body),len(runs))+body)
                         for kind,addr,buf in runs:s.write(struct.pack("<BHH",kind,addr,len(buf))+buf)
                         s.write(new[4096:5152]);old=new
@@ -79,16 +87,29 @@ def run(args):
                     f.write(raw);f.write(descending[::-1])
             assert next(src,None) is None
             tb=ROOT/"tests/nes-functional"
+            overlap = getattr(args, "arm_input", None)
+            oracle = bool(overlap)
+            if overlap:
+                from replay_nes_overlap1192 import write_schedule
+                write_schedule(wd, args.input_returns, journal, args.overlap, args.admission, args.fixed_captures,args.pair_dir,getattr(args,"capture_profile",None),getattr(args,"fixed_floor",False))
+                shutil.copy(tb/"input_calendar1192.lua",wd/"input_calendar.lua")
             shutil.copy(tb/"map_side1183.lua",wd/"side.lua")
             shutil.copy(tb/"map_readback1182.lua",wd/"verify.lua")
-            (wd/"test.lua").write_text(("local ROW_TICKS={"+",".join(f"[{g}]={v}" for g,v in row_times.items())+"}\n" if row else "")+f"local CART_TICKS={cart_ticks}\nlocal DIRECT={str(args.direct).lower()}\nlocal ENTRY={entry}\nlocal LEAD={lead}\nlocal MODE={json.dumps(args.mode)}\nlocal BASE={json.dumps(wd.as_posix()+'/')}\n"+(tb/"lease1185.lua").read_text(),encoding="utf8")
+            trace=getattr(args,"dma_trace",False)
+            if trace:
+                shutil.copyfile(tb/"dma_timeline1191.lua",wd/"dma.lua")
+            (wd/"test.lua").write_text(("local ROW_TICKS={"+",".join(f"[{g}]={v}" for g,v in row_times.items())+"}\n" if row else "")+f"local REENTRY_CLOCKS={getattr(args,'reentry_clocks',0)}\nlocal POLL_TRACE={str(getattr(args,'poll_trace',False)).lower()}\nlocal INPUT_CALENDAR={str(bool(overlap)).lower()}\nlocal DMA_TRACE={str(trace).lower()}\nlocal CART_TICKS={cart_ticks}\nlocal DIRECT={str(args.direct).lower()}\nlocal ENTRY={entry}\nlocal LEAD={lead}\nlocal MODE={json.dumps(args.mode)}\nlocal BASE={json.dumps(wd.as_posix()+'/')}\n"+(tb/"lease1185.lua").read_text(),encoding="utf8")
             (wd/"lease.sfc").write_bytes(rom)
-            with (dst/"mesen.log").open("wb") as log:
-                result=subprocess.run([args.mesen,"--testRunner",wd/"test.lua",wd/"lease.sfc","--timeout=90",
+            rpc=nullcontext()
+            if oracle:
+                from replay_nes_overlap1192 import arm_dispatch
+                rpc=arm_dispatch(wd,dst,args)
+            with (dst/"mesen.log").open("wb") as log,rpc:
+                result=subprocess.run([args.mesen,"--testRunner",wd/"test.lua",wd/"lease.sfc","--timeout=180" if oracle else "--timeout=90",
                     "--doNotSaveSettings","--enableStdout","--snes.disableFrameSkipping=true",
-                    "--debug.scriptWindow.allowIoOsAccess=true"],cwd=wd,stdout=log,stderr=subprocess.STDOUT,
-                    env=dict(os.environ,DOTNET_ROOT="C:/works/dotnet",DOTNET_ROOT_X64="C:/works/dotnet"),timeout=110)
-            for name in ("events","packets","error","board_bus.txt","readback.txt","traffic.txt","sides.txt"):
+                    "--debug.scriptWindow.allowIoOsAccess=true",*(["--debug.scriptWindow.scriptTimeout=15"] if oracle else [])],cwd=wd,stdout=log,stderr=subprocess.STDOUT,
+                    env=dict(os.environ,DOTNET_ROOT="C:/works/dotnet",DOTNET_ROOT_X64="C:/works/dotnet"),timeout=210 if oracle else 110)
+            for name in ("events","packets","error","board_bus.txt","readback.txt","traffic.txt","sides.txt","dma-events","input-calendar","ready-events","oam-port"):
                 if (wd/name).exists():shutil.copy(wd/name,dst/name)
             if (dst/"error").exists():raise ValueError((dst/"error").read_text())
             assert result.returncode==0 and len((dst/"events").read_text().splitlines())==69
@@ -103,6 +124,9 @@ if __name__=="__main__":
     p.add_argument("--cart-ticks",type=int,default=0,help="Measured complete SPI page through scanner release (84 MHz)")
     p.add_argument("--row-ticks",action="store_true",help="Use each row checker RTL release time and verify both cold passes")
     p.add_argument("--palette",action="store_true")
+    p.add_argument("--dma-trace",action="store_true")
+    p.add_argument("--group-blank",action="store_true")
+    p.add_argument("--reuse-channel",action="store_true")
     p.add_argument("--input-returns",type=Path,help="Start at capture seal and include serialized native input before output")
     args=p.parse_args()
     if args.scatter and not args.direct:p.error("--scatter requires --direct")

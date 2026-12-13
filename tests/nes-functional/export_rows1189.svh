@@ -17,6 +17,11 @@
  wire capture_done=owned && !owned_q;
  always @(posedge rawclk)owned_q<=owned;
  wire exporter_release,original_release,allowed,lease_fault;
+`ifdef OVERLAP1192
+ wire pending_export,raw_lease;
+ wire old_display=pending_export||(exporter_release&&!allowed);
+ reg [15:0] previous_gen,retiring_gen;reg hold_retire=0;
+`endif
  wire query,tx_valid;wire [3:0] export_error;
  wire [2:0] kind;wire [12:0] qi;wire [95:0] record;
  wire map_query=query && kind<=1;
@@ -32,18 +37,69 @@
  integer source_reads=0,row_writes=0,return_fd;
  reg [7:0] objects,exceptions;reg [2:0] patches;
  wire tx_ready;
+`ifdef TRACE1190
+ integer timing_fd=0,wire_fd=0,meta_tick,raw_tick,end_input_tick,commit_tick,prepare_tick,map_pop;
+ reg previous_query;
+ reg [2:0] previous_kind;
+ always @(posedge rawclk)begin
+   previous_query<=query;
+   if(query)previous_kind<=kind;
+   if(previous_query && (previous_kind<=1?native_reply:response))begin
+     if(previous_kind==7)raw_tick<=raw_ticks;
+     else if(previous_kind!=0)meta_tick<=raw_ticks;
+   end
+   if(tx_valid && tx_ready && record[95:93]==7)begin
+     if(record[76:64]==1)end_input_tick<=raw_ticks;
+     if(record[76:64]==3)commit_tick<=raw_ticks;
+   end
+ end
+`endif
+`ifdef QUEUE1190
+ wire detached;
+`endif
  `include "input_bus1189.svh"
- nes_native_export203 exporter(.clk(rawclk),.reset(reset||stop),.enable(owned),
-    .start_permitted(allowed),.discard_permitted(allowed),.frame_owned(owned),.geometry_valid(geom_valid),
+`ifdef TRACE1190
+ always @(posedge rawclk)if(ack_source && source_ack_ready && ack_msg[16])prepare_tick<=raw_ticks;
+`endif
+ nes_native_export203 exporter(
+`ifdef QUEUE1190
+    .detached(detached),.cancel(lease_fault),
+`endif
+    .clk(rawclk),.reset(reset||stop),.enable(owned),
+    `ifdef OVERLAP1192
+    .start_permitted(allowed||(raw_lease&&!pending_export)),
+`else
+    .start_permitted(allowed),
+`endif
+    .discard_permitted(allowed),.frame_owned(owned),.geometry_valid(geom_valid),
     .frame_generation(frame_gen),.row_count(8'd224),.group_count(groups),.object_count(objects),
     .exception_count(exceptions),.palette_count(6'd1),.patch_count(patches),.release_frame(exporter_release),
     .query(query),.query_kind(kind),.query_index(qi),.response(kind<=1?native_reply:response),.hit(kind<=1?native_hit:response),.data(kind<=1?native_data:payload),
     .tx_valid(tx_valid),.tx_ready(tx_ready),.tx_data(record),.ack_valid(ack_source),.ack_ready(source_ack_ready),
-    .ack_accept(ack_msg[16]),.ack_generation(ack_msg[15:0]),.error(export_error));
+    .ack_accept(ack_msg[16]
+`ifdef OVERLAP1192
+      && ((detached&&!old_display)||allowed)
+`endif
+    ),.ack_generation(ack_msg[15:0]),.error(export_error));
  nes_capture_lease201 ownership(.clk(rawclk),.reset(reset),.stop(stop),.capture_begin(begin_frame),
    .frame_owned(owned),.geometry_valid(geom_valid),.frame_generation(frame_gen),.export_release(exporter_release),
    .export_error(export_error),.source_ready(1'b1),.source_is_rom(1'b1),.source_writing(1'b0),.live_epoch(32'd1),
-   .reader_drained(1'b1),.retire_commit(retire),.retire_generation(frame_gen),
+   .reader_drained(
+`ifdef QUEUE1190
+`ifdef OVERLAP1192
+   (!detached||old_display)&&!hold_retire
+`else
+   !detached
+`endif
+`else
+   1'b1
+`endif
+   ),.retire_commit(retire),
+`ifdef OVERLAP1192
+   .lease_valid(raw_lease),.pending_export(pending_export),.retire_generation(retiring_gen),
+`else
+   .retire_generation(frame_gen),
+`endif
    .release_frame(original_release),.export_permitted(allowed),.fault(lease_fault));
  function automatic [63:0] fetched(input integer offset,input integer width);
     reg [63:0] v;v=0;
@@ -119,7 +175,37 @@
    if(!owned || !geom_valid || native_groups!=n || words_seen!=33*n || commits_seen!=n)
       $fatal(1,"compact g=%d e=%h groups=%d words=%d",g,native_errors,native_groups,words_seen);
    origin_raw=raw_ticks;row_writes=words_seen;
+`ifdef TRACE1190
+   if(!timing_fd)begin timing_fd=$fopen("input-timing","w");wire_fd=$fopen("d1.hex","w");end
+   meta_tick=-1;raw_tick=-1;end_input_tick=-1;commit_tick=-1;prepare_tick=-1;map_pop=-1;
+`endif
+`ifdef QUEUE1190
+   fork
+`ifdef RAM1191
+     begin
+       // Host is stalled at STOP. The directed test owns reset/recovery.
+       if($test$plusargs("stop_write") && g==3)begin
+         #100000000;$fatal(1,"mid-write STOP timeout");
+       end else drain_input();
+     end
+`else
+     drain_input();
+`endif
+     begin
+       wait(returned_raw>=0);
+       for(int i=0;i<1056;i++)compact.maps[i]=16'hdead;
+       for(int i=0;i<5741;i++)source[i]=8'hde;
+       for(int i=0;i<patches*256;i++)pixels[i]=8'had;
+     end
+   join
+`else
    drain_input();
+`endif
+`ifdef TRACE1190
+   if(meta_tick<origin_raw || (patches!=0 && raw_tick<origin_raw) || commit_tick<prepare_tick || prepare_tick<end_input_tick || map_pop<origin_raw)$fatal(1,"trace incomplete");
+   $fdisplay(timing_fd,"%d %d %d %d %d %d %d %d",g+904,map_pop-origin_raw,meta_tick-origin_raw,raw_tick<0?-1:raw_tick-origin_raw,end_input_tick-origin_raw,prepare_tick-origin_raw,commit_tick-origin_raw,returned_raw-origin_raw);
+   $fflush(timing_fd);
+`endif
    for(int t=0;t<100000 && returned_raw<0;t++)@(negedge rawclk);
    if(returned_raw<0 || row_writes!=33*n || !ownership.waiting_display)$fatal(1,"missing export commit");
    $fdisplay(return_fd,"%d %d %d %d %d %d %d %d",g+904,returned_raw-origin_raw,source_reads,records_in,row_writes,input_bytes,block_count,raw_ticks-returned_raw);$fflush(return_fd);

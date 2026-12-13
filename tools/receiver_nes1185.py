@@ -6,7 +6,7 @@ from nes_verify1183 import transfer
 from nes_empty1182 import readback
 
 
-def image(direct=False,scatter=False,cart_list=None,row_history=False):
+def image(direct=False,scatter=False,cart_list=None,row_history=False,boot_lead_only=False,reentry_floor=False):
     c=snes.Code(0x8000)
     m=c.absolute
     def word(addr,val):
@@ -26,8 +26,17 @@ def image(direct=False,scatter=False,cart_list=None,row_history=False):
     c.emit(0xc2,0x20)
     for k,v in ((0x52,906),(0x54,905),(0x62,0),(0x64,4096),(0x46,906)):word(k,v)
     c.emit(0xe2,0x20)
+    if boot_lead_only:
+        c.store(0x5e,1)  # One-shot phase selection, before the first intake.
     c.label("frame");c.emit(0xea)
+    if boot_lead_only:
+        c.emit(0xa5,0x5e);c.branch(0xf0,"sense");c.emit(0x64,0x5e)
     c.label("lead");m(0xad,0x213f);m(0xad,0x2137);m(0xad,0x213d);c.emit(0xc5,0x4e);c.branch(0xd0,"lead")
+    c.label("sense")
+    if reentry_floor:
+        # Test-only cycle floor for the measured release dispatch path after
+        # the previous receipt. The native queue protocol has a different ABI.
+        c.label("intake_due");m(0xad,0x6067);c.branch(0xf0,"intake_due")
     m(0xad,0x6068);c.label("scan");m(0xad,0x6069);c.branch(0xf0,"scan")
     c.store(0x606a,1)
     c.emit(0xc2,0x20);m(0xee,0x46);c.emit(0xa5,0x46);m(0x29,1);c.emit(0x85,0x48,0x0a,0xaa,0x86,0x4f)
