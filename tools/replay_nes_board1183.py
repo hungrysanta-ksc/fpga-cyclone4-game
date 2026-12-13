@@ -41,7 +41,7 @@ def transfers(g, tiles, old, new, refresh):
     return runs
 
 
-def routine(runs, reuse_channel=False, group_blank=False, visible_budget=False):
+def routine(runs, reuse_channel=False, group_blank=False, visible_budget=False, fast_side=False):
     c=maps.snes.Code(0x2800)
     m=c.absolute
     def check_live(name):
@@ -105,10 +105,16 @@ def routine(runs, reuse_channel=False, group_blank=False, visible_budget=False):
             c.label(poll)
             check_live(f"blank_live{i}")
             m(0xad,0x213f);m(0xad,0x2137);m(0xad,0x213d)
-            c.emit(0x85,0x58)
-            m(0xad,0x213d)
-            c.emit(0x29,1);c.branch(0xd0,poll)
-            c.emit(0xa5,0x58,0xc9,225);c.branch(0x90,poll)
+            if fast_side:
+                # STAT78 resets the read latch on every iteration. Even
+                # line 312 wraps to 56, outside the admitted low-byte band.
+                assert 225 < limit <= 246
+            else:
+                c.emit(0x85,0x58)
+                m(0xad,0x213d)
+                c.emit(0x29,1);c.branch(0xd0,poll)
+                c.emit(0xa5,0x58)
+            c.emit(0xc9,225);c.branch(0x90,poll)
             c.emit(0xc9,limit);c.branch(0xb0,poll)
             if group_blank:c.label(f"admitted{i}")
         if kind==1:

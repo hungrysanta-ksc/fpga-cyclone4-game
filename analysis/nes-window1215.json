@@ -1,0 +1,383 @@
+{
+  "scope": "Collected 71 PPU stimuli with queue, SRAM, live SPI pins and D3 mailbox. Linked 1215 receiver gaps plus idle polls, checked again with busy replies. Direct 65816 display replay uses separate FPGA history checks and does not await ARM COMMIT. Individual side DMA admits low beam bytes 225..limit-1 after STAT78. Channel 4, live checks and X/Y echo unchanged. Not a full live firmware, output SPI/IRQ, physical timing or FPS test.",
+  "traffic": {
+    "history_reads": 763976,
+    "history_writes": 11127,
+    "queue_bytes_each_way": 55416,
+    "records": 4618,
+    "peak_records": 123,
+    "simultaneous_requests": 2979,
+    "history_max_wait": 7,
+    "queue_max_wait": 7,
+    "changes": 3703,
+    "peak_changes": 126,
+    "bank_words": 290816,
+    "peak_release": 6707,
+    "margin": 28395,
+    "collected_sha256": "6c87e3d7d5d99538617dab5ea07db5a9ed3eb457f3056d51a2772afd4a8a9082",
+    "same_issues_as_1206": true,
+    "omitted_map_words": 66033,
+    "previous_queue_bytes_each_way": 253497,
+    "worst_generations": [
+      952,
+      953
+    ],
+    "export_conflicts": 0,
+    "release_range": [
+      4753,
+      6707
+    ],
+    "ready_delta_1214": [
+      -3,
+      0
+    ]
+  },
+  "arm": {
+    "complete": 71,
+    "polls": 28151,
+    "max_empty": 415,
+    "total_instructions_to_last_D2": 6239627,
+    "charged_minus_linked_instructions": {
+      "0": 654,
+      "143": 185,
+      "134": 4
+    },
+    "receiver_cases": [
+      "control",
+      "crc",
+      "token",
+      "late_header",
+      "generation",
+      "zero_groups",
+      "multiple_palettes",
+      "exception",
+      "mixed_map"
+    ],
+    "nonempty_wire_old_new": [
+      135575,
+      63326
+    ],
+    "link": {
+      "bytes": 210856,
+      "free": 2136,
+      "sha": "5182ed09bc97f62e3f9405efcae1a4ef5f1e12e9a1b54ced559c8da9333c8060"
+    },
+    "payload_cold_old_new": [
+      2874,
+      7022
+    ],
+    "payload_warm_old_new": [
+      107893,
+      47266
+    ],
+    "blocks": 386,
+    "wire_bytes": 288534,
+    "idle_D0": 28151,
+    "receiver_elf": "1c2c679e18a74b3a3baadea9dc2529d82cf9b66de15b44108d0833e61dfd0132",
+    "payload_sha256": "f47226a316dc7a70c555cc2cafbca88448700f1f8010882edc8495da5f2f83ce",
+    "schedule_sha256": "dd2842527e11564758a92f346d385f8b87e8bb9ce1ba06f730768507d0b127fa",
+    "clock_MHz": 84,
+    "cycles_per_instruction": 3,
+    "spi_half_period_ns": 192,
+    "setup_hold_gap_ns": [
+      200,
+      200,
+      2000
+    ],
+    "commit_D2_after_seal": [
+      76309,
+      100563
+    ]
+  },
+  "phases": {
+    "6": {
+      "map_bus": 14812,
+      "tile_bus": 9744,
+      "palette": 0,
+      "oam": 3816,
+      "frames": 69,
+      "intervals": 68,
+      "gap_histogram": {
+        "1": 68
+      },
+      "first_display_from_start_ms": 1.5862,
+      "latest_display_line": 244,
+      "final_ack": 24611100,
+      "slowest_map_check_ms": 1.2358,
+      "slowest_map_generation": 907,
+      "median_map_check_ms": 0.0521,
+      "missed_after": [],
+      "events_sha256": "80fbbf7dd4be7abba12f771e0a655dbafae441d01fc50c78be2d28613a17771b",
+      "dma_sha256": "bf978b7e507cd6a1c1a09adc6c83beabc6fd2d226ae840ebe52687ade7dff2fb",
+      "consume_vs_1210": {
+        "min_clocks": -86,
+        "max_clocks": 102,
+        "earlier": 25,
+        "later": 43
+      },
+      "show_vs_1210": {
+        "min_clocks": -766,
+        "max_clocks": -178,
+        "earlier": 69,
+        "later": 0
+      },
+      "ack_vs_1210": {
+        "min_clocks": -874,
+        "max_clocks": -286,
+        "earlier": 69,
+        "later": 0
+      },
+      "accesses": 353292,
+      "trace_sha256": "7f0332fcf7da943d5a86f2fe485b392b44afe48951f8ccdfd9c784cfdddc4544",
+      "tile_sha256": "12bd58c51afa9bbc963358fc7d316726500b9a71ea91ce47bb7ef1374d28f1f6",
+      "ack_delta_1210": -714,
+      "min_ack_to_capture": 17291,
+      "control_1214_receiver": {
+        "intervals": 68,
+        "latest_display_line": 244,
+        "final_ack": 24611428,
+        "trace_sha256": "d36cbabb0869fd37a5de809fcf4e3ebb3f57c9ecd8770f068cc6a20188be5538",
+        "events_sha256": "3c418af0e5d9e68ab57f2324a7237af0ebb8ef78c0ba116f9cb7daed40c168d1",
+        "ack_delta_1214": 92
+      },
+      "ack_delta_control": -328,
+      "display_to_ack_clocks": [
+        128,
+        168
+      ],
+      "ack_delta_1214": -236,
+      "min_prior_display_ack_to_D3": 396442,
+      "commit_D2_after_display_ack": [
+        42337,
+        85324
+      ],
+      "commit_later_than_ack": 69,
+      "min_display_ack_to_next_seal": 323172,
+      "meets_target": true
+    },
+    "24": {
+      "map_bus": 14812,
+      "tile_bus": 9744,
+      "palette": 0,
+      "oam": 3816,
+      "frames": 69,
+      "intervals": 68,
+      "gap_histogram": {
+        "1": 68
+      },
+      "first_display_from_start_ms": 1.7587,
+      "latest_display_line": 234,
+      "final_ack": 24611116,
+      "slowest_map_check_ms": 1.2358,
+      "slowest_map_generation": 907,
+      "median_map_check_ms": 0.0518,
+      "missed_after": [],
+      "events_sha256": "6a92faab483b8d6193005391cc94fa2a8bccfe66c81a5f1dc38fafaffbf857e2",
+      "dma_sha256": "d5df9d8212570f2085b3982b8111536dbf0392c21e62c5165653f3204d5ad549",
+      "consume_vs_1210": {
+        "min_clocks": -98,
+        "max_clocks": 86,
+        "earlier": 41,
+        "later": 27
+      },
+      "show_vs_1210": {
+        "min_clocks": -906,
+        "max_clocks": -142,
+        "earlier": 69,
+        "later": 0
+      },
+      "ack_vs_1210": {
+        "min_clocks": -1014,
+        "max_clocks": -250,
+        "earlier": 69,
+        "later": 0
+      },
+      "accesses": 323662,
+      "trace_sha256": "d6d156934c7f8ac9edbe93a62a15d1be07f6a44a8c72b0929d3242e2608b779f",
+      "tile_sha256": "12bd58c51afa9bbc963358fc7d316726500b9a71ea91ce47bb7ef1374d28f1f6",
+      "ack_delta_1210": -554,
+      "min_ack_to_capture": 5963,
+      "control_1214_receiver": {
+        "intervals": 68,
+        "latest_display_line": 234,
+        "final_ack": 24611356,
+        "trace_sha256": "44a7843a22ab1dfa5f0533b4b58d2a0cab9fed9f96ccc1a291c5686fea825724",
+        "events_sha256": "1f843fe7f472e26f2183f77692e9d81146d73d103782b3578e2e16993421bb48",
+        "ack_delta_1214": 22
+      },
+      "ack_delta_control": -240,
+      "display_to_ack_clocks": [
+        128,
+        168
+      ],
+      "ack_delta_1214": -218,
+      "min_prior_display_ack_to_D3": 391044,
+      "commit_D2_after_display_ack": [
+        36928,
+        60842
+      ],
+      "commit_later_than_ack": 69,
+      "min_display_ack_to_next_seal": 311844,
+      "meets_target": true
+    }
+  },
+  "area": {
+    "board": {
+      "inclusive_entities": {
+        "nes_port1207:cart": {
+          "comb": 1779,
+          "ff": 841
+        },
+        "nes_stream1206:slots": {
+          "comb": 967,
+          "ff": 457
+        },
+        "nes_window1207:journal": {
+          "comb": 696,
+          "ff": 331
+        },
+        "nes_native_export203:native_export": {
+          "comb": 638,
+          "ff": 189
+        },
+        "nes_native_queue1191:native_records": {
+          "comb": 341,
+          "ff": 311
+        },
+        "nes_native_spi165:native_spi": {
+          "comb": 453,
+          "ff": 291
+        },
+        "nes_sink_bridge165:sink": {
+          "comb": 566,
+          "ff": 302
+        }
+      },
+      "cart_memories": {
+        "storage_rtl_0": {
+          "type": "M9K",
+          "blocks": 1
+        },
+        "fifo_rtl_0": {
+          "type": "M9K",
+          "blocks": 1
+        },
+        "packed_lookup.entries_rtl_0": {
+          "type": "M9K",
+          "blocks": 2
+        },
+        "records_rtl_0": {
+          "type": "M9K",
+          "blocks": 2
+        },
+        "scratch_rtl_0": {
+          "type": "M9K",
+          "blocks": 1
+        },
+        "journal_rtl_0": {
+          "type": "M9K",
+          "blocks": 1
+        }
+      },
+      "logic_elements": 19980,
+      "comb": 16260,
+      "registers": 8324,
+      "memory_bits": 313296,
+      "m9k": 56,
+      "fit": false,
+      "sta_report": false
+    },
+    "change_vs_1214": {
+      "logic_elements": -441,
+      "comb": -405,
+      "registers": -106,
+      "m9k": 0,
+      "memory_bits": -2048
+    },
+    "over_comb": 852
+  },
+  "late_injections": [
+    "STOP before echo ACK",
+    "STOP after ACK",
+    "short D1",
+    "stale D3",
+    "negative D3 with ABORT",
+    "bad final D2",
+    "STOP while COMMIT queued",
+    "SRAM corruption in queued END"
+  ],
+  "injection_results_mode_generation_bank_delay": [
+    [
+      "0",
+      "3",
+      "0",
+      "8"
+    ],
+    [
+      "1",
+      "6",
+      "1",
+      "8"
+    ],
+    [
+      "2",
+      "9",
+      "0",
+      "191"
+    ],
+    [
+      "3",
+      "12",
+      "1",
+      "34963"
+    ],
+    [
+      "4",
+      "15",
+      "0",
+      "37251"
+    ],
+    [
+      "5",
+      "18",
+      "1",
+      "37251"
+    ],
+    [
+      "6",
+      "21",
+      "0",
+      "35051"
+    ],
+    [
+      "7",
+      "24",
+      "1",
+      "32183"
+    ]
+  ],
+  "guards": [
+    "independent payload, ordered reads and mirror",
+    "401 records full and wrap, damaged SRAM",
+    "18 complete 4096-byte reseeds"
+  ],
+  "sources": {
+    "board.sdc": "d0a90a5b0f8318e55b9c3e35c6670b4d720bac22277eed3f9d8f461d18b1077f",
+    "cdc181.sdc": "0cfb63a5521c149194f16c57a65909a21e1c6edebaab98d69235520d11b0c4a0",
+    "cdc576.sdc": "27e46e99a68c48a181bee1838bb6c88b9a6dfb3c912563bee4f3fe2efaad1f7a",
+    "fxpak_nes_screen137_top.sv": "15ca903d773d7f76b9597b594d88bac0d901a34c1effb4d251e4aec3983aa5f9",
+    "nes_geometry_sender653.sv": "7fb010b3feefe940b60cb9470654e5066fe35009d14df54b3b8fea39102c59cd",
+    "nes_history1211.sv": "fe3a60bcb29fbfc6eb50846cebfa94db8b650567fe233c6873074fa7a136bcf0",
+    "nes_live_joint.sv": "af3e0634d220ae4d213620358c898dffcc00198f71b9fb67532a84131daada62",
+    "nes_native_capture201.sv": "eda47f184e8ee88586f74d7aa0e283cda8dbb76dd6618742ab5d6069cd658618",
+    "nes_native_export203.sv": "63f914dd32fecc1ea5b336a40339e21b82fba7d1148888e0c0ac16c1a5354109",
+    "nes_native_frame201.sv": "72f6654f760dc0033e4af4956ea2feaa2df66ff5207ecc98ed9c7f354e8439c5",
+    "nes_native_mailbox165.sv": "3f2d2c4c979e1bdab9f640c6be4049a46ee7537fc670347b832bc039f16c53be",
+    "nes_native_queue1191.sv": "a4de7cf8b6db3102d83da4d35363edf5f8b625acfe5e9794268626f8d774bc35",
+    "nes_native_spi165.sv": "d8e648f61964a3809f0251f3665017a2d44fb3b593225bffc1d6d6d50b3c18fd",
+    "nes_port1207.sv": "a98d5ae3d38259c6272a3d75ec2e56353d7b19500e8b083a27db58f3a23fd0c0",
+    "nes_split1204.sv": "af2702cf5a213477659ad410e5f1d5a752a399653241bfb7d8fd6de853423c22",
+    "nes_sram1211.sv": "c6bf6f3447adc14788445f0bfa0a1154d79ffe2a5a9a8127920542c363c76116",
+    "nes_window1207.sv": "9665b93d5cf01feb5f95d4a581ef58f384eca60f7bf2265d06a17f7f5d287046"
+  }
+}

@@ -1,4 +1,4 @@
-# PR 188 실험 기록 1161–1214
+# PR 188 실험 기록 1161–1215
 
 현재 판단과 후속 순서는 [PR 188 요약](pr-188.md)을 따른다. 아래 결과는 각 단계의 측정 범위에서만 비교한다.
 
@@ -1353,4 +1353,33 @@ python -B tools/test_nes_wire1214.py "$w/wire02" $QuestaBin "$w/fit01/inputs"
 python -B tools/replay_nes_window1207.py "$w/cap02" "$w/cpu01" $Mesen --capture "$w/timed01" --fast-blank --rtl "$w/rtl01"
 python -B tools/replay_nes_window1207.py "$w/cap02" "$w/cpu02" $Mesen --capture "$w/timed01" --fast-blank --echo-registers --rtl "$w/rtl01"
 python -B tools/report_nes_unified1214.py $w cap02 wire02 cpu02 "$w/rtl01" analysis/nes-window1214.json
+```
+
+## 1215 — 화면 ACK 후 입력 거절 및 정상 map 생략
+
+- 1214의 905–975 수집 시각을 유지했다. 앞의 두 뱅크는 초기화용 전체 map, 907–975는 이력이 유효한 대상에 한해 중복 map을 생략한다. 송신기는 첫 map 조회 전에만 이 경로를 선택한다. 실제 행 검사와 바이트별 역방향 대조, 65816의 두 WRAM 사본 및 세대·주소·값·읽기 순서 확인을 유지했다.
+- 조기 헤더 뒤 `2238`은 ARM용 map이 없음을 선언한다. 1215 ARM 수신기는 map이 섞인 경우, 잘못된 세대·행 수·팔레트·예외, CRC·토큰 오류를 거부한다. 초기화와 예외는 4단어 단위의 기존 리터럴 형식을 사용한다. SPI 압축기와 가변 길이 큐 해석을 걷어냈다. 링크한 계측용 ARM은 210,856B로 한도까지 2,136B 남았다.
+- `fit01`의 취소 시 큐 리셋은 ABORT 전달을 막을 수 있어 제외했다. `fit02`에서는 ARM의 D3 거절 시 이력만 한 번 무효화한다. SPI 오류와 STOP은 전송 경로를 리셋한 뒤 재시작한다. 이미 공개한 뱅크는 유지하고 다음 두 뱅크를 각각 4,096B로 다시 채운다. 공개 전 STOP은 이전 활성 뱅크를 보존한다.
+- `guard02`에서 최종 ACK 직전과 직후 STOP, 짧은 D1, 세대가 틀린 D3, D3 거절, 마지막 D2 토큰 오류, COMMIT 대기 중 STOP, SRAM 큐 END 손상을 주입했다. 합성 두 행 입력과 실제 SPI·큐·검사기에서 8회 모두 무효화와 두 뱅크 재구성을 검증했다. 최초 두 번을 합쳐 전체 갱신 18회다. 독립 이력 손상, 401개 레코드 포화와 재개도 통과했다.
+- 정상 69장 map 66,033단어를 생략했다. D1 데이터는 정상 107,893→47,266B, 초기 두 장 2,874→7,022B였다. 전체 큐는 방향당 253,497→55,416B, ARM 수신 명령은 8,377,998→6,239,627개였다. 빈 D0를 뺀 SPI는 135,575→63,326B지만 첫 블록이 늦게 차면서 빈 조회가 16,732→28,151회로 늘어 합계는 269,431→288,534B다. 다음 단계에서 첫 블록 대기 및 실제 출력 SPI 점유를 같이 다뤄야 한다.
+- 원본 반환 최대 6,707/35,102클록으로 28,395클록 남았다. 1214와 같은 65816은 두 위상의 마지막 ACK가 92 / 22클록 늦었다. 보조 DMA 개별 진입에서 STAT78로 래치를 초기화한 다음 수직 카운터 하위 바이트만 확인하도록 바꿨다. 허용 구간이 225 이상 246 미만이므로 상위 비트가 켜지는 256–313선은 들어올 수 없다. STOP과 전송별 허용선은 유지했다.
+- 두 위상의 69장 간격 합은 68 / 68 VBlank, 최대 공개선은 244 / 234선이었다. 마지막 ACK는 24,611,100 / 24,611,116클록으로 1214보다 236 / 218클록 빨랐다. 두 위상 모두 69장 전부 ARM의 COMMIT 수신 D2가 화면 ACK 뒤에 왔다. 차이는 각각 42,337–85,324 / 36,928–60,842클록이다.
+- Quartus Lite 전체 빌드에서 M9K 56/56, 합성 LE 19,980개, 레지스터 8,324개, 조합 논리 16,260/15,408개다. 1214보다 조합 논리 405개를 줄였지만 852개 초과로 FIT 실패(170011)다. 배선 후 STA는 생성되지 않았다.
+- 수집기와 링크한 ARM 수신 간격을 반영한 SPI 핀 재생, 공유 ROM 공급, Mesen 65816 및 버스 기록을 대조했다. 수집 시험과 별도로 오류 경계와 최종 래퍼를 검사했다. ARM 전체 게임 루프와 출력 SPI·IRQ, 실기 60 FPS 및 실제 메뉴 복귀는 미검증이다. 배포판은 변경하지 않았다.
+
+[측정 결과](../../analysis/nes-window1215.json). 아래 Questa 세 작업은 기존 FLOAT 래퍼 안에서 하나씩 실행한다. 전체 빌드는 용량 오류로 종료된다.
+
+```powershell
+$w = '../probes/nes-window1215'
+New-Item -ItemType Directory -Path $w -Force | Out-Null
+python -B tools/build_nes_direct1215.py "$w/fit02"
+python -B tools/stage_nes_direct1215.py "$w/link01"
+python -B tools/test_nes_direct1215.py
+python -B tools/test_nes_direct1215.py "$w/cap02" $QuestaBin "$w/fit02/inputs"
+python -B tools/report_nes_sram1211.py prepare "$w/cap02" "$w/timed01"
+python -B tools/test_nes_stream1206.py "$w/rtl01" $QuestaBin "$w/timed01"
+python -B tools/test_nes_late1215.py "$w/guard02" $QuestaBin "$w/fit02/inputs"
+python -B tools/replay_nes_window1207.py "$w/cap02" "$w/cpu01" $Mesen --capture "$w/timed01" --fast-blank --echo-registers --rtl "$w/rtl01"
+python -B tools/replay_nes_window1207.py "$w/cap02" "$w/cpu02" $Mesen --capture "$w/timed01" --fast-blank --echo-registers --fast-side --rtl "$w/rtl01"
+python -B tools/report_nes_direct1215.py $w cap02 guard02 cpu02 "$w/rtl01" analysis/nes-window1215.json
 ```
