@@ -15,12 +15,12 @@ from build_nes_ppu1221 import stage
 W=P/"nes-window1221"
 
 
-def area():
-    work=W/"fit02"
+def area(work=None,generate=stage,baseline=1220):
+    work=work or W/"fit02"
     inputs=work/"inputs"
     with tempfile.TemporaryDirectory() as tmp:
         b=Path(tmp)/"board"
-        stage(b)
+        generate(b)
         changed={}
         for path in b.rglob("*"):
             if not path.is_file():
@@ -28,7 +28,7 @@ def area():
             name=path.relative_to(b)
             sha=digest(path)
             assert digest(inputs/name)==sha,name
-            old=prior.W/"fit04/inputs"/name
+            old=(prior.W/"fit04/inputs" if baseline==1220 else W/"fit02/inputs")/name
             if not old.exists() or digest(old)!=sha:
                 changed[str(name)]=sha
     # Loader chip/lane selection, physical read order, boot reply conversion.
@@ -55,12 +55,12 @@ def area():
         r"Unconstrained (Clocks|Input Ports|Output Ports)\s*;\s*(\d+)\s*;\s*(\d+)",sta)}
     assert io["Clocks"]==[0,0] and len(io)==3
     return dict(board=cost,labs=labs,comb_free=15408-cost["comb"],
-                comb_delta=cost["comb"]-result(1220)["area"]["board"]["comb"],
+                comb_delta=cost["comb"]-result(baseline)["area"]["board"]["comb"],
                 worst_ns={k:min(x) for k,x in slacks.items()},
                 unconstrained_setup_hold=io,changed_inputs=changed)
 
 
-def replay(folder,stem):
+def replay(folder,stem,first_slot=prior.FIRST):
     log=(folder/(stem+".log")).read_text()
     assert "PASS1221 board=" in log and "** Fatal:" not in log and "Errors: 0," in log
     tr=[list(map(int,r.split())) for r in re.findall(r"TRACE1221 +([0-9 ]+)",log)]
@@ -77,7 +77,7 @@ def replay(folder,stem):
         assert line[0]==g and line[-1]==paid and len(line)==8
         assert k==len(ends[g]) and ends[g][size]==last and last<ready
         if paid:
-            assert prior.FIRST<=first<prior.FIRST+18*341*4
+            assert first_slot<=first<prior.FIRST+18*341*4
         else:
             assert first==-1
     return src,ends,tr

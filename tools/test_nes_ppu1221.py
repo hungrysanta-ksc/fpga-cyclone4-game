@@ -97,7 +97,21 @@ def bench(tail=False):
     return s
 
 
-def run(out,questa,b,game,tail=False):
+def physical(wd,b):
+    raw=hw.BENCH.read_text()
+    code=raw[raw.index(" function automatic [7:0] contents"):raw.index(" reg [23:0] address=")]
+    layout=(b/"nes_rom_boot.sv").read_text()
+    code=layout[layout.index(" function automatic [21:0] layout"):layout.index(" wire [21:0] response_pins")]+code
+    code=code.replace(" wire [21:0] psram_address;",""" wire [21:0] psram_address,response_pins;
+    assign mem_response_address=native_addr(response_pins);""").replace("contents(even_addr)","contents(native_addr(even_addr))").replace(
+        "contents(even_addr|22'd1)","contents(native_addr(even_addr|22'd1))").replace(
+        ".rom_address(mem_address)",".rom_address(layout(mem_address))").replace(
+        ".rom_response_address(mem_response_address)",".rom_response_address(response_pins)").replace(
+        "a[7:0]^a[13:6]^a[19:12]^8'hb3","prg[a[17:0]]")
+    (wd/"physical.svh").write_text(code)
+
+
+def run(out,questa,b,game,tail=False,extra=None):
     out.mkdir()
     with tempfile.TemporaryDirectory(prefix="ppu1221-") as temp:
         wd=Path(temp)
@@ -106,17 +120,7 @@ def run(out,questa,b,game,tail=False):
         counts=inputs(wd,game,W/"bus03/bus.tsv",tail)
         (out/"counts.json").write_text(json.dumps(counts))
         demands(wd/"local.txt")
-        raw=hw.BENCH.read_text()
-        code=raw[raw.index(" function automatic [7:0] contents"):raw.index(" reg [23:0] address=")]
-        layout=(b/"nes_rom_boot.sv").read_text()
-        code=layout[layout.index(" function automatic [21:0] layout"):layout.index(" wire [21:0] response_pins")]+code
-        code=code.replace(" wire [21:0] psram_address;",""" wire [21:0] psram_address,response_pins;
- assign mem_response_address=native_addr(response_pins);""").replace("contents(even_addr)","contents(native_addr(even_addr))").replace(
-            "contents(even_addr|22'd1)","contents(native_addr(even_addr|22'd1))").replace(
-            ".rom_address(mem_address)",".rom_address(layout(mem_address))").replace(
-            ".rom_response_address(mem_response_address)",".rom_response_address(response_pins)").replace(
-            "a[7:0]^a[13:6]^a[19:12]^8'hb3","prg[a[17:0]]")
-        (wd/"physical.svh").write_text(code)
+        physical(wd,b)
         names=[m+".sv" for m in (*hw.MODULES[:4],"nes_domain_reset124","nes_direct206","nes_rom_service")]
         for name in names:
             shutil.copy(b/name,wd)
@@ -147,6 +151,8 @@ def run(out,questa,b,game,tail=False):
                 miss=rows(wd/"supply.txt")
                 assert miss[0][0]==970 and miss[0][6]==1
                 shutil.copy(wd/"supply.txt",out/f"miss-{lead}.txt")
+            if extra:
+                extra(sim,wd,out,cmd)
             for path,content in original.items():
                 path.write_bytes(content)
         for lead,ps in ((6,3500),(24,0)):
