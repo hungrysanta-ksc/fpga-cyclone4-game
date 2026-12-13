@@ -15,7 +15,7 @@ module nes_split1204 #(parameter bit ROW_MODE=0,parameter bit MAP_ONLY=0) (
  input wire [2:0] side_kind, // 0..3 tile, palette, OAM, scroll/raw; 4 map
  input wire grant, take,
  input wire [7:0] page_q, history_q,
- output wire request, write, valid, map_drained, publish, released,
+ output wire reverse_sample, request, write, valid, map_drained, publish, released,
  output wire [11:0] address,
  output wire [19:0] record, expected,
  output wire target, chunk_end,
@@ -36,6 +36,7 @@ module nes_split1204 #(parameter bit ROW_MODE=0,parameter bit MAP_ONLY=0) (
  wire live=!stop && !reset && !fault;
  wire stable=live && owned && ticket==owner;
  assign target=!active;
+ assign reverse_sample=stable && backwards && state==SAMPLE;
  assign request=stable && state==FETCH;
  assign record=journal_q;
  assign expected=check_q;

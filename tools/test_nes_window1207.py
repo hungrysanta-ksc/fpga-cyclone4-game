@@ -20,6 +20,9 @@ def simulate(out,questa,board,replay,guards_only):
         shutil.copy(TB/"window1207_bus.svh",wd)
         shutil.copy(P/"nes-stream1206/rtl01/pages.bin",wd)
         modules=MODULES.copy()
+        compact=(board/"nes_rows1208.sv").exists()
+        if compact:
+            modules+=["nes_rows1208","nes_queue_ram1208"]
         modules+=["nes_native_frame201","nes_native_planes165","nes_patch_capture181",
                       "nes_patch_rows181","nes_native_compact181","nes_native_raster181"]
         shutil.copy(TB/"window1207_capture.svh",wd)
@@ -45,8 +48,21 @@ def simulate(out,questa,board,replay,guards_only):
         raster.write_text(code.replace(line,"").replace(" wire line_start=",line+"\n wire line_start="))
         sim("vlib",["work"],"library")
         opts=["+define+TRANSCRIPT"] if replay else []
+        if compact:
+            opts.append("+define+ROWS1208")
+            shutil.copy(TB/"window1208_checks.svh",wd)
         shutil.copy(TB/"window1207_guard_tb.sv",wd)
-        sim("vlog",["-sv",*opts,*sources,"driver.sv","window1207_guard_tb.sv"],"compile")
+        checks=[]
+        if compact:
+            checks=["mask1208_tb.sv","stream1206_guard_tb.sv"]
+            for bench in checks:
+                shutil.copy(TB/bench,wd)
+        sim("vlog",["-sv",*opts,*sources,"driver.sv","window1207_guard_tb.sv",*checks],"compile")
+        for bench,success in zip(checks,["PASS1208 masks 2105344","PASS1206 stop"]):
+            unit=Path(bench).stem
+            check=sim("vsim",["-c",unit,"-do","run -all; quit -f"],unit)
+            if success not in check:
+                raise RuntimeError(f"missing {success} in {unit}.log")
         guards=sim("vsim",["-c","window1207_guard_tb","-do","run -all; quit -f"],"guards")
         assert "PASS1207 guards" in guards
         if guards_only:

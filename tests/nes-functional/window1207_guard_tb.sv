@@ -11,7 +11,13 @@ module window1207_guard_tb;
  reg [7:0] cart_in,pages[0:8191];
  wire [7:0] cart_out;
  wire cart_hit,source_free,busy,fault,cold,active,retired,writing,drained;
- nes_window1207 dut(.valid_geometry(1'b1),.failed(1'b0),.groups(6'd1),
+ `ifdef ROWS1208
+ `include "window1208_checks.svh"
+ nes_window1207 #(.ROW_BUFFER(1)) dut(
+ `else
+ nes_window1207 dut(
+ `endif
+ .valid_geometry(1'b1),.failed(1'b0),.groups(6'd1),
   .address(cart_addr),.read_n(cart_rd),.write_n(cart_wr),.din(cart_in),
   .dout(cart_out),.selected(cart_hit),.*);
  `include "window1207_bus.svh"
@@ -22,7 +28,7 @@ module window1207_guard_tb;
    begin
      wait(!busy);cycle();generation=g;start=1;cycle();start=0;
      for(i=0;i<33;i++)begin
-       map_put=1;word_at=i==32?1024:i;value=16'h21a5+g;cycle();
+       map_put=1;word_at=i==32?1024:i;value=16'h20a5+g;cycle();
      end
      map_put=0;finished=1;seal=1;cycle();seal=0;
      if(!source_free)$fatal(1,"release");
@@ -37,8 +43,8 @@ module window1207_guard_tb;
  initial begin
    for(i=0;i<8192;i++)pages[i]=0;
    for(i=0;i<33;i++)begin
-     {pages[2*(i==32?1024:i)+1],pages[2*(i==32?1024:i)]}=16'h21a6;
-     {pages[4096+2*(i==32?1024:i)+1],pages[4096+2*(i==32?1024:i)]}=16'h21a7;
+     {pages[2*(i==32?1024:i)+1],pages[2*(i==32?1024:i)]}=16'h20a6;
+     {pages[4096+2*(i==32?1024:i)+1],pages[4096+2*(i==32?1024:i)]}=16'h20a7;
    end
    repeat(3)cycle();reset=0;
    begin_page(1);wait(dut.tail==3);cycle();fetch('h6069,r);held=dut.records[0];
@@ -54,9 +60,16 @@ module window1207_guard_tb;
    if(!fault || active)$fatal(1,"early ack");
    cancel();
    begin_page(1);wait(dut.check_map.backwards);cycle();
-   dut.page[0]=16'h1234;
+   `ifdef ROWS1208
+   dut.compact.rows.scratch[0]=10'h055;
+   `else
+   dut.full.page[0]=16'h1234;
+   `endif
    wait(fault);cycle();if(active)$fatal(1,"corrupt page");
    cancel();
+   `ifdef ROWS1208
+   extra_checks();
+   `endif
    begin_page(1);consume_all(905);finished=0;
    if(!active || busy || fault)$fatal(1,"reseed1");
    begin_page(2);wait(dut.tail==17);cycle();cancel();

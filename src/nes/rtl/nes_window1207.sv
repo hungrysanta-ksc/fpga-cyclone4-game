@@ -2,7 +2,7 @@
 // One SNES_SYSCLK domain. CPU address/data are stable over the bus strobe.
 // The producer never revisits a live record. A status read freezes only the
 // published prefix. A successful receipt is distinct from the display ACK.
-module nes_window1207(
+module nes_window1207 #(parameter bit ROW_BUFFER=0)(
  input wire clk,reset,stop,start,seal,valid_geometry,finished,failed,
  input wire [15:0] generation,input wire [5:0] groups,
  input wire map_put,input wire [10:0] word_at,input wire [15:0] value,
@@ -33,7 +33,6 @@ module nes_window1207(
  assign selected=window || descriptor || (ctl && (address[4:0]==0 || display ||
    address[4:0]==8 || status || consume || address[4:0]==11 || address[4:2]==4));
  wire [11:0] pos;
- wire [11:0] pa={pos[6],pos[11:7],pos[5:0]};
  wire [19:0] record,expected;
  wire request,offer,target,last,publish,release_check,checker_fault;
  wire [1:0] usable;
@@ -50,31 +49,43 @@ module nes_window1207(
  wire available=running && alive && !locked && receipt==0 &&
                 (pending!=0 || at_end);
  wire [6:0] entry=head[6:0]+address[7:1];
- (* ramstyle="M9K" *) reg [15:0] page[0:2047];
- (* ramstyle="M9K" *) reg [7:0] history[0:8191];
  (* ramstyle="M9K" *) reg [39:0] records[0:127];
- reg [15:0] pg;
- reg [7:0] old;
- reg high;
  reg [39:0] pair;
  reg [9:0] offset;
  reg [7:0] control;
- wire [12:0] ha={target,pa};
  wire [11:0] actual={record[14],record[19:15],record[13:8]};
  wire [11:0] independent={expected[14],expected[19:15],expected[13:8]};
  wire fence=receipt && echoed==15 && echo==gen && echo_bank==target;
- wire rejected=running && (failed || checker_fault || overflow ||
+ wire reverse_sample,bad_row;
+ wire [7:0] current_byte,previous_byte;
+ wire rejected=running && (bad_row || failed || checker_fault || overflow ||
                (seal && !staged && !valid_geometry) || (map_put && word_at[9:5]!=rows_ready[4:0]));
  wire ack=alive && !rejected && !start && wr && display && publish && fence && din==1;
  assign source_free=staged && running && alive;
  assign busy=running || !clear_done;
  assign fault=invalid||rejected;
- always @(posedge clk)begin
+ generate if(ROW_BUFFER)begin: compact
+   nes_rows1208 rows(.bad(bad_row),.*);
+ end else begin: full
+  wire [11:0] pa={pos[6],pos[11:7],pos[5:0]};
+  (* ramstyle="M9K" *) reg [15:0] page[0:2047];
+  (* ramstyle="M9K" *) reg [7:0] history[0:8191];
+  reg [15:0] pg;
+  reg [7:0] old;
+  reg high;
+  wire [12:0] ha={target,pa};
+  assign bad_row=0;
+  assign current_byte=high?pg[15:8]:pg[7:0];
+  assign previous_byte=old;
+  always @(posedge clk)begin
    if(!clear_done || (running && map_put && alive && !rejected))
      page[clear_done?word_at:clear_at[10:0]]<=clear_done?value:16'd0;
    pg<=page[pa[11:1]];high<=pa[0];old<=history[ha];
+   if(writing)history[ha]<=record[7:0];
+  end
+ end endgenerate
+ always @(posedge clk)begin
    if(writing)begin
-     history[ha]<=record[7:0];
      records[tail[6:0]]<={independent,expected[7:0],actual,record[7:0]};
    end
    pair<=records[entry];offset<=address[9:0];
@@ -85,7 +96,7 @@ module nes_window1207(
   .ticket({16'd0,fresh?generation:gen}),.side_ticket({16'd0,gen}),.ack_ticket({16'd0,echo}),
   .side_done(fence),.side_bank(target),.side_kind(3'd4),
   .ack(ack),.ack_bank(echo_bank),.grant(grant),.take(room && !rejected),
-  .page_q(high?pg[15:8]:pg[7:0]),.history_q(old),.request(request),.write(writing),
+  .reverse_sample(reverse_sample),.page_q(current_byte),.history_q(previous_byte),.request(request),.write(writing),
   .valid(offer),.map_drained(drained),.publish(publish),.released(release_check),
   .address(pos),.record(record),.expected(expected),.target(target),.chunk_end(last),
   .active(active),.cold(cold),.fault(checker_fault),.retired(retired),.owner(owner),.usable(usable));

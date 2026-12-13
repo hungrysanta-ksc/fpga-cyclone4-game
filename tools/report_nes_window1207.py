@@ -37,14 +37,46 @@ def placement(folder):
                 sta_report=(reports/"board.sta.rpt").exists())
 
 
+def block_cost(folder):
+    # Count leaf RAM cells once, including RAM outside the new cartridge port.
+    cost=Counter()
+    for line in (folder/"output_files/board.fit.rpt").read_text(errors="replace").splitlines():
+        cols=line.split(";")
+        if len(cols)>19 and "altsyncram:" in cols[1] and cols[19].strip().isdigit():
+            owner,name=cols[1].strip("| ").split("altsyncram:",1)
+            cost[owner.split("|")[0]+"/"+name.split("|")[0]]+=int(cols[19])
+    return cost
+
+
 def report(source,cpu,bus,board):
-    for m in MODULES:
-        assert (ROOT/"src/nes/rtl"/(m+".sv")).read_text()==(board/"inputs"/(m+".sv")).read_text()
+    compact=(board/"inputs/nes_rows1208.sv").exists()
+    modules=MODULES+(["nes_rows1208","nes_queue_ram1208"] if compact else [])
+    for m in modules:
+        expected=(ROOT/"src/nes/rtl"/(m+".sv")).read_text()
+        if compact and m=="nes_port1207":
+            expected=expected.replace("nes_window1207 journal","nes_window1207 #(.ROW_BUFFER(1)) journal")
+        assert expected==(board/"inputs"/(m+".sv")).read_text(),m
     assert "PASS1207 guards" in (bus/"guards.log").read_text()
     trace=(bus/"capture.log").read_text()
     assert "PASS1207 bus" in trace and "PASS1207 capture" in trace
-    assert digest(bus/"collected.txt")==digest(source/"collected.txt")
     collected=load(bus/"collected.txt")
+    if compact:
+        assert "PASS1208 masks 2105344" in (bus/"mask1208_tb.log").read_text()
+        assert "PASS1206 stop" in (bus/"stream1206_guard_tb.log").read_text()
+        assert "PASS1208 queue and row guards" in (bus/"guards.log").read_text()
+        peak=int(re.search(r"PASS1208 banks peak_rows=(\d+)",trace)[1])
+        assert 1<=peak<=8
+        reference=load(source/"collected.txt")
+        assert sorted(collected)==sorted(reference)==list(range(905,976))
+        for g,x in collected.items():
+            # Only the cold drain time changes: full transfers now start
+            # during capture. All warm writes and issue times stay pinned.
+            assert x["M"]==reference[g]["M"] and x["O"]==reference[g]["O"]
+            assert x["W"]==reference[g]["W"]
+            end=4 if g<=906 else 5
+            assert x["E"][0][:end]==reference[g]["E"][0][:end]
+    else:
+        assert digest(bus/"collected.txt")==digest(source/"collected.txt")
     originals=load(BASE/"capture03/stream.txt")
     for g,x in collected.items():
         (raw,seal,free,done,ready),=x["E"]
@@ -105,7 +137,26 @@ def report(source,cpu,bus,board):
         result["phases"][lead]=current
     result["area"]={"1194":placement(P/"nes-board1194/fit08"),
                     "shared_lookup":placement(board)}
-    if (board.parent/"fit02").exists():
+    if compact:
+        result["area"]["1207"]=placement(P/"nes-window1207/fit03")
+        result["area"]["row_buffer"]=result["area"].pop("shared_lookup")
+        old=block_cost(P/"nes-window1207/fit03")
+        new=block_cost(board)
+        area=result["area"]
+        assert sum(old.values())==area["1207"]["m9k"] and sum(new.values())==area["row_buffer"]["m9k"]
+        area["removed_m9k"]=dict(old-new)
+        area["added_m9k"]=dict(new-old)
+        area["change_vs_1207"]={k:area["row_buffer"][k]-area["1207"][k]
+                                for k in ("m9k","logic_elements","comb","registers","memory_bits")}
+        result.update(peak_rows=peak,physical_bank_word_checks=71*2048*2*2,
+                      mask_cases=2105344,initial_drain_after_seal=[
+                          x["E"][0][4]-x["E"][0][1] for g,x in collected.items() if g<=906])
+        result["scope"]+="; testbench cold drain and source return, no board-level automatic fallback"
+        result["guards"]+=["9th row refused","noncanonical map","zero slot","column sequence",
+                           "external SRAM strobes and stop","BG and OBJ restart"]
+        assert all(r["trace_sha256"]==digest(P/f"nes-window1207/cpu01/trace{k}.txt")
+                   for k,r in result["phases"].items())
+    elif (board.parent/"fit02").exists():
         result["area"]["register_lookup"]=placement(board.parent/"fit02")
     result["area"]["limit"]=dict(m9k=56,logic_elements=15408)
     return result

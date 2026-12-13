@@ -17,13 +17,13 @@ module nes_stream1206(
 );
  localparam IDLE=0,POP=1,SEARCH=2,EMIT=3,READ_OBJ=4,CHECK=5,ADVANCE=6;
  reg [2:0] state;
- reg [25:0] fifo[0:127];
+ (* ramstyle="M9K" *) reg [25:0] fifo[0:127];
  reg [7:0] rd,wr;
  wire [7:0] queued=wr-rd;
  reg [5:0] column;
  reg [4:0] grp;
  wire [5:0] cx=column+x;
- reg [48:0] sprites[0:127];
+ (* ramstyle="M9K" *) reg [48:0] sprites[0:127];
  reg [48:0] piece;
  reg [25:0] cell_q;
  reg [7:0] nobj,index,number;
@@ -57,14 +57,21 @@ module nes_stream1206(
    integer j;
    begin lowest=0;for(j=127;j>=0;j=j-1)if(bits[j])lowest=j[6:0];end
  endfunction
- function automatic bad_mask(input [48:0] p);
-   integer j,sy;
+ // Select one aligned 16-line span instead of eight separate 224:1
+ // multiplexers. Padding rejects set bits outside the visible rows.
+ function automatic bad_mask(input [48:0] p,input [223:0] patch_rows);
+   reg [8:0] top;
+   reg [239:0] padded;
+   reg [15:0] span;
+   reg [7:0] blocked,selected;
+   integer j;
    begin
-     bad_mask=p[45:38]==0;
-     for(j=0;j<8;j=j+1)begin
-       sy=int'($signed(p[21:13]))+(p[37]?7-j:j);
-       if(p[38+j] && (sy<0 || sy>=224 || patches[sy]))bad_mask=1;
-     end
+     top=p[21:13]+9'd8;
+     padded={8'hff,patch_rows,8'hff};
+     span=padded[{top[7:3],3'd0}+:16];
+     blocked=span[top[2:0]+:8];
+     for(j=0;j<8;j=j+1)selected[j]=p[37]?p[45-j]:p[38+j];
+     bad_mask=top>231 || selected==0 || |(selected & blocked);
    end
  endfunction
  // POP and CHECK prime one synchronous read. SEARCH consumes it and
@@ -137,7 +144,7 @@ module nes_stream1206(
        READ_OBJ:begin piece<=sprites[index[6:0]];state<=CHECK;end
        CHECK:if(piece[48:46]!=rank)state<=ADVANCE;
        else begin
-         if(bad_mask(piece))fault<=1;
+         if(bad_mask(piece,patches))fault<=1;
          ptr<=0;state<=SEARCH;
        end
        ADVANCE:begin

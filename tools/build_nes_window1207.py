@@ -57,11 +57,37 @@ def stage(b):
        "assign consumer_data=cart_access?cart_out:(sink_oe204?bus_data:sink_data204);")])
 
 
-def build(out):
+def compact(b):
+    # Retire only the previous speculative 3A path. Unsupported 3A
+    # transactions must fail closed. Keep the ordinary queue and verifier.
+    with (b/"board.qsf").open("a") as qsf:
+        for name in ("nes_rows1208","nes_queue_ram1208"):
+            shutil.copy(ROOT/f"src/nes/rtl/{name}.sv",b)
+            print(f"set_global_assignment -name SYSTEMVERILOG_FILE {name}.sv",file=qsf)
+    replace(b/"nes_port1207.sv",[("nes_window1207 journal","nes_window1207 #(.ROW_BUFFER(1)) journal")])
+    bridge=b/"nes_sink_bridge165.sv"
+    text=bridge.read_text()
+    old=text[text.index(" wire close1187"):text.index(" nes_sink_spi165 endpoint")]
+    replace(bridge,[(old,""" wire close1187;
+ assign accepting1186=1'b0;
+ assign value1186=8'hff;
+ nes_queue_ram1208 queue_ram(.reset(session_reset||stop||fault),.*);
+""")])
+    bus=b/"nes_sink_bus165.sv"
+    text=bus.read_text()
+    old=text[text.index(" wire window1186="):text.index(" wire verify_cmd=")]
+    replace(bus,[(old,""),("||cart1186",""),
+                 ("(cart1186&&tag==address&&(list1186||second_tag==address))||",""),
+                 ("cart1186?(list1186?instruction:value1186):","")])
+
+
+def build(out,rows=False):
     out.mkdir()
     with tempfile.TemporaryDirectory(prefix="whole1207-") as tmp:
         b=Path(tmp)/"board"
         stage(b)
+        if rows:
+            compact(b)
         shutil.copytree(b,out/"inputs")
         with (out/"compile.log").open("wb") as log:
             rc=subprocess.run([QUARTUS/"quartus_sh.exe","--flow","compile","board"],
@@ -74,4 +100,6 @@ def build(out):
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("out",type=Path)
-    raise SystemExit(build(p.parse_args().out))
+    p.add_argument("--rows",action="store_true")
+    args=p.parse_args()
+    raise SystemExit(build(args.out,args.rows))

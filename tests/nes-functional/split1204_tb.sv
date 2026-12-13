@@ -15,6 +15,7 @@ module split1204_tb;
  integer cycles=0, writes, chunks, reads, g, mode, stride, fd, outfd, t, last;
  wire grant=(cycles%4)!=0 && (cycles%13)!=1;
  wire take=(cycles%7)!=0;
+ wire reverse_sample;
  nes_split1204 dut(.*);
  always #5 clk=~clk;
  always @(posedge clk) begin

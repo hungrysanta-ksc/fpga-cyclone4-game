@@ -17,6 +17,7 @@ module stream1206_tb;
  wire [31:0] elapsed=tick-epoch+delay_ticks;
  wire grant=(tick%4)!=0 && (tick%13)!=1 && elapsed>=deadlines[address[11:7]];
  wire take=(tick%7)!=0;
+ wire reverse_sample;
  nes_split1204 #(.ROW_MODE(1)) dut(.*);
  always #5 clk=~clk;
  always @(posedge clk)begin
