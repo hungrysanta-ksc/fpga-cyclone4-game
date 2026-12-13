@@ -74,7 +74,7 @@ def bench(wd):
     (wd/"window1207_guard_tb.sv").write_text(guard)
 
 
-def simulate(out,questa,board,guards):
+def simulate(out,questa,board,guards,augment=None):
     out.mkdir()
     with tempfile.TemporaryDirectory(prefix="queue1211-") as tmp:
         wd=Path(tmp)
@@ -98,6 +98,8 @@ def simulate(out,questa,board,guards):
         raster.write_text(code.replace(line,"").replace(" wire line_start=",line+"\n wire line_start="))
         shutil.copy(TB/"queue1211_tb.sv",wd)
         sources.append("queue1211_tb.sv")
+        if augment:
+            augment(wd,sources)
         sim("vlib",["work"],"library")
         opts=["+define+"+name for name in ("ROWS1208","OBJ1209","EXPORT1209","SLOTS1210","SRAM1211")]
         sim("vlog",["-sv",*opts,*sources,"driver.sv","window1207_guard_tb.sv"],"compile")

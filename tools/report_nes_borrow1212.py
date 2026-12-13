@@ -10,7 +10,7 @@ from report_nes_sram1211 import prepare,audit,BASE,P,ROOT,digest,load,placement,
 from test_nes_stream1206 import collect
 
 
-def report(board,sim_board,cap,wire,timed,cpu,rtl):
+def report(board,sim_board,cap,wire,timed,cpu,rtl,generate=borrowed,wire_id=1212):
     old=json.loads((ROOT/"analysis/nes-window1211.json").read_text())
     ref=json.loads((ROOT/"analysis/nes-window1210.json").read_text())
     build=(board/"compile.log").read_text(errors="replace")
@@ -18,13 +18,18 @@ def report(board,sim_board,cap,wire,timed,cpu,rtl):
     assert "Found combinational loop" not in build
     with tempfile.TemporaryDirectory() as tmp:
         stage=Path(tmp)/"stage"
-        borrowed(stage)
+        generate(stage)
+        sim_inputs=sim_board/"inputs" if (sim_board/"inputs").is_dir() else sim_board
         for src in stage.iterdir():
             if not src.is_file():
                 continue
             assert digest(src)==digest(board/"inputs"/src.name),src.name
-            if src.suffix!=".sdc":
-                assert digest(src)==digest(sim_board/"inputs"/src.name),src.name
+            # Only the wire test compiles the two SPI units. Capture can
+            # run alongside the final raw serializer edit.
+            if src.suffix==".sdc" or (wire_id==1213 and src.name in (
+                    "nes_geometry_sender653.sv","nes_native_spi165.sv")):
+                continue
+            assert digest(src)==digest(sim_inputs/src.name),src.name
         replica=Path(tmp)/"timed"
         prepare(cap,replica)
         for name in ("stream.txt","observed.json"):
@@ -34,8 +39,8 @@ def report(board,sim_board,cap,wire,timed,cpu,rtl):
         assert marker in guards
     assert "PASS1211 stall 401 records 4812 bytes" in (wire/"stall.log").read_text()
     spi=(wire/"wire.log").read_text()
-    blocks,size,stall=map(int,re.search(r"PASS1212 SPI blocks=(\d+) bytes=(\d+) wait=(\d+)",spi).groups())
-    assert blocks==5 and size>0 and stall>0 and "** Fatal:" not in spi
+    blocks,size,stall=map(int,re.search(rf"PASS{wire_id} SPI blocks=(\d+) bytes=(\d+) wait=(\d+)",spi).groups())
+    assert (blocks==5 if wire_id==1212 else blocks>5) and size>0 and stall>0 and "** Fatal:" not in spi
     traffic=json.loads((timed/"observed.json").read_text())
     timeline=traffic.pop("timing")
     traffic.pop("columns")

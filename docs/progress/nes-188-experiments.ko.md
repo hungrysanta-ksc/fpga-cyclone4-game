@@ -1,4 +1,4 @@
-# PR 188 실험 기록 1161–1212
+# PR 188 실험 기록 1161–1213
 
 현재 판단과 후속 순서는 [PR 188 요약](pr-188.md)을 따른다. 아래 결과는 각 단계의 측정 범위에서만 비교한다.
 
@@ -1300,4 +1300,30 @@ python -B tools/report_nes_sram1211.py prepare "$w/cap01" "$w/timed01"
 $rtl = '../probes/nes-stream1206/rtl01'
 $cpu = '../probes/nes-window1211/cpu02'
 python -B tools/report_nes_borrow1212.py $w wire01 $cpu $rtl analysis/nes-window1212.json
+```
+
+## 1213 map 셀을 송신기부터 압축기까지 한 형식으로 유지
+
+- 1212에서 SRAM에 쓰던 3바이트를 송신기가 바로 만든다. 큐는 세대·위치 카운터를 제거하고 마지막 셀 표시와 값만 넘긴다. SPI는 BEGIN에서 세대를 고정하고 유효한 D2에서만 기준 위치를 올린다. 일반 기록의 형식과 양방향 수락, 독립적인 이력 대조, 큐 CRC는 유지했다.
+- cap01에서 1212 송신기를 함께 돌려 map 67,947셀과 일반 기록 4,138개의 값과 발행 시각을 대조했다. 시험기에서만 순번·세대를 복원해 수신 순서를 검사했다. 이력과 입력 큐의 동시 요청은 45,396회, 최대 대기는 7클록이었다. 952·953의 원본 반환이 최대 10,381클록으로 마감까지 24,721클록 남았다. 이력 변조, 부분 기록 도중 STOP과 두 뱅크 전체 재구성을 검증했다.
+- fit02 / wire01 대조군은 기존 4셀 묶음을 96비트로 재조립하지 않고 RAM에서 직접 직렬화한다. 1212의 D0–D3 응답과 CRC가 일치했다. 26개 비압축 블록은 준비가 4~210 호스트 클록 빨라졌고 압축 15개는 동일했다. 전용 헤더와 패딩 제어가 남아 보드 전체 조합 논리는 12개만 줄었다.
+- **fit03 / wire02 선택**. 반복이 없는 셀도 기존 리터럴 명령 하나로 보낸다. 한 블록 최대 84셀은 명령 한도 128셀 안에 든다. 비압축 전용 경로를 없앴다. 반복 없는 n셀은 BEGIN을 제외하고 12×ceil(n/4)에서 11+2n바이트가 된다. 1~4셀은 오히려 1~7바이트 늘어난다. 합성 입력 45블록의 전체 SPI는 6,055→4,741바이트, 이 중 map을 담은 41블록의 D1 본문은 5,099→3,785바이트다. 이 비율은 71장 실측 전송량과 구분한다.
+- wire02의 비트 단위 대조는 1212의 비압축 분기만 끈 기준기로 했다. 별도로 D1에서 읽은 실제 본문을 링크된 ARM 1194·1195 수신기에 재생했다. 1194는 41블록 모두 원본과 일치했다. 1195는 34블록을 복원하고 1,056개가 모두 다른 입력에서 슬롯 512개를 초과한 첫 블록을 오류 34로 거부했다. 해당 스트림의 뒤 6블록은 보내지 않았다. 두 수신기 모두 바깥 CRC를 다시 계산한 세대·시작 위치·내부 CRC·데이터 오류 4종을 D2 없이 거부했다. 이 검증은 2237 입력의 map 구간으로 한정한다. 큐 포화·순환 401건, 부분 map 취소, 두 바이트 사이 STOP, 짧은 D1과 잘못된 D3 세대도 검사했다.
+- 수집 RTL은 호스트가 즉시 받는 조건이다. 905–975의 수집 시각·내용과 명령 발행이 같아 1206 ROM 경쟁 기록과 1211 cpu02의 65816 버스 접근 676,170건을 대조했다. 907–975의 68개 간격은 두 위상 모두 각각 1 VBlank, 최대 공개선은 244 / 234였다. 최종 ACK는 24,611,466 / 24,611,442클록으로 1212와 같고 1210보다 348 / 228클록 빠르다. 실제 ARM 지연을 수집기와 연결한 연속 실행, 실기 FPS, 물리 SRAM 지연은 미검증이다.
+- Quartus Lite 25.1 전체 컴파일에서 1212 대비 송신기·입력 큐·SPI 계층의 조합 논리는 각각 622→617, 394→357, 1,022→937이다. 전체 보드는 조합 논리 16,858→16,714, 레지스터 8,471→8,439, LE 20,596→20,461, M9K 56/56이다. **조합 논리 1,306개 초과로 FIT 오류 170011이 발생해 배선 후 STA를 얻지 못했다.** fit01은 생성기의 개행 오류로 실패해 제외했다.
+
+[측정 결과](../../analysis/nes-window1213.json) 재현에는 1212의 fit02, 기존 ARM 1194·1195 링크와 1211의 자료가 필요하다. cap01이 컴파일하는 파일은 두 구성에서 동일하다. 두 SPI 시험은 각 전체 컴파일 입력을 사용한다. Questa는 기존 FLOAT 래퍼에서 순차 실행한다.
+
+```powershell
+$w = '../probes/nes-window1213'
+New-Item -ItemType Directory -Path $w -Force | Out-Null
+python -B tools/build_nes_compact1213.py "$w/fit02" raw
+python -B tools/build_nes_compact1213.py "$w/fit03" literal
+python -B tools/test_nes_compact1213.py "$w/cap01" $QuestaBin "$w/fit03/inputs"
+python -B tools/test_nes_cells1213.py "$w/wire01" $QuestaBin "$w/fit02/inputs"
+python -B tools/test_nes_cells1213.py "$w/wire02" $QuestaBin "$w/fit03/inputs" literal
+python -B tools/report_nes_sram1211.py prepare "$w/cap01" "$w/timed01"
+$rtl = '../probes/nes-stream1206/rtl01'
+$cpu = '../probes/nes-window1211/cpu02'
+python -B tools/report_nes_compact1213.py $w wire02 $cpu $rtl analysis/nes-window1213.json
 ```
