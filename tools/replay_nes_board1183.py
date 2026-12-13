@@ -42,7 +42,9 @@ def transfers(g, tiles, old, new, refresh):
 
 
 def routine(runs, reuse_channel=False, group_blank=False, visible_budget=False, fast_side=False,
-            paired_side=False):
+            paired_side=False, prime=False):
+    if prime:
+        assert reuse_channel
     c=maps.snes.Code(0x2800)
     m=c.absolute
     def check_live(name):
@@ -136,8 +138,9 @@ def routine(runs, reuse_channel=False, group_blank=False, visible_budget=False, 
         # A bank, mode or target change is programmed before the next strobe.
         regs=[]
         if not reuse_channel or i==0 or kind!=runs[i-1][0]:
-            regs.append((0x4340,(0x1801,0x2200,0x0400)[kind]))
-        if not reuse_channel or i==0:
+            if not (prime and i==0 and kind==0):
+                regs.append((0x4340,(0x1801,0x2200,0x0400)[kind]))
+        if not prime and (not reuse_channel or i==0):
             regs.append((0x4342,src))
         regs.append((0x4345,len(data)))
         if kind!=1:
@@ -145,7 +148,7 @@ def routine(runs, reuse_channel=False, group_blank=False, visible_budget=False, 
         for reg,value in regs:
             m(0xa9,value);m(0x8d,reg)
         c.emit(0xe2,0x20)
-        if not reuse_channel or i==0:c.store(0x4344,0x7e)
+        if not prime and (not reuse_channel or i==0):c.store(0x4344,0x7e)
         check_live(f"dma_live{i}");c.store(0x420b,16)
         src+=len(data)
     c.emit(0x6b)

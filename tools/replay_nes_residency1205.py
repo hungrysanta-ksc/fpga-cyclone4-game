@@ -99,10 +99,14 @@ def stage(wd,rtl,stride,lead,contest,delay,stream=None):
             # Merge only strictly contiguous VRAM destinations in this bank.
             body=routine(runs,reuse_channel=True,group_blank=True,visible_budget=True,
                          fast_side=getattr(stream,"fast_side",False),
-                         paired_side=getattr(stream,"paired_side",False))
+                         paired_side=getattr(stream,"paired_side",False),
+                         prime=getattr(stream,"prime",False))
             # Read the staged bytes over the cartridge bus, not WRAM.
             bank_set = bytes.fromhex("a9 7e 8d 44 43")
-            assert body.count(bank_set)==1
+            if getattr(stream,"prime",False):
+                assert body.count(bank_set)==0
+            else:
+                assert body.count(bank_set)==1
             body=body.replace(bank_set,bytes.fromhex("a9 42 8d 44 43"))
             ready=times[g][1]+wait
             out.write(struct.pack("<IHH",ready,len(body),len(runs))+body)
@@ -118,7 +122,8 @@ def run(args,stream=None):
     args.out.mkdir()
     rom,entry=image(args.continuous,stream is not None and stream.prefix,
                     fast_blank=getattr(args,"fast_blank",False),
-                    echo_registers=getattr(args,"echo_registers",False))
+                    echo_registers=getattr(args,"echo_registers",False),
+                    service=getattr(stream,"service",None))
     trace=getattr(stream,"trace",False)
     if trace:
         rom=bytearray(rom)
@@ -157,6 +162,9 @@ def run(args,stream=None):
                     if stream is not None:
                         params["CADENCE"]=stream.cadence
                         params["PREFIX"]="true" if stream.prefix else "false"
+                    if hasattr(stream,"queue"):
+                        stream.queue(wd,lead)
+                        params["QUEUE"]="true"
                     (wd/"test.lua").write_text("".join(f"local {k}={v}\n" for k,v in params.items())+
                                                (tb/"residency1205.lua").read_text())
                     with (dst/"mesen.log").open("wb") as log:
@@ -165,7 +173,7 @@ def run(args,stream=None):
                             "--debug.scriptWindow.allowIoOsAccess=true","--debug.scriptWindow.scriptTimeout=15"],
                             cwd=wd,stdout=log,stderr=subprocess.STDOUT,timeout=175,
                             env=dict(os.environ,DOTNET_ROOT="C:/works/dotnet",DOTNET_ROOT_X64="C:/works/dotnet"))
-                    for name in ("events","sides.txt","dma-events","oam-port","error","access"):
+                    for name in ("events","sides.txt","dma-events","oam-port","error","access","queue.log"):
                         if (wd/name).exists():
                             shutil.copy(wd/name,dst)
                     if (dst/"error").exists():

@@ -39,6 +39,7 @@ local function tiles()
  end
  return a
 end
+local queue=QUEUE and assert(loadfile(BASE.."queue.lua"))(BASE,bind,now)
 local bias=TRACE and 904 or 0
 local active=0
 local gen={[0]=906,[1]=905}
@@ -58,6 +59,7 @@ bind(cb.exec,ENTRY,ENTRY,function()
  assert(bank~=active and g>gen[active] and n>0 and n<=256)
  history=gen[bank]
  data=f:read(n*6);map=f:read(4096);expected=tiles()
+ if queue then queue.begin(g) end
  side.frame(g)
  at=0;reads=0;packets=0;shown=nil;closed=false;ack={};start=nil;confirmed=nil
  first=nil;last=nil
@@ -67,9 +69,10 @@ bind(cb.read,0x6060,0x6060,function()return 1 end)
 local origin,available,final,produced
 local ready=PREFIX and assert(io.open(BASE.."prefix.txt","r"))
 bind(cb.read,0x6068,0x6068,function()
+ if queue then queue.check() end
  start=now()
  if CADENCE then
-  origin=origin or start
+  origin=origin or (queue and queue.first or start)
   local seal=origin+(g-907)*CADENCE
   start=PREFIX and seal or math.max(start,seal)
  end

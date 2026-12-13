@@ -44,6 +44,7 @@ def irq_profile():
 
 
 class Service(old.Busy):
+    drain_slot=1
     def __init__(self,elf):
         super().__init__(elf)
         self.uc.mem_map(TIM2,0x1000)
@@ -94,7 +95,7 @@ class Service(old.Busy):
                 self.side[self.gen]+=1
                 # Resume the waiting output loop first. Once the prepared
                 # output job finishes, foreground uses only the remainder.
-                side=self.gen>=907 and j<2
+                side=self.gen>=907 and j in (0,self.drain_slot)
                 if side:
                     assert super().call("wait634",[self.ctx,self.guard|1,2,0])
                     assert not self.events and self.insns==118
@@ -197,10 +198,11 @@ def reject_e0(packet):
     return checks
 
 
-def validate(root,log):
+def validate(root,log,drain_slot=1):
     frames=read_blocks(root/"direct.hex")
     events,empty,charges=old.infer(root,log)
     c=Service(ELF)
+    c.drain_slot=drain_slot
     c.last=0
     c.actual=[]
     c.empty=empty.copy()
@@ -215,7 +217,7 @@ def validate(root,log):
         delta[x[3]-y[3]]+=1
     assert min(delta)>=0
     assert c.side=={g:empty[g,0] for g in frames}
-    assert min(c.side[g] for g in range(907,976))>=2
+    assert min(c.side[g] for g in range(907,976))>drain_slot
     assert len(c.waits)==sum(c.side.values())-69
     before=breakdown(pace.ROOT,(pace.ROOT/"cap01/capture.log").read_text())
     after=breakdown(root,log)

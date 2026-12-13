@@ -35,7 +35,7 @@ module queue1211_tb;
        end
      end
      begin
-       wait(dut.next_writer==dut.reader && !dut.qmem_req && dut.in_valid);
+       wait(((&dut.writer[11:0]) ? {~dut.writer[12],12'h880} : dut.writer+13'd1)==dut.reader && !dut.qmem_req && dut.in_valid);
        repeat(300)@(negedge clk);
        if(src_ready || !host_valid || qmem_fault)$fatal(1,"full stall");
        host_ready=1;

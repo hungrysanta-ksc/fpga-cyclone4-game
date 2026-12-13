@@ -3,7 +3,7 @@
 import measure_nes_port1165 as snes
 
 
-def image(continuous=False, prefixes=False, fast_blank=False, echo_registers=False):
+def image(continuous=False, prefixes=False, fast_blank=False, echo_registers=False, service=None):
     c = snes.Code(0x8000)
     m = c.absolute
 
@@ -57,8 +57,12 @@ def image(continuous=False, prefixes=False, fast_blank=False, echo_registers=Fal
     c.store(0x26,0x7f)
     if continuous:
         c.store(0x5a,1)
+    if service:
+        c.emit(0x64,0x90,0x64,0x91)
     c.label("frame")
     c.emit(0xea)
+    if service:
+        service(c,require)
     if continuous:
         c.emit(0xa5,0x5a)
         c.branch(0xf0,"ready")

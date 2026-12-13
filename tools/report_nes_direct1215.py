@@ -51,12 +51,16 @@ def negatives(packets,elf=CANDIDATE):
     return tests
 
 
-def measure(root,bus,wire,cpu,rtl,paced=False,service=False):
+def measure(root,bus,wire,cpu,rtl,paced=False,service=False,shared=False):
+    if shared:
+        assert service
     if service:
         assert paced
         from build_nes_service1217 import compact as generate
         from test_nes_service1217 import pace,ELF as elf
         from verify_nes_service1217 import validate
+        if shared:
+            from build_nes_service1218 import shared as generate
         pace.ELF=elf
         host=pace.schedule
     elif paced:
@@ -114,13 +118,18 @@ def measure(root,bus,wire,cpu,rtl,paced=False,service=False):
     packets=read_blocks(verify.WIRE)
     old_packets=read_blocks(ORIGINAL)
     assert counts[0]==sum(map(len,packets.values())) and counts[1]>8*counts[2]
-    arm=validate(root,log)
+    if shared:
+        from replay_nes_service1218 import SLOT
+        arm=validate(root,log,SLOT)
+    else:
+        arm=validate(root,log)
     arm["receiver_cases"]=negatives(packets,elf)
     def payload(stream,first):
         return sum(len(b) for g,page in stream.items() if (g<907)==first for b in page)
     old_arm=prev["arm"]
     arm["nonempty_wire_old_new"]=[old_arm["wire_bytes"]-8*old_arm["idle_D0"],counts[1]-8*counts[2]]
-    arm["link"]=json.loads((root/("link02" if service else "link01")/"link.json").read_text())["candidate"]
+    link=elf.parents[2] if shared else root
+    arm["link"]=json.loads((link/("link02" if service else "link01")/"link.json").read_text())["candidate"]
     assert arm["link"]["free"]>=0
     arm["payload_cold_old_new"]=[payload(s,True) for s in (old_packets,packets)]
     arm["payload_warm_old_new"]=[payload(s,False) for s in (old_packets,packets)]
