@@ -1,0 +1,7149 @@
+{
+  "cpu_rejected": [
+    "stop",
+    "copy",
+    "identity",
+    "stop_during_final_oam"
+  ],
+  "arm": "8fb1410c0280ce14e8348eb18d46cf85bb3dff3e45251c247c1ae7da46763146",
+  "linked": {
+    "bytes": 212844,
+    "free": 148,
+    "sha": "be67b502b966843a7fc6b185fe0a3266957b0438bbb8c3ec1e3ce48ab44175a4"
+  },
+  "area": {
+    "board": {
+      "inclusive_entities": {
+        "nes_port1207:cart": {
+          "comb": 1246,
+          "ff": 498
+        },
+        "nes_stream1206:slots": {
+          "comb": 523,
+          "ff": 183
+        },
+        "nes_window1207:journal": {
+          "comb": 618,
+          "ff": 291
+        },
+        "nes_native_export203:native_export": {
+          "comb": 722,
+          "ff": 190
+        },
+        "nes_native_queue1191:native_records": {
+          "comb": 272,
+          "ff": 324
+        },
+        "nes_native_spi165:native_spi": {
+          "comb": 430,
+          "ff": 195
+        },
+        "nes_sink_bridge165:sink": {
+          "comb": 505,
+          "ff": 267
+        }
+      },
+      "cart_memories": {
+        "storage_rtl_0": {
+          "type": "M9K",
+          "blocks": 1
+        },
+        "fifo_rtl_0": {
+          "type": "M9K",
+          "blocks": 1
+        },
+        "packed_lookup.entries_rtl_0": {
+          "type": "M9K",
+          "blocks": 2
+        },
+        "records_rtl_0": {
+          "type": "M9K",
+          "blocks": 2
+        },
+        "scratch_rtl_0": {
+          "type": "M9K",
+          "blocks": 1
+        },
+        "journal_rtl_0": {
+          "type": "M9K",
+          "blocks": 1
+        }
+      },
+      "logic_elements": 14797,
+      "comb": 14407,
+      "registers": 6766,
+      "memory_bits": 316256,
+      "m9k": 55,
+      "fit": true,
+      "sta_report": true
+    },
+    "labs": 949,
+    "comb_free": 1001,
+    "comb_delta": 47,
+    "worst_ns": {
+      "setup": 0.542,
+      "hold": 0.142,
+      "recovery": 1.967,
+      "removal": 0.486,
+      "minimum pulse width": 2.63
+    },
+    "unconstrained_setup_hold": {
+      "Clocks": [
+        0,
+        0
+      ],
+      "Input Ports": [
+        62,
+        62
+      ],
+      "Output Ports": [
+        80,
+        81
+      ]
+    },
+    "changed_inputs": {
+      "nes_native_compact181.sv": "9fcca2a27b2a24c2c319faefe682703429353f04a9a588783c7411237a7cbe9c",
+      "nes_native_export203.sv": "a99e5589ee268e5b216a5e1bf3f9ca9b8a0a99cc5d2c941c97f409a8edcebdf3",
+      "nes_native_frame201.sv": "59830c6ef97a9348cccbe956ad957c54db1ad66e8b4c0a48ce2906402664dfdf",
+      "nes_source_tile192.sv": "bf45898b6ed9cb2bb61e5f70c764be768edbd9e2722b6e400594bddad8002cf1"
+    }
+  },
+  "guards": {
+    "guards": [
+      "PASS1207 guards",
+      "PASS1211 rows",
+      "PASS1211 corrupt history, STOP write and two reseeds"
+    ],
+    "stall": [
+      "PASS1211 stall 401 records 4812 bytes"
+    ],
+    "late": [
+      "PASS1215 late 20 cold 42"
+    ],
+    "aborts": [
+      "PASS1227 stop=21 direct=1 fallback=1"
+    ]
+  },
+  "negative": {
+    "fallback_map": 957,
+    "bad_record": 79,
+    "bad_group": 160,
+    "abort_restart": 20,
+    "missing_map": 1,
+    "token_crc": 2
+  },
+  "timer_cases": [
+    "unrelated IRQ",
+    "busy timer",
+    "DWT wrap",
+    "expiry",
+    "reset while deferred"
+  ],
+  "runtime": {
+    "initial": 432,
+    "output_yield": 92,
+    "wake": 486,
+    "stop_before_rearm": true
+  },
+  "corrupt_credit": [
+    19,
+    8,
+    15,
+    18
+  ],
+  "matching_rtl_inputs": 123,
+  "late_visible_control": {
+    "frame": 972,
+    "phase": 6,
+    "cs_end": 1344805,
+    "read": 1344807,
+    "predicted": 0,
+    "observed": 1
+  },
+  "selected": false,
+  "normal": {
+    "6": {
+      "frames": {
+        "970": {
+          "record_delay": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "commit_shift": 4302,
+          "first_block": 218245,
+          "first_d1": 221261,
+          "first_d2": 245743,
+          "receipt": 247890,
+          "enqueue": 249440,
+          "enqueued": 252839,
+          "read_after_cs": 212,
+          "retired": 258671,
+          "credit_end": 266989,
+          "counts": 305882,
+          "second_d1": 311746,
+          "release": 5076,
+          "end_d2": 370717,
+          "commit_d2": 382599,
+          "after_ack": 58986,
+          "after_next": 25235,
+          "empty": 9,
+          "poll_budget": {
+            "current": {
+              "credit": 266989,
+              "wait": 42498,
+              "driver": 2259
+            },
+            "previous": {
+              "credit": 277559,
+              "wait": 30896,
+              "driver": 2259
+            }
+          },
+          "blocks": [
+            {
+              "frame": 970,
+              "n": 252,
+              "gap": 5609,
+              "return_to_crc": 1233,
+              "crc_check": 5340,
+              "restore": 13197,
+              "submit": 2166,
+              "arm": 21936,
+              "irq": 0,
+              "slack": 2,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 8775,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 970,
+              "n": 251,
+              "gap": 5994,
+              "return_to_crc": 1233,
+              "crc_check": 5319,
+              "restore": 14724,
+              "submit": 2166,
+              "arm": 23442,
+              "irq": 0,
+              "slack": 2,
+              "calls": {
+                "logical_record": 10,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 6207,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 970,
+              "n": 183,
+              "gap": 5722,
+              "return_to_crc": 1233,
+              "crc_check": 3891,
+              "restore": 15087,
+              "submit": 2166,
+              "arm": 22377,
+              "irq": 0,
+              "slack": 2,
+              "calls": {
+                "logical_record": 9,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 4461,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 970,
+              "n": 48,
+              "gap": 2017,
+              "return_to_crc": 1233,
+              "crc_check": 1056,
+              "restore": 3432,
+              "submit": 2166,
+              "arm": 7887,
+              "irq": 0,
+              "slack": 2,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 279,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 970,
+              "n": 12,
+              "gap": 1107,
+              "return_to_crc": 1233,
+              "crc_check": 300,
+              "restore": 630,
+              "submit": 2166,
+              "arm": 4329,
+              "irq": 0,
+              "slack": 2,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 102,
+                "intern": 0
+              }
+            }
+          ],
+          "e0_after_return": 6238,
+          "ready_margins": [
+            932,
+            1156,
+            153,
+            854,
+            1027
+          ],
+          "delta": {
+            "first_d1": -639,
+            "first_d2": -1165,
+            "receipt": -1710,
+            "enqueue": -1951,
+            "retired": -1858,
+            "credit_end": -10570,
+            "second_d1": 1032,
+            "commit_d2": 1032,
+            "first_dma": 30,
+            "show": 32,
+            "ack": 32
+          },
+          "until_next_offer": 190989,
+          "ready": 317897,
+          "dma_margin": 850,
+          "new_poll_margin": 734,
+          "conflicts": 0,
+          "prg": 42394,
+          "apu": 126,
+          "hits": 96,
+          "misses": 8,
+          "bg_mismatch": [],
+          "obj_mismatch": 0,
+          "display_line": 232,
+          "commit_delay": 5
+        },
+        "971": {
+          "record_delay": [
+            4302,
+            4245,
+            0,
+            0,
+            0
+          ],
+          "commit_shift": 10837,
+          "first_block": 218245,
+          "first_d1": 221261,
+          "first_d2": 245744,
+          "receipt": 247891,
+          "enqueue": 249444,
+          "enqueued": 252843,
+          "read_after_cs": 188,
+          "retired": 258651,
+          "credit_end": 266990,
+          "counts": 305882,
+          "second_d1": 311747,
+          "release": 4950,
+          "end_d2": 368921,
+          "commit_d2": 380803,
+          "after_ack": 57616,
+          "after_next": 23435,
+          "empty": 9,
+          "poll_budget": {
+            "current": {
+              "credit": 266990,
+              "wait": 42498,
+              "driver": 2259
+            },
+            "previous": {
+              "credit": 277559,
+              "wait": 30896,
+              "driver": 2259
+            }
+          },
+          "blocks": [
+            {
+              "frame": 971,
+              "n": 252,
+              "gap": 5610,
+              "return_to_crc": 1233,
+              "crc_check": 5340,
+              "restore": 13200,
+              "submit": 2166,
+              "arm": 21939,
+              "irq": 0,
+              "slack": 3,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 8775,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 971,
+              "n": 251,
+              "gap": 5994,
+              "return_to_crc": 1233,
+              "crc_check": 5319,
+              "restore": 14724,
+              "submit": 2166,
+              "arm": 23442,
+              "irq": 0,
+              "slack": 2,
+              "calls": {
+                "logical_record": 10,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 6207,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 971,
+              "n": 161,
+              "gap": 5445,
+              "return_to_crc": 1233,
+              "crc_check": 3429,
+              "restore": 14469,
+              "submit": 2166,
+              "arm": 21297,
+              "irq": 0,
+              "slack": 1,
+              "calls": {
+                "logical_record": 9,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 4461,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 971,
+              "n": 48,
+              "gap": 1960,
+              "return_to_crc": 1233,
+              "crc_check": 1056,
+              "restore": 3207,
+              "submit": 2166,
+              "arm": 7662,
+              "irq": 0,
+              "slack": 3,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 279,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 971,
+              "n": 12,
+              "gap": 1107,
+              "return_to_crc": 1233,
+              "crc_check": 300,
+              "restore": 630,
+              "submit": 2166,
+              "arm": 4329,
+              "irq": 0,
+              "slack": 1,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 102,
+                "intern": 0
+              }
+            }
+          ],
+          "e0_after_return": 6259,
+          "ready_margins": [
+            932,
+            1157,
+            287,
+            957,
+            1027
+          ],
+          "delta": {
+            "first_d1": -639,
+            "first_d2": -1164,
+            "receipt": -1709,
+            "enqueue": -1947,
+            "retired": -1826,
+            "credit_end": -10569,
+            "second_d1": 1033,
+            "commit_d2": 1033,
+            "first_dma": 62,
+            "show": 62,
+            "ack": 62
+          },
+          "until_next_offer": 192789,
+          "ready": 317896,
+          "dma_margin": 445,
+          "new_poll_margin": 329,
+          "conflicts": 6,
+          "prg": 41770,
+          "apu": 126,
+          "hits": 96,
+          "misses": 8,
+          "bg_mismatch": [
+            [
+              192,
+              326
+            ]
+          ],
+          "obj_mismatch": 0,
+          "display_line": 231,
+          "commit_delay": 5
+        },
+        "972": {
+          "record_delay": [
+            10837,
+            5448,
+            0,
+            0,
+            0
+          ],
+          "commit_shift": 3308,
+          "first_block": 218245,
+          "first_d1": 221261,
+          "first_d2": 245744,
+          "receipt": 247891,
+          "enqueue": 249444,
+          "enqueued": 252843,
+          "read_after_cs": 144,
+          "retired": 258607,
+          "credit_end": 266990,
+          "counts": 305882,
+          "second_d1": 311747,
+          "release": 4995,
+          "end_d2": 370075,
+          "commit_d2": 381957,
+          "after_ack": 63326,
+          "after_next": 24593,
+          "empty": 9,
+          "poll_budget": {
+            "current": {
+              "credit": 266990,
+              "wait": 42498,
+              "driver": 2259
+            },
+            "previous": {
+              "credit": 277559,
+              "wait": 30896,
+              "driver": 2259
+            }
+          },
+          "blocks": [
+            {
+              "frame": 972,
+              "n": 252,
+              "gap": 5610,
+              "return_to_crc": 1233,
+              "crc_check": 5340,
+              "restore": 13200,
+              "submit": 2166,
+              "arm": 21939,
+              "irq": 0,
+              "slack": 3,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 8775,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 972,
+              "n": 251,
+              "gap": 5994,
+              "return_to_crc": 1233,
+              "crc_check": 5319,
+              "restore": 14724,
+              "submit": 2166,
+              "arm": 23442,
+              "irq": 0,
+              "slack": 2,
+              "calls": {
+                "logical_record": 10,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 6207,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 972,
+              "n": 161,
+              "gap": 5445,
+              "return_to_crc": 1233,
+              "crc_check": 3429,
+              "restore": 14469,
+              "submit": 2166,
+              "arm": 21297,
+              "irq": 0,
+              "slack": 1,
+              "calls": {
+                "logical_record": 9,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 4461,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 972,
+              "n": 60,
+              "gap": 2314,
+              "return_to_crc": 1233,
+              "crc_check": 1308,
+              "restore": 4341,
+              "submit": 2166,
+              "arm": 9048,
+              "irq": 0,
+              "slack": 3,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 279,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 972,
+              "n": 12,
+              "gap": 1107,
+              "return_to_crc": 1233,
+              "crc_check": 300,
+              "restore": 630,
+              "submit": 2166,
+              "arm": 4329,
+              "irq": 0,
+              "slack": 2,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 102,
+                "intern": 0
+              }
+            }
+          ],
+          "e0_after_return": 6303,
+          "ready_margins": [
+            932,
+            1157,
+            287,
+            890,
+            1027
+          ],
+          "delta": {
+            "first_d1": -639,
+            "first_d2": -1164,
+            "receipt": -1709,
+            "enqueue": -1947,
+            "retired": -1998,
+            "credit_end": -10569,
+            "second_d1": 1033,
+            "commit_d2": 1033,
+            "first_dma": -84,
+            "show": -86,
+            "ack": -86
+          },
+          "until_next_offer": 191631,
+          "ready": 307017,
+          "dma_margin": 8278,
+          "new_poll_margin": 7814,
+          "conflicts": 0,
+          "prg": 42382,
+          "apu": 124,
+          "hits": 8,
+          "misses": 0,
+          "bg_mismatch": [
+            [
+              194,
+              6
+            ]
+          ],
+          "obj_mismatch": 0,
+          "display_line": 228,
+          "commit_delay": 5
+        },
+        "973": {
+          "record_delay": [
+            3240,
+            3163,
+            0,
+            0,
+            0
+          ],
+          "commit_shift": 8509,
+          "first_block": 218245,
+          "first_d1": 221261,
+          "first_d2": 245743,
+          "receipt": 247890,
+          "enqueue": 249443,
+          "enqueued": 252842,
+          "read_after_cs": 115,
+          "retired": 258577,
+          "credit_end": 266989,
+          "counts": 305882,
+          "second_d1": 311746,
+          "release": 4768,
+          "end_d2": 367204,
+          "commit_d2": 379086,
+          "after_ack": 60351,
+          "after_next": 21718,
+          "empty": 9,
+          "poll_budget": {
+            "current": {
+              "credit": 266989,
+              "wait": 42498,
+              "driver": 2259
+            },
+            "previous": {
+              "credit": 277559,
+              "wait": 30897,
+              "driver": 2259
+            }
+          },
+          "blocks": [
+            {
+              "frame": 973,
+              "n": 252,
+              "gap": 5609,
+              "return_to_crc": 1233,
+              "crc_check": 5340,
+              "restore": 13200,
+              "submit": 2166,
+              "arm": 21939,
+              "irq": 0,
+              "slack": 0,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 8775,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 973,
+              "n": 251,
+              "gap": 5994,
+              "return_to_crc": 1233,
+              "crc_check": 5319,
+              "restore": 14724,
+              "submit": 2166,
+              "arm": 23442,
+              "irq": 0,
+              "slack": 3,
+              "calls": {
+                "logical_record": 10,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 6207,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 973,
+              "n": 139,
+              "gap": 5170,
+              "return_to_crc": 1233,
+              "crc_check": 2967,
+              "restore": 13851,
+              "submit": 2166,
+              "arm": 20217,
+              "irq": 0,
+              "slack": 3,
+              "calls": {
+                "logical_record": 9,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 4461,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 973,
+              "n": 48,
+              "gap": 1968,
+              "return_to_crc": 1233,
+              "crc_check": 1056,
+              "restore": 3240,
+              "submit": 2166,
+              "arm": 7695,
+              "irq": 0,
+              "slack": 2,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 279,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 973,
+              "n": 12,
+              "gap": 1107,
+              "return_to_crc": 1233,
+              "crc_check": 300,
+              "restore": 630,
+              "submit": 2166,
+              "arm": 4329,
+              "irq": 0,
+              "slack": 2,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 102,
+                "intern": 0
+              }
+            }
+          ],
+          "e0_after_return": 6332,
+          "ready_margins": [
+            932,
+            1156,
+            421,
+            957,
+            956
+          ],
+          "delta": {
+            "first_d1": -639,
+            "first_d2": -1165,
+            "receipt": -1710,
+            "enqueue": -1948,
+            "retired": -1944,
+            "credit_end": -10570,
+            "second_d1": 1031,
+            "commit_d2": 1031,
+            "first_dma": 72,
+            "show": 72,
+            "ack": 72
+          },
+          "until_next_offer": 194506,
+          "ready": 306882,
+          "dma_margin": 10459,
+          "new_poll_margin": 9985,
+          "conflicts": 0,
+          "prg": 42398,
+          "apu": 124,
+          "hits": 0,
+          "misses": 0,
+          "bg_mismatch": [
+            [
+              192,
+              326
+            ],
+            [
+              194,
+              6
+            ],
+            [
+              194,
+              150
+            ],
+            [
+              194,
+              158
+            ],
+            [
+              194,
+              166
+            ],
+            [
+              194,
+              182
+            ],
+            [
+              194,
+              190
+            ],
+            [
+              194,
+              206
+            ],
+            [
+              194,
+              214
+            ],
+            [
+              194,
+              230
+            ],
+            [
+              194,
+              238
+            ]
+          ],
+          "obj_mismatch": 0,
+          "display_line": 228,
+          "commit_delay": 7
+        },
+        "974": {
+          "record_delay": [
+            8577,
+            3876,
+            0,
+            0,
+            0
+          ],
+          "commit_shift": 11598,
+          "first_block": 218245,
+          "first_d1": 221261,
+          "first_d2": 245743,
+          "receipt": 247890,
+          "enqueue": 249443,
+          "enqueued": 252842,
+          "read_after_cs": 191,
+          "retired": 258653,
+          "credit_end": 266989,
+          "counts": 305882,
+          "second_d1": 311746,
+          "release": 4815,
+          "end_d2": 368279,
+          "commit_d2": 380161,
+          "after_ack": 62266,
+          "after_next": 22797,
+          "empty": 9,
+          "poll_budget": {
+            "current": {
+              "credit": 266989,
+              "wait": 42498,
+              "driver": 2259
+            },
+            "previous": {
+              "credit": 277559,
+              "wait": 30897,
+              "driver": 2259
+            }
+          },
+          "blocks": [
+            {
+              "frame": 974,
+              "n": 252,
+              "gap": 5609,
+              "return_to_crc": 1233,
+              "crc_check": 5340,
+              "restore": 13200,
+              "submit": 2166,
+              "arm": 21939,
+              "irq": 0,
+              "slack": 0,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 8775,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 974,
+              "n": 251,
+              "gap": 5994,
+              "return_to_crc": 1233,
+              "crc_check": 5319,
+              "restore": 14724,
+              "submit": 2166,
+              "arm": 23442,
+              "irq": 0,
+              "slack": 3,
+              "calls": {
+                "logical_record": 10,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 6207,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 974,
+              "n": 139,
+              "gap": 5170,
+              "return_to_crc": 1233,
+              "crc_check": 2967,
+              "restore": 13851,
+              "submit": 2166,
+              "arm": 20217,
+              "irq": 0,
+              "slack": 3,
+              "calls": {
+                "logical_record": 9,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 4461,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 974,
+              "n": 60,
+              "gap": 2243,
+              "return_to_crc": 1233,
+              "crc_check": 1308,
+              "restore": 4065,
+              "submit": 2166,
+              "arm": 8772,
+              "irq": 0,
+              "slack": 1,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 279,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 974,
+              "n": 12,
+              "gap": 1107,
+              "return_to_crc": 1233,
+              "crc_check": 300,
+              "restore": 630,
+              "submit": 2166,
+              "arm": 4329,
+              "irq": 0,
+              "slack": 2,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 102,
+                "intern": 0
+              }
+            }
+          ],
+          "e0_after_return": 6256,
+          "ready_margins": [
+            932,
+            1156,
+            421,
+            890,
+            997
+          ],
+          "delta": {
+            "first_d1": -639,
+            "first_d2": -1165,
+            "receipt": -1710,
+            "enqueue": -1948,
+            "retired": -1880,
+            "credit_end": -10570,
+            "second_d1": 1031,
+            "commit_d2": 1031,
+            "first_dma": 8,
+            "show": 8,
+            "ack": 8
+          },
+          "until_next_offer": 193427,
+          "ready": 306882,
+          "dma_margin": 9695,
+          "new_poll_margin": 9285,
+          "conflicts": 21,
+          "prg": 41804,
+          "apu": 122,
+          "hits": 0,
+          "misses": 0,
+          "bg_mismatch": [
+            [
+              192,
+              334
+            ],
+            [
+              193,
+              6
+            ],
+            [
+              193,
+              14
+            ]
+          ],
+          "obj_mismatch": 0,
+          "display_line": 227,
+          "commit_delay": 5
+        },
+        "975": {
+          "record_delay": [
+            11559,
+            4840,
+            0,
+            0,
+            0
+          ],
+          "commit_shift": 4308,
+          "first_block": 218245,
+          "first_d1": 221261,
+          "first_d2": 245744,
+          "receipt": 247891,
+          "enqueue": 249444,
+          "enqueued": 252843,
+          "read_after_cs": 204,
+          "retired": 258667,
+          "credit_end": 266990,
+          "counts": 305882,
+          "second_d1": 311747,
+          "release": 4819,
+          "end_d2": 368351,
+          "commit_d2": 380233,
+          "after_ack": 63754,
+          "after_next": null,
+          "empty": 9,
+          "poll_budget": {
+            "current": {
+              "credit": 266990,
+              "wait": 42498,
+              "driver": 2259
+            },
+            "previous": {
+              "credit": 277559,
+              "wait": 30896,
+              "driver": 2259
+            }
+          },
+          "blocks": [
+            {
+              "frame": 975,
+              "n": 252,
+              "gap": 5610,
+              "return_to_crc": 1233,
+              "crc_check": 5340,
+              "restore": 13200,
+              "submit": 2166,
+              "arm": 21939,
+              "irq": 0,
+              "slack": 3,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 8775,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 975,
+              "n": 251,
+              "gap": 5994,
+              "return_to_crc": 1233,
+              "crc_check": 5319,
+              "restore": 14724,
+              "submit": 2166,
+              "arm": 23442,
+              "irq": 0,
+              "slack": 2,
+              "calls": {
+                "logical_record": 10,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 6207,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 975,
+              "n": 139,
+              "gap": 5170,
+              "return_to_crc": 1233,
+              "crc_check": 2967,
+              "restore": 13851,
+              "submit": 2166,
+              "arm": 20217,
+              "irq": 0,
+              "slack": 3,
+              "calls": {
+                "logical_record": 9,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 4461,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 975,
+              "n": 60,
+              "gap": 2314,
+              "return_to_crc": 1233,
+              "crc_check": 1308,
+              "restore": 4341,
+              "submit": 2166,
+              "arm": 9048,
+              "irq": 0,
+              "slack": 3,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 279,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 975,
+              "n": 12,
+              "gap": 1107,
+              "return_to_crc": 1233,
+              "crc_check": 300,
+              "restore": 630,
+              "submit": 2166,
+              "arm": 4329,
+              "irq": 0,
+              "slack": 2,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 102,
+                "intern": 0
+              }
+            }
+          ],
+          "e0_after_return": 6243,
+          "ready_margins": [
+            932,
+            1157,
+            421,
+            890,
+            1027
+          ],
+          "delta": {
+            "first_d1": -639,
+            "first_d2": -1164,
+            "receipt": -1709,
+            "enqueue": -1947,
+            "retired": -1850,
+            "credit_end": -10569,
+            "second_d1": 1033,
+            "commit_d2": 1033,
+            "first_dma": 38,
+            "show": 30,
+            "ack": 30
+          },
+          "ready": 306882,
+          "dma_margin": 8281,
+          "new_poll_margin": 7847,
+          "conflicts": 5,
+          "prg": 42104,
+          "apu": 122,
+          "hits": 0,
+          "misses": 0,
+          "bg_mismatch": [
+            [
+              192,
+              334
+            ],
+            [
+              194,
+              158
+            ],
+            [
+              194,
+              166
+            ],
+            [
+              194,
+              174
+            ],
+            [
+              194,
+              190
+            ],
+            [
+              194,
+              198
+            ],
+            [
+              194,
+              214
+            ],
+            [
+              194,
+              222
+            ],
+            [
+              194,
+              238
+            ],
+            [
+              194,
+              246
+            ]
+          ],
+          "obj_mismatch": 0,
+          "display_line": 226,
+          "commit_delay": 5
+        }
+      },
+      "peak": 20,
+      "records": 371,
+      "traffic": 5386,
+      "warnings": 120,
+      "previous_transactions": 156,
+      "shifted_empty_reads": [],
+      "traffic_with_output": 5746,
+      "transactions": 162,
+      "previous_bytes": 5698,
+      "arm_dispatch": {
+        "exact": 156,
+        "anchors": 6,
+        "waits": [
+          3186,
+          21812,
+          8738,
+          21821,
+          21821,
+          21821,
+          49071,
+          3174,
+          21812,
+          8738,
+          21821,
+          21821,
+          21821,
+          49071,
+          3174,
+          21812,
+          8738,
+          21821,
+          21821,
+          21821,
+          49071,
+          3174,
+          21812,
+          8739,
+          21821,
+          21821,
+          21821,
+          49070,
+          3174,
+          21812,
+          8739,
+          21821,
+          21821,
+          21821,
+          49070,
+          3174,
+          21812,
+          8738,
+          21821,
+          21821,
+          21821,
+          49071
+        ],
+        "max_wait": 49071,
+        "cpi": 3,
+        "timer_irq": 54,
+        "tick_irq": 327
+      },
+      "crc_rejected": [
+        252,
+        251,
+        183,
+        48,
+        12,
+        161,
+        60,
+        139
+      ],
+      "stop_after_prefix": {
+        "code": 2,
+        "previous": 81,
+        "cut": 93,
+        "blocks": 17,
+        "map_bytes": 4096
+      },
+      "dispatch_control": {
+        "frames": {
+          "970": {
+            "control": {
+              "first": 221261,
+              "second": 316996,
+              "e1": 249440,
+              "e0": 264909,
+              "d2": 387849,
+              "transactions": 28
+            },
+            "candidate": {
+              "first": 221261,
+              "second": 311746,
+              "e1": 249440,
+              "e0": 264909,
+              "d2": 382599,
+              "transactions": 27
+            },
+            "first_miss": {
+              "first": 228229,
+              "second": 318714,
+              "e1": 256408,
+              "e0": 271877,
+              "d2": 389567,
+              "transactions": 28
+            }
+          },
+          "971": {
+            "control": {
+              "first": 221261,
+              "second": 316996,
+              "e1": 249444,
+              "e0": 264910,
+              "d2": 386051,
+              "transactions": 28
+            },
+            "candidate": {
+              "first": 221261,
+              "second": 311747,
+              "e1": 249444,
+              "e0": 264910,
+              "d2": 380803,
+              "transactions": 27
+            },
+            "first_miss": {
+              "first": 228229,
+              "second": 318715,
+              "e1": 256412,
+              "e0": 271878,
+              "d2": 387771,
+              "transactions": 28
+            }
+          },
+          "972": {
+            "control": {
+              "first": 221261,
+              "second": 316996,
+              "e1": 249444,
+              "e0": 264910,
+              "d2": 387206,
+              "transactions": 28
+            },
+            "candidate": {
+              "first": 221261,
+              "second": 311747,
+              "e1": 249444,
+              "e0": 264910,
+              "d2": 381957,
+              "transactions": 27
+            },
+            "first_miss": {
+              "first": 228229,
+              "second": 318715,
+              "e1": 256412,
+              "e0": 271878,
+              "d2": 388925,
+              "transactions": 28
+            }
+          },
+          "973": {
+            "control": {
+              "first": 221261,
+              "second": 316995,
+              "e1": 249443,
+              "e0": 264909,
+              "d2": 384335,
+              "transactions": 28
+            },
+            "candidate": {
+              "first": 221261,
+              "second": 311746,
+              "e1": 249443,
+              "e0": 264909,
+              "d2": 379086,
+              "transactions": 27
+            },
+            "first_miss": {
+              "first": 228229,
+              "second": 318714,
+              "e1": 256411,
+              "e0": 271877,
+              "d2": 386054,
+              "transactions": 28
+            }
+          },
+          "974": {
+            "control": {
+              "first": 221261,
+              "second": 316995,
+              "e1": 249443,
+              "e0": 264909,
+              "d2": 385410,
+              "transactions": 28
+            },
+            "candidate": {
+              "first": 221261,
+              "second": 311746,
+              "e1": 249443,
+              "e0": 264909,
+              "d2": 380161,
+              "transactions": 27
+            },
+            "first_miss": {
+              "first": 228229,
+              "second": 318714,
+              "e1": 256411,
+              "e0": 271877,
+              "d2": 387129,
+              "transactions": 28
+            }
+          },
+          "975": {
+            "control": {
+              "first": 221261,
+              "second": 316997,
+              "e1": 249444,
+              "e0": 264910,
+              "d2": 385483,
+              "transactions": 28
+            },
+            "candidate": {
+              "first": 221261,
+              "second": 311747,
+              "e1": 249444,
+              "e0": 264910,
+              "d2": 380233,
+              "transactions": 27
+            },
+            "first_miss": {
+              "first": 228229,
+              "second": 318714,
+              "e1": 256411,
+              "e0": 271877,
+              "d2": 387200,
+              "transactions": 28
+            }
+          }
+        },
+        "irq": {
+          "none": [
+            {
+              "g": 970,
+              "e1": 249440,
+              "e0": 264909,
+              "offer_margin": 1156
+            },
+            {
+              "g": 971,
+              "e1": 249444,
+              "e0": 264910,
+              "offer_margin": 1157
+            },
+            {
+              "g": 972,
+              "e1": 249444,
+              "e0": 264910,
+              "offer_margin": 1157
+            },
+            {
+              "g": 973,
+              "e1": 249443,
+              "e0": 264909,
+              "offer_margin": 1156
+            },
+            {
+              "g": 974,
+              "e1": 249443,
+              "e0": 264909,
+              "offer_margin": 1156
+            },
+            {
+              "g": 975,
+              "e1": 249444,
+              "e0": 264910,
+              "offer_margin": 1157
+            }
+          ],
+          "wake": [
+            {
+              "g": 970,
+              "e1": 249440,
+              "e0": 265076,
+              "offer_margin": 1240
+            },
+            {
+              "g": 971,
+              "e1": 249444,
+              "e0": 265077,
+              "offer_margin": 1241
+            },
+            {
+              "g": 972,
+              "e1": 249444,
+              "e0": 265077,
+              "offer_margin": 1241
+            },
+            {
+              "g": 973,
+              "e1": 249443,
+              "e0": 265076,
+              "offer_margin": 1240
+            },
+            {
+              "g": 974,
+              "e1": 249443,
+              "e0": 265076,
+              "offer_margin": 1240
+            },
+            {
+              "g": 975,
+              "e1": 249444,
+              "e0": 265077,
+              "offer_margin": 1241
+            }
+          ],
+          "entry": [
+            {
+              "g": 970,
+              "e1": 249524,
+              "e0": 264993,
+              "offer_margin": 1156
+            },
+            {
+              "g": 971,
+              "e1": 249528,
+              "e0": 264994,
+              "offer_margin": 1157
+            },
+            {
+              "g": 972,
+              "e1": 249528,
+              "e0": 264994,
+              "offer_margin": 1157
+            },
+            {
+              "g": 973,
+              "e1": 249526,
+              "e0": 264993,
+              "offer_margin": 1156
+            },
+            {
+              "g": 974,
+              "e1": 249526,
+              "e0": 264993,
+              "offer_margin": 1156
+            },
+            {
+              "g": 975,
+              "e1": 249528,
+              "e0": 264994,
+              "offer_margin": 1157
+            }
+          ],
+          "early": [
+            {
+              "g": 970,
+              "e1": 249440,
+              "e0": 264909,
+              "offer_margin": 1156
+            },
+            {
+              "g": 971,
+              "e1": 249444,
+              "e0": 264910,
+              "offer_margin": 1157
+            },
+            {
+              "g": 972,
+              "e1": 249444,
+              "e0": 264910,
+              "offer_margin": 1157
+            },
+            {
+              "g": 973,
+              "e1": 249443,
+              "e0": 264909,
+              "offer_margin": 1156
+            },
+            {
+              "g": 974,
+              "e1": 249443,
+              "e0": 264909,
+              "offer_margin": 1156
+            },
+            {
+              "g": 975,
+              "e1": 249444,
+              "e0": 264910,
+              "offer_margin": 1157
+            }
+          ],
+          "cs": [
+            {
+              "g": 970,
+              "e1": 249773,
+              "e0": 265410,
+              "offer_margin": 1489
+            },
+            {
+              "g": 971,
+              "e1": 249777,
+              "e0": 265410,
+              "offer_margin": 1490
+            },
+            {
+              "g": 972,
+              "e1": 249777,
+              "e0": 265410,
+              "offer_margin": 1490
+            },
+            {
+              "g": 973,
+              "e1": 249777,
+              "e0": 265411,
+              "offer_margin": 1491
+            },
+            {
+              "g": 974,
+              "e1": 249777,
+              "e0": 265411,
+              "offer_margin": 1491
+            },
+            {
+              "g": 975,
+              "e1": 249777,
+              "e0": 265411,
+              "offer_margin": 1491
+            }
+          ]
+        }
+      },
+      "miss_control": {
+        "frames": {
+          "970": {
+            "extra": 6968,
+            "first_read": 259917,
+            "return_to_e0": 6346,
+            "first_dma": 313949,
+            "line": 232
+          },
+          "971": {
+            "extra": 6968,
+            "first_read": 259919,
+            "return_to_e0": 6345,
+            "first_dma": 313951,
+            "line": 231
+          },
+          "972": {
+            "extra": 6968,
+            "first_read": 259967,
+            "return_to_e0": 6297,
+            "first_dma": 313965,
+            "line": 228
+          },
+          "973": {
+            "extra": 6968,
+            "first_read": 259829,
+            "return_to_e0": 6434,
+            "first_dma": 313955,
+            "line": 228
+          },
+          "974": {
+            "extra": 6968,
+            "first_read": 259907,
+            "return_to_e0": 6356,
+            "first_dma": 314033,
+            "line": 227
+          },
+          "975": {
+            "extra": 6967,
+            "first_read": 259971,
+            "return_to_e0": 6292,
+            "first_dma": 313943,
+            "line": 226
+          }
+        },
+        "queue": {
+          "empty": 25133,
+          "to_dma": 48358,
+          "last_ack": 24610482,
+          "packets": 69
+        },
+        "pairs": {
+          "pairs": 24,
+          "min_budget_after_strobe": 882
+        },
+        "intervals": 68,
+        "latest": 244
+      },
+      "retire973": 318742,
+      "trace": "5dc915eef8601cbc409476a8e9f2ac93e523a15d19aff657a59f9d6ff9a8d9c9",
+      "intervals": 68,
+      "latest": 244,
+      "ack": 24610534,
+      "queue": {
+        "empty": 24933,
+        "to_dma": 55334,
+        "last_ack": 24610534,
+        "packets": 69
+      },
+      "pairs": {
+        "pairs": 24,
+        "min_budget_after_strobe": 882
+      },
+      "ack_delta": {
+        "1236": 30,
+        "1230": -48
+      },
+      "summary": {
+        "previous": 112618,
+        "current": 117778,
+        "read": 115,
+        "return_to_e0": 6238,
+        "next_offer": 190989,
+        "release": 5076,
+        "poll": 329,
+        "second": 1156,
+        "dma": 445
+      },
+      "reserve_3_met": true,
+      "ack_no_later": false,
+      "feedback": {
+        "970": {
+          "first_dma": 0,
+          "show": 0,
+          "ack": 0,
+          "credit": 0
+        },
+        "971": {
+          "first_dma": 0,
+          "show": 0,
+          "ack": 0,
+          "credit": 0
+        },
+        "972": {
+          "first_dma": 0,
+          "show": 0,
+          "ack": 0,
+          "credit": 0
+        },
+        "973": {
+          "first_dma": 0,
+          "show": 0,
+          "ack": 0,
+          "credit": 0
+        },
+        "974": {
+          "first_dma": 0,
+          "show": 0,
+          "ack": 0,
+          "credit": 0
+        },
+        "975": {
+          "first_dma": 0,
+          "show": 0,
+          "ack": 0,
+          "credit": 0
+        }
+      },
+      "first_changed_read": {
+        "frame": 971,
+        "address": "0x6069",
+        "read": 2543,
+        "previous": 0,
+        "current": 1,
+        "crossed": [
+          {
+            "index": 2093,
+            "previous": 2667,
+            "current": 2541
+          }
+        ]
+      }
+    },
+    "24": {
+      "frames": {
+        "970": {
+          "record_delay": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "commit_shift": 4302,
+          "first_block": 218245,
+          "first_d1": 221261,
+          "first_d2": 245743,
+          "receipt": 247890,
+          "enqueue": 249440,
+          "enqueued": 252839,
+          "read_after_cs": 208,
+          "retired": 258667,
+          "credit_end": 266989,
+          "counts": 305882,
+          "second_d1": 311746,
+          "release": 5076,
+          "end_d2": 370717,
+          "commit_d2": 382599,
+          "after_ack": 34464,
+          "after_next": 25235,
+          "empty": 9,
+          "poll_budget": {
+            "current": {
+              "credit": 266989,
+              "wait": 42498,
+              "driver": 2259
+            },
+            "previous": {
+              "credit": 277559,
+              "wait": 30896,
+              "driver": 2259
+            }
+          },
+          "blocks": [
+            {
+              "frame": 970,
+              "n": 252,
+              "gap": 5609,
+              "return_to_crc": 1233,
+              "crc_check": 5340,
+              "restore": 13197,
+              "submit": 2166,
+              "arm": 21936,
+              "irq": 0,
+              "slack": 2,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 8775,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 970,
+              "n": 251,
+              "gap": 5994,
+              "return_to_crc": 1233,
+              "crc_check": 5319,
+              "restore": 14724,
+              "submit": 2166,
+              "arm": 23442,
+              "irq": 0,
+              "slack": 2,
+              "calls": {
+                "logical_record": 10,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 6207,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 970,
+              "n": 183,
+              "gap": 5722,
+              "return_to_crc": 1233,
+              "crc_check": 3891,
+              "restore": 15087,
+              "submit": 2166,
+              "arm": 22377,
+              "irq": 0,
+              "slack": 2,
+              "calls": {
+                "logical_record": 9,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 4461,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 970,
+              "n": 48,
+              "gap": 2017,
+              "return_to_crc": 1233,
+              "crc_check": 1056,
+              "restore": 3432,
+              "submit": 2166,
+              "arm": 7887,
+              "irq": 0,
+              "slack": 2,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 279,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 970,
+              "n": 12,
+              "gap": 1107,
+              "return_to_crc": 1233,
+              "crc_check": 300,
+              "restore": 630,
+              "submit": 2166,
+              "arm": 4329,
+              "irq": 0,
+              "slack": 2,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 102,
+                "intern": 0
+              }
+            }
+          ],
+          "e0_after_return": 6242,
+          "ready_margins": [
+            932,
+            1156,
+            153,
+            854,
+            1027
+          ],
+          "delta": {
+            "first_d1": -639,
+            "first_d2": -1165,
+            "receipt": -1710,
+            "enqueue": -1951,
+            "retired": -1858,
+            "credit_end": -10570,
+            "second_d1": 1032,
+            "commit_d2": 1032,
+            "first_dma": 30,
+            "show": 36,
+            "ack": 36
+          },
+          "until_next_offer": 190989,
+          "ready": 317897,
+          "dma_margin": 25366,
+          "new_poll_margin": 25250,
+          "conflicts": 0,
+          "prg": 45192,
+          "apu": 134,
+          "hits": 96,
+          "misses": 8,
+          "bg_mismatch": [],
+          "obj_mismatch": 0,
+          "display_line": 232,
+          "commit_delay": 5
+        },
+        "971": {
+          "record_delay": [
+            4302,
+            4245,
+            0,
+            0,
+            0
+          ],
+          "commit_shift": 10837,
+          "first_block": 218245,
+          "first_d1": 221261,
+          "first_d2": 245744,
+          "receipt": 247891,
+          "enqueue": 249444,
+          "enqueued": 252843,
+          "read_after_cs": 6,
+          "retired": 258509,
+          "credit_end": 266990,
+          "counts": 305882,
+          "second_d1": 311747,
+          "release": 4950,
+          "end_d2": 368921,
+          "commit_d2": 380803,
+          "after_ack": 33076,
+          "after_next": 23435,
+          "empty": 9,
+          "poll_budget": {
+            "current": {
+              "credit": 266990,
+              "wait": 42498,
+              "driver": 2259
+            },
+            "previous": {
+              "credit": 277559,
+              "wait": 30896,
+              "driver": 2259
+            }
+          },
+          "blocks": [
+            {
+              "frame": 971,
+              "n": 252,
+              "gap": 5610,
+              "return_to_crc": 1233,
+              "crc_check": 5340,
+              "restore": 13200,
+              "submit": 2166,
+              "arm": 21939,
+              "irq": 0,
+              "slack": 3,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 8775,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 971,
+              "n": 251,
+              "gap": 5994,
+              "return_to_crc": 1233,
+              "crc_check": 5319,
+              "restore": 14724,
+              "submit": 2166,
+              "arm": 23442,
+              "irq": 0,
+              "slack": 2,
+              "calls": {
+                "logical_record": 10,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 6207,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 971,
+              "n": 161,
+              "gap": 5445,
+              "return_to_crc": 1233,
+              "crc_check": 3429,
+              "restore": 14469,
+              "submit": 2166,
+              "arm": 21297,
+              "irq": 0,
+              "slack": 1,
+              "calls": {
+                "logical_record": 9,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 4461,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 971,
+              "n": 48,
+              "gap": 1960,
+              "return_to_crc": 1233,
+              "crc_check": 1056,
+              "restore": 3207,
+              "submit": 2166,
+              "arm": 7662,
+              "irq": 0,
+              "slack": 3,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 279,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 971,
+              "n": 12,
+              "gap": 1107,
+              "return_to_crc": 1233,
+              "crc_check": 300,
+              "restore": 630,
+              "submit": 2166,
+              "arm": 4329,
+              "irq": 0,
+              "slack": 1,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 102,
+                "intern": 0
+              }
+            }
+          ],
+          "e0_after_return": 6401,
+          "ready_margins": [
+            932,
+            1157,
+            287,
+            957,
+            1027
+          ],
+          "delta": {
+            "first_d1": -639,
+            "first_d2": -1164,
+            "receipt": -1709,
+            "enqueue": -1947,
+            "retired": -2038,
+            "credit_end": -10569,
+            "second_d1": 1033,
+            "commit_d2": 1033,
+            "first_dma": 4,
+            "show": 4,
+            "ack": 4
+          },
+          "until_next_offer": 192789,
+          "ready": 317896,
+          "dma_margin": 24985,
+          "new_poll_margin": 24869,
+          "conflicts": 6,
+          "prg": 44562,
+          "apu": 134,
+          "hits": 96,
+          "misses": 8,
+          "bg_mismatch": [
+            [
+              192,
+              326
+            ]
+          ],
+          "obj_mismatch": 0,
+          "display_line": 231,
+          "commit_delay": 5
+        },
+        "972": {
+          "record_delay": [
+            10837,
+            5448,
+            0,
+            0,
+            0
+          ],
+          "commit_shift": 3308,
+          "first_block": 218245,
+          "first_d1": 221261,
+          "first_d2": 245744,
+          "receipt": 247891,
+          "enqueue": 249444,
+          "enqueued": 252843,
+          "read_after_cs": 128,
+          "retired": 258591,
+          "credit_end": 266990,
+          "counts": 305882,
+          "second_d1": 311747,
+          "release": 4995,
+          "end_d2": 370075,
+          "commit_d2": 381957,
+          "after_ack": 38814,
+          "after_next": 24593,
+          "empty": 9,
+          "poll_budget": {
+            "current": {
+              "credit": 266990,
+              "wait": 42498,
+              "driver": 2259
+            },
+            "previous": {
+              "credit": 277559,
+              "wait": 30896,
+              "driver": 2259
+            }
+          },
+          "blocks": [
+            {
+              "frame": 972,
+              "n": 252,
+              "gap": 5610,
+              "return_to_crc": 1233,
+              "crc_check": 5340,
+              "restore": 13200,
+              "submit": 2166,
+              "arm": 21939,
+              "irq": 0,
+              "slack": 3,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 8775,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 972,
+              "n": 251,
+              "gap": 5994,
+              "return_to_crc": 1233,
+              "crc_check": 5319,
+              "restore": 14724,
+              "submit": 2166,
+              "arm": 23442,
+              "irq": 0,
+              "slack": 2,
+              "calls": {
+                "logical_record": 10,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 6207,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 972,
+              "n": 161,
+              "gap": 5445,
+              "return_to_crc": 1233,
+              "crc_check": 3429,
+              "restore": 14469,
+              "submit": 2166,
+              "arm": 21297,
+              "irq": 0,
+              "slack": 1,
+              "calls": {
+                "logical_record": 9,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 4461,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 972,
+              "n": 60,
+              "gap": 2314,
+              "return_to_crc": 1233,
+              "crc_check": 1308,
+              "restore": 4341,
+              "submit": 2166,
+              "arm": 9048,
+              "irq": 0,
+              "slack": 3,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 279,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 972,
+              "n": 12,
+              "gap": 1107,
+              "return_to_crc": 1233,
+              "crc_check": 300,
+              "restore": 630,
+              "submit": 2166,
+              "arm": 4329,
+              "irq": 0,
+              "slack": 2,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 102,
+                "intern": 0
+              }
+            }
+          ],
+          "e0_after_return": 6319,
+          "ready_margins": [
+            932,
+            1157,
+            287,
+            890,
+            1027
+          ],
+          "delta": {
+            "first_d1": -639,
+            "first_d2": -1164,
+            "receipt": -1709,
+            "enqueue": -1947,
+            "retired": -1854,
+            "credit_end": -10569,
+            "second_d1": 1033,
+            "commit_d2": 1033,
+            "first_dma": -94,
+            "show": -94,
+            "ack": -94
+          },
+          "until_next_offer": 191631,
+          "ready": 307017,
+          "dma_margin": 32790,
+          "new_poll_margin": 32326,
+          "conflicts": 0,
+          "prg": 44796,
+          "apu": 132,
+          "hits": 8,
+          "misses": 0,
+          "bg_mismatch": [
+            [
+              194,
+              6
+            ]
+          ],
+          "obj_mismatch": 0,
+          "display_line": 228,
+          "commit_delay": 5
+        },
+        "973": {
+          "record_delay": [
+            3240,
+            3163,
+            0,
+            0,
+            0
+          ],
+          "commit_shift": 8509,
+          "first_block": 218245,
+          "first_d1": 221261,
+          "first_d2": 245743,
+          "receipt": 247890,
+          "enqueue": 249443,
+          "enqueued": 252842,
+          "read_after_cs": 71,
+          "retired": 258533,
+          "credit_end": 266989,
+          "counts": 305882,
+          "second_d1": 311746,
+          "release": 4768,
+          "end_d2": 367204,
+          "commit_d2": 379086,
+          "after_ack": 35843,
+          "after_next": 21718,
+          "empty": 9,
+          "poll_budget": {
+            "current": {
+              "credit": 266989,
+              "wait": 42498,
+              "driver": 2259
+            },
+            "previous": {
+              "credit": 277559,
+              "wait": 30897,
+              "driver": 2259
+            }
+          },
+          "blocks": [
+            {
+              "frame": 973,
+              "n": 252,
+              "gap": 5609,
+              "return_to_crc": 1233,
+              "crc_check": 5340,
+              "restore": 13200,
+              "submit": 2166,
+              "arm": 21939,
+              "irq": 0,
+              "slack": 0,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 8775,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 973,
+              "n": 251,
+              "gap": 5994,
+              "return_to_crc": 1233,
+              "crc_check": 5319,
+              "restore": 14724,
+              "submit": 2166,
+              "arm": 23442,
+              "irq": 0,
+              "slack": 3,
+              "calls": {
+                "logical_record": 10,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 6207,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 973,
+              "n": 139,
+              "gap": 5170,
+              "return_to_crc": 1233,
+              "crc_check": 2967,
+              "restore": 13851,
+              "submit": 2166,
+              "arm": 20217,
+              "irq": 0,
+              "slack": 3,
+              "calls": {
+                "logical_record": 9,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 4461,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 973,
+              "n": 48,
+              "gap": 1968,
+              "return_to_crc": 1233,
+              "crc_check": 1056,
+              "restore": 3240,
+              "submit": 2166,
+              "arm": 7695,
+              "irq": 0,
+              "slack": 2,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 279,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 973,
+              "n": 12,
+              "gap": 1107,
+              "return_to_crc": 1233,
+              "crc_check": 300,
+              "restore": 630,
+              "submit": 2166,
+              "arm": 4329,
+              "irq": 0,
+              "slack": 2,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 102,
+                "intern": 0
+              }
+            }
+          ],
+          "e0_after_return": 6376,
+          "ready_margins": [
+            932,
+            1156,
+            421,
+            957,
+            956
+          ],
+          "delta": {
+            "first_d1": -639,
+            "first_d2": -1165,
+            "receipt": -1710,
+            "enqueue": -1948,
+            "retired": -2060,
+            "credit_end": -10570,
+            "second_d1": 1031,
+            "commit_d2": 1031,
+            "first_dma": -18,
+            "show": -20,
+            "ack": -20
+          },
+          "until_next_offer": 194506,
+          "ready": 306882,
+          "dma_margin": 34961,
+          "new_poll_margin": 34487,
+          "conflicts": 0,
+          "prg": 44716,
+          "apu": 132,
+          "hits": 0,
+          "misses": 0,
+          "bg_mismatch": [
+            [
+              192,
+              326
+            ],
+            [
+              194,
+              6
+            ],
+            [
+              194,
+              150
+            ],
+            [
+              194,
+              158
+            ],
+            [
+              194,
+              166
+            ],
+            [
+              194,
+              182
+            ],
+            [
+              194,
+              190
+            ],
+            [
+              194,
+              206
+            ],
+            [
+              194,
+              214
+            ],
+            [
+              194,
+              230
+            ],
+            [
+              194,
+              238
+            ]
+          ],
+          "obj_mismatch": 0,
+          "display_line": 228,
+          "commit_delay": 5
+        },
+        "974": {
+          "record_delay": [
+            8577,
+            3876,
+            0,
+            0,
+            0
+          ],
+          "commit_shift": 11598,
+          "first_block": 218245,
+          "first_d1": 221261,
+          "first_d2": 245743,
+          "receipt": 247890,
+          "enqueue": 249443,
+          "enqueued": 252842,
+          "read_after_cs": 237,
+          "retired": 258699,
+          "credit_end": 266989,
+          "counts": 305882,
+          "second_d1": 311746,
+          "release": 4815,
+          "end_d2": 368279,
+          "commit_d2": 380161,
+          "after_ack": 37694,
+          "after_next": 22797,
+          "empty": 9,
+          "poll_budget": {
+            "current": {
+              "credit": 266989,
+              "wait": 42498,
+              "driver": 2259
+            },
+            "previous": {
+              "credit": 277559,
+              "wait": 30897,
+              "driver": 2259
+            }
+          },
+          "blocks": [
+            {
+              "frame": 974,
+              "n": 252,
+              "gap": 5609,
+              "return_to_crc": 1233,
+              "crc_check": 5340,
+              "restore": 13200,
+              "submit": 2166,
+              "arm": 21939,
+              "irq": 0,
+              "slack": 0,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 8775,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 974,
+              "n": 251,
+              "gap": 5994,
+              "return_to_crc": 1233,
+              "crc_check": 5319,
+              "restore": 14724,
+              "submit": 2166,
+              "arm": 23442,
+              "irq": 0,
+              "slack": 3,
+              "calls": {
+                "logical_record": 10,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 6207,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 974,
+              "n": 139,
+              "gap": 5170,
+              "return_to_crc": 1233,
+              "crc_check": 2967,
+              "restore": 13851,
+              "submit": 2166,
+              "arm": 20217,
+              "irq": 0,
+              "slack": 3,
+              "calls": {
+                "logical_record": 9,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 4461,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 974,
+              "n": 60,
+              "gap": 2243,
+              "return_to_crc": 1233,
+              "crc_check": 1308,
+              "restore": 4065,
+              "submit": 2166,
+              "arm": 8772,
+              "irq": 0,
+              "slack": 1,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 279,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 974,
+              "n": 12,
+              "gap": 1107,
+              "return_to_crc": 1233,
+              "crc_check": 300,
+              "restore": 630,
+              "submit": 2166,
+              "arm": 4329,
+              "irq": 0,
+              "slack": 2,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 102,
+                "intern": 0
+              }
+            }
+          ],
+          "e0_after_return": 6210,
+          "ready_margins": [
+            932,
+            1156,
+            421,
+            890,
+            997
+          ],
+          "delta": {
+            "first_d1": -639,
+            "first_d2": -1165,
+            "receipt": -1710,
+            "enqueue": -1948,
+            "retired": -1878,
+            "credit_end": -10570,
+            "second_d1": 1031,
+            "commit_d2": 1031,
+            "first_dma": 10,
+            "show": 2,
+            "ack": 2
+          },
+          "until_next_offer": 193427,
+          "ready": 306882,
+          "dma_margin": 34269,
+          "new_poll_margin": 33859,
+          "conflicts": 21,
+          "prg": 44204,
+          "apu": 132,
+          "hits": 0,
+          "misses": 0,
+          "bg_mismatch": [
+            [
+              192,
+              334
+            ],
+            [
+              193,
+              6
+            ],
+            [
+              193,
+              14
+            ]
+          ],
+          "obj_mismatch": 0,
+          "display_line": 227,
+          "commit_delay": 5
+        },
+        "975": {
+          "record_delay": [
+            11559,
+            4840,
+            0,
+            0,
+            0
+          ],
+          "commit_shift": 4308,
+          "first_block": 218245,
+          "first_d1": 221261,
+          "first_d2": 245744,
+          "receipt": 247891,
+          "enqueue": 249444,
+          "enqueued": 252843,
+          "read_after_cs": 220,
+          "retired": 258683,
+          "credit_end": 266990,
+          "counts": 305882,
+          "second_d1": 311747,
+          "release": 4819,
+          "end_d2": 368351,
+          "commit_d2": 380233,
+          "after_ack": 39210,
+          "after_next": null,
+          "empty": 9,
+          "poll_budget": {
+            "current": {
+              "credit": 266990,
+              "wait": 42498,
+              "driver": 2259
+            },
+            "previous": {
+              "credit": 277559,
+              "wait": 30896,
+              "driver": 2259
+            }
+          },
+          "blocks": [
+            {
+              "frame": 975,
+              "n": 252,
+              "gap": 5610,
+              "return_to_crc": 1233,
+              "crc_check": 5340,
+              "restore": 13200,
+              "submit": 2166,
+              "arm": 21939,
+              "irq": 0,
+              "slack": 3,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 8775,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 975,
+              "n": 251,
+              "gap": 5994,
+              "return_to_crc": 1233,
+              "crc_check": 5319,
+              "restore": 14724,
+              "submit": 2166,
+              "arm": 23442,
+              "irq": 0,
+              "slack": 2,
+              "calls": {
+                "logical_record": 10,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 6207,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 975,
+              "n": 139,
+              "gap": 5170,
+              "return_to_crc": 1233,
+              "crc_check": 2967,
+              "restore": 13851,
+              "submit": 2166,
+              "arm": 20217,
+              "irq": 0,
+              "slack": 3,
+              "calls": {
+                "logical_record": 9,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 4461,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 975,
+              "n": 60,
+              "gap": 2314,
+              "return_to_crc": 1233,
+              "crc_check": 1308,
+              "restore": 4341,
+              "submit": 2166,
+              "arm": 9048,
+              "irq": 0,
+              "slack": 3,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 279,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 975,
+              "n": 12,
+              "gap": 1107,
+              "return_to_crc": 1233,
+              "crc_check": 300,
+              "restore": 630,
+              "submit": 2166,
+              "arm": 4329,
+              "irq": 0,
+              "slack": 2,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 102,
+                "intern": 0
+              }
+            }
+          ],
+          "e0_after_return": 6227,
+          "ready_margins": [
+            932,
+            1157,
+            421,
+            890,
+            1027
+          ],
+          "delta": {
+            "first_d1": -639,
+            "first_d2": -1164,
+            "receipt": -1709,
+            "enqueue": -1947,
+            "retired": -1856,
+            "credit_end": -10569,
+            "second_d1": 1033,
+            "commit_d2": 1033,
+            "first_dma": 32,
+            "show": 32,
+            "ack": 32
+          },
+          "ready": 306882,
+          "dma_margin": 32825,
+          "new_poll_margin": 32391,
+          "conflicts": 5,
+          "prg": 44564,
+          "apu": 132,
+          "hits": 0,
+          "misses": 0,
+          "bg_mismatch": [
+            [
+              192,
+              334
+            ],
+            [
+              194,
+              158
+            ],
+            [
+              194,
+              166
+            ],
+            [
+              194,
+              174
+            ],
+            [
+              194,
+              190
+            ],
+            [
+              194,
+              198
+            ],
+            [
+              194,
+              214
+            ],
+            [
+              194,
+              222
+            ],
+            [
+              194,
+              238
+            ],
+            [
+              194,
+              246
+            ]
+          ],
+          "obj_mismatch": 0,
+          "display_line": 226,
+          "commit_delay": 5
+        }
+      },
+      "peak": 20,
+      "records": 371,
+      "traffic": 5386,
+      "warnings": 120,
+      "previous_transactions": 156,
+      "shifted_empty_reads": [],
+      "traffic_with_output": 5746,
+      "transactions": 162,
+      "previous_bytes": 5698,
+      "arm_dispatch": {
+        "exact": 156,
+        "anchors": 6,
+        "waits": [
+          3186,
+          21812,
+          8738,
+          21821,
+          21821,
+          21821,
+          49071,
+          3174,
+          21812,
+          8738,
+          21821,
+          21821,
+          21821,
+          49071,
+          3174,
+          21812,
+          8738,
+          21821,
+          21821,
+          21821,
+          49071,
+          3174,
+          21812,
+          8739,
+          21821,
+          21821,
+          21821,
+          49070,
+          3174,
+          21812,
+          8739,
+          21821,
+          21821,
+          21821,
+          49070,
+          3174,
+          21812,
+          8738,
+          21821,
+          21821,
+          21821,
+          49071
+        ],
+        "max_wait": 49071,
+        "cpi": 3,
+        "timer_irq": 54,
+        "tick_irq": 327
+      },
+      "crc_rejected": [
+        252,
+        251,
+        183,
+        48,
+        12,
+        161,
+        60,
+        139
+      ],
+      "stop_after_prefix": {
+        "code": 2,
+        "previous": 81,
+        "cut": 93,
+        "blocks": 17,
+        "map_bytes": 4096
+      },
+      "dispatch_control": {
+        "frames": {
+          "970": {
+            "control": {
+              "first": 221261,
+              "second": 316996,
+              "e1": 249440,
+              "e0": 264909,
+              "d2": 387849,
+              "transactions": 28
+            },
+            "candidate": {
+              "first": 221261,
+              "second": 311746,
+              "e1": 249440,
+              "e0": 264909,
+              "d2": 382599,
+              "transactions": 27
+            },
+            "first_miss": {
+              "first": 228229,
+              "second": 318714,
+              "e1": 256408,
+              "e0": 271877,
+              "d2": 389567,
+              "transactions": 28
+            }
+          },
+          "971": {
+            "control": {
+              "first": 221261,
+              "second": 316996,
+              "e1": 249444,
+              "e0": 264910,
+              "d2": 386051,
+              "transactions": 28
+            },
+            "candidate": {
+              "first": 221261,
+              "second": 311747,
+              "e1": 249444,
+              "e0": 264910,
+              "d2": 380803,
+              "transactions": 27
+            },
+            "first_miss": {
+              "first": 228229,
+              "second": 318715,
+              "e1": 256412,
+              "e0": 271878,
+              "d2": 387771,
+              "transactions": 28
+            }
+          },
+          "972": {
+            "control": {
+              "first": 221261,
+              "second": 316996,
+              "e1": 249444,
+              "e0": 264910,
+              "d2": 387206,
+              "transactions": 28
+            },
+            "candidate": {
+              "first": 221261,
+              "second": 311747,
+              "e1": 249444,
+              "e0": 264910,
+              "d2": 381957,
+              "transactions": 27
+            },
+            "first_miss": {
+              "first": 228229,
+              "second": 318715,
+              "e1": 256412,
+              "e0": 271878,
+              "d2": 388925,
+              "transactions": 28
+            }
+          },
+          "973": {
+            "control": {
+              "first": 221261,
+              "second": 316995,
+              "e1": 249443,
+              "e0": 264909,
+              "d2": 384335,
+              "transactions": 28
+            },
+            "candidate": {
+              "first": 221261,
+              "second": 311746,
+              "e1": 249443,
+              "e0": 264909,
+              "d2": 379086,
+              "transactions": 27
+            },
+            "first_miss": {
+              "first": 228229,
+              "second": 318714,
+              "e1": 256411,
+              "e0": 271877,
+              "d2": 386054,
+              "transactions": 28
+            }
+          },
+          "974": {
+            "control": {
+              "first": 221261,
+              "second": 316995,
+              "e1": 249443,
+              "e0": 264909,
+              "d2": 385410,
+              "transactions": 28
+            },
+            "candidate": {
+              "first": 221261,
+              "second": 311746,
+              "e1": 249443,
+              "e0": 264909,
+              "d2": 380161,
+              "transactions": 27
+            },
+            "first_miss": {
+              "first": 228229,
+              "second": 318714,
+              "e1": 256411,
+              "e0": 271877,
+              "d2": 387129,
+              "transactions": 28
+            }
+          },
+          "975": {
+            "control": {
+              "first": 221261,
+              "second": 316997,
+              "e1": 249444,
+              "e0": 264910,
+              "d2": 385483,
+              "transactions": 28
+            },
+            "candidate": {
+              "first": 221261,
+              "second": 311747,
+              "e1": 249444,
+              "e0": 264910,
+              "d2": 380233,
+              "transactions": 27
+            },
+            "first_miss": {
+              "first": 228229,
+              "second": 318714,
+              "e1": 256411,
+              "e0": 271877,
+              "d2": 387200,
+              "transactions": 28
+            }
+          }
+        },
+        "irq": {
+          "none": [
+            {
+              "g": 970,
+              "e1": 249440,
+              "e0": 264909,
+              "offer_margin": 1156
+            },
+            {
+              "g": 971,
+              "e1": 249444,
+              "e0": 264910,
+              "offer_margin": 1157
+            },
+            {
+              "g": 972,
+              "e1": 249444,
+              "e0": 264910,
+              "offer_margin": 1157
+            },
+            {
+              "g": 973,
+              "e1": 249443,
+              "e0": 264909,
+              "offer_margin": 1156
+            },
+            {
+              "g": 974,
+              "e1": 249443,
+              "e0": 264909,
+              "offer_margin": 1156
+            },
+            {
+              "g": 975,
+              "e1": 249444,
+              "e0": 264910,
+              "offer_margin": 1157
+            }
+          ],
+          "wake": [
+            {
+              "g": 970,
+              "e1": 249440,
+              "e0": 265076,
+              "offer_margin": 1240
+            },
+            {
+              "g": 971,
+              "e1": 249444,
+              "e0": 265077,
+              "offer_margin": 1241
+            },
+            {
+              "g": 972,
+              "e1": 249444,
+              "e0": 265077,
+              "offer_margin": 1241
+            },
+            {
+              "g": 973,
+              "e1": 249443,
+              "e0": 265076,
+              "offer_margin": 1240
+            },
+            {
+              "g": 974,
+              "e1": 249443,
+              "e0": 265076,
+              "offer_margin": 1240
+            },
+            {
+              "g": 975,
+              "e1": 249444,
+              "e0": 265077,
+              "offer_margin": 1241
+            }
+          ],
+          "entry": [
+            {
+              "g": 970,
+              "e1": 249524,
+              "e0": 264993,
+              "offer_margin": 1156
+            },
+            {
+              "g": 971,
+              "e1": 249528,
+              "e0": 264994,
+              "offer_margin": 1157
+            },
+            {
+              "g": 972,
+              "e1": 249528,
+              "e0": 264994,
+              "offer_margin": 1157
+            },
+            {
+              "g": 973,
+              "e1": 249526,
+              "e0": 264993,
+              "offer_margin": 1156
+            },
+            {
+              "g": 974,
+              "e1": 249526,
+              "e0": 264993,
+              "offer_margin": 1156
+            },
+            {
+              "g": 975,
+              "e1": 249528,
+              "e0": 264994,
+              "offer_margin": 1157
+            }
+          ],
+          "early": [
+            {
+              "g": 970,
+              "e1": 249440,
+              "e0": 264909,
+              "offer_margin": 1156
+            },
+            {
+              "g": 971,
+              "e1": 249444,
+              "e0": 264910,
+              "offer_margin": 1157
+            },
+            {
+              "g": 972,
+              "e1": 249444,
+              "e0": 264910,
+              "offer_margin": 1157
+            },
+            {
+              "g": 973,
+              "e1": 249443,
+              "e0": 264909,
+              "offer_margin": 1156
+            },
+            {
+              "g": 974,
+              "e1": 249443,
+              "e0": 264909,
+              "offer_margin": 1156
+            },
+            {
+              "g": 975,
+              "e1": 249444,
+              "e0": 264910,
+              "offer_margin": 1157
+            }
+          ],
+          "cs": [
+            {
+              "g": 970,
+              "e1": 249773,
+              "e0": 265410,
+              "offer_margin": 1489
+            },
+            {
+              "g": 971,
+              "e1": 249777,
+              "e0": 265410,
+              "offer_margin": 1490
+            },
+            {
+              "g": 972,
+              "e1": 249777,
+              "e0": 265410,
+              "offer_margin": 1490
+            },
+            {
+              "g": 973,
+              "e1": 249777,
+              "e0": 265411,
+              "offer_margin": 1491
+            },
+            {
+              "g": 974,
+              "e1": 249777,
+              "e0": 265411,
+              "offer_margin": 1491
+            },
+            {
+              "g": 975,
+              "e1": 249777,
+              "e0": 265411,
+              "offer_margin": 1491
+            }
+          ]
+        }
+      },
+      "miss_control": {
+        "frames": {
+          "970": {
+            "extra": 6968,
+            "first_read": 259913,
+            "return_to_e0": 6350,
+            "first_dma": 338473,
+            "line": 232
+          },
+          "971": {
+            "extra": 6968,
+            "first_read": 259875,
+            "return_to_e0": 6389,
+            "first_dma": 338563,
+            "line": 231
+          },
+          "972": {
+            "extra": 6968,
+            "first_read": 259821,
+            "return_to_e0": 6443,
+            "first_dma": 338501,
+            "line": 228
+          },
+          "973": {
+            "extra": 6968,
+            "first_read": 259917,
+            "return_to_e0": 6346,
+            "first_dma": 338571,
+            "line": 228
+          },
+          "974": {
+            "extra": 6968,
+            "first_read": 259967,
+            "return_to_e0": 6296,
+            "first_dma": 338467,
+            "line": 227
+          },
+          "975": {
+            "extra": 6967,
+            "first_read": 259841,
+            "return_to_e0": 6422,
+            "first_dma": 338495,
+            "line": 226
+          }
+        },
+        "queue": {
+          "empty": 17007,
+          "to_dma": 72886,
+          "last_ack": 24610514,
+          "packets": 69
+        },
+        "pairs": {
+          "pairs": 24,
+          "min_budget_after_strobe": 880
+        },
+        "intervals": 68,
+        "latest": 234
+      },
+      "trace": "417d0e86713a7fd3c46e150792316c44b6b433e4fdd38756dec4b3b7c0979eb6",
+      "intervals": 68,
+      "latest": 234,
+      "ack": 24610558,
+      "queue": {
+        "empty": 16813,
+        "to_dma": 79862,
+        "last_ack": 24610558,
+        "packets": 69
+      },
+      "pairs": {
+        "pairs": 24,
+        "min_budget_after_strobe": 880
+      },
+      "ack_delta": {
+        "1236": 32,
+        "1230": -4
+      },
+      "summary": {
+        "previous": 112618,
+        "current": 117778,
+        "read": 6,
+        "return_to_e0": 6210,
+        "next_offer": 190989,
+        "release": 5076,
+        "poll": 24869,
+        "second": 1156,
+        "dma": 24985
+      },
+      "reserve_3_met": true,
+      "ack_no_later": false,
+      "feedback": {
+        "970": {
+          "first_dma": 0,
+          "show": 0,
+          "ack": 0,
+          "credit": 0
+        },
+        "971": {
+          "first_dma": 46,
+          "show": 44,
+          "ack": 44,
+          "credit": -108
+        },
+        "972": {
+          "first_dma": -84,
+          "show": -86,
+          "ack": -86,
+          "credit": 44
+        },
+        "973": {
+          "first_dma": 68,
+          "show": 74,
+          "ack": 74,
+          "credit": -86
+        },
+        "974": {
+          "first_dma": 14,
+          "show": 12,
+          "ack": 12,
+          "credit": 168
+        },
+        "975": {
+          "first_dma": 12,
+          "show": 12,
+          "ack": 12,
+          "credit": 12
+        }
+      },
+      "first_changed_read": {
+        "frame": 971,
+        "address": "0x6069",
+        "read": 26021,
+        "previous": 1,
+        "current": 0,
+        "crossed": [
+          {
+            "index": 2285,
+            "previous": 25961,
+            "current": 26039
+          },
+          {
+            "index": 2284,
+            "previous": 25970,
+            "current": 26048
+          }
+        ]
+      }
+    }
+  },
+  "retry": {
+    "6": {
+      "frames": {
+        "970": {
+          "record_delay": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "commit_shift": 5468,
+          "first_block": 218245,
+          "first_d1": 221345,
+          "first_d2": 245910,
+          "receipt": 248140,
+          "enqueue": 250399,
+          "enqueued": 253798,
+          "read_after_cs": 61,
+          "retired": 259479,
+          "credit_end": 267490,
+          "counts": 305882,
+          "second_d1": 312162,
+          "release": 5076,
+          "end_d2": 371716,
+          "commit_d2": 384016,
+          "after_ack": 60501,
+          "after_next": 26652,
+          "empty": 9,
+          "poll_budget": {
+            "current": {
+              "credit": 267490,
+              "wait": 42330,
+              "driver": 2342
+            },
+            "previous": {
+              "credit": 277559,
+              "wait": 30980,
+              "driver": 2342
+            }
+          },
+          "blocks": [
+            {
+              "frame": 970,
+              "n": 252,
+              "gap": 5692,
+              "return_to_crc": 1233,
+              "crc_check": 5340,
+              "restore": 13197,
+              "submit": 2166,
+              "arm": 21936,
+              "irq": 327,
+              "slack": 0,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 8775,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 970,
+              "n": 251,
+              "gap": 6077,
+              "return_to_crc": 1233,
+              "crc_check": 5319,
+              "restore": 14724,
+              "submit": 2166,
+              "arm": 23442,
+              "irq": 327,
+              "slack": 0,
+              "calls": {
+                "logical_record": 10,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 6207,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 970,
+              "n": 183,
+              "gap": 5805,
+              "return_to_crc": 1233,
+              "crc_check": 3891,
+              "restore": 15087,
+              "submit": 2166,
+              "arm": 22377,
+              "irq": 327,
+              "slack": 0,
+              "calls": {
+                "logical_record": 9,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 4461,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 970,
+              "n": 48,
+              "gap": 2101,
+              "return_to_crc": 1233,
+              "crc_check": 1056,
+              "restore": 3432,
+              "submit": 2166,
+              "arm": 7887,
+              "irq": 327,
+              "slack": 3,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 279,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 970,
+              "n": 12,
+              "gap": 1191,
+              "return_to_crc": 1233,
+              "crc_check": 300,
+              "restore": 630,
+              "submit": 2166,
+              "arm": 4329,
+              "irq": 327,
+              "slack": 3,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 102,
+                "intern": 0
+              }
+            }
+          ],
+          "e0_after_return": 5931,
+          "ready_margins": [
+            932,
+            1489,
+            236,
+            940,
+            1110
+          ],
+          "delta": {
+            "first_d1": -555,
+            "first_d2": -998,
+            "receipt": -1460,
+            "enqueue": -2272,
+            "retired": -2302,
+            "credit_end": -10069,
+            "second_d1": 1281,
+            "commit_d2": 1280,
+            "first_dma": -40,
+            "show": -40,
+            "ack": -40
+          },
+          "until_next_offer": 189489,
+          "ready": 317897,
+          "dma_margin": 752,
+          "new_poll_margin": 636,
+          "conflicts": 0,
+          "prg": 42394,
+          "apu": 126,
+          "hits": 96,
+          "misses": 8,
+          "bg_mismatch": [],
+          "obj_mismatch": 0,
+          "display_line": 232,
+          "commit_delay": 5
+        },
+        "971": {
+          "record_delay": [
+            5468,
+            5411,
+            0,
+            0,
+            0
+          ],
+          "commit_shift": 12003,
+          "first_block": 218245,
+          "first_d1": 221344,
+          "first_d2": 245910,
+          "receipt": 248140,
+          "enqueue": 250402,
+          "enqueued": 253801,
+          "read_after_cs": 34,
+          "retired": 259455,
+          "credit_end": 267490,
+          "counts": 305882,
+          "second_d1": 312163,
+          "release": 4950,
+          "end_d2": 369920,
+          "commit_d2": 382219,
+          "after_ack": 59024,
+          "after_next": 24851,
+          "empty": 9,
+          "poll_budget": {
+            "current": {
+              "credit": 267490,
+              "wait": 42331,
+              "driver": 2342
+            },
+            "previous": {
+              "credit": 277559,
+              "wait": 30980,
+              "driver": 2342
+            }
+          },
+          "blocks": [
+            {
+              "frame": 971,
+              "n": 252,
+              "gap": 5693,
+              "return_to_crc": 1233,
+              "crc_check": 5340,
+              "restore": 13200,
+              "submit": 2166,
+              "arm": 21939,
+              "irq": 327,
+              "slack": 1,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 8775,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 971,
+              "n": 251,
+              "gap": 6077,
+              "return_to_crc": 1233,
+              "crc_check": 5319,
+              "restore": 14724,
+              "submit": 2166,
+              "arm": 23442,
+              "irq": 327,
+              "slack": 0,
+              "calls": {
+                "logical_record": 10,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 6207,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 971,
+              "n": 161,
+              "gap": 5529,
+              "return_to_crc": 1233,
+              "crc_check": 3429,
+              "restore": 14469,
+              "submit": 2166,
+              "arm": 21297,
+              "irq": 327,
+              "slack": 2,
+              "calls": {
+                "logical_record": 9,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 4461,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 971,
+              "n": 48,
+              "gap": 2043,
+              "return_to_crc": 1233,
+              "crc_check": 1056,
+              "restore": 3207,
+              "submit": 2166,
+              "arm": 7662,
+              "irq": 327,
+              "slack": 1,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 279,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 971,
+              "n": 12,
+              "gap": 1190,
+              "return_to_crc": 1233,
+              "crc_check": 300,
+              "restore": 630,
+              "submit": 2166,
+              "arm": 4329,
+              "irq": 327,
+              "slack": 0,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 102,
+                "intern": 0
+              }
+            }
+          ],
+          "e0_after_return": 5955,
+          "ready_margins": [
+            932,
+            1490,
+            370,
+            937,
+            1110
+          ],
+          "delta": {
+            "first_d1": -556,
+            "first_d2": -998,
+            "receipt": -1460,
+            "enqueue": -2269,
+            "retired": -2342,
+            "credit_end": -10069,
+            "second_d1": 1282,
+            "commit_d2": 1281,
+            "first_dma": 22,
+            "show": 22,
+            "ack": 22
+          },
+          "until_next_offer": 191290,
+          "ready": 317896,
+          "dma_margin": 453,
+          "new_poll_margin": 337,
+          "conflicts": 23,
+          "prg": 41770,
+          "apu": 126,
+          "hits": 96,
+          "misses": 8,
+          "bg_mismatch": [
+            [
+              192,
+              326
+            ]
+          ],
+          "obj_mismatch": 0,
+          "display_line": 231,
+          "commit_delay": 5
+        },
+        "972": {
+          "record_delay": [
+            12003,
+            6614,
+            0,
+            0,
+            0
+          ],
+          "commit_shift": 4475,
+          "first_block": 218245,
+          "first_d1": 221344,
+          "first_d2": 245910,
+          "receipt": 248140,
+          "enqueue": 250402,
+          "enqueued": 253801,
+          "read_after_cs": 2,
+          "retired": 259423,
+          "credit_end": 267490,
+          "counts": 305882,
+          "second_d1": 312163,
+          "release": 4995,
+          "end_d2": 371075,
+          "commit_d2": 383375,
+          "after_ack": 64698,
+          "after_next": 26011,
+          "empty": 9,
+          "poll_budget": {
+            "current": {
+              "credit": 267490,
+              "wait": 42331,
+              "driver": 2342
+            },
+            "previous": {
+              "credit": 277559,
+              "wait": 30980,
+              "driver": 2342
+            }
+          },
+          "blocks": [
+            {
+              "frame": 972,
+              "n": 252,
+              "gap": 5693,
+              "return_to_crc": 1233,
+              "crc_check": 5340,
+              "restore": 13200,
+              "submit": 2166,
+              "arm": 21939,
+              "irq": 327,
+              "slack": 1,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 8775,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 972,
+              "n": 251,
+              "gap": 6077,
+              "return_to_crc": 1233,
+              "crc_check": 5319,
+              "restore": 14724,
+              "submit": 2166,
+              "arm": 23442,
+              "irq": 327,
+              "slack": 0,
+              "calls": {
+                "logical_record": 10,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 6207,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 972,
+              "n": 161,
+              "gap": 5529,
+              "return_to_crc": 1233,
+              "crc_check": 3429,
+              "restore": 14469,
+              "submit": 2166,
+              "arm": 21297,
+              "irq": 327,
+              "slack": 2,
+              "calls": {
+                "logical_record": 9,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 4461,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 972,
+              "n": 60,
+              "gap": 2397,
+              "return_to_crc": 1233,
+              "crc_check": 1308,
+              "restore": 4341,
+              "submit": 2166,
+              "arm": 9048,
+              "irq": 327,
+              "slack": 0,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 279,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 972,
+              "n": 12,
+              "gap": 1191,
+              "return_to_crc": 1233,
+              "crc_check": 300,
+              "restore": 630,
+              "submit": 2166,
+              "arm": 4329,
+              "irq": 327,
+              "slack": 3,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 102,
+                "intern": 0
+              }
+            }
+          ],
+          "e0_after_return": 5987,
+          "ready_margins": [
+            932,
+            1490,
+            370,
+            839,
+            1110
+          ],
+          "delta": {
+            "first_d1": -556,
+            "first_d2": -998,
+            "receipt": -1460,
+            "enqueue": -2269,
+            "retired": -2280,
+            "credit_end": -10069,
+            "second_d1": 1282,
+            "commit_d2": 1282,
+            "first_dma": -44,
+            "show": -62,
+            "ack": -62
+          },
+          "until_next_offer": 190130,
+          "ready": 307017,
+          "dma_margin": 8324,
+          "new_poll_margin": 7860,
+          "conflicts": 27,
+          "prg": 42388,
+          "apu": 124,
+          "hits": 8,
+          "misses": 0,
+          "bg_mismatch": [
+            [
+              194,
+              6
+            ]
+          ],
+          "obj_mismatch": 0,
+          "display_line": 228,
+          "commit_delay": 9
+        },
+        "973": {
+          "record_delay": [
+            4407,
+            4330,
+            0,
+            0,
+            0
+          ],
+          "commit_shift": 9677,
+          "first_block": 218245,
+          "first_d1": 221345,
+          "first_d2": 245911,
+          "receipt": 248141,
+          "enqueue": 250403,
+          "enqueued": 253802,
+          "read_after_cs": 9,
+          "retired": 259431,
+          "credit_end": 267491,
+          "counts": 305882,
+          "second_d1": 312164,
+          "release": 4768,
+          "end_d2": 368205,
+          "commit_d2": 380505,
+          "after_ack": 61814,
+          "after_next": 23137,
+          "empty": 9,
+          "poll_budget": {
+            "current": {
+              "credit": 267491,
+              "wait": 42331,
+              "driver": 2342
+            },
+            "previous": {
+              "credit": 277559,
+              "wait": 30980,
+              "driver": 2342
+            }
+          },
+          "blocks": [
+            {
+              "frame": 973,
+              "n": 252,
+              "gap": 5693,
+              "return_to_crc": 1233,
+              "crc_check": 5340,
+              "restore": 13200,
+              "submit": 2166,
+              "arm": 21939,
+              "irq": 327,
+              "slack": 1,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 8775,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 973,
+              "n": 251,
+              "gap": 6077,
+              "return_to_crc": 1233,
+              "crc_check": 5319,
+              "restore": 14724,
+              "submit": 2166,
+              "arm": 23442,
+              "irq": 327,
+              "slack": 0,
+              "calls": {
+                "logical_record": 10,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 6207,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 973,
+              "n": 139,
+              "gap": 5253,
+              "return_to_crc": 1233,
+              "crc_check": 2967,
+              "restore": 13851,
+              "submit": 2166,
+              "arm": 20217,
+              "irq": 327,
+              "slack": 1,
+              "calls": {
+                "logical_record": 9,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 4461,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 973,
+              "n": 48,
+              "gap": 2052,
+              "return_to_crc": 1233,
+              "crc_check": 1056,
+              "restore": 3240,
+              "submit": 2166,
+              "arm": 7695,
+              "irq": 327,
+              "slack": 3,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 279,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 973,
+              "n": 12,
+              "gap": 1191,
+              "return_to_crc": 1233,
+              "crc_check": 300,
+              "restore": 630,
+              "submit": 2166,
+              "arm": 4329,
+              "irq": 327,
+              "slack": 3,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 102,
+                "intern": 0
+              }
+            }
+          ],
+          "e0_after_return": 5980,
+          "ready_margins": [
+            932,
+            1491,
+            504,
+            1040,
+            1110
+          ],
+          "delta": {
+            "first_d1": -555,
+            "first_d2": -997,
+            "receipt": -1459,
+            "enqueue": -2268,
+            "retired": -2270,
+            "credit_end": -10068,
+            "second_d1": 1283,
+            "commit_d2": 1283,
+            "first_dma": -34,
+            "show": -32,
+            "ack": -32
+          },
+          "until_next_offer": 193004,
+          "ready": 306882,
+          "dma_margin": 10407,
+          "new_poll_margin": 9933,
+          "conflicts": 24,
+          "prg": 42392,
+          "apu": 124,
+          "hits": 0,
+          "misses": 0,
+          "bg_mismatch": [
+            [
+              192,
+              326
+            ],
+            [
+              194,
+              6
+            ],
+            [
+              194,
+              150
+            ],
+            [
+              194,
+              158
+            ],
+            [
+              194,
+              166
+            ],
+            [
+              194,
+              182
+            ],
+            [
+              194,
+              190
+            ],
+            [
+              194,
+              206
+            ],
+            [
+              194,
+              214
+            ],
+            [
+              194,
+              230
+            ],
+            [
+              194,
+              238
+            ]
+          ],
+          "obj_mismatch": 0,
+          "display_line": 228,
+          "commit_delay": 5
+        },
+        "974": {
+          "record_delay": [
+            9677,
+            4899,
+            0,
+            0,
+            0
+          ],
+          "commit_shift": 12767,
+          "first_block": 218245,
+          "first_d1": 221345,
+          "first_d2": 245911,
+          "receipt": 248141,
+          "enqueue": 250403,
+          "enqueued": 253802,
+          "read_after_cs": 197,
+          "retired": 259619,
+          "credit_end": 267491,
+          "counts": 305882,
+          "second_d1": 312164,
+          "release": 4815,
+          "end_d2": 369281,
+          "commit_d2": 381580,
+          "after_ack": 63645,
+          "after_next": 24216,
+          "empty": 9,
+          "poll_budget": {
+            "current": {
+              "credit": 267491,
+              "wait": 42331,
+              "driver": 2342
+            },
+            "previous": {
+              "credit": 277559,
+              "wait": 30980,
+              "driver": 2342
+            }
+          },
+          "blocks": [
+            {
+              "frame": 974,
+              "n": 252,
+              "gap": 5693,
+              "return_to_crc": 1233,
+              "crc_check": 5340,
+              "restore": 13200,
+              "submit": 2166,
+              "arm": 21939,
+              "irq": 327,
+              "slack": 1,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 8775,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 974,
+              "n": 251,
+              "gap": 6077,
+              "return_to_crc": 1233,
+              "crc_check": 5319,
+              "restore": 14724,
+              "submit": 2166,
+              "arm": 23442,
+              "irq": 327,
+              "slack": 0,
+              "calls": {
+                "logical_record": 10,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 6207,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 974,
+              "n": 139,
+              "gap": 5253,
+              "return_to_crc": 1233,
+              "crc_check": 2967,
+              "restore": 13851,
+              "submit": 2166,
+              "arm": 20217,
+              "irq": 327,
+              "slack": 1,
+              "calls": {
+                "logical_record": 9,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 4461,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 974,
+              "n": 60,
+              "gap": 2327,
+              "return_to_crc": 1233,
+              "crc_check": 1308,
+              "restore": 4065,
+              "submit": 2166,
+              "arm": 8772,
+              "irq": 327,
+              "slack": 3,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 279,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 974,
+              "n": 12,
+              "gap": 1190,
+              "return_to_crc": 1233,
+              "crc_check": 300,
+              "restore": 630,
+              "submit": 2166,
+              "arm": 4329,
+              "irq": 327,
+              "slack": 0,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 102,
+                "intern": 0
+              }
+            }
+          ],
+          "e0_after_return": 5792,
+          "ready_margins": [
+            932,
+            1491,
+            504,
+            973,
+            1110
+          ],
+          "delta": {
+            "first_d1": -555,
+            "first_d2": -997,
+            "receipt": -1459,
+            "enqueue": -2268,
+            "retired": -2226,
+            "credit_end": -10068,
+            "second_d1": 1283,
+            "commit_d2": 1282,
+            "first_dma": 10,
+            "show": 8,
+            "ack": 8
+          },
+          "until_next_offer": 191925,
+          "ready": 306882,
+          "dma_margin": 9737,
+          "new_poll_margin": 9327,
+          "conflicts": 0,
+          "prg": 41808,
+          "apu": 122,
+          "hits": 0,
+          "misses": 0,
+          "bg_mismatch": [
+            [
+              192,
+              334
+            ],
+            [
+              193,
+              6
+            ],
+            [
+              193,
+              14
+            ]
+          ],
+          "obj_mismatch": 0,
+          "display_line": 227,
+          "commit_delay": 5
+        },
+        "975": {
+          "record_delay": [
+            12698,
+            5979,
+            0,
+            0,
+            0
+          ],
+          "commit_shift": 5476,
+          "first_block": 218245,
+          "first_d1": 221345,
+          "first_d2": 245911,
+          "receipt": 248141,
+          "enqueue": 250403,
+          "enqueued": 253802,
+          "read_after_cs": 93,
+          "retired": 259515,
+          "credit_end": 267491,
+          "counts": 305882,
+          "second_d1": 312164,
+          "release": 4819,
+          "end_d2": 369352,
+          "commit_d2": 381652,
+          "after_ack": 65121,
+          "after_next": null,
+          "empty": 9,
+          "poll_budget": {
+            "current": {
+              "credit": 267491,
+              "wait": 42331,
+              "driver": 2342
+            },
+            "previous": {
+              "credit": 277559,
+              "wait": 30980,
+              "driver": 2342
+            }
+          },
+          "blocks": [
+            {
+              "frame": 975,
+              "n": 252,
+              "gap": 5693,
+              "return_to_crc": 1233,
+              "crc_check": 5340,
+              "restore": 13200,
+              "submit": 2166,
+              "arm": 21939,
+              "irq": 327,
+              "slack": 1,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 8775,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 975,
+              "n": 251,
+              "gap": 6078,
+              "return_to_crc": 1233,
+              "crc_check": 5319,
+              "restore": 14724,
+              "submit": 2166,
+              "arm": 23442,
+              "irq": 327,
+              "slack": 3,
+              "calls": {
+                "logical_record": 10,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 6207,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 975,
+              "n": 139,
+              "gap": 5253,
+              "return_to_crc": 1233,
+              "crc_check": 2967,
+              "restore": 13851,
+              "submit": 2166,
+              "arm": 20217,
+              "irq": 327,
+              "slack": 1,
+              "calls": {
+                "logical_record": 9,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 4461,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 975,
+              "n": 60,
+              "gap": 2397,
+              "return_to_crc": 1233,
+              "crc_check": 1308,
+              "restore": 4341,
+              "submit": 2166,
+              "arm": 9048,
+              "irq": 327,
+              "slack": 0,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 279,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 975,
+              "n": 12,
+              "gap": 1191,
+              "return_to_crc": 1233,
+              "crc_check": 300,
+              "restore": 630,
+              "submit": 2166,
+              "arm": 4329,
+              "irq": 327,
+              "slack": 3,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 102,
+                "intern": 0
+              }
+            }
+          ],
+          "e0_after_return": 5896,
+          "ready_margins": [
+            932,
+            1491,
+            504,
+            973,
+            1110
+          ],
+          "delta": {
+            "first_d1": -555,
+            "first_d2": -997,
+            "receipt": -1459,
+            "enqueue": -2268,
+            "retired": -2294,
+            "credit_end": -10068,
+            "second_d1": 1283,
+            "commit_d2": 1285,
+            "first_dma": 70,
+            "show": 68,
+            "ack": 68
+          },
+          "ready": 306882,
+          "dma_margin": 8333,
+          "new_poll_margin": 7899,
+          "conflicts": 0,
+          "prg": 42110,
+          "apu": 122,
+          "hits": 0,
+          "misses": 0,
+          "bg_mismatch": [
+            [
+              192,
+              334
+            ],
+            [
+              194,
+              158
+            ],
+            [
+              194,
+              166
+            ],
+            [
+              194,
+              174
+            ],
+            [
+              194,
+              190
+            ],
+            [
+              194,
+              198
+            ],
+            [
+              194,
+              214
+            ],
+            [
+              194,
+              222
+            ],
+            [
+              194,
+              238
+            ],
+            [
+              194,
+              246
+            ]
+          ],
+          "obj_mismatch": 0,
+          "display_line": 226,
+          "commit_delay": 5
+        }
+      },
+      "peak": 20,
+      "records": 371,
+      "traffic": 5386,
+      "warnings": 120,
+      "previous_transactions": 156,
+      "shifted_empty_reads": [],
+      "traffic_with_output": 5746,
+      "transactions": 162,
+      "previous_bytes": 5698,
+      "arm_dispatch": {
+        "exact": 156,
+        "anchors": 6,
+        "waits": [
+          412,
+          21812,
+          8410,
+          21821,
+          21821,
+          21821,
+          47103,
+          401,
+          21812,
+          8410,
+          21821,
+          21821,
+          21821,
+          47103,
+          401,
+          21812,
+          8410,
+          21821,
+          21821,
+          21821,
+          47103,
+          401,
+          21812,
+          8410,
+          21821,
+          21821,
+          21821,
+          47103,
+          401,
+          21812,
+          8410,
+          21821,
+          21821,
+          21821,
+          47103,
+          401,
+          21812,
+          8410,
+          21821,
+          21821,
+          21821,
+          47103
+        ],
+        "max_wait": 47103,
+        "cpi": 3,
+        "timer_irq": 54,
+        "tick_irq": 327
+      },
+      "crc_rejected": [
+        252,
+        251,
+        183,
+        48,
+        12,
+        161,
+        60,
+        139
+      ],
+      "stop_after_prefix": {
+        "code": 2,
+        "previous": 81,
+        "cut": 93,
+        "blocks": 17,
+        "map_bytes": 4096
+      },
+      "recovery": {
+        "fallback_blocks": 17,
+        "transfers": 54,
+        "map_bytes": 4096,
+        "cancel": 2,
+        "expired": 1,
+        "changed": 5,
+        "stop": 2,
+        "crc": 4,
+        "token": 4,
+        "elapsed": 1,
+        "e0": 5,
+        "stale": 5,
+        "ready": "priority"
+      },
+      "dispatch_control": {
+        "frames": {
+          "970": {
+            "control": {
+              "first": 221345,
+              "second": 317496,
+              "e1": 250399,
+              "e0": 265410,
+              "d2": 389350,
+              "transactions": 28
+            },
+            "candidate": {
+              "first": 221345,
+              "second": 312162,
+              "e1": 250399,
+              "e0": 265410,
+              "d2": 384016,
+              "transactions": 27
+            },
+            "first_miss": {
+              "first": 228396,
+              "second": 319214,
+              "e1": 257450,
+              "e0": 272461,
+              "d2": 391068,
+              "transactions": 28
+            }
+          },
+          "971": {
+            "control": {
+              "first": 221344,
+              "second": 317496,
+              "e1": 250402,
+              "e0": 265410,
+              "d2": 387552,
+              "transactions": 28
+            },
+            "candidate": {
+              "first": 221344,
+              "second": 312163,
+              "e1": 250402,
+              "e0": 265410,
+              "d2": 382219,
+              "transactions": 27
+            },
+            "first_miss": {
+              "first": 228396,
+              "second": 319215,
+              "e1": 257454,
+              "e0": 272462,
+              "d2": 389271,
+              "transactions": 28
+            }
+          },
+          "972": {
+            "control": {
+              "first": 221344,
+              "second": 317496,
+              "e1": 250402,
+              "e0": 265410,
+              "d2": 388708,
+              "transactions": 28
+            },
+            "candidate": {
+              "first": 221344,
+              "second": 312163,
+              "e1": 250402,
+              "e0": 265410,
+              "d2": 383375,
+              "transactions": 27
+            },
+            "first_miss": {
+              "first": 228396,
+              "second": 319215,
+              "e1": 257454,
+              "e0": 272462,
+              "d2": 390425,
+              "transactions": 28
+            }
+          },
+          "973": {
+            "control": {
+              "first": 221345,
+              "second": 317497,
+              "e1": 250403,
+              "e0": 265411,
+              "d2": 385838,
+              "transactions": 28
+            },
+            "candidate": {
+              "first": 221345,
+              "second": 312164,
+              "e1": 250403,
+              "e0": 265411,
+              "d2": 380505,
+              "transactions": 27
+            },
+            "first_miss": {
+              "first": 228396,
+              "second": 319215,
+              "e1": 257454,
+              "e0": 272462,
+              "d2": 387555,
+              "transactions": 28
+            }
+          },
+          "974": {
+            "control": {
+              "first": 221345,
+              "second": 317497,
+              "e1": 250403,
+              "e0": 265411,
+              "d2": 386913,
+              "transactions": 28
+            },
+            "candidate": {
+              "first": 221345,
+              "second": 312164,
+              "e1": 250403,
+              "e0": 265411,
+              "d2": 381580,
+              "transactions": 27
+            },
+            "first_miss": {
+              "first": 228396,
+              "second": 319215,
+              "e1": 257454,
+              "e0": 272462,
+              "d2": 388632,
+              "transactions": 28
+            }
+          },
+          "975": {
+            "control": {
+              "first": 221345,
+              "second": 317497,
+              "e1": 250403,
+              "e0": 265411,
+              "d2": 386984,
+              "transactions": 28
+            },
+            "candidate": {
+              "first": 221345,
+              "second": 312164,
+              "e1": 250403,
+              "e0": 265411,
+              "d2": 381652,
+              "transactions": 27
+            },
+            "first_miss": {
+              "first": 228396,
+              "second": 319215,
+              "e1": 257454,
+              "e0": 272462,
+              "d2": 388702,
+              "transactions": 28
+            }
+          }
+        },
+        "irq": {
+          "none": [
+            {
+              "g": 970,
+              "e1": 250066,
+              "e0": 264909,
+              "offer_margin": 1156
+            },
+            {
+              "g": 971,
+              "e1": 250070,
+              "e0": 264910,
+              "offer_margin": 1157
+            },
+            {
+              "g": 972,
+              "e1": 250070,
+              "e0": 264910,
+              "offer_margin": 1157
+            },
+            {
+              "g": 973,
+              "e1": 250069,
+              "e0": 264909,
+              "offer_margin": 1156
+            },
+            {
+              "g": 974,
+              "e1": 250069,
+              "e0": 264909,
+              "offer_margin": 1156
+            },
+            {
+              "g": 975,
+              "e1": 250070,
+              "e0": 264910,
+              "offer_margin": 1157
+            }
+          ],
+          "wake": [
+            {
+              "g": 970,
+              "e1": 250066,
+              "e0": 265076,
+              "offer_margin": 1240
+            },
+            {
+              "g": 971,
+              "e1": 250070,
+              "e0": 265077,
+              "offer_margin": 1241
+            },
+            {
+              "g": 972,
+              "e1": 250070,
+              "e0": 265077,
+              "offer_margin": 1241
+            },
+            {
+              "g": 973,
+              "e1": 250069,
+              "e0": 265076,
+              "offer_margin": 1240
+            },
+            {
+              "g": 974,
+              "e1": 250069,
+              "e0": 265076,
+              "offer_margin": 1240
+            },
+            {
+              "g": 975,
+              "e1": 250070,
+              "e0": 265077,
+              "offer_margin": 1241
+            }
+          ],
+          "entry": [
+            {
+              "g": 970,
+              "e1": 250233,
+              "e0": 264993,
+              "offer_margin": 1156
+            },
+            {
+              "g": 971,
+              "e1": 250237,
+              "e0": 264994,
+              "offer_margin": 1157
+            },
+            {
+              "g": 972,
+              "e1": 250237,
+              "e0": 264994,
+              "offer_margin": 1157
+            },
+            {
+              "g": 973,
+              "e1": 250236,
+              "e0": 264993,
+              "offer_margin": 1156
+            },
+            {
+              "g": 974,
+              "e1": 250236,
+              "e0": 264993,
+              "offer_margin": 1156
+            },
+            {
+              "g": 975,
+              "e1": 250237,
+              "e0": 264994,
+              "offer_margin": 1157
+            }
+          ],
+          "early": [
+            {
+              "g": 970,
+              "e1": 250066,
+              "e0": 265031,
+              "offer_margin": 1156
+            },
+            {
+              "g": 971,
+              "e1": 250070,
+              "e0": 265033,
+              "offer_margin": 1157
+            },
+            {
+              "g": 972,
+              "e1": 250070,
+              "e0": 265033,
+              "offer_margin": 1157
+            },
+            {
+              "g": 973,
+              "e1": 250069,
+              "e0": 265032,
+              "offer_margin": 1156
+            },
+            {
+              "g": 974,
+              "e1": 250069,
+              "e0": 265032,
+              "offer_margin": 1156
+            },
+            {
+              "g": 975,
+              "e1": 250070,
+              "e0": 265033,
+              "offer_margin": 1157
+            }
+          ],
+          "cs": [
+            {
+              "g": 970,
+              "e1": 250399,
+              "e0": 265410,
+              "offer_margin": 1489
+            },
+            {
+              "g": 971,
+              "e1": 250402,
+              "e0": 265410,
+              "offer_margin": 1490
+            },
+            {
+              "g": 972,
+              "e1": 250402,
+              "e0": 265410,
+              "offer_margin": 1490
+            },
+            {
+              "g": 973,
+              "e1": 250403,
+              "e0": 265411,
+              "offer_margin": 1491
+            },
+            {
+              "g": 974,
+              "e1": 250403,
+              "e0": 265411,
+              "offer_margin": 1491
+            },
+            {
+              "g": 975,
+              "e1": 250403,
+              "e0": 265411,
+              "offer_margin": 1491
+            }
+          ]
+        }
+      },
+      "miss_control": {
+        "frames": {
+          "970": {
+            "extra": 7051,
+            "first_read": 260927,
+            "return_to_e0": 5880,
+            "first_dma": 314009,
+            "line": 232
+          },
+          "971": {
+            "extra": 7052,
+            "first_read": 260977,
+            "return_to_e0": 5831,
+            "first_dma": 314059,
+            "line": 231
+          },
+          "972": {
+            "extra": 7052,
+            "first_read": 260883,
+            "return_to_e0": 5965,
+            "first_dma": 313957,
+            "line": 228
+          },
+          "973": {
+            "extra": 7051,
+            "first_read": 261033,
+            "return_to_e0": 5775,
+            "first_dma": 314055,
+            "line": 228
+          },
+          "974": {
+            "extra": 7051,
+            "first_read": 260929,
+            "return_to_e0": 5879,
+            "first_dma": 313977,
+            "line": 227
+          },
+          "975": {
+            "extra": 7051,
+            "first_read": 260925,
+            "return_to_e0": 5923,
+            "first_dma": 313973,
+            "line": 226
+          }
+        },
+        "queue": {
+          "empty": 25168,
+          "to_dma": 47368,
+          "last_ack": 24610520,
+          "packets": 69
+        },
+        "pairs": {
+          "pairs": 24,
+          "min_budget_after_strobe": 882
+        },
+        "intervals": 68,
+        "latest": 244
+      },
+      "retire973": 318696,
+      "trace": "b61fb7a03521ba31555b2cba0f3f7833ee6c958e42385f4f73090e28f22ee6df",
+      "intervals": 68,
+      "latest": 244,
+      "ack": 24610586,
+      "queue": {
+        "empty": 24964,
+        "to_dma": 54410,
+        "last_ack": 24610586,
+        "packets": 69
+      },
+      "pairs": {
+        "pairs": 24,
+        "min_budget_after_strobe": 882
+      },
+      "ack_delta": {
+        "1236": 68,
+        "1230": 4
+      },
+      "summary": {
+        "previous": 118459,
+        "current": 124867,
+        "read": 2,
+        "return_to_e0": 5792,
+        "next_offer": 189489,
+        "release": 5076,
+        "poll": 337,
+        "second": 1489,
+        "dma": 453
+      },
+      "reserve_3_met": false,
+      "ack_no_later": false,
+      "feedback": {
+        "970": {
+          "first_dma": 0,
+          "show": 0,
+          "ack": 0,
+          "credit": 0
+        },
+        "971": {
+          "first_dma": 0,
+          "show": 0,
+          "ack": 0,
+          "credit": 0
+        },
+        "972": {
+          "first_dma": 0,
+          "show": 0,
+          "ack": 0,
+          "credit": 0
+        },
+        "973": {
+          "first_dma": 0,
+          "show": 0,
+          "ack": 0,
+          "credit": 0
+        },
+        "974": {
+          "first_dma": 0,
+          "show": 0,
+          "ack": 0,
+          "credit": 0
+        },
+        "975": {
+          "first_dma": 0,
+          "show": 0,
+          "ack": 0,
+          "credit": 0
+        }
+      },
+      "first_changed_read": {
+        "frame": 971,
+        "address": "0x6069",
+        "read": 2647,
+        "previous": 0,
+        "current": 1,
+        "crossed": [
+          {
+            "index": 2093,
+            "previous": 2654,
+            "current": 2541
+          },
+          {
+            "index": 2092,
+            "previous": 2663,
+            "current": 2550
+          }
+        ]
+      }
+    },
+    "24": {
+      "frames": {
+        "970": {
+          "record_delay": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "commit_shift": 5468,
+          "first_block": 218245,
+          "first_d1": 221345,
+          "first_d2": 245910,
+          "receipt": 248140,
+          "enqueue": 250399,
+          "enqueued": 253798,
+          "read_after_cs": 57,
+          "retired": 259475,
+          "credit_end": 267490,
+          "counts": 305882,
+          "second_d1": 312162,
+          "release": 5076,
+          "end_d2": 371716,
+          "commit_d2": 384016,
+          "after_ack": 35971,
+          "after_next": 26652,
+          "empty": 9,
+          "poll_budget": {
+            "current": {
+              "credit": 267490,
+              "wait": 42330,
+              "driver": 2342
+            },
+            "previous": {
+              "credit": 277559,
+              "wait": 30980,
+              "driver": 2342
+            }
+          },
+          "blocks": [
+            {
+              "frame": 970,
+              "n": 252,
+              "gap": 5692,
+              "return_to_crc": 1233,
+              "crc_check": 5340,
+              "restore": 13197,
+              "submit": 2166,
+              "arm": 21936,
+              "irq": 327,
+              "slack": 0,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 8775,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 970,
+              "n": 251,
+              "gap": 6077,
+              "return_to_crc": 1233,
+              "crc_check": 5319,
+              "restore": 14724,
+              "submit": 2166,
+              "arm": 23442,
+              "irq": 327,
+              "slack": 0,
+              "calls": {
+                "logical_record": 10,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 6207,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 970,
+              "n": 183,
+              "gap": 5805,
+              "return_to_crc": 1233,
+              "crc_check": 3891,
+              "restore": 15087,
+              "submit": 2166,
+              "arm": 22377,
+              "irq": 327,
+              "slack": 0,
+              "calls": {
+                "logical_record": 9,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 4461,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 970,
+              "n": 48,
+              "gap": 2101,
+              "return_to_crc": 1233,
+              "crc_check": 1056,
+              "restore": 3432,
+              "submit": 2166,
+              "arm": 7887,
+              "irq": 327,
+              "slack": 3,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 279,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 970,
+              "n": 12,
+              "gap": 1191,
+              "return_to_crc": 1233,
+              "crc_check": 300,
+              "restore": 630,
+              "submit": 2166,
+              "arm": 4329,
+              "irq": 327,
+              "slack": 3,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 102,
+                "intern": 0
+              }
+            }
+          ],
+          "e0_after_return": 5935,
+          "ready_margins": [
+            932,
+            1489,
+            236,
+            940,
+            1110
+          ],
+          "delta": {
+            "first_d1": -555,
+            "first_d2": -998,
+            "receipt": -1460,
+            "enqueue": -2272,
+            "retired": -2302,
+            "credit_end": -10069,
+            "second_d1": 1281,
+            "commit_d2": 1280,
+            "first_dma": -40,
+            "show": -40,
+            "ack": -40
+          },
+          "until_next_offer": 189489,
+          "ready": 317897,
+          "dma_margin": 25276,
+          "new_poll_margin": 25160,
+          "conflicts": 0,
+          "prg": 45178,
+          "apu": 134,
+          "hits": 96,
+          "misses": 8,
+          "bg_mismatch": [],
+          "obj_mismatch": 0,
+          "display_line": 232,
+          "commit_delay": 5
+        },
+        "971": {
+          "record_delay": [
+            5468,
+            5411,
+            0,
+            0,
+            0
+          ],
+          "commit_shift": 12003,
+          "first_block": 218245,
+          "first_d1": 221344,
+          "first_d2": 245910,
+          "receipt": 248140,
+          "enqueue": 250402,
+          "enqueued": 253801,
+          "read_after_cs": 8,
+          "retired": 259429,
+          "credit_end": 267490,
+          "counts": 305882,
+          "second_d1": 312163,
+          "release": 4950,
+          "end_d2": 369920,
+          "commit_d2": 382219,
+          "after_ack": 34496,
+          "after_next": 24851,
+          "empty": 9,
+          "poll_budget": {
+            "current": {
+              "credit": 267490,
+              "wait": 42331,
+              "driver": 2342
+            },
+            "previous": {
+              "credit": 277559,
+              "wait": 30980,
+              "driver": 2342
+            }
+          },
+          "blocks": [
+            {
+              "frame": 971,
+              "n": 252,
+              "gap": 5693,
+              "return_to_crc": 1233,
+              "crc_check": 5340,
+              "restore": 13200,
+              "submit": 2166,
+              "arm": 21939,
+              "irq": 327,
+              "slack": 1,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 8775,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 971,
+              "n": 251,
+              "gap": 6077,
+              "return_to_crc": 1233,
+              "crc_check": 5319,
+              "restore": 14724,
+              "submit": 2166,
+              "arm": 23442,
+              "irq": 327,
+              "slack": 0,
+              "calls": {
+                "logical_record": 10,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 6207,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 971,
+              "n": 161,
+              "gap": 5529,
+              "return_to_crc": 1233,
+              "crc_check": 3429,
+              "restore": 14469,
+              "submit": 2166,
+              "arm": 21297,
+              "irq": 327,
+              "slack": 2,
+              "calls": {
+                "logical_record": 9,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 4461,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 971,
+              "n": 48,
+              "gap": 2043,
+              "return_to_crc": 1233,
+              "crc_check": 1056,
+              "restore": 3207,
+              "submit": 2166,
+              "arm": 7662,
+              "irq": 327,
+              "slack": 1,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 279,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 971,
+              "n": 12,
+              "gap": 1190,
+              "return_to_crc": 1233,
+              "crc_check": 300,
+              "restore": 630,
+              "submit": 2166,
+              "arm": 4329,
+              "irq": 327,
+              "slack": 0,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 102,
+                "intern": 0
+              }
+            }
+          ],
+          "e0_after_return": 5981,
+          "ready_margins": [
+            932,
+            1490,
+            370,
+            937,
+            1110
+          ],
+          "delta": {
+            "first_d1": -556,
+            "first_d2": -998,
+            "receipt": -1460,
+            "enqueue": -2269,
+            "retired": -2342,
+            "credit_end": -10069,
+            "second_d1": 1282,
+            "commit_d2": 1281,
+            "first_dma": 48,
+            "show": 48,
+            "ack": 48
+          },
+          "until_next_offer": 191290,
+          "ready": 317896,
+          "dma_margin": 24981,
+          "new_poll_margin": 24865,
+          "conflicts": 23,
+          "prg": 44562,
+          "apu": 134,
+          "hits": 96,
+          "misses": 8,
+          "bg_mismatch": [
+            [
+              192,
+              326
+            ]
+          ],
+          "obj_mismatch": 0,
+          "display_line": 231,
+          "commit_delay": 5
+        },
+        "972": {
+          "record_delay": [
+            12003,
+            6614,
+            0,
+            0,
+            0
+          ],
+          "commit_shift": 4475,
+          "first_block": 218245,
+          "first_d1": 221344,
+          "first_d2": 245910,
+          "receipt": 248140,
+          "enqueue": 250402,
+          "enqueued": 253801,
+          "read_after_cs": 176,
+          "retired": 259597,
+          "credit_end": 267490,
+          "counts": 305882,
+          "second_d1": 312163,
+          "release": 4995,
+          "end_d2": 371075,
+          "commit_d2": 383375,
+          "after_ack": 40132,
+          "after_next": 26011,
+          "empty": 9,
+          "poll_budget": {
+            "current": {
+              "credit": 267490,
+              "wait": 42331,
+              "driver": 2342
+            },
+            "previous": {
+              "credit": 277559,
+              "wait": 30980,
+              "driver": 2342
+            }
+          },
+          "blocks": [
+            {
+              "frame": 972,
+              "n": 252,
+              "gap": 5693,
+              "return_to_crc": 1233,
+              "crc_check": 5340,
+              "restore": 13200,
+              "submit": 2166,
+              "arm": 21939,
+              "irq": 327,
+              "slack": 1,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 8775,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 972,
+              "n": 251,
+              "gap": 6077,
+              "return_to_crc": 1233,
+              "crc_check": 5319,
+              "restore": 14724,
+              "submit": 2166,
+              "arm": 23442,
+              "irq": 327,
+              "slack": 0,
+              "calls": {
+                "logical_record": 10,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 6207,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 972,
+              "n": 161,
+              "gap": 5529,
+              "return_to_crc": 1233,
+              "crc_check": 3429,
+              "restore": 14469,
+              "submit": 2166,
+              "arm": 21297,
+              "irq": 327,
+              "slack": 2,
+              "calls": {
+                "logical_record": 9,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 4461,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 972,
+              "n": 60,
+              "gap": 2397,
+              "return_to_crc": 1233,
+              "crc_check": 1308,
+              "restore": 4341,
+              "submit": 2166,
+              "arm": 9048,
+              "irq": 327,
+              "slack": 0,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 279,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 972,
+              "n": 12,
+              "gap": 1191,
+              "return_to_crc": 1233,
+              "crc_check": 300,
+              "restore": 630,
+              "submit": 2166,
+              "arm": 4329,
+              "irq": 327,
+              "slack": 3,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 102,
+                "intern": 0
+              }
+            }
+          ],
+          "e0_after_return": 5813,
+          "ready_margins": [
+            932,
+            1490,
+            370,
+            839,
+            1110
+          ],
+          "delta": {
+            "first_d1": -556,
+            "first_d2": -998,
+            "receipt": -1460,
+            "enqueue": -2269,
+            "retired": -2254,
+            "credit_end": -10069,
+            "second_d1": 1282,
+            "commit_d2": 1282,
+            "first_dma": -18,
+            "show": -2,
+            "ack": -2
+          },
+          "until_next_offer": 190130,
+          "ready": 307017,
+          "dma_margin": 32872,
+          "new_poll_margin": 32408,
+          "conflicts": 27,
+          "prg": 44806,
+          "apu": 132,
+          "hits": 8,
+          "misses": 0,
+          "bg_mismatch": [
+            [
+              194,
+              6
+            ]
+          ],
+          "obj_mismatch": 0,
+          "display_line": 228,
+          "commit_delay": 7
+        },
+        "973": {
+          "record_delay": [
+            4407,
+            4330,
+            0,
+            0,
+            0
+          ],
+          "commit_shift": 9677,
+          "first_block": 218245,
+          "first_d1": 221345,
+          "first_d2": 245911,
+          "receipt": 248141,
+          "enqueue": 250403,
+          "enqueued": 253802,
+          "read_after_cs": 33,
+          "retired": 259455,
+          "credit_end": 267491,
+          "counts": 305882,
+          "second_d1": 312164,
+          "release": 4768,
+          "end_d2": 368205,
+          "commit_d2": 380505,
+          "after_ack": 37262,
+          "after_next": 23137,
+          "empty": 9,
+          "poll_budget": {
+            "current": {
+              "credit": 267491,
+              "wait": 42331,
+              "driver": 2342
+            },
+            "previous": {
+              "credit": 277559,
+              "wait": 30980,
+              "driver": 2342
+            }
+          },
+          "blocks": [
+            {
+              "frame": 973,
+              "n": 252,
+              "gap": 5693,
+              "return_to_crc": 1233,
+              "crc_check": 5340,
+              "restore": 13200,
+              "submit": 2166,
+              "arm": 21939,
+              "irq": 327,
+              "slack": 1,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 8775,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 973,
+              "n": 251,
+              "gap": 6077,
+              "return_to_crc": 1233,
+              "crc_check": 5319,
+              "restore": 14724,
+              "submit": 2166,
+              "arm": 23442,
+              "irq": 327,
+              "slack": 0,
+              "calls": {
+                "logical_record": 10,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 6207,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 973,
+              "n": 139,
+              "gap": 5253,
+              "return_to_crc": 1233,
+              "crc_check": 2967,
+              "restore": 13851,
+              "submit": 2166,
+              "arm": 20217,
+              "irq": 327,
+              "slack": 1,
+              "calls": {
+                "logical_record": 9,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 4461,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 973,
+              "n": 48,
+              "gap": 2052,
+              "return_to_crc": 1233,
+              "crc_check": 1056,
+              "restore": 3240,
+              "submit": 2166,
+              "arm": 7695,
+              "irq": 327,
+              "slack": 3,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 279,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 973,
+              "n": 12,
+              "gap": 1191,
+              "return_to_crc": 1233,
+              "crc_check": 300,
+              "restore": 630,
+              "submit": 2166,
+              "arm": 4329,
+              "irq": 327,
+              "slack": 3,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 102,
+                "intern": 0
+              }
+            }
+          ],
+          "e0_after_return": 5956,
+          "ready_margins": [
+            932,
+            1491,
+            504,
+            1040,
+            1110
+          ],
+          "delta": {
+            "first_d1": -555,
+            "first_d2": -997,
+            "receipt": -1459,
+            "enqueue": -2268,
+            "retired": -2290,
+            "credit_end": -10068,
+            "second_d1": 1283,
+            "commit_d2": 1283,
+            "first_dma": -28,
+            "show": -28,
+            "ack": -28
+          },
+          "until_next_offer": 193004,
+          "ready": 306882,
+          "dma_margin": 34959,
+          "new_poll_margin": 34485,
+          "conflicts": 24,
+          "prg": 44716,
+          "apu": 132,
+          "hits": 0,
+          "misses": 0,
+          "bg_mismatch": [
+            [
+              192,
+              326
+            ],
+            [
+              194,
+              6
+            ],
+            [
+              194,
+              150
+            ],
+            [
+              194,
+              158
+            ],
+            [
+              194,
+              166
+            ],
+            [
+              194,
+              182
+            ],
+            [
+              194,
+              190
+            ],
+            [
+              194,
+              206
+            ],
+            [
+              194,
+              214
+            ],
+            [
+              194,
+              230
+            ],
+            [
+              194,
+              238
+            ]
+          ],
+          "obj_mismatch": 0,
+          "display_line": 228,
+          "commit_delay": 5
+        },
+        "974": {
+          "record_delay": [
+            9677,
+            4899,
+            0,
+            0,
+            0
+          ],
+          "commit_shift": 12767,
+          "first_block": 218245,
+          "first_d1": 221345,
+          "first_d2": 245911,
+          "receipt": 248141,
+          "enqueue": 250403,
+          "enqueued": 253802,
+          "read_after_cs": 85,
+          "retired": 259507,
+          "credit_end": 267491,
+          "counts": 305882,
+          "second_d1": 312164,
+          "release": 4815,
+          "end_d2": 369281,
+          "commit_d2": 381580,
+          "after_ack": 39101,
+          "after_next": 24216,
+          "empty": 9,
+          "poll_budget": {
+            "current": {
+              "credit": 267491,
+              "wait": 42331,
+              "driver": 2342
+            },
+            "previous": {
+              "credit": 277559,
+              "wait": 30980,
+              "driver": 2342
+            }
+          },
+          "blocks": [
+            {
+              "frame": 974,
+              "n": 252,
+              "gap": 5693,
+              "return_to_crc": 1233,
+              "crc_check": 5340,
+              "restore": 13200,
+              "submit": 2166,
+              "arm": 21939,
+              "irq": 327,
+              "slack": 1,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 8775,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 974,
+              "n": 251,
+              "gap": 6077,
+              "return_to_crc": 1233,
+              "crc_check": 5319,
+              "restore": 14724,
+              "submit": 2166,
+              "arm": 23442,
+              "irq": 327,
+              "slack": 0,
+              "calls": {
+                "logical_record": 10,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 6207,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 974,
+              "n": 139,
+              "gap": 5253,
+              "return_to_crc": 1233,
+              "crc_check": 2967,
+              "restore": 13851,
+              "submit": 2166,
+              "arm": 20217,
+              "irq": 327,
+              "slack": 1,
+              "calls": {
+                "logical_record": 9,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 4461,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 974,
+              "n": 60,
+              "gap": 2327,
+              "return_to_crc": 1233,
+              "crc_check": 1308,
+              "restore": 4065,
+              "submit": 2166,
+              "arm": 8772,
+              "irq": 327,
+              "slack": 3,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 279,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 974,
+              "n": 12,
+              "gap": 1190,
+              "return_to_crc": 1233,
+              "crc_check": 300,
+              "restore": 630,
+              "submit": 2166,
+              "arm": 4329,
+              "irq": 327,
+              "slack": 0,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 102,
+                "intern": 0
+              }
+            }
+          ],
+          "e0_after_return": 5904,
+          "ready_margins": [
+            932,
+            1491,
+            504,
+            973,
+            1110
+          ],
+          "delta": {
+            "first_d1": -555,
+            "first_d2": -997,
+            "receipt": -1459,
+            "enqueue": -2268,
+            "retired": -2330,
+            "credit_end": -10068,
+            "second_d1": 1283,
+            "commit_d2": 1282,
+            "first_dma": 34,
+            "show": 32,
+            "ack": 32
+          },
+          "until_next_offer": 191925,
+          "ready": 306882,
+          "dma_margin": 34281,
+          "new_poll_margin": 33871,
+          "conflicts": 0,
+          "prg": 44204,
+          "apu": 132,
+          "hits": 0,
+          "misses": 0,
+          "bg_mismatch": [
+            [
+              192,
+              334
+            ],
+            [
+              193,
+              6
+            ],
+            [
+              193,
+              14
+            ]
+          ],
+          "obj_mismatch": 0,
+          "display_line": 228,
+          "commit_delay": 5
+        },
+        "975": {
+          "record_delay": [
+            12698,
+            5979,
+            0,
+            0,
+            0
+          ],
+          "commit_shift": 5476,
+          "first_block": 218245,
+          "first_d1": 221345,
+          "first_d2": 245911,
+          "receipt": 248141,
+          "enqueue": 250403,
+          "enqueued": 253802,
+          "read_after_cs": 81,
+          "retired": 259503,
+          "credit_end": 267491,
+          "counts": 305882,
+          "second_d1": 312164,
+          "release": 4819,
+          "end_d2": 369352,
+          "commit_d2": 381652,
+          "after_ack": 40605,
+          "after_next": null,
+          "empty": 9,
+          "poll_budget": {
+            "current": {
+              "credit": 267491,
+              "wait": 42331,
+              "driver": 2342
+            },
+            "previous": {
+              "credit": 277559,
+              "wait": 30980,
+              "driver": 2342
+            }
+          },
+          "blocks": [
+            {
+              "frame": 975,
+              "n": 252,
+              "gap": 5693,
+              "return_to_crc": 1233,
+              "crc_check": 5340,
+              "restore": 13200,
+              "submit": 2166,
+              "arm": 21939,
+              "irq": 327,
+              "slack": 1,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 8775,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 975,
+              "n": 251,
+              "gap": 6078,
+              "return_to_crc": 1233,
+              "crc_check": 5319,
+              "restore": 14724,
+              "submit": 2166,
+              "arm": 23442,
+              "irq": 327,
+              "slack": 3,
+              "calls": {
+                "logical_record": 10,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 6207,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 975,
+              "n": 139,
+              "gap": 5253,
+              "return_to_crc": 1233,
+              "crc_check": 2967,
+              "restore": 13851,
+              "submit": 2166,
+              "arm": 20217,
+              "irq": 327,
+              "slack": 1,
+              "calls": {
+                "logical_record": 9,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 4461,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 975,
+              "n": 60,
+              "gap": 2397,
+              "return_to_crc": 1233,
+              "crc_check": 1308,
+              "restore": 4341,
+              "submit": 2166,
+              "arm": 9048,
+              "irq": 327,
+              "slack": 0,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 279,
+                "intern": 0
+              }
+            },
+            {
+              "frame": 975,
+              "n": 12,
+              "gap": 1191,
+              "return_to_crc": 1233,
+              "crc_check": 300,
+              "restore": 630,
+              "submit": 2166,
+              "arm": 4329,
+              "irq": 327,
+              "slack": 3,
+              "calls": {
+                "logical_record": 1,
+                "intern": 0
+              },
+              "inclusive": {
+                "logical_record": 102,
+                "intern": 0
+              }
+            }
+          ],
+          "e0_after_return": 5908,
+          "ready_margins": [
+            932,
+            1491,
+            504,
+            973,
+            1110
+          ],
+          "delta": {
+            "first_d1": -555,
+            "first_d2": -997,
+            "receipt": -1459,
+            "enqueue": -2268,
+            "retired": -2270,
+            "credit_end": -10068,
+            "second_d1": 1283,
+            "commit_d2": 1285,
+            "first_dma": 94,
+            "show": 86,
+            "ack": 86
+          },
+          "ready": 306882,
+          "dma_margin": 32849,
+          "new_poll_margin": 32415,
+          "conflicts": 0,
+          "prg": 44566,
+          "apu": 132,
+          "hits": 0,
+          "misses": 0,
+          "bg_mismatch": [
+            [
+              192,
+              334
+            ],
+            [
+              194,
+              158
+            ],
+            [
+              194,
+              166
+            ],
+            [
+              194,
+              174
+            ],
+            [
+              194,
+              190
+            ],
+            [
+              194,
+              198
+            ],
+            [
+              194,
+              214
+            ],
+            [
+              194,
+              222
+            ],
+            [
+              194,
+              238
+            ],
+            [
+              194,
+              246
+            ]
+          ],
+          "obj_mismatch": 0,
+          "display_line": 226,
+          "commit_delay": 5
+        }
+      },
+      "peak": 20,
+      "records": 371,
+      "traffic": 5386,
+      "warnings": 120,
+      "previous_transactions": 156,
+      "shifted_empty_reads": [],
+      "traffic_with_output": 5746,
+      "transactions": 162,
+      "previous_bytes": 5698,
+      "arm_dispatch": {
+        "exact": 156,
+        "anchors": 6,
+        "waits": [
+          412,
+          21812,
+          8410,
+          21821,
+          21821,
+          21821,
+          47103,
+          401,
+          21812,
+          8410,
+          21821,
+          21821,
+          21821,
+          47103,
+          401,
+          21812,
+          8410,
+          21821,
+          21821,
+          21821,
+          47103,
+          401,
+          21812,
+          8410,
+          21821,
+          21821,
+          21821,
+          47103,
+          401,
+          21812,
+          8410,
+          21821,
+          21821,
+          21821,
+          47103,
+          401,
+          21812,
+          8410,
+          21821,
+          21821,
+          21821,
+          47103
+        ],
+        "max_wait": 47103,
+        "cpi": 3,
+        "timer_irq": 54,
+        "tick_irq": 327
+      },
+      "crc_rejected": [
+        252,
+        251,
+        183,
+        48,
+        12,
+        161,
+        60,
+        139
+      ],
+      "stop_after_prefix": {
+        "code": 2,
+        "previous": 81,
+        "cut": 93,
+        "blocks": 17,
+        "map_bytes": 4096
+      },
+      "recovery": {
+        "fallback_blocks": 17,
+        "transfers": 54,
+        "map_bytes": 4096,
+        "cancel": 2,
+        "expired": 1,
+        "changed": 5,
+        "stop": 2,
+        "crc": 4,
+        "token": 4,
+        "elapsed": 1,
+        "e0": 5,
+        "stale": 5,
+        "ready": "priority"
+      },
+      "dispatch_control": {
+        "frames": {
+          "970": {
+            "control": {
+              "first": 221345,
+              "second": 317496,
+              "e1": 250399,
+              "e0": 265410,
+              "d2": 389350,
+              "transactions": 28
+            },
+            "candidate": {
+              "first": 221345,
+              "second": 312162,
+              "e1": 250399,
+              "e0": 265410,
+              "d2": 384016,
+              "transactions": 27
+            },
+            "first_miss": {
+              "first": 228396,
+              "second": 319214,
+              "e1": 257450,
+              "e0": 272461,
+              "d2": 391068,
+              "transactions": 28
+            }
+          },
+          "971": {
+            "control": {
+              "first": 221344,
+              "second": 317496,
+              "e1": 250402,
+              "e0": 265410,
+              "d2": 387552,
+              "transactions": 28
+            },
+            "candidate": {
+              "first": 221344,
+              "second": 312163,
+              "e1": 250402,
+              "e0": 265410,
+              "d2": 382219,
+              "transactions": 27
+            },
+            "first_miss": {
+              "first": 228396,
+              "second": 319215,
+              "e1": 257454,
+              "e0": 272462,
+              "d2": 389271,
+              "transactions": 28
+            }
+          },
+          "972": {
+            "control": {
+              "first": 221344,
+              "second": 317496,
+              "e1": 250402,
+              "e0": 265410,
+              "d2": 388708,
+              "transactions": 28
+            },
+            "candidate": {
+              "first": 221344,
+              "second": 312163,
+              "e1": 250402,
+              "e0": 265410,
+              "d2": 383375,
+              "transactions": 27
+            },
+            "first_miss": {
+              "first": 228396,
+              "second": 319215,
+              "e1": 257454,
+              "e0": 272462,
+              "d2": 390425,
+              "transactions": 28
+            }
+          },
+          "973": {
+            "control": {
+              "first": 221345,
+              "second": 317497,
+              "e1": 250403,
+              "e0": 265411,
+              "d2": 385838,
+              "transactions": 28
+            },
+            "candidate": {
+              "first": 221345,
+              "second": 312164,
+              "e1": 250403,
+              "e0": 265411,
+              "d2": 380505,
+              "transactions": 27
+            },
+            "first_miss": {
+              "first": 228396,
+              "second": 319215,
+              "e1": 257454,
+              "e0": 272462,
+              "d2": 387555,
+              "transactions": 28
+            }
+          },
+          "974": {
+            "control": {
+              "first": 221345,
+              "second": 317497,
+              "e1": 250403,
+              "e0": 265411,
+              "d2": 386913,
+              "transactions": 28
+            },
+            "candidate": {
+              "first": 221345,
+              "second": 312164,
+              "e1": 250403,
+              "e0": 265411,
+              "d2": 381580,
+              "transactions": 27
+            },
+            "first_miss": {
+              "first": 228396,
+              "second": 319215,
+              "e1": 257454,
+              "e0": 272462,
+              "d2": 388632,
+              "transactions": 28
+            }
+          },
+          "975": {
+            "control": {
+              "first": 221345,
+              "second": 317497,
+              "e1": 250403,
+              "e0": 265411,
+              "d2": 386984,
+              "transactions": 28
+            },
+            "candidate": {
+              "first": 221345,
+              "second": 312164,
+              "e1": 250403,
+              "e0": 265411,
+              "d2": 381652,
+              "transactions": 27
+            },
+            "first_miss": {
+              "first": 228396,
+              "second": 319215,
+              "e1": 257454,
+              "e0": 272462,
+              "d2": 388702,
+              "transactions": 28
+            }
+          }
+        },
+        "irq": {
+          "none": [
+            {
+              "g": 970,
+              "e1": 250066,
+              "e0": 264909,
+              "offer_margin": 1156
+            },
+            {
+              "g": 971,
+              "e1": 250070,
+              "e0": 264910,
+              "offer_margin": 1157
+            },
+            {
+              "g": 972,
+              "e1": 250070,
+              "e0": 264910,
+              "offer_margin": 1157
+            },
+            {
+              "g": 973,
+              "e1": 250069,
+              "e0": 264909,
+              "offer_margin": 1156
+            },
+            {
+              "g": 974,
+              "e1": 250069,
+              "e0": 264909,
+              "offer_margin": 1156
+            },
+            {
+              "g": 975,
+              "e1": 250070,
+              "e0": 264910,
+              "offer_margin": 1157
+            }
+          ],
+          "wake": [
+            {
+              "g": 970,
+              "e1": 250066,
+              "e0": 265076,
+              "offer_margin": 1240
+            },
+            {
+              "g": 971,
+              "e1": 250070,
+              "e0": 265077,
+              "offer_margin": 1241
+            },
+            {
+              "g": 972,
+              "e1": 250070,
+              "e0": 265077,
+              "offer_margin": 1241
+            },
+            {
+              "g": 973,
+              "e1": 250069,
+              "e0": 265076,
+              "offer_margin": 1240
+            },
+            {
+              "g": 974,
+              "e1": 250069,
+              "e0": 265076,
+              "offer_margin": 1240
+            },
+            {
+              "g": 975,
+              "e1": 250070,
+              "e0": 265077,
+              "offer_margin": 1241
+            }
+          ],
+          "entry": [
+            {
+              "g": 970,
+              "e1": 250233,
+              "e0": 264993,
+              "offer_margin": 1156
+            },
+            {
+              "g": 971,
+              "e1": 250237,
+              "e0": 264994,
+              "offer_margin": 1157
+            },
+            {
+              "g": 972,
+              "e1": 250237,
+              "e0": 264994,
+              "offer_margin": 1157
+            },
+            {
+              "g": 973,
+              "e1": 250236,
+              "e0": 264993,
+              "offer_margin": 1156
+            },
+            {
+              "g": 974,
+              "e1": 250236,
+              "e0": 264993,
+              "offer_margin": 1156
+            },
+            {
+              "g": 975,
+              "e1": 250237,
+              "e0": 264994,
+              "offer_margin": 1157
+            }
+          ],
+          "early": [
+            {
+              "g": 970,
+              "e1": 250066,
+              "e0": 265031,
+              "offer_margin": 1156
+            },
+            {
+              "g": 971,
+              "e1": 250070,
+              "e0": 265033,
+              "offer_margin": 1157
+            },
+            {
+              "g": 972,
+              "e1": 250070,
+              "e0": 265033,
+              "offer_margin": 1157
+            },
+            {
+              "g": 973,
+              "e1": 250069,
+              "e0": 265032,
+              "offer_margin": 1156
+            },
+            {
+              "g": 974,
+              "e1": 250069,
+              "e0": 265032,
+              "offer_margin": 1156
+            },
+            {
+              "g": 975,
+              "e1": 250070,
+              "e0": 265033,
+              "offer_margin": 1157
+            }
+          ],
+          "cs": [
+            {
+              "g": 970,
+              "e1": 250399,
+              "e0": 265410,
+              "offer_margin": 1489
+            },
+            {
+              "g": 971,
+              "e1": 250402,
+              "e0": 265410,
+              "offer_margin": 1490
+            },
+            {
+              "g": 972,
+              "e1": 250402,
+              "e0": 265410,
+              "offer_margin": 1490
+            },
+            {
+              "g": 973,
+              "e1": 250403,
+              "e0": 265411,
+              "offer_margin": 1491
+            },
+            {
+              "g": 974,
+              "e1": 250403,
+              "e0": 265411,
+              "offer_margin": 1491
+            },
+            {
+              "g": 975,
+              "e1": 250403,
+              "e0": 265411,
+              "offer_margin": 1491
+            }
+          ]
+        }
+      },
+      "miss_control": {
+        "frames": {
+          "970": {
+            "extra": 7051,
+            "first_read": 260923,
+            "return_to_e0": 5884,
+            "first_dma": 338533,
+            "line": 232
+          },
+          "971": {
+            "extra": 7052,
+            "first_read": 260943,
+            "return_to_e0": 5865,
+            "first_dma": 338579,
+            "line": 231
+          },
+          "972": {
+            "extra": 7052,
+            "first_read": 261049,
+            "return_to_e0": 5759,
+            "first_dma": 338497,
+            "line": 228
+          },
+          "973": {
+            "extra": 7051,
+            "first_read": 261015,
+            "return_to_e0": 5793,
+            "first_dma": 338565,
+            "line": 228
+          },
+          "974": {
+            "extra": 7051,
+            "first_read": 260979,
+            "return_to_e0": 5829,
+            "first_dma": 338555,
+            "line": 227
+          },
+          "975": {
+            "extra": 7051,
+            "first_read": 260939,
+            "return_to_e0": 5869,
+            "first_dma": 338515,
+            "line": 226
+          }
+        },
+        "queue": {
+          "empty": 17044,
+          "to_dma": 71794,
+          "last_ack": 24610534,
+          "packets": 69
+        },
+        "pairs": {
+          "pairs": 24,
+          "min_budget_after_strobe": 880
+        },
+        "intervals": 68,
+        "latest": 234
+      },
+      "trace": "4fbc2290f25bfa52b75f731294d4b1adeeb3925d1348c648129d4ab62cdfc15b",
+      "intervals": 68,
+      "latest": 234,
+      "ack": 24610582,
+      "queue": {
+        "empty": 16828,
+        "to_dma": 78964,
+        "last_ack": 24610582,
+        "packets": 69
+      },
+      "pairs": {
+        "pairs": 24,
+        "min_budget_after_strobe": 880
+      },
+      "ack_delta": {
+        "1236": 86,
+        "1230": 20
+      },
+      "summary": {
+        "previous": 118459,
+        "current": 124867,
+        "read": 8,
+        "return_to_e0": 5813,
+        "next_offer": 189489,
+        "release": 5076,
+        "poll": 24865,
+        "second": 1489,
+        "dma": 24981
+      },
+      "reserve_3_met": true,
+      "ack_no_later": false,
+      "feedback": {
+        "970": {
+          "first_dma": 0,
+          "show": 0,
+          "ack": 0,
+          "credit": 0
+        },
+        "971": {
+          "first_dma": 46,
+          "show": 46,
+          "ack": 46,
+          "credit": -108
+        },
+        "972": {
+          "first_dma": 46,
+          "show": 62,
+          "ack": 62,
+          "credit": 46
+        },
+        "973": {
+          "first_dma": -32,
+          "show": -32,
+          "ack": -32,
+          "credit": -32
+        },
+        "974": {
+          "first_dma": 96,
+          "show": 96,
+          "ack": 96,
+          "credit": -32
+        },
+        "975": {
+          "first_dma": 22,
+          "show": 14,
+          "ack": 14,
+          "credit": -106
+        }
+      },
+      "first_changed_read": {
+        "frame": 971,
+        "address": "0x6069",
+        "read": 2621,
+        "previous": 0,
+        "current": 1,
+        "crossed": [
+          {
+            "index": 2093,
+            "previous": 2654,
+            "current": 2541
+          },
+          {
+            "index": 2092,
+            "previous": 2663,
+            "current": 2550
+          }
+        ]
+      }
+    }
+  },
+  "minimum_read_reserve": 2,
+  "scope": "The first CS per capture remains anchored. Linked M4 through E0 and COMMIT, live NES 970..975. Mesen 907..975. First miss and IRQ sweeps are separate sensitivity tests. Not a physical FPS or pixel-equivalence measurement."
+}

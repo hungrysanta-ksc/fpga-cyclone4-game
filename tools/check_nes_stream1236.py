@@ -83,17 +83,17 @@ class Cancel(r.Run):
         super().foreground(uc,addr,size,user)
 
 
-def mid_stop(video,joined,timer,tick,mode):
+def mid_stop(video,joined,timer,tick,mode,*,image=ELF,expected=11):
     delay,point=scenario(mode)
     c=Cancel(video,timer,tick)
     for g in (970,971,972):assert c.frame(g,joined[g],delay,point)
     completed=len(c.transactions)
     assert not c.frame(973,joined[973],delay,point)
-    assert len(c.transactions)==c.cut and c.cut-completed==11
+    assert len(c.transactions)==c.cut and c.cut-completed==expected
     code=c.uc.mem_read(c.ctx+1406,1)[0]
     assert code and not c.step() and len(c.transactions)==c.cut
     c.cold()
-    ref=r.FullReference(ELF)
+    ref=r.FullReference(image)
     chain.pace.reset(ref)
     ref.trace=[]
     ref.save=True
