@@ -1,0 +1,3434 @@
+{
+  "cpu_rejected": [
+    "stop",
+    "copy",
+    "identity",
+    "stop_during_final_oam"
+  ],
+  "arm": "237fe3a3bf88cb6663eacda49f9e01e077d33d7cbcda700aa450de0af2437ef7",
+  "linked": {
+    "bytes": 212148,
+    "free": 844,
+    "sha": "ba3800183dc9230c738254f9ee70a0125e1aac89871760d30e6a450ba65bd542"
+  },
+  "area": {
+    "board": {
+      "inclusive_entities": {
+        "nes_port1207:cart": {
+          "comb": 1246,
+          "ff": 498
+        },
+        "nes_stream1206:slots": {
+          "comb": 523,
+          "ff": 183
+        },
+        "nes_window1207:journal": {
+          "comb": 618,
+          "ff": 291
+        },
+        "nes_native_export203:native_export": {
+          "comb": 722,
+          "ff": 190
+        },
+        "nes_native_queue1191:native_records": {
+          "comb": 272,
+          "ff": 324
+        },
+        "nes_native_spi165:native_spi": {
+          "comb": 430,
+          "ff": 195
+        },
+        "nes_sink_bridge165:sink": {
+          "comb": 505,
+          "ff": 267
+        }
+      },
+      "cart_memories": {
+        "storage_rtl_0": {
+          "type": "M9K",
+          "blocks": 1
+        },
+        "fifo_rtl_0": {
+          "type": "M9K",
+          "blocks": 1
+        },
+        "packed_lookup.entries_rtl_0": {
+          "type": "M9K",
+          "blocks": 2
+        },
+        "records_rtl_0": {
+          "type": "M9K",
+          "blocks": 2
+        },
+        "scratch_rtl_0": {
+          "type": "M9K",
+          "blocks": 1
+        },
+        "journal_rtl_0": {
+          "type": "M9K",
+          "blocks": 1
+        }
+      },
+      "logic_elements": 14797,
+      "comb": 14407,
+      "registers": 6766,
+      "memory_bits": 316256,
+      "m9k": 55,
+      "fit": true,
+      "sta_report": true
+    },
+    "labs": 949,
+    "comb_free": 1001,
+    "comb_delta": 47,
+    "worst_ns": {
+      "setup": 0.542,
+      "hold": 0.142,
+      "recovery": 1.967,
+      "removal": 0.486,
+      "minimum pulse width": 2.63
+    },
+    "unconstrained_setup_hold": {
+      "Clocks": [
+        0,
+        0
+      ],
+      "Input Ports": [
+        62,
+        62
+      ],
+      "Output Ports": [
+        80,
+        81
+      ]
+    },
+    "changed_inputs": {
+      "nes_native_compact181.sv": "9fcca2a27b2a24c2c319faefe682703429353f04a9a588783c7411237a7cbe9c",
+      "nes_native_export203.sv": "a99e5589ee268e5b216a5e1bf3f9ca9b8a0a99cc5d2c941c97f409a8edcebdf3",
+      "nes_native_frame201.sv": "59830c6ef97a9348cccbe956ad957c54db1ad66e8b4c0a48ce2906402664dfdf",
+      "nes_source_tile192.sv": "bf45898b6ed9cb2bb61e5f70c764be768edbd9e2722b6e400594bddad8002cf1"
+    }
+  },
+  "guards": {
+    "guards": [
+      "PASS1207 guards",
+      "PASS1211 rows",
+      "PASS1211 corrupt history, STOP write and two reseeds"
+    ],
+    "stall": [
+      "PASS1211 stall 401 records 4812 bytes"
+    ],
+    "late": [
+      "PASS1215 late 20 cold 42"
+    ],
+    "aborts": [
+      "PASS1227 stop=21 direct=1 fallback=1"
+    ]
+  },
+  "negative": {
+    "fallback_map": 957,
+    "bad_record": 79,
+    "bad_group": 160,
+    "abort_restart": 20,
+    "missing_map": 1,
+    "token_crc": 2
+  },
+  "timer_cases": [
+    "unrelated IRQ",
+    "busy timer",
+    "DWT wrap",
+    "expiry",
+    "reset while deferred"
+  ],
+  "runtime": {
+    "initial": 432,
+    "output_yield": 88,
+    "wake": 481,
+    "stop_before_rearm": true
+  },
+  "corrupt_credit": [
+    19,
+    8,
+    15,
+    18
+  ],
+  "driver": {
+    "arm_clocks": [
+      "to_cs_low",
+      "cs_to_dma",
+      "completion_to_cs_high",
+      "return"
+    ],
+    "clocks": {
+      "225": [
+        1710,
+        942,
+        2031,
+        993
+      ],
+      "224": [
+        1710,
+        942,
+        2031,
+        993
+      ],
+      "208": [
+        1710,
+        942,
+        2031,
+        999
+      ]
+    },
+    "timer": 54,
+    "tick": 327
+  },
+  "legacy_D1": "23ba14ff5e83e2c3050690f7b15561d189b600410e4f115ff5da9c7e5a6177b0",
+  "normal": {
+    "6": {
+      "frames": {
+        "970": {
+          "records": 64,
+          "body": 746,
+          "first_block_queued": 218245,
+          "first_d1": 222314,
+          "first_d2": 244632,
+          "counts": 305882,
+          "second_d1": 315985,
+          "release": 5076,
+          "end_d2": 369461,
+          "commit_d2": 373893,
+          "after_ack": 50258,
+          "after_next": 16529,
+          "empty": 43,
+          "retries": [
+            31,
+            9,
+            2,
+            1,
+            0,
+            0,
+            0
+          ],
+          "transactions": 61,
+          "control": {
+            "first_empty": 79,
+            "pace_only_range": [
+              43,
+              44
+            ]
+          },
+          "control_idle_polls": 9945,
+          "output": {
+            "d2": 244632,
+            "enqueue": 247711,
+            "enqueued": 251110,
+            "retired": 256773,
+            "credit": 265155,
+            "drained": 267235
+          },
+          "ready": 317897,
+          "dma_margin": 872,
+          "new_poll_margin": 756,
+          "ack_shift": 0,
+          "map_count": 115,
+          "mask_on": [
+            193,
+            337
+          ],
+          "write_offset": [
+            3,
+            3
+          ],
+          "commit_delay": 5,
+          "conflicts": 0,
+          "hits": 96,
+          "misses": 8,
+          "display_line": 232,
+          "bg_mismatch": [],
+          "obj_mismatch": 0,
+          "prg": 42394,
+          "apu": 126,
+          "ack_delta_1230": 22
+        },
+        "971": {
+          "records": 62,
+          "body": 724,
+          "first_block_queued": 218245,
+          "first_d1": 225336,
+          "first_d2": 247654,
+          "counts": 305882,
+          "second_d1": 310286,
+          "release": 4950,
+          "end_d2": 361130,
+          "commit_d2": 365562,
+          "after_ack": 42373,
+          "after_next": 8194,
+          "empty": 39,
+          "retries": [
+            29,
+            8,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          "transactions": 57,
+          "control": {
+            "first_empty": 69,
+            "pace_only_range": [
+              38,
+              38
+            ]
+          },
+          "control_idle_polls": 9180,
+          "output": {
+            "d2": 247654,
+            "enqueue": 250733,
+            "enqueued": 254132,
+            "retired": 259925,
+            "credit": 268177,
+            "drained": 270257
+          },
+          "ready": 317896,
+          "dma_margin": 447,
+          "new_poll_margin": 331,
+          "ack_shift": 0,
+          "map_count": 103,
+          "mask_on": [
+            193,
+            339
+          ],
+          "write_offset": [
+            0,
+            0
+          ],
+          "commit_delay": 5,
+          "conflicts": 17,
+          "hits": 96,
+          "misses": 8,
+          "display_line": 231,
+          "bg_mismatch": [
+            [
+              192,
+              326
+            ]
+          ],
+          "obj_mismatch": 0,
+          "prg": 41770,
+          "apu": 126,
+          "ack_delta_1230": 98
+        },
+        "972": {
+          "records": 63,
+          "body": 736,
+          "first_block_queued": 218245,
+          "first_d1": 224147,
+          "first_d2": 246465,
+          "counts": 305882,
+          "second_d1": 317818,
+          "release": 4995,
+          "end_d2": 369813,
+          "commit_d2": 374823,
+          "after_ack": 56172,
+          "after_next": 17459,
+          "empty": 42,
+          "retries": [
+            30,
+            9,
+            1,
+            1,
+            0,
+            1,
+            0
+          ],
+          "transactions": 60,
+          "control": {
+            "first_empty": 69,
+            "pace_only_range": [
+              38,
+              38
+            ]
+          },
+          "control_idle_polls": 9690,
+          "output": {
+            "d2": 246465,
+            "enqueue": 249544,
+            "enqueued": 252943,
+            "retired": 258609,
+            "credit": 266988,
+            "drained": 269068
+          },
+          "ready": 307017,
+          "dma_margin": 8280,
+          "new_poll_margin": 7816,
+          "ack_shift": 0,
+          "map_count": 20,
+          "mask_on": [
+            194,
+            2
+          ],
+          "write_offset": [
+            6,
+            6
+          ],
+          "commit_delay": 5,
+          "conflicts": 0,
+          "hits": 8,
+          "misses": 0,
+          "display_line": 228,
+          "bg_mismatch": [
+            [
+              194,
+              6
+            ]
+          ],
+          "obj_mismatch": 0,
+          "prg": 42386,
+          "apu": 124,
+          "ack_delta_1230": -10
+        },
+        "973": {
+          "records": 60,
+          "body": 702,
+          "first_block_queued": 218245,
+          "first_d1": 219120,
+          "first_d2": 241439,
+          "counts": 305882,
+          "second_d1": 312792,
+          "release": 4768,
+          "end_d2": 361741,
+          "commit_d2": 366173,
+          "after_ack": 47438,
+          "after_next": 8805,
+          "empty": 39,
+          "retries": [
+            28,
+            9,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          "transactions": 57,
+          "control": {
+            "first_empty": 69,
+            "pace_only_range": [
+              38,
+              38
+            ]
+          },
+          "control_idle_polls": 9180,
+          "output": {
+            "d2": 241439,
+            "enqueue": 244518,
+            "enqueued": 247917,
+            "retired": 255043,
+            "credit": 261962,
+            "drained": 264042
+          },
+          "ready": 306882,
+          "dma_margin": 10459,
+          "new_poll_margin": 9985,
+          "ack_shift": 0,
+          "map_count": 80,
+          "mask_on": [
+            193,
+            339
+          ],
+          "write_offset": [
+            6,
+            6
+          ],
+          "commit_delay": 7,
+          "conflicts": 40,
+          "hits": 0,
+          "misses": 0,
+          "display_line": 228,
+          "bg_mismatch": [
+            [
+              192,
+              326
+            ],
+            [
+              194,
+              6
+            ],
+            [
+              194,
+              150
+            ],
+            [
+              194,
+              158
+            ],
+            [
+              194,
+              166
+            ],
+            [
+              194,
+              182
+            ],
+            [
+              194,
+              190
+            ],
+            [
+              194,
+              206
+            ],
+            [
+              194,
+              214
+            ],
+            [
+              194,
+              230
+            ],
+            [
+              194,
+              238
+            ]
+          ],
+          "obj_mismatch": 0,
+          "prg": 42398,
+          "apu": 124,
+          "ack_delta_1230": -2
+        },
+        "974": {
+          "records": 61,
+          "body": 714,
+          "first_block_queued": 218245,
+          "first_d1": 224757,
+          "first_d2": 247076,
+          "counts": 305882,
+          "second_d1": 309707,
+          "release": 4815,
+          "end_d2": 359727,
+          "commit_d2": 364738,
+          "after_ack": 46855,
+          "after_next": 7374,
+          "empty": 41,
+          "retries": [
+            30,
+            8,
+            1,
+            1,
+            0,
+            1,
+            0
+          ],
+          "transactions": 59,
+          "control": {
+            "first_empty": 70,
+            "pace_only_range": [
+              38,
+              39
+            ]
+          },
+          "control_idle_polls": 9435,
+          "output": {
+            "d2": 247076,
+            "enqueue": 250155,
+            "enqueued": 253554,
+            "retired": 259259,
+            "credit": 267599,
+            "drained": 269679
+          },
+          "ready": 306882,
+          "dma_margin": 9685,
+          "new_poll_margin": 9275,
+          "ack_shift": 0,
+          "map_count": 60,
+          "mask_on": [
+            194,
+            5
+          ],
+          "write_offset": [
+            3,
+            3
+          ],
+          "commit_delay": 5,
+          "conflicts": 0,
+          "hits": 0,
+          "misses": 0,
+          "display_line": 227,
+          "bg_mismatch": [
+            [
+              192,
+              334
+            ],
+            [
+              193,
+              6
+            ],
+            [
+              193,
+              14
+            ]
+          ],
+          "obj_mismatch": 0,
+          "prg": 41802,
+          "apu": 122,
+          "ack_delta_1230": -20
+        },
+        "975": {
+          "records": 61,
+          "body": 714,
+          "first_block_queued": 218245,
+          "first_d1": 223326,
+          "first_d2": 245645,
+          "counts": 305882,
+          "second_d1": 316998,
+          "release": 4819,
+          "end_d2": 367088,
+          "commit_d2": 371520,
+          "after_ack": 55089,
+          "after_next": null,
+          "empty": 41,
+          "retries": [
+            30,
+            9,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          "transactions": 59,
+          "control": {
+            "first_empty": 69,
+            "pace_only_range": [
+              38,
+              38
+            ]
+          },
+          "control_idle_polls": 9690,
+          "output": {
+            "d2": 245645,
+            "enqueue": 248723,
+            "enqueued": 252122,
+            "retired": 257807,
+            "credit": 266167,
+            "drained": 268247
+          },
+          "ready": 306882,
+          "dma_margin": 8231,
+          "new_poll_margin": 7797,
+          "ack_shift": 0,
+          "map_count": 16,
+          "mask_on": [
+            194,
+            4
+          ],
+          "write_offset": [
+            -6,
+            -6
+          ],
+          "commit_delay": 5,
+          "conflicts": 14,
+          "hits": 0,
+          "misses": 0,
+          "display_line": 226,
+          "bg_mismatch": [
+            [
+              192,
+              334
+            ],
+            [
+              194,
+              158
+            ],
+            [
+              194,
+              166
+            ],
+            [
+              194,
+              174
+            ],
+            [
+              194,
+              190
+            ],
+            [
+              194,
+              198
+            ],
+            [
+              194,
+              214
+            ],
+            [
+              194,
+              222
+            ],
+            [
+              194,
+              238
+            ],
+            [
+              194,
+              246
+            ]
+          ],
+          "obj_mismatch": 0,
+          "prg": 42098,
+          "apu": 122,
+          "ack_delta_1230": -96
+        }
+      },
+      "peak": 20,
+      "records": 371,
+      "traffic": 7010,
+      "empty": 245,
+      "transactions": 353,
+      "traffic_with_output": 7370,
+      "control_idle_polls": 57120,
+      "retire973": 318742,
+      "trace": "6824d6c449d0fd2b4bf7b204410e73636c0a8fcae3c47f5814f34759a5b4752d",
+      "intervals": 68,
+      "latest": 244,
+      "ack": 24610486,
+      "queue": {
+        "empty": 24912,
+        "to_dma": 54122,
+        "last_ack": 24610486,
+        "packets": 69
+      },
+      "pair_check": {
+        "pairs": 24,
+        "min_budget_after_strobe": 882
+      },
+      "ack_delta": {
+        "1228": -144,
+        "1229": -182,
+        "1230": -96
+      }
+    },
+    "24": {
+      "frames": {
+        "970": {
+          "records": 64,
+          "body": 746,
+          "first_block_queued": 218245,
+          "first_d1": 222314,
+          "first_d2": 244632,
+          "counts": 305882,
+          "second_d1": 315985,
+          "release": 5076,
+          "end_d2": 369461,
+          "commit_d2": 373893,
+          "after_ack": 25728,
+          "after_next": 16529,
+          "empty": 43,
+          "retries": [
+            31,
+            9,
+            2,
+            1,
+            0,
+            0,
+            0
+          ],
+          "transactions": 61,
+          "control": {
+            "first_empty": 79,
+            "pace_only_range": [
+              43,
+              44
+            ]
+          },
+          "control_idle_polls": 9945,
+          "output": {
+            "d2": 244632,
+            "enqueue": 247711,
+            "enqueued": 251110,
+            "retired": 256769,
+            "credit": 265155,
+            "drained": 267235
+          },
+          "ready": 317897,
+          "dma_margin": 25396,
+          "new_poll_margin": 25280,
+          "ack_shift": 0,
+          "map_count": 115,
+          "mask_on": [
+            193,
+            337
+          ],
+          "write_offset": [
+            3,
+            3
+          ],
+          "commit_delay": 5,
+          "conflicts": 0,
+          "hits": 96,
+          "misses": 8,
+          "display_line": 232,
+          "bg_mismatch": [],
+          "obj_mismatch": 0,
+          "prg": 45192,
+          "apu": 134,
+          "ack_delta_1230": 34
+        },
+        "971": {
+          "records": 62,
+          "body": 724,
+          "first_block_queued": 218245,
+          "first_d1": 225336,
+          "first_d2": 247654,
+          "counts": 305882,
+          "second_d1": 310286,
+          "release": 4950,
+          "end_d2": 361130,
+          "commit_d2": 365562,
+          "after_ack": 17871,
+          "after_next": 8194,
+          "empty": 39,
+          "retries": [
+            29,
+            8,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          "transactions": 57,
+          "control": {
+            "first_empty": 69,
+            "pace_only_range": [
+              38,
+              38
+            ]
+          },
+          "control_idle_polls": 9180,
+          "output": {
+            "d2": 247654,
+            "enqueue": 250733,
+            "enqueued": 254132,
+            "retired": 259899,
+            "credit": 268177,
+            "drained": 270257
+          },
+          "ready": 317896,
+          "dma_margin": 24949,
+          "new_poll_margin": 24833,
+          "ack_shift": 0,
+          "map_count": 103,
+          "mask_on": [
+            193,
+            339
+          ],
+          "write_offset": [
+            0,
+            0
+          ],
+          "commit_delay": 5,
+          "conflicts": 17,
+          "hits": 96,
+          "misses": 8,
+          "display_line": 231,
+          "bg_mismatch": [
+            [
+              192,
+              326
+            ]
+          ],
+          "obj_mismatch": 0,
+          "prg": 44560,
+          "apu": 134,
+          "ack_delta_1230": -18
+        },
+        "972": {
+          "records": 63,
+          "body": 736,
+          "first_block_queued": 218245,
+          "first_d1": 224147,
+          "first_d2": 246465,
+          "counts": 305882,
+          "second_d1": 317818,
+          "release": 4995,
+          "end_d2": 369813,
+          "commit_d2": 374823,
+          "after_ack": 31666,
+          "after_next": 17459,
+          "empty": 42,
+          "retries": [
+            30,
+            9,
+            1,
+            1,
+            0,
+            1,
+            0
+          ],
+          "transactions": 60,
+          "control": {
+            "first_empty": 69,
+            "pace_only_range": [
+              38,
+              38
+            ]
+          },
+          "control_idle_polls": 9690,
+          "output": {
+            "d2": 246465,
+            "enqueue": 249544,
+            "enqueued": 252943,
+            "retired": 258757,
+            "credit": 266988,
+            "drained": 269068
+          },
+          "ready": 307017,
+          "dma_margin": 32810,
+          "new_poll_margin": 32346,
+          "ack_shift": 0,
+          "map_count": 20,
+          "mask_on": [
+            194,
+            2
+          ],
+          "write_offset": [
+            6,
+            6
+          ],
+          "commit_delay": 5,
+          "conflicts": 0,
+          "hits": 8,
+          "misses": 0,
+          "display_line": 228,
+          "bg_mismatch": [
+            [
+              194,
+              6
+            ]
+          ],
+          "obj_mismatch": 0,
+          "prg": 44798,
+          "apu": 132,
+          "ack_delta_1230": -86
+        },
+        "973": {
+          "records": 60,
+          "body": 702,
+          "first_block_queued": 218245,
+          "first_d1": 219120,
+          "first_d2": 241439,
+          "counts": 305882,
+          "second_d1": 312792,
+          "release": 4768,
+          "end_d2": 361741,
+          "commit_d2": 366173,
+          "after_ack": 22946,
+          "after_next": 8805,
+          "empty": 39,
+          "retries": [
+            28,
+            9,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          "transactions": 57,
+          "control": {
+            "first_empty": 69,
+            "pace_only_range": [
+              38,
+              38
+            ]
+          },
+          "control_idle_polls": 9180,
+          "output": {
+            "d2": 241439,
+            "enqueue": 244518,
+            "enqueued": 247917,
+            "retired": 255007,
+            "credit": 261962,
+            "drained": 264042
+          },
+          "ready": 306882,
+          "dma_margin": 34943,
+          "new_poll_margin": 34469,
+          "ack_shift": 0,
+          "map_count": 80,
+          "mask_on": [
+            193,
+            339
+          ],
+          "write_offset": [
+            6,
+            6
+          ],
+          "commit_delay": 7,
+          "conflicts": 40,
+          "hits": 0,
+          "misses": 0,
+          "display_line": 228,
+          "bg_mismatch": [
+            [
+              192,
+              326
+            ],
+            [
+              194,
+              6
+            ],
+            [
+              194,
+              150
+            ],
+            [
+              194,
+              158
+            ],
+            [
+              194,
+              166
+            ],
+            [
+              194,
+              182
+            ],
+            [
+              194,
+              190
+            ],
+            [
+              194,
+              206
+            ],
+            [
+              194,
+              214
+            ],
+            [
+              194,
+              230
+            ],
+            [
+              194,
+              238
+            ]
+          ],
+          "obj_mismatch": 0,
+          "prg": 44714,
+          "apu": 132,
+          "ack_delta_1230": -16
+        },
+        "974": {
+          "records": 61,
+          "body": 714,
+          "first_block_queued": 218245,
+          "first_d1": 224757,
+          "first_d2": 247076,
+          "counts": 305882,
+          "second_d1": 309707,
+          "release": 4815,
+          "end_d2": 359727,
+          "commit_d2": 364738,
+          "after_ack": 22263,
+          "after_next": 7374,
+          "empty": 41,
+          "retries": [
+            30,
+            8,
+            1,
+            1,
+            0,
+            1,
+            0
+          ],
+          "transactions": 59,
+          "control": {
+            "first_empty": 70,
+            "pace_only_range": [
+              38,
+              39
+            ]
+          },
+          "control_idle_polls": 9435,
+          "output": {
+            "d2": 247076,
+            "enqueue": 250155,
+            "enqueued": 253554,
+            "retired": 259195,
+            "credit": 267599,
+            "drained": 269679
+          },
+          "ready": 306882,
+          "dma_margin": 34277,
+          "new_poll_margin": 33867,
+          "ack_shift": 0,
+          "map_count": 60,
+          "mask_on": [
+            194,
+            5
+          ],
+          "write_offset": [
+            3,
+            3
+          ],
+          "commit_delay": 5,
+          "conflicts": 0,
+          "hits": 0,
+          "misses": 0,
+          "display_line": 227,
+          "bg_mismatch": [
+            [
+              192,
+              334
+            ],
+            [
+              193,
+              6
+            ],
+            [
+              193,
+              14
+            ]
+          ],
+          "obj_mismatch": 0,
+          "prg": 44204,
+          "apu": 132,
+          "ack_delta_1230": 92
+        },
+        "975": {
+          "records": 61,
+          "body": 714,
+          "first_block_queued": 218245,
+          "first_d1": 223326,
+          "first_d2": 245645,
+          "counts": 305882,
+          "second_d1": 316998,
+          "release": 4819,
+          "end_d2": 367088,
+          "commit_d2": 371520,
+          "after_ack": 30519,
+          "after_next": null,
+          "empty": 41,
+          "retries": [
+            30,
+            9,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          "transactions": 59,
+          "control": {
+            "first_empty": 69,
+            "pace_only_range": [
+              38,
+              38
+            ]
+          },
+          "control_idle_polls": 9690,
+          "output": {
+            "d2": 245645,
+            "enqueue": 248723,
+            "enqueued": 252122,
+            "retired": 257843,
+            "credit": 266167,
+            "drained": 268247
+          },
+          "ready": 306882,
+          "dma_margin": 32803,
+          "new_poll_margin": 32369,
+          "ack_shift": 0,
+          "map_count": 16,
+          "mask_on": [
+            194,
+            4
+          ],
+          "write_offset": [
+            -6,
+            -6
+          ],
+          "commit_delay": 5,
+          "conflicts": 14,
+          "hits": 0,
+          "misses": 0,
+          "display_line": 226,
+          "bg_mismatch": [
+            [
+              192,
+              334
+            ],
+            [
+              194,
+              158
+            ],
+            [
+              194,
+              166
+            ],
+            [
+              194,
+              174
+            ],
+            [
+              194,
+              190
+            ],
+            [
+              194,
+              198
+            ],
+            [
+              194,
+              214
+            ],
+            [
+              194,
+              222
+            ],
+            [
+              194,
+              238
+            ],
+            [
+              194,
+              246
+            ]
+          ],
+          "obj_mismatch": 0,
+          "prg": 44561,
+          "apu": 132,
+          "ack_delta_1230": -26
+        }
+      },
+      "peak": 20,
+      "records": 371,
+      "traffic": 7010,
+      "empty": 245,
+      "transactions": 353,
+      "traffic_with_output": 7370,
+      "control_idle_polls": 57120,
+      "trace": "1a0b21e286c47b8bcb7c674cd1da5aebc9261d610cbd83a69aa3a70b35d78370",
+      "intervals": 68,
+      "latest": 234,
+      "ack": 24610536,
+      "queue": {
+        "empty": 16771,
+        "to_dma": 78650,
+        "last_ack": 24610536,
+        "packets": 69
+      },
+      "pair_check": {
+        "pairs": 24,
+        "min_budget_after_strobe": 880
+      },
+      "ack_delta": {
+        "1228": -110,
+        "1229": -110,
+        "1230": -26
+      }
+    }
+  },
+  "retry": {
+    "6": {
+      "frames": {
+        "970": {
+          "records": 64,
+          "body": 746,
+          "first_block_queued": 218245,
+          "first_d1": 222314,
+          "first_d2": 244632,
+          "counts": 305882,
+          "second_d1": 315985,
+          "release": 5076,
+          "end_d2": 369461,
+          "commit_d2": 373893,
+          "after_ack": 50352,
+          "after_next": 16529,
+          "empty": 43,
+          "retries": [
+            31,
+            9,
+            2,
+            1,
+            0,
+            0,
+            0
+          ],
+          "transactions": 61,
+          "control": {
+            "first_empty": 79,
+            "pace_only_range": [
+              43,
+              44
+            ]
+          },
+          "control_idle_polls": 9945,
+          "output": {
+            "d2": 244632,
+            "enqueue": 249011,
+            "enqueued": 252410,
+            "retired": 258227,
+            "credit": 265155,
+            "drained": 267235
+          },
+          "ready": 317897,
+          "dma_margin": 772,
+          "new_poll_margin": 656,
+          "ack_shift": 0,
+          "map_count": 115,
+          "mask_on": [
+            193,
+            337
+          ],
+          "write_offset": [
+            3,
+            3
+          ],
+          "commit_delay": 5,
+          "conflicts": 0,
+          "hits": 96,
+          "misses": 8,
+          "display_line": 232,
+          "bg_mismatch": [],
+          "obj_mismatch": 0,
+          "prg": 42394,
+          "apu": 126,
+          "ack_delta_1230": -72
+        },
+        "971": {
+          "records": 62,
+          "body": 724,
+          "first_block_queued": 218245,
+          "first_d1": 225336,
+          "first_d2": 247654,
+          "counts": 305882,
+          "second_d1": 310286,
+          "release": 4950,
+          "end_d2": 361130,
+          "commit_d2": 365562,
+          "after_ack": 42379,
+          "after_next": 8194,
+          "empty": 39,
+          "retries": [
+            29,
+            8,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          "transactions": 57,
+          "control": {
+            "first_empty": 69,
+            "pace_only_range": [
+              38,
+              38
+            ]
+          },
+          "control_idle_polls": 9180,
+          "output": {
+            "d2": 247654,
+            "enqueue": 252033,
+            "enqueued": 255432,
+            "retired": 261191,
+            "credit": 268177,
+            "drained": 270257
+          },
+          "ready": 317896,
+          "dma_margin": 441,
+          "new_poll_margin": 325,
+          "ack_shift": 0,
+          "map_count": 103,
+          "mask_on": [
+            193,
+            339
+          ],
+          "write_offset": [
+            0,
+            0
+          ],
+          "commit_delay": 5,
+          "conflicts": 17,
+          "hits": 96,
+          "misses": 8,
+          "display_line": 231,
+          "bg_mismatch": [
+            [
+              192,
+              326
+            ]
+          ],
+          "obj_mismatch": 0,
+          "prg": 41770,
+          "apu": 126,
+          "ack_delta_1230": 92
+        },
+        "972": {
+          "records": 63,
+          "body": 736,
+          "first_block_queued": 218245,
+          "first_d1": 224147,
+          "first_d2": 246465,
+          "counts": 305882,
+          "second_d1": 317818,
+          "release": 4995,
+          "end_d2": 369813,
+          "commit_d2": 374823,
+          "after_ack": 56168,
+          "after_next": 17459,
+          "empty": 42,
+          "retries": [
+            30,
+            9,
+            1,
+            1,
+            0,
+            1,
+            0
+          ],
+          "transactions": 60,
+          "control": {
+            "first_empty": 69,
+            "pace_only_range": [
+              38,
+              38
+            ]
+          },
+          "control_idle_polls": 9690,
+          "output": {
+            "d2": 246465,
+            "enqueue": 250844,
+            "enqueued": 254243,
+            "retired": 260057,
+            "credit": 266988,
+            "drained": 269068
+          },
+          "ready": 307017,
+          "dma_margin": 8302,
+          "new_poll_margin": 7838,
+          "ack_shift": 0,
+          "map_count": 20,
+          "mask_on": [
+            194,
+            2
+          ],
+          "write_offset": [
+            6,
+            6
+          ],
+          "commit_delay": 5,
+          "conflicts": 0,
+          "hits": 8,
+          "misses": 0,
+          "display_line": 228,
+          "bg_mismatch": [
+            [
+              194,
+              6
+            ]
+          ],
+          "obj_mismatch": 0,
+          "prg": 42386,
+          "apu": 124,
+          "ack_delta_1230": -6
+        },
+        "973": {
+          "records": 60,
+          "body": 702,
+          "first_block_queued": 218245,
+          "first_d1": 219120,
+          "first_d2": 241439,
+          "counts": 305882,
+          "second_d1": 312792,
+          "release": 4768,
+          "end_d2": 361741,
+          "commit_d2": 366173,
+          "after_ack": 47434,
+          "after_next": 8805,
+          "empty": 39,
+          "retries": [
+            28,
+            9,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          "transactions": 57,
+          "control": {
+            "first_empty": 69,
+            "pace_only_range": [
+              38,
+              38
+            ]
+          },
+          "control_idle_polls": 9180,
+          "output": {
+            "d2": 241439,
+            "enqueue": 245818,
+            "enqueued": 249217,
+            "retired": 255047,
+            "credit": 261962,
+            "drained": 264042
+          },
+          "ready": 306882,
+          "dma_margin": 10455,
+          "new_poll_margin": 9981,
+          "ack_shift": 0,
+          "map_count": 80,
+          "mask_on": [
+            193,
+            339
+          ],
+          "write_offset": [
+            6,
+            6
+          ],
+          "commit_delay": 5,
+          "conflicts": 40,
+          "hits": 0,
+          "misses": 0,
+          "display_line": 228,
+          "bg_mismatch": [
+            [
+              192,
+              326
+            ],
+            [
+              194,
+              6
+            ],
+            [
+              194,
+              150
+            ],
+            [
+              194,
+              158
+            ],
+            [
+              194,
+              166
+            ],
+            [
+              194,
+              182
+            ],
+            [
+              194,
+              190
+            ],
+            [
+              194,
+              206
+            ],
+            [
+              194,
+              214
+            ],
+            [
+              194,
+              230
+            ],
+            [
+              194,
+              238
+            ]
+          ],
+          "obj_mismatch": 0,
+          "prg": 42398,
+          "apu": 124,
+          "ack_delta_1230": 2
+        },
+        "974": {
+          "records": 61,
+          "body": 714,
+          "first_block_queued": 218245,
+          "first_d1": 224757,
+          "first_d2": 247076,
+          "counts": 305882,
+          "second_d1": 309707,
+          "release": 4815,
+          "end_d2": 359727,
+          "commit_d2": 364738,
+          "after_ack": 46803,
+          "after_next": 7374,
+          "empty": 41,
+          "retries": [
+            30,
+            8,
+            1,
+            1,
+            0,
+            1,
+            0
+          ],
+          "transactions": 59,
+          "control": {
+            "first_empty": 70,
+            "pace_only_range": [
+              38,
+              39
+            ]
+          },
+          "control_idle_polls": 9435,
+          "output": {
+            "d2": 247076,
+            "enqueue": 251455,
+            "enqueued": 254854,
+            "retired": 260609,
+            "credit": 267599,
+            "drained": 269679
+          },
+          "ready": 306882,
+          "dma_margin": 9737,
+          "new_poll_margin": 9327,
+          "ack_shift": 0,
+          "map_count": 60,
+          "mask_on": [
+            194,
+            5
+          ],
+          "write_offset": [
+            3,
+            3
+          ],
+          "commit_delay": 5,
+          "conflicts": 0,
+          "hits": 0,
+          "misses": 0,
+          "display_line": 227,
+          "bg_mismatch": [
+            [
+              192,
+              334
+            ],
+            [
+              193,
+              6
+            ],
+            [
+              193,
+              14
+            ]
+          ],
+          "obj_mismatch": 0,
+          "prg": 41808,
+          "apu": 122,
+          "ack_delta_1230": 32
+        },
+        "975": {
+          "records": 61,
+          "body": 714,
+          "first_block_queued": 218245,
+          "first_d1": 223326,
+          "first_d2": 245645,
+          "counts": 305882,
+          "second_d1": 316998,
+          "release": 4819,
+          "end_d2": 367088,
+          "commit_d2": 371520,
+          "after_ack": 55057,
+          "after_next": null,
+          "empty": 41,
+          "retries": [
+            30,
+            9,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          "transactions": 59,
+          "control": {
+            "first_empty": 69,
+            "pace_only_range": [
+              38,
+              38
+            ]
+          },
+          "control_idle_polls": 9690,
+          "output": {
+            "d2": 245645,
+            "enqueue": 250023,
+            "enqueued": 253422,
+            "retired": 259111,
+            "credit": 266167,
+            "drained": 268247
+          },
+          "ready": 306882,
+          "dma_margin": 8263,
+          "new_poll_margin": 7829,
+          "ack_shift": 0,
+          "map_count": 16,
+          "mask_on": [
+            194,
+            4
+          ],
+          "write_offset": [
+            -6,
+            -6
+          ],
+          "commit_delay": 5,
+          "conflicts": 14,
+          "hits": 0,
+          "misses": 0,
+          "display_line": 226,
+          "bg_mismatch": [
+            [
+              192,
+              334
+            ],
+            [
+              194,
+              158
+            ],
+            [
+              194,
+              166
+            ],
+            [
+              194,
+              174
+            ],
+            [
+              194,
+              190
+            ],
+            [
+              194,
+              198
+            ],
+            [
+              194,
+              214
+            ],
+            [
+              194,
+              222
+            ],
+            [
+              194,
+              238
+            ],
+            [
+              194,
+              246
+            ]
+          ],
+          "obj_mismatch": 0,
+          "prg": 42102,
+          "apu": 122,
+          "ack_delta_1230": -64
+        }
+      },
+      "peak": 20,
+      "records": 371,
+      "traffic": 7010,
+      "empty": 245,
+      "transactions": 353,
+      "traffic_with_output": 7370,
+      "control_idle_polls": 57120,
+      "retire973": 318744,
+      "trace": "ca2dc540fc31f901d21fe4362bdf6028b29a39f2736e06852c2ee07fd8abc725",
+      "intervals": 68,
+      "latest": 244,
+      "ack": 24610518,
+      "queue": {
+        "empty": 24945,
+        "to_dma": 52850,
+        "last_ack": 24610518,
+        "packets": 69
+      },
+      "pair_check": {
+        "pairs": 24,
+        "min_budget_after_strobe": 882
+      },
+      "ack_delta": {
+        "1228": -112,
+        "1229": -150,
+        "1230": -64
+      }
+    },
+    "24": {
+      "frames": {
+        "970": {
+          "records": 64,
+          "body": 746,
+          "first_block_queued": 218245,
+          "first_d1": 222314,
+          "first_d2": 244632,
+          "counts": 305882,
+          "second_d1": 315985,
+          "release": 5076,
+          "end_d2": 369461,
+          "commit_d2": 373893,
+          "after_ack": 25834,
+          "after_next": 16529,
+          "empty": 43,
+          "retries": [
+            31,
+            9,
+            2,
+            1,
+            0,
+            0,
+            0
+          ],
+          "transactions": 61,
+          "control": {
+            "first_empty": 79,
+            "pace_only_range": [
+              43,
+              44
+            ]
+          },
+          "control_idle_polls": 9945,
+          "output": {
+            "d2": 244632,
+            "enqueue": 249011,
+            "enqueued": 252410,
+            "retired": 258223,
+            "credit": 265155,
+            "drained": 267235
+          },
+          "ready": 317897,
+          "dma_margin": 25296,
+          "new_poll_margin": 25180,
+          "ack_shift": 0,
+          "map_count": 115,
+          "mask_on": [
+            193,
+            337
+          ],
+          "write_offset": [
+            3,
+            3
+          ],
+          "commit_delay": 5,
+          "conflicts": 0,
+          "hits": 96,
+          "misses": 8,
+          "display_line": 232,
+          "bg_mismatch": [],
+          "obj_mismatch": 0,
+          "prg": 45180,
+          "apu": 134,
+          "ack_delta_1230": -72
+        },
+        "971": {
+          "records": 62,
+          "body": 724,
+          "first_block_queued": 218245,
+          "first_d1": 225336,
+          "first_d2": 247654,
+          "counts": 305882,
+          "second_d1": 310286,
+          "release": 4950,
+          "end_d2": 361130,
+          "commit_d2": 365562,
+          "after_ack": 17835,
+          "after_next": 8194,
+          "empty": 39,
+          "retries": [
+            29,
+            8,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          "transactions": 57,
+          "control": {
+            "first_empty": 69,
+            "pace_only_range": [
+              38,
+              38
+            ]
+          },
+          "control_idle_polls": 9180,
+          "output": {
+            "d2": 247654,
+            "enqueue": 252033,
+            "enqueued": 255432,
+            "retired": 261233,
+            "credit": 268177,
+            "drained": 270257
+          },
+          "ready": 317896,
+          "dma_margin": 24985,
+          "new_poll_margin": 24869,
+          "ack_shift": 0,
+          "map_count": 103,
+          "mask_on": [
+            193,
+            339
+          ],
+          "write_offset": [
+            0,
+            0
+          ],
+          "commit_delay": 5,
+          "conflicts": 17,
+          "hits": 96,
+          "misses": 8,
+          "display_line": 231,
+          "bg_mismatch": [
+            [
+              192,
+              326
+            ]
+          ],
+          "obj_mismatch": 0,
+          "prg": 44562,
+          "apu": 134,
+          "ack_delta_1230": 18
+        },
+        "972": {
+          "records": 63,
+          "body": 736,
+          "first_block_queued": 218245,
+          "first_d1": 224147,
+          "first_d2": 246465,
+          "counts": 305882,
+          "second_d1": 317818,
+          "release": 4995,
+          "end_d2": 369813,
+          "commit_d2": 374823,
+          "after_ack": 31650,
+          "after_next": 17459,
+          "empty": 42,
+          "retries": [
+            30,
+            9,
+            1,
+            1,
+            0,
+            1,
+            0
+          ],
+          "transactions": 60,
+          "control": {
+            "first_empty": 69,
+            "pace_only_range": [
+              38,
+              38
+            ]
+          },
+          "control_idle_polls": 9690,
+          "output": {
+            "d2": 246465,
+            "enqueue": 250844,
+            "enqueued": 254243,
+            "retired": 260045,
+            "credit": 266988,
+            "drained": 269068
+          },
+          "ready": 307017,
+          "dma_margin": 32826,
+          "new_poll_margin": 32362,
+          "ack_shift": 0,
+          "map_count": 20,
+          "mask_on": [
+            194,
+            2
+          ],
+          "write_offset": [
+            6,
+            6
+          ],
+          "commit_delay": 5,
+          "conflicts": 0,
+          "hits": 8,
+          "misses": 0,
+          "display_line": 228,
+          "bg_mismatch": [
+            [
+              194,
+              6
+            ]
+          ],
+          "obj_mismatch": 0,
+          "prg": 44798,
+          "apu": 132,
+          "ack_delta_1230": -70
+        },
+        "973": {
+          "records": 60,
+          "body": 702,
+          "first_block_queued": 218245,
+          "first_d1": 219120,
+          "first_d2": 241439,
+          "counts": 305882,
+          "second_d1": 312792,
+          "release": 4768,
+          "end_d2": 361741,
+          "commit_d2": 366173,
+          "after_ack": 22990,
+          "after_next": 8805,
+          "empty": 39,
+          "retries": [
+            28,
+            9,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          "transactions": 57,
+          "control": {
+            "first_empty": 69,
+            "pace_only_range": [
+              38,
+              38
+            ]
+          },
+          "control_idle_polls": 9180,
+          "output": {
+            "d2": 241439,
+            "enqueue": 245818,
+            "enqueued": 249217,
+            "retired": 255117,
+            "credit": 261962,
+            "drained": 264042
+          },
+          "ready": 306882,
+          "dma_margin": 34907,
+          "new_poll_margin": 34433,
+          "ack_shift": 0,
+          "map_count": 80,
+          "mask_on": [
+            193,
+            339
+          ],
+          "write_offset": [
+            6,
+            6
+          ],
+          "commit_delay": 5,
+          "conflicts": 40,
+          "hits": 0,
+          "misses": 0,
+          "display_line": 228,
+          "bg_mismatch": [
+            [
+              192,
+              326
+            ],
+            [
+              194,
+              6
+            ],
+            [
+              194,
+              150
+            ],
+            [
+              194,
+              158
+            ],
+            [
+              194,
+              166
+            ],
+            [
+              194,
+              182
+            ],
+            [
+              194,
+              190
+            ],
+            [
+              194,
+              206
+            ],
+            [
+              194,
+              214
+            ],
+            [
+              194,
+              230
+            ],
+            [
+              194,
+              238
+            ]
+          ],
+          "obj_mismatch": 0,
+          "prg": 44708,
+          "apu": 132,
+          "ack_delta_1230": -60
+        },
+        "974": {
+          "records": 61,
+          "body": 714,
+          "first_block_queued": 218245,
+          "first_d1": 224757,
+          "first_d2": 247076,
+          "counts": 305882,
+          "second_d1": 309707,
+          "release": 4815,
+          "end_d2": 359727,
+          "commit_d2": 364738,
+          "after_ack": 22353,
+          "after_next": 7374,
+          "empty": 41,
+          "retries": [
+            30,
+            8,
+            1,
+            1,
+            0,
+            1,
+            0
+          ],
+          "transactions": 59,
+          "control": {
+            "first_empty": 70,
+            "pace_only_range": [
+              38,
+              39
+            ]
+          },
+          "control_idle_polls": 9435,
+          "output": {
+            "d2": 247076,
+            "enqueue": 251455,
+            "enqueued": 254854,
+            "retired": 260497,
+            "credit": 267599,
+            "drained": 269679
+          },
+          "ready": 306882,
+          "dma_margin": 34187,
+          "new_poll_margin": 33777,
+          "ack_shift": 0,
+          "map_count": 60,
+          "mask_on": [
+            194,
+            5
+          ],
+          "write_offset": [
+            3,
+            3
+          ],
+          "commit_delay": 5,
+          "conflicts": 0,
+          "hits": 0,
+          "misses": 0,
+          "display_line": 227,
+          "bg_mismatch": [
+            [
+              192,
+              334
+            ],
+            [
+              193,
+              6
+            ],
+            [
+              193,
+              14
+            ]
+          ],
+          "obj_mismatch": 0,
+          "prg": 44196,
+          "apu": 132,
+          "ack_delta_1230": 2
+        },
+        "975": {
+          "records": 61,
+          "body": 714,
+          "first_block_queued": 218245,
+          "first_d1": 223326,
+          "first_d2": 245645,
+          "counts": 305882,
+          "second_d1": 316998,
+          "release": 4819,
+          "end_d2": 367088,
+          "commit_d2": 371520,
+          "after_ack": 30461,
+          "after_next": null,
+          "empty": 41,
+          "retries": [
+            30,
+            9,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          "transactions": 59,
+          "control": {
+            "first_empty": 69,
+            "pace_only_range": [
+              38,
+              38
+            ]
+          },
+          "control_idle_polls": 9690,
+          "output": {
+            "d2": 245645,
+            "enqueue": 250023,
+            "enqueued": 253422,
+            "retired": 259207,
+            "credit": 266167,
+            "drained": 268247
+          },
+          "ready": 306882,
+          "dma_margin": 32861,
+          "new_poll_margin": 32427,
+          "ack_shift": 0,
+          "map_count": 16,
+          "mask_on": [
+            194,
+            4
+          ],
+          "write_offset": [
+            -6,
+            -6
+          ],
+          "commit_delay": 5,
+          "conflicts": 14,
+          "hits": 0,
+          "misses": 0,
+          "display_line": 226,
+          "bg_mismatch": [
+            [
+              192,
+              334
+            ],
+            [
+              194,
+              158
+            ],
+            [
+              194,
+              166
+            ],
+            [
+              194,
+              174
+            ],
+            [
+              194,
+              190
+            ],
+            [
+              194,
+              198
+            ],
+            [
+              194,
+              214
+            ],
+            [
+              194,
+              222
+            ],
+            [
+              194,
+              238
+            ],
+            [
+              194,
+              246
+            ]
+          ],
+          "obj_mismatch": 0,
+          "prg": 44568,
+          "apu": 132,
+          "ack_delta_1230": 32
+        }
+      },
+      "peak": 20,
+      "records": 371,
+      "traffic": 7010,
+      "empty": 245,
+      "transactions": 353,
+      "traffic_with_output": 7370,
+      "control_idle_polls": 57120,
+      "trace": "73f75e996cb23d16dd54887abfeaccc1585fbd60e0642d264e226099a98d05c3",
+      "intervals": 68,
+      "latest": 234,
+      "ack": 24610594,
+      "queue": {
+        "empty": 16827,
+        "to_dma": 77352,
+        "last_ack": 24610594,
+        "packets": 69
+      },
+      "pair_check": {
+        "pairs": 24,
+        "min_budget_after_strobe": 880
+      },
+      "ack_delta": {
+        "1228": -52,
+        "1229": -52,
+        "1230": 32
+      }
+    }
+  },
+  "foreground": {
+    "6": {
+      "cases": {
+        "0_none": {
+          "retries": 0,
+          "steps": 40,
+          "empty": 40,
+          "E1": 1420,
+          "E0": 2488,
+          "D0": 5691,
+          "first": 1782,
+          "last": 1782,
+          "timestamp": 1566,
+          "returned": 1749
+        },
+        "0_entry": {
+          "retries": 0,
+          "steps": 40,
+          "empty": 40,
+          "E1": 1093,
+          "E0": 2161,
+          "D0": 5691,
+          "first": 2109,
+          "last": 2109,
+          "timestamp": 1566,
+          "returned": 1749
+        },
+        "0_cs": {
+          "retries": 0,
+          "steps": 40,
+          "empty": 40,
+          "E1": 1420,
+          "E0": 2488,
+          "D0": 5691,
+          "first": 1782,
+          "last": 1782,
+          "timestamp": 1566,
+          "returned": 1749
+        },
+        "0_wake": {
+          "retries": 0,
+          "steps": 40,
+          "empty": 40,
+          "E1": 1420,
+          "E0": 2488,
+          "D0": 5364,
+          "first": 1782,
+          "last": 1782,
+          "timestamp": 1566,
+          "returned": 1749
+        },
+        "0_early": {
+          "retries": 0,
+          "steps": 80,
+          "empty": 40,
+          "E1": 1420,
+          "E0": 2488,
+          "D0": 5691,
+          "first": 1782,
+          "last": 1782,
+          "timestamp": 1566,
+          "returned": 1749
+        },
+        "256_none": {
+          "retries": 0,
+          "steps": 40,
+          "empty": 40,
+          "E1": 1164,
+          "E0": 2488,
+          "D0": 5691,
+          "first": 2038,
+          "last": 2038,
+          "timestamp": 1566,
+          "returned": 1749
+        },
+        "256_entry": {
+          "retries": 0,
+          "steps": 40,
+          "empty": 40,
+          "E1": 837,
+          "E0": 2161,
+          "D0": 5691,
+          "first": 2365,
+          "last": 2365,
+          "timestamp": 1566,
+          "returned": 1749
+        },
+        "256_cs": {
+          "retries": 0,
+          "steps": 40,
+          "empty": 40,
+          "E1": 1164,
+          "E0": 2488,
+          "D0": 5691,
+          "first": 2038,
+          "last": 2038,
+          "timestamp": 1566,
+          "returned": 1749
+        },
+        "256_wake": {
+          "retries": 0,
+          "steps": 40,
+          "empty": 40,
+          "E1": 1164,
+          "E0": 2488,
+          "D0": 5364,
+          "first": 2038,
+          "last": 2038,
+          "timestamp": 1566,
+          "returned": 1749
+        },
+        "256_early": {
+          "retries": 0,
+          "steps": 80,
+          "empty": 40,
+          "E1": 1164,
+          "E0": 2488,
+          "D0": 5691,
+          "first": 2038,
+          "last": 2038,
+          "timestamp": 1566,
+          "returned": 1749
+        },
+        "512_none": {
+          "retries": 0,
+          "steps": 40,
+          "empty": 40,
+          "E1": 908,
+          "E0": 2488,
+          "D0": 5691,
+          "first": 2294,
+          "last": 2294,
+          "timestamp": 1566,
+          "returned": 1749
+        },
+        "512_entry": {
+          "retries": 0,
+          "steps": 40,
+          "empty": 40,
+          "E1": 581,
+          "E0": 2161,
+          "D0": 5691,
+          "first": 2621,
+          "last": 2621,
+          "timestamp": 1566,
+          "returned": 1749
+        },
+        "512_cs": {
+          "retries": 0,
+          "steps": 40,
+          "empty": 40,
+          "E1": 908,
+          "E0": 2488,
+          "D0": 5691,
+          "first": 2294,
+          "last": 2294,
+          "timestamp": 1566,
+          "returned": 1749
+        },
+        "512_wake": {
+          "retries": 0,
+          "steps": 40,
+          "empty": 40,
+          "E1": 908,
+          "E0": 2488,
+          "D0": 5364,
+          "first": 2294,
+          "last": 2294,
+          "timestamp": 1566,
+          "returned": 1749
+        },
+        "512_early": {
+          "retries": 0,
+          "steps": 80,
+          "empty": 40,
+          "E1": 908,
+          "E0": 2488,
+          "D0": 5691,
+          "first": 2294,
+          "last": 2294,
+          "timestamp": 1566,
+          "returned": 1749
+        },
+        "768_none": {
+          "retries": 0,
+          "steps": 40,
+          "empty": 40,
+          "E1": 652,
+          "E0": 2488,
+          "D0": 5691,
+          "first": 2550,
+          "last": 2550,
+          "timestamp": 1566,
+          "returned": 1749
+        },
+        "768_entry": {
+          "retries": 0,
+          "steps": 40,
+          "empty": 40,
+          "E1": 325,
+          "E0": 2161,
+          "D0": 5691,
+          "first": 2877,
+          "last": 2877,
+          "timestamp": 1566,
+          "returned": 1749
+        },
+        "768_cs": {
+          "retries": 0,
+          "steps": 40,
+          "empty": 40,
+          "E1": 652,
+          "E0": 2488,
+          "D0": 5691,
+          "first": 2550,
+          "last": 2550,
+          "timestamp": 1566,
+          "returned": 1749
+        },
+        "768_wake": {
+          "retries": 0,
+          "steps": 40,
+          "empty": 40,
+          "E1": 652,
+          "E0": 2488,
+          "D0": 5364,
+          "first": 2550,
+          "last": 2550,
+          "timestamp": 1566,
+          "returned": 1749
+        },
+        "768_early": {
+          "retries": 0,
+          "steps": 80,
+          "empty": 40,
+          "E1": 652,
+          "E0": 2488,
+          "D0": 5691,
+          "first": 2550,
+          "last": 2550,
+          "timestamp": 1566,
+          "returned": 1749
+        },
+        "1800_none": {
+          "retries": 1,
+          "steps": 46,
+          "empty": 40,
+          "E1": 3289,
+          "E0": 2488,
+          "D0": 3459,
+          "first": 3582,
+          "last": 5007,
+          "timestamp": 1566,
+          "returned": 1749
+        },
+        "1800_entry": {
+          "retries": 1,
+          "steps": 46,
+          "empty": 40,
+          "E1": 2962,
+          "E0": 2161,
+          "D0": 3459,
+          "first": 3909,
+          "last": 5334,
+          "timestamp": 1566,
+          "returned": 1749
+        },
+        "1800_cs": {
+          "retries": 1,
+          "steps": 46,
+          "empty": 40,
+          "E1": 3289,
+          "E0": 2488,
+          "D0": 3132,
+          "first": 3582,
+          "last": 5007,
+          "timestamp": 1566,
+          "returned": 1749
+        },
+        "1800_wake": {
+          "retries": 1,
+          "steps": 46,
+          "empty": 40,
+          "E1": 3289,
+          "E0": 2488,
+          "D0": 3459,
+          "first": 3582,
+          "last": 5007,
+          "timestamp": 1566,
+          "returned": 1749
+        },
+        "1800_early": {
+          "retries": 1,
+          "steps": 80,
+          "empty": 40,
+          "E1": 3289,
+          "E0": 2488,
+          "D0": 3459,
+          "first": 3582,
+          "last": 5007,
+          "timestamp": 1566,
+          "returned": 1749
+        },
+        "3000_none": {
+          "retries": 1,
+          "steps": 46,
+          "empty": 40,
+          "E1": 2089,
+          "E0": 2488,
+          "D0": 3459,
+          "first": 4782,
+          "last": 6207,
+          "timestamp": 1566,
+          "returned": 1749
+        },
+        "3000_entry": {
+          "retries": 1,
+          "steps": 46,
+          "empty": 40,
+          "E1": 1762,
+          "E0": 2161,
+          "D0": 3459,
+          "first": 5109,
+          "last": 6534,
+          "timestamp": 1566,
+          "returned": 1749
+        },
+        "3000_cs": {
+          "retries": 1,
+          "steps": 46,
+          "empty": 40,
+          "E1": 2089,
+          "E0": 2488,
+          "D0": 3132,
+          "first": 4782,
+          "last": 6207,
+          "timestamp": 1566,
+          "returned": 1749
+        },
+        "3000_wake": {
+          "retries": 1,
+          "steps": 46,
+          "empty": 40,
+          "E1": 2089,
+          "E0": 2488,
+          "D0": 3459,
+          "first": 4782,
+          "last": 6207,
+          "timestamp": 1566,
+          "returned": 1749
+        },
+        "3000_early": {
+          "retries": 1,
+          "steps": 80,
+          "empty": 40,
+          "E1": 2089,
+          "E0": 2488,
+          "D0": 3459,
+          "first": 4782,
+          "last": 6207,
+          "timestamp": 1566,
+          "returned": 1749
+        },
+        "791_entry": {
+          "retries": 0,
+          "steps": 40,
+          "empty": 40,
+          "E1": 302,
+          "E0": 2161,
+          "D0": 5691,
+          "first": 2900,
+          "last": 2900,
+          "timestamp": 1566,
+          "returned": 1749
+        },
+        "792_entry": {
+          "retries": 1,
+          "steps": 46,
+          "empty": 40,
+          "E1": 3970,
+          "E0": 2161,
+          "D0": 3459,
+          "first": 2901,
+          "last": 4326,
+          "timestamp": 1566,
+          "returned": 1749
+        },
+        "1024_entry": {
+          "retries": 1,
+          "steps": 46,
+          "empty": 40,
+          "E1": 3738,
+          "E0": 2161,
+          "D0": 3459,
+          "first": 3133,
+          "last": 4558,
+          "timestamp": 1566,
+          "returned": 1749
+        },
+        "3666_entry": {
+          "retries": 1,
+          "steps": 46,
+          "empty": 40,
+          "E1": 1096,
+          "E0": 2161,
+          "D0": 3459,
+          "first": 5775,
+          "last": 7200,
+          "timestamp": 1566,
+          "returned": 1749
+        }
+      },
+      "attempts": 204,
+      "retries": 78,
+      "negative_cold": {
+        "cancel": 6,
+        "expire": 6,
+        "changed": 6,
+        "wrong": 6,
+        "short": 6,
+        "invalid": 6,
+        "bad_end": 6,
+        "busy": 6,
+        "spi_failed": 6,
+        "stop": 6,
+        "crc": 6,
+        "stale": 6,
+        "elapsed": 6,
+        "ambiguous": 6,
+        "moved_source": 6
+      },
+      "producer": {
+        "969": {
+          "planner_reference_instructions": 266251,
+          "live_rows_checked": false
+        },
+        "970": {
+          "planner_reference_instructions": 264140,
+          "live_rows_checked": true
+        },
+        "971": {
+          "planner_reference_instructions": 261466,
+          "live_rows_checked": true
+        },
+        "972": {
+          "planner_reference_instructions": 261518,
+          "live_rows_checked": true
+        },
+        "973": {
+          "planner_reference_instructions": 259974,
+          "live_rows_checked": true
+        },
+        "974": {
+          "planner_reference_instructions": 259974,
+          "live_rows_checked": true
+        }
+      },
+      "old_edge_best": -2984,
+      "visible_after_cs": {
+        "cpu01": {
+          "970": 197,
+          "971": 99,
+          "972": 194,
+          "973": 210,
+          "974": 135,
+          "975": 69
+        },
+        "cpu02": {
+          "970": 43,
+          "971": 173,
+          "972": 46,
+          "973": 1506,
+          "974": 85,
+          "975": 65
+        }
+      },
+      "before_anchor": {
+        "two_d0_minimum": 14493,
+        "trace_max": 5406,
+        "shortfall": 9087,
+        "old_caller_gap_clocks": [
+          872,
+          868,
+          872,
+          872,
+          872,
+          868
+        ],
+        "one_D0": 6747,
+        "equal_status": 6
+      }
+    },
+    "24": {
+      "cases": {
+        "0_none": {
+          "retries": 0,
+          "steps": 40,
+          "empty": 40,
+          "E1": 1420,
+          "E0": 2488,
+          "D0": 5691,
+          "first": 1782,
+          "last": 1782,
+          "timestamp": 1566,
+          "returned": 1749
+        },
+        "0_entry": {
+          "retries": 0,
+          "steps": 40,
+          "empty": 40,
+          "E1": 1093,
+          "E0": 2161,
+          "D0": 5691,
+          "first": 2109,
+          "last": 2109,
+          "timestamp": 1566,
+          "returned": 1749
+        },
+        "0_cs": {
+          "retries": 0,
+          "steps": 40,
+          "empty": 40,
+          "E1": 1420,
+          "E0": 2488,
+          "D0": 5691,
+          "first": 1782,
+          "last": 1782,
+          "timestamp": 1566,
+          "returned": 1749
+        },
+        "0_wake": {
+          "retries": 0,
+          "steps": 40,
+          "empty": 40,
+          "E1": 1420,
+          "E0": 2488,
+          "D0": 5364,
+          "first": 1782,
+          "last": 1782,
+          "timestamp": 1566,
+          "returned": 1749
+        },
+        "0_early": {
+          "retries": 0,
+          "steps": 80,
+          "empty": 40,
+          "E1": 1420,
+          "E0": 2488,
+          "D0": 5691,
+          "first": 1782,
+          "last": 1782,
+          "timestamp": 1566,
+          "returned": 1749
+        },
+        "256_none": {
+          "retries": 0,
+          "steps": 40,
+          "empty": 40,
+          "E1": 1164,
+          "E0": 2488,
+          "D0": 5691,
+          "first": 2038,
+          "last": 2038,
+          "timestamp": 1566,
+          "returned": 1749
+        },
+        "256_entry": {
+          "retries": 0,
+          "steps": 40,
+          "empty": 40,
+          "E1": 837,
+          "E0": 2161,
+          "D0": 5691,
+          "first": 2365,
+          "last": 2365,
+          "timestamp": 1566,
+          "returned": 1749
+        },
+        "256_cs": {
+          "retries": 0,
+          "steps": 40,
+          "empty": 40,
+          "E1": 1164,
+          "E0": 2488,
+          "D0": 5691,
+          "first": 2038,
+          "last": 2038,
+          "timestamp": 1566,
+          "returned": 1749
+        },
+        "256_wake": {
+          "retries": 0,
+          "steps": 40,
+          "empty": 40,
+          "E1": 1164,
+          "E0": 2488,
+          "D0": 5364,
+          "first": 2038,
+          "last": 2038,
+          "timestamp": 1566,
+          "returned": 1749
+        },
+        "256_early": {
+          "retries": 0,
+          "steps": 80,
+          "empty": 40,
+          "E1": 1164,
+          "E0": 2488,
+          "D0": 5691,
+          "first": 2038,
+          "last": 2038,
+          "timestamp": 1566,
+          "returned": 1749
+        },
+        "512_none": {
+          "retries": 0,
+          "steps": 40,
+          "empty": 40,
+          "E1": 908,
+          "E0": 2488,
+          "D0": 5691,
+          "first": 2294,
+          "last": 2294,
+          "timestamp": 1566,
+          "returned": 1749
+        },
+        "512_entry": {
+          "retries": 0,
+          "steps": 40,
+          "empty": 40,
+          "E1": 581,
+          "E0": 2161,
+          "D0": 5691,
+          "first": 2621,
+          "last": 2621,
+          "timestamp": 1566,
+          "returned": 1749
+        },
+        "512_cs": {
+          "retries": 0,
+          "steps": 40,
+          "empty": 40,
+          "E1": 908,
+          "E0": 2488,
+          "D0": 5691,
+          "first": 2294,
+          "last": 2294,
+          "timestamp": 1566,
+          "returned": 1749
+        },
+        "512_wake": {
+          "retries": 0,
+          "steps": 40,
+          "empty": 40,
+          "E1": 908,
+          "E0": 2488,
+          "D0": 5364,
+          "first": 2294,
+          "last": 2294,
+          "timestamp": 1566,
+          "returned": 1749
+        },
+        "512_early": {
+          "retries": 0,
+          "steps": 80,
+          "empty": 40,
+          "E1": 908,
+          "E0": 2488,
+          "D0": 5691,
+          "first": 2294,
+          "last": 2294,
+          "timestamp": 1566,
+          "returned": 1749
+        },
+        "768_none": {
+          "retries": 0,
+          "steps": 40,
+          "empty": 40,
+          "E1": 652,
+          "E0": 2488,
+          "D0": 5691,
+          "first": 2550,
+          "last": 2550,
+          "timestamp": 1566,
+          "returned": 1749
+        },
+        "768_entry": {
+          "retries": 0,
+          "steps": 40,
+          "empty": 40,
+          "E1": 325,
+          "E0": 2161,
+          "D0": 5691,
+          "first": 2877,
+          "last": 2877,
+          "timestamp": 1566,
+          "returned": 1749
+        },
+        "768_cs": {
+          "retries": 0,
+          "steps": 40,
+          "empty": 40,
+          "E1": 652,
+          "E0": 2488,
+          "D0": 5691,
+          "first": 2550,
+          "last": 2550,
+          "timestamp": 1566,
+          "returned": 1749
+        },
+        "768_wake": {
+          "retries": 0,
+          "steps": 40,
+          "empty": 40,
+          "E1": 652,
+          "E0": 2488,
+          "D0": 5364,
+          "first": 2550,
+          "last": 2550,
+          "timestamp": 1566,
+          "returned": 1749
+        },
+        "768_early": {
+          "retries": 0,
+          "steps": 80,
+          "empty": 40,
+          "E1": 652,
+          "E0": 2488,
+          "D0": 5691,
+          "first": 2550,
+          "last": 2550,
+          "timestamp": 1566,
+          "returned": 1749
+        },
+        "1800_none": {
+          "retries": 1,
+          "steps": 46,
+          "empty": 40,
+          "E1": 3289,
+          "E0": 2488,
+          "D0": 3459,
+          "first": 3582,
+          "last": 5007,
+          "timestamp": 1566,
+          "returned": 1749
+        },
+        "1800_entry": {
+          "retries": 1,
+          "steps": 46,
+          "empty": 40,
+          "E1": 2962,
+          "E0": 2161,
+          "D0": 3459,
+          "first": 3909,
+          "last": 5334,
+          "timestamp": 1566,
+          "returned": 1749
+        },
+        "1800_cs": {
+          "retries": 1,
+          "steps": 46,
+          "empty": 40,
+          "E1": 3289,
+          "E0": 2488,
+          "D0": 3132,
+          "first": 3582,
+          "last": 5007,
+          "timestamp": 1566,
+          "returned": 1749
+        },
+        "1800_wake": {
+          "retries": 1,
+          "steps": 46,
+          "empty": 40,
+          "E1": 3289,
+          "E0": 2488,
+          "D0": 3459,
+          "first": 3582,
+          "last": 5007,
+          "timestamp": 1566,
+          "returned": 1749
+        },
+        "1800_early": {
+          "retries": 1,
+          "steps": 80,
+          "empty": 40,
+          "E1": 3289,
+          "E0": 2488,
+          "D0": 3459,
+          "first": 3582,
+          "last": 5007,
+          "timestamp": 1566,
+          "returned": 1749
+        },
+        "3000_none": {
+          "retries": 1,
+          "steps": 46,
+          "empty": 40,
+          "E1": 2089,
+          "E0": 2488,
+          "D0": 3459,
+          "first": 4782,
+          "last": 6207,
+          "timestamp": 1566,
+          "returned": 1749
+        },
+        "3000_entry": {
+          "retries": 1,
+          "steps": 46,
+          "empty": 40,
+          "E1": 1762,
+          "E0": 2161,
+          "D0": 3459,
+          "first": 5109,
+          "last": 6534,
+          "timestamp": 1566,
+          "returned": 1749
+        },
+        "3000_cs": {
+          "retries": 1,
+          "steps": 46,
+          "empty": 40,
+          "E1": 2089,
+          "E0": 2488,
+          "D0": 3132,
+          "first": 4782,
+          "last": 6207,
+          "timestamp": 1566,
+          "returned": 1749
+        },
+        "3000_wake": {
+          "retries": 1,
+          "steps": 46,
+          "empty": 40,
+          "E1": 2089,
+          "E0": 2488,
+          "D0": 3459,
+          "first": 4782,
+          "last": 6207,
+          "timestamp": 1566,
+          "returned": 1749
+        },
+        "3000_early": {
+          "retries": 1,
+          "steps": 80,
+          "empty": 40,
+          "E1": 2089,
+          "E0": 2488,
+          "D0": 3459,
+          "first": 4782,
+          "last": 6207,
+          "timestamp": 1566,
+          "returned": 1749
+        },
+        "791_entry": {
+          "retries": 0,
+          "steps": 40,
+          "empty": 40,
+          "E1": 302,
+          "E0": 2161,
+          "D0": 5691,
+          "first": 2900,
+          "last": 2900,
+          "timestamp": 1566,
+          "returned": 1749
+        },
+        "792_entry": {
+          "retries": 1,
+          "steps": 46,
+          "empty": 40,
+          "E1": 3970,
+          "E0": 2161,
+          "D0": 3459,
+          "first": 2901,
+          "last": 4326,
+          "timestamp": 1566,
+          "returned": 1749
+        },
+        "1024_entry": {
+          "retries": 1,
+          "steps": 46,
+          "empty": 40,
+          "E1": 3738,
+          "E0": 2161,
+          "D0": 3459,
+          "first": 3133,
+          "last": 4558,
+          "timestamp": 1566,
+          "returned": 1749
+        },
+        "3666_entry": {
+          "retries": 1,
+          "steps": 46,
+          "empty": 40,
+          "E1": 1096,
+          "E0": 2161,
+          "D0": 3459,
+          "first": 5775,
+          "last": 7200,
+          "timestamp": 1566,
+          "returned": 1749
+        }
+      },
+      "attempts": 204,
+      "retries": 78,
+      "negative_cold": {
+        "cancel": 6,
+        "expire": 6,
+        "changed": 6,
+        "wrong": 6,
+        "short": 6,
+        "invalid": 6,
+        "bad_end": 6,
+        "busy": 6,
+        "spi_failed": 6,
+        "stop": 6,
+        "crc": 6,
+        "stale": 6,
+        "elapsed": 6,
+        "ambiguous": 6,
+        "moved_source": 6
+      },
+      "producer": {
+        "969": {
+          "planner_reference_instructions": 266251,
+          "live_rows_checked": false
+        },
+        "970": {
+          "planner_reference_instructions": 264140,
+          "live_rows_checked": true
+        },
+        "971": {
+          "planner_reference_instructions": 261466,
+          "live_rows_checked": true
+        },
+        "972": {
+          "planner_reference_instructions": 261518,
+          "live_rows_checked": true
+        },
+        "973": {
+          "planner_reference_instructions": 259974,
+          "live_rows_checked": true
+        },
+        "974": {
+          "planner_reference_instructions": 259974,
+          "live_rows_checked": true
+        }
+      },
+      "old_edge_best": -2984,
+      "visible_after_cs": {
+        "cpu01": {
+          "970": 193,
+          "971": 141,
+          "972": 182,
+          "973": 280,
+          "974": 23,
+          "975": 165
+        },
+        "cpu02": {
+          "970": 39,
+          "971": 147,
+          "972": 194,
+          "973": 1470,
+          "974": 21,
+          "975": 101
+        }
+      },
+      "before_anchor": {
+        "two_d0_minimum": 14493,
+        "trace_max": 5406,
+        "shortfall": 9087,
+        "old_caller_gap_clocks": [
+          872,
+          868,
+          872,
+          872,
+          872,
+          868
+        ],
+        "one_D0": 6747,
+        "equal_status": 6
+      }
+    }
+  },
+  "last_frame": {
+    "6": {
+      "1230": {
+        "first_queue": 24544594,
+        "first_poll": 8896,
+        "dma": {
+          "begin": [
+            24608086,
+            24609266,
+            24609744
+          ],
+          "end": [
+            24608660,
+            24609420,
+            24610268
+          ]
+        },
+        "shown": 24610454,
+        "ack": 24610582,
+        "intervals": 68,
+        "latest": 244
+      },
+      "normal": {
+        "first_queue": 24546230,
+        "first_poll": 8798,
+        "dma": {
+          "begin": [
+            24607988,
+            24609168,
+            24609614
+          ],
+          "end": [
+            24608564,
+            24609324,
+            24610172
+          ]
+        },
+        "shown": 24610358,
+        "ack": 24610486,
+        "intervals": 68,
+        "latest": 244
+      },
+      "retry": {
+        "first_queue": 24547534,
+        "first_poll": 8830,
+        "dma": {
+          "begin": [
+            24608020,
+            24609200,
+            24609646
+          ],
+          "end": [
+            24608596,
+            24609356,
+            24610204
+          ]
+        },
+        "shown": 24610390,
+        "ack": 24610518,
+        "intervals": 68,
+        "latest": 244
+      },
+      "shorter_retry_cpu_only": {
+        "first_queue": 24547342,
+        "first_poll": 8920,
+        "dma": {
+          "begin": [
+            24608110,
+            24609290,
+            24609768
+          ],
+          "end": [
+            24608684,
+            24609444,
+            24610292
+          ]
+        },
+        "shown": 24610478,
+        "ack": 24610606,
+        "intervals": 68,
+        "latest": 244
+      }
+    },
+    "24": {
+      "1230": {
+        "first_queue": 24520200,
+        "first_poll": 33396,
+        "dma": {
+          "begin": [
+            24608066,
+            24609246,
+            24609684
+          ],
+          "end": [
+            24608644,
+            24609396,
+            24610244
+          ]
+        },
+        "shown": 24610434,
+        "ack": 24610562,
+        "intervals": 68,
+        "latest": 234
+      },
+      "normal": {
+        "first_queue": 24521746,
+        "first_poll": 33370,
+        "dma": {
+          "begin": [
+            24608032,
+            24609220,
+            24609658
+          ],
+          "end": [
+            24608612,
+            24609372,
+            24610220
+          ]
+        },
+        "shown": 24610408,
+        "ack": 24610536,
+        "intervals": 68,
+        "latest": 234
+      },
+      "retry": {
+        "first_queue": 24523110,
+        "first_poll": 33428,
+        "dma": {
+          "begin": [
+            24608098,
+            24609278,
+            24609756
+          ],
+          "end": [
+            24608676,
+            24609428,
+            24610276
+          ]
+        },
+        "shown": 24610466,
+        "ack": 24610594,
+        "intervals": 68,
+        "latest": 234
+      },
+      "shorter_retry_cpu_only": {
+        "first_queue": 24522810,
+        "first_poll": 33436,
+        "dma": {
+          "begin": [
+            24608106,
+            24609286,
+            24609764
+          ],
+          "end": [
+            24608684,
+            24609436,
+            24610284
+          ]
+        },
+        "shown": 24610474,
+        "ack": 24610602,
+        "intervals": 68,
+        "latest": 234
+      }
+    }
+  },
+  "scope": "907..975 continuous 65816, live game and shared pins 970..975, two schedules. cpu03 only tests 65816 sensitivity. Previous video generated by linked fallback planner from archived complete D1 inputs with a ready writer, rows cross-checked where live. Planner production time excluded from the foreground handoff. RUN checkpoints with previous BUILD and current prefix, ready guard, CPI3, linked driver profiled separately on quiescent registers. Timing starts at CS rise of the second empty D0 after D2. Assigned E1/E0 slots include setup and teardown. D0 gaps charge callback entry and return, not a repaced input driver. The preceding D0 pair cannot fit the old timeline. No claim of boot-to-ACK timing, full hardware recovery, pixel identity or physical FPS."
+}

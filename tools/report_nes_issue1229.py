@@ -73,6 +73,9 @@ class Loop(Service):
         self.uc.mem_write(DATA,self.scroll[g])
         self.uc.mem_write(job,struct.pack("<IIHHB",DATA,g-905,g-905,g-969,0))
 
+    def retained(self,job):
+        return v.word(self,job)==DATA
+
     def expected_count(self,g):
         return g-906
 
@@ -123,7 +126,7 @@ class Loop(Service):
                     assert self.expected_failure(point)==i,(g,i,code,point,dict(self.margin))
                     # E0 can convey a valid credit count but a stale identity.
                     # Neither grants publication. Check sticky failure on reentry.
-                    assert code and len(self.bus)==polls-i and v.word(self,job)==DATA
+                    assert code and len(self.bus)==polls-i and self.retained(job)
                     assert not self.call("nes_runtime165_step",[ctx]) and len(self.bus)==polls-i
                     return code
                 assert not v.word(self,v.TIM2)
