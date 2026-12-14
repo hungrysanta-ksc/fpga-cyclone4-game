@@ -73,7 +73,7 @@ class Service(old.Busy):
         assert uc.reg_read(UC_ARM_REG_PRIMASK)==1
         assert word(self,ISER)==1<<28 and word(self,TIM2)==29
         cycles=word(self,TIM2+36)
-        assert 0<cycles<=11200
+        assert 0<cycles<=getattr(self,"timer_limit",11200)
         self.waits.append(cycles)
         write(self,ISER,0)
         if self.timer:
@@ -117,8 +117,9 @@ class Service(old.Busy):
         return result
 
 
-def guard_cases():
-    c=Service(ELF)
+def guard_cases(elf=ELF,limit=11200):
+    c=Service(elf)
+    c.timer_limit=limit
     c.gen=907
     c.actual=[]
     c.empty=Counter({(907,0):1})
@@ -127,14 +128,14 @@ def guard_cases():
     reset(c)
     assert pace.Receiver.poll(c) and c.retry
     c.timer=False
-    assert not c.call("first1217",[RECEIVER,1]) and c.waits==[11200]
+    assert not c.call("first1217",[RECEIVER,1]) and c.waits==[limit]
     assert word(c,TIM2)==0 and c.uc.reg_read(UC_ARM_REG_PRIMASK)==0
     write(c,TIM2,1)
     assert not c.call("first1217",[RECEIVER,1]) and word(c,TIM2)==1
     write(c,TIM2,0)
-    write(c,DWT,c.now+11199)
+    write(c,DWT,c.now+(limit-1))
     assert not c.call("first1217",[RECEIVER,0])
-    write(c,DWT,c.now+11200)
+    write(c,DWT,c.now+limit)
     assert c.call("first1217",[RECEIVER,0])
     c.empty[907,0]=1
     c.retry=False
@@ -144,9 +145,10 @@ def guard_cases():
     return ["unrelated IRQ","busy timer","DWT wrap","expiry","reset while deferred"]
 
 
-def runtime_probe():
+def runtime_probe(elf=ELF,limit=11200):
     # Actual runtime offsets from the linked DWARF, not the logical wire layout.
-    c=Service(ELF)
+    c=Service(elf)
+    c.timer_limit=limit
     c.gen=907
     c.actual=[]
     c.last=0
@@ -167,12 +169,12 @@ def runtime_probe():
     assert c.call("wait634",[s,guard|1,2,0]) and not c.events and not c.waits
     back=c.insns
     wake=step()
-    assert c.waits==[11200]
+    assert c.waits==[limit]
     # STOP at the next service boundary must win over a pending timer.
     c.uc.mem_write(guard-8,b"\0\x20\x70\x47")
     write(c,s+20,(guard-8)|1)
     assert not c.call("nes_runtime165_step",[s]) and not c.events
-    assert c.waits==[11200] and c.uc.mem_read(s+1406,1)==b"\2"
+    assert c.waits==[limit] and c.uc.mem_read(s+1406,1)==b"\2"
     return dict(initial=first,output_yield=back,wake=wake,stop_before_rearm=True)
 
 
