@@ -190,7 +190,7 @@ def phase(folder,dest,cpu,p,mode):
         previous_bytes=prior["traffic_with_output"]),words,joined
 
 
-def run_path(folder,cpu,mode,timer,tick):
+def run_path(folder,cpu,mode,timer,tick,*,foreground=None):
     inputs={}
     with tempfile.TemporaryDirectory() as t:
         dest=Path(t)
@@ -198,7 +198,7 @@ def run_path(folder,cpu,mode,timer,tick):
             z,words,joined=phase(folder,dest,cpu,p,mode)
             inputs[p]=z
             video,z["producer"]=old.produce(words)
-            z["foreground"]=exercise(video,joined,timer,tick,mode)
+            z["foreground"]=(foreground or exercise)(video,joined,timer,tick,mode)
             if mode=="retry":z["recovery"]=faults(video,joined[970],timer,tick)
         log=(folder/"game-6.log").read_text()
         delay=int(re.search(r"^# COMMIT1225 +973 +(\d+)",log,re.M)[1])
