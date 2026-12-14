@@ -42,7 +42,7 @@ def transfers(g, tiles, old, new, refresh):
 
 
 def routine(runs, reuse_channel=False, group_blank=False, visible_budget=False, fast_side=False,
-            paired_side=False, prime=False, zero_address=False):
+            paired_side=False, prime=False, zero_address=False, gap_pair=False):
     if prime:
         assert reuse_channel
     c=maps.snes.Code(0x2800)
@@ -116,8 +116,13 @@ def routine(runs, reuse_channel=False, group_blank=False, visible_budget=False, 
         if i<=visible_start and (pair_limit is None or i==0):
             if group_blank:
                 c.emit(0xa5,0x5b);c.branch(0xd0,f"admitted{i}")
-            c.label(poll)
-            check_live(f"blank_live{i}")
+            if gap_pair and pair_limit is not None and fast_side and i==0:
+                # A failed beam test returns to STOP + tile_ready. The
+                # positive path still checks STOP immediately before MDMA.
+                poll="tile_ready"
+            else:
+                c.label(poll)
+                check_live(f"blank_live{i}")
             m(0xad,0x213f);m(0xad,0x2137);m(0xad,0x213d)
             if fast_side:
                 # STAT78 resets the read latch on every iteration. Even
@@ -142,7 +147,11 @@ def routine(runs, reuse_channel=False, group_blank=False, visible_budget=False, 
                 regs.append((0x4340,(0x1801,0x2200,0x0400)[kind]))
         if not prime and (not reuse_channel or i==0):
             regs.append((0x4342,src))
-        regs.append((0x4345,len(data)))
+        # A completed preceding DMA has cleared both DAS bytes. Program
+        # the low byte last after SEP if this paired OAM fits in one byte.
+        short_tail=gap_pair and pair_limit is not None and i==1 and 0<len(data)<256
+        if not short_tail:
+            regs.append((0x4345,len(data)))
         if kind!=1:
             regs.append((0x2116 if kind==0 else 0x2102,addr//2))
         for reg,value in regs:
@@ -152,6 +161,7 @@ def routine(runs, reuse_channel=False, group_blank=False, visible_budget=False, 
             else:
                 m(0xa9,value);m(0x8d,reg)
         c.emit(0xe2,0x20)
+        if short_tail:c.store(0x4345,len(data))
         if not prime and (not reuse_channel or i==0):c.store(0x4344,0x7e)
         check_live(f"dma_live{i}");c.store(0x420b,16)
         src+=len(data)

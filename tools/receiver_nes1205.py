@@ -7,6 +7,23 @@ def image(continuous=False, prefixes=False, fast_blank=False, echo_registers=Fal
     c = snes.Code(0x8000)
     m = c.absolute
 
+    overlap = service and getattr(service.__self__,"overlap",False) if hasattr(service,"__self__") else False
+
+    def serve(wait=False):
+        if not overlap:
+            return
+        # $94 is local to this ROM. The header, payload and returned
+        # identity are still processed by the ordinary service routine.
+        here="sent"+str(len(c.data))
+        c.emit(0xa5,0x94)
+        c.branch(0xd0,here)
+        if not wait:
+            m(0xad,0x6000)
+            c.branch(0xf0,here)
+        c.emit(0x20,0,0)
+        c.jumps.append((len(c.data)-2,"scroll1228"))
+        c.label(here)
+
     def word(addr, val):
         m(0xa9, val)
         m(0x8d, addr)
@@ -61,7 +78,12 @@ def image(continuous=False, prefixes=False, fast_blank=False, echo_registers=Fal
         c.emit(0x64,0x90,0x64,0x91)
     c.label("frame")
     c.emit(0xea)
-    if service:
+    if overlap:
+        c.emit(0x64,0x94)
+        c.emit(0xa5,0x5a)
+        c.branch(0xf0,"ready")
+        serve(True)
+    elif service:
         service(c,require)
     if continuous:
         c.emit(0xa5,0x5a)
@@ -76,6 +98,7 @@ def image(continuous=False, prefixes=False, fast_blank=False, echo_registers=Fal
     c.label("ready")
     m(0xad,0x6068)
     c.label("poll")
+    serve()
     live("poll_live")
     m(0xad,0x6069)
     c.branch(0xf0,"poll")
@@ -148,6 +171,7 @@ def image(continuous=False, prefixes=False, fast_blank=False, echo_registers=Fal
     if prefixes:
         c.emit(0xe2,0x20)
         c.label("more")
+        serve()
         live("more_live")
         m(0xad,0x6069)
         c.branch(0xf0,"more")
@@ -158,6 +182,10 @@ def image(continuous=False, prefixes=False, fast_blank=False, echo_registers=Fal
         require(0xf0,"more")
     c.jump("chunk")
     c.label("sealed")
+    if overlap:
+        c.emit(0xe2,0x20)
+        serve(True)
+        c.emit(0xc2,0x20)
     if echo_registers:
         # The side DMA routine uses only A and preserves 16-bit X/Y.
         # No bus echo until both the beam and sticky STOP have been checked.
@@ -201,6 +229,10 @@ def image(continuous=False, prefixes=False, fast_blank=False, echo_registers=Fal
     c.emit(0xe2,0x20)
     c.store(0x606b,1)
     c.emit(0xdb)
+    if overlap:
+        c.label("scroll1228")
+        service(c,require)
+        c.emit(0xe6,0x94,0x60)
     binary = snes.rom(True)[0]
     code = c.finish()
     binary[:len(code)] = code

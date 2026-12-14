@@ -156,7 +156,7 @@ def verify(folder,cpu,phase,ref):
                 delta=stats["final_ack"]-old.result(1224)["phases"][str(phase)]["last_ack"],
                 trace=stats["trace_sha256"],frames=report)
 
-def report(folder,cpu):
+def report(folder,cpu,*,retire973=None):
     ref=oracle()
     phases={phase:verify(folder,cpu,phase,ref) for phase in (6,24)}
     for phase,summary in phases.items():
@@ -169,7 +169,13 @@ def report(folder,cpu):
         assert sum(x["size"] for x in frames.values())==672
         assert sum(len(x["bg_mismatch"]) for x in frames.values())==26
         assert all(y in (192,193,194) for x in frames.values() for y,_ in x["bg_mismatch"])
-    assert phases[6]["frames"][973]["commit_delay"]>5
+    delay=phases[6]["frames"][973]["commit_delay"]
+    if retire973 is None:
+        assert delay>5
+    else:
+        # The receiver can issue its ACK later while SRAM retires on
+        # the same edge. Require the exact absolute retirement deadline.
+        assert measurements(folder,6)[973][6]+delay==retire973
     # A shared first pass is legitimate only when the second phase has
     # the same effective map production timestamps, not just identical bytes.
     for g in FRAMES:

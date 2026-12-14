@@ -30,6 +30,12 @@ def replay(out,mesen,measured=None,zero=False):
         tb=cpu.BENCH.parent
         for name in ("residency1205.lua","dma_timeline1191.lua"):
             shutil.copy(tb/name,wd)
+        if getattr(stream,"overlap",False):
+            path=wd/"residency1205.lua"
+            text=path.read_text().replace(" if queue then queue.check() end","")
+            check="bind(cb.write,0x6062,0x6062,function()"
+            assert text.count(check)==1
+            path.write_text(text.replace(check,check+"\n if queue then queue.check() end"))
         lua=(tb/"map_side1183.lua").read_text()
         lua=lua.replace("local ready,start","local prev_poll,accept_poll;local ready,start")
         lua=lua.replace("g=gen;first_visible=nil","g=gen;first_visible=nil;prev_poll=-1;accept_poll=nil")
