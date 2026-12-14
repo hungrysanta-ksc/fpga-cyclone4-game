@@ -55,6 +55,7 @@ class Dynamic(gap.replay.receiver.Local):
   assert(b<#commands//2)
   local v=commands:byte(1+b+(i//128)*(#commands//2))
   if CORRUPT and g==907 and i==138 then v=v~1 end
+  if SLOT_FAULT and g==970 and i==140 then v=v~16 end
   return v
  end,
  check=function()
@@ -70,7 +71,10 @@ class Dynamic(gap.replay.receiver.Local):
   end""")
 
     def instrument(self,script):
-        params=f"DOUBLE={str(self.runtime_list=='double').lower()};HDMA={str(self.runtime_list!='list').lower()};CORRUPT={str('--corrupt' in sys.argv).lower()}\n"
+        flags=dict(SLOT_FAULT="--slot-fault" in sys.argv, TRACE_KEYS="--keys" in sys.argv,
+                   DOUBLE=self.runtime_list=="double", HDMA=self.runtime_list!="list",
+                   CORRUPT="--corrupt" in sys.argv)
+        params=";".join(f"{k}={str(v).lower()}" for k,v in flags.items())+"\n"
         script=script.replace("local done=false","local done,finish=false,false")
         script=script.replace("if done then return end","if done then return end; if finish and a~=0x210d then if kind==cb.read then return a==0x6060 and 1 or 0 end;return end")
         script=script.replace("local function fill", """local records=assert(io.open(BASE.."list.log","w"))
@@ -80,6 +84,7 @@ local function fill""")
 bind(cb.read,0x428000,0x4280ff,function(a)
  assert(closed and not shown)
  opened=opened or now();ended=now();reads=reads or 0
+ if TRACE_KEYS then records:write(g," K ",now()," ",a," ",side.key(a),"\\n") end
  local j=reads%4
  if j==2 and a==0x428000+(reads//4)*2 and reads>=22 then
   -- A non-adjacent key is read again as the next range head.
@@ -121,9 +126,11 @@ if __name__=="__main__":
         try:
             runpy.run_module("replay_nes_lead1230",run_name="__main__")
         except ValueError as exc:
-            if "--corrupt" not in sys.argv or not str(exc).endswith("CPU rejected 907"):
+            reject=970 if "--slot-fault" in sys.argv else 907
+            if not {"--corrupt","--slot-fault"}.intersection(sys.argv) or not str(exc).endswith(f"CPU rejected {reject}"):
                 raise
             trace=Path(sys.argv[1])/"s1-p6-c1"
-            assert not (trace/"events").stat().st_size and not (trace/"dma-events").stat().st_size
+            assert [int(q.split()[0]) for q in (trace/"events").read_text().splitlines()]==list(range(907,reject))
+            assert not any(q.startswith(f"{reject} ") for q in (trace/"dma-events").read_text().splitlines())
         else:
-            assert "--corrupt" not in sys.argv
+            assert not {"--corrupt","--slot-fault"}.intersection(sys.argv)
