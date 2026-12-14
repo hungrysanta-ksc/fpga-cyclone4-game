@@ -1637,3 +1637,46 @@ python -B tools/report_nes_defer1222.py prepare
 python -B tools/replay_nes_ppu1221.py "$w/cpu01" $Mesen "$w/forced" --zero
 python -B tools/report_nes_defer1222.py analysis/nes-window1222.json live06
 ```
+
+## 1223 · 970의 게임 NMI, OAM DMA와 두 행 누락
+
+[검증 수치](../../analysis/nes-window1223.json) · [보드 변경](../../tools/build_nes_game1223.py) · [동시 구동](../../tools/test_nes_game1223.py) · [대조](../../tools/report_nes_game1223.py)
+
+**결론** 두 행이 연속 누락돼도 두 위상에서 첫 조회와 첫 DMA 마감을 지켰다. 적중 102건의 수락을 각각 한 클록 당겼다. 65816이 읽은 준비 비트는 같아서 표시·ACK 시각은 유지됐다.
+
+| 970, 수집 시작 기준 | 위상 1 | 위상 2 |
+|---|---:|---:|
+| 두 행 누락, 1222 기록 재생 | 318,047 | 318,047 |
+| 두 행 누락, 1223 게임 / 기록 재생 | 317,945 | 317,945 |
+| 첫 준비 조회 | 318,067 | 342,527 |
+| 조회 여유 | 122 | 24,582 |
+| 첫 타일 DMA 여유 | 790 | 25,250 |
+| 907–975 간격 합 | 68 | 68 |
+| 최대 공개선 | 244 | 234 |
+| 975 최종 ACK | 24,610,702 | 24,610,692 |
+| 1220 대비 최종 ACK 단축 | 32 | 52 |
+
+### 동시 구동 범위와 시행착오
+
+- Mesen의 기존 입력으로 969 종료 시점 RAM과 매퍼 상태를 뽑았다. 시험 초기화 코드가 T65로 레지스터를 설정하고 대기 루프로 돌아가면 원본 PRG를 복원한다. 직전 세대까지의 슬롯과 두 뱅크 map을 재구성한다. 다음 NMI·IRQ, 패드, OAM DMA, DMC와 PPU는 RTL로 실행한다. CHR 두 행은 수집기에서 캐시로 들어가는 표본만 제외한다. CPU 요청과 PPU 읽기, 출력 기대값은 바꾸지 않는다. ROM과 RAM 덤프는 로컬에만 둔다.
+- 초기 시험에서는 프레임 IRQ 설정과 이력 주소 배치를 바로잡았다. 이력의 좌우 반행은 SNES 페이지 순서와 다르다. 이후 82선의 OAM 원본 쓰기는 맞았지만 평가 카운터가 미정이라 보조 OAM의 같은 칸을 덮었다. 당시 2개 OBJ로 얻은 마감은 폐기했다. 1223의 직접 표시 보드는 리셋 시 평가를 Y 비교부터 시작한다. 전원 투입 시 실기에서 같은 증상이 났다는 근거는 없다.
+- 캐시 디렉터리의 태그와 유효 행 마스크가 일치하면 그 클록에 픽셀 RAM 주소를 수락한다. 픽셀 응답은 다음 클록에 준다. 누락 행의 목적지 예약, 공유 ROM 우선권, 취소, 최종 바이트 확인은 유지했다.
+- 두 위상 모두 map 957건, 스프라이트 패턴 주소 144건, OBJ 20개, 요청 15개와 최종 272B를 확인했다. 실제 게임의 ROM 허가는 240선 dot 1·4였다. CPU·DMC 기록 재생은 두 번째 허가가 24클록 늦지만 마지막 바이트 시각은 같다. DMC는 64B 경계에서 다시 시작해 0xEB8B를 242선 dot 158에 요청한다. Mesen 기록은 240선 dot 99다. 같은 DMC 위상을 복제했다는 주장은 하지 않는다.
+- 원본과 같은 dot에서 BG 주소 7,360건 중 12건이 다르다. 192선 dot 326과 194선 11건이다. 같은 map과 타일 출력만 확인했으며 분할 경계의 픽셀 단위 일치는 열려 있다.
+- 970 동시 시험의 map 이력은 요청 즉시 응답하고 소유 시점에 반환을 요청한다. 소유부터 해제까지 1,083클록이다. 공유 SRAM 정체와 SPI를 포함한 기존 수집기 자료의 최대 반환 6,707클록은 별도 검사다. 35,102클록 한도에 28,395클록이 남는다.
+- 69장 시험은 이전 수집기 기록과 1223의 타일 RTL을 사용했다. 강제 누락이 없을 때 두 위상 각각 16장의 타일 준비가 앞당겨졌고 늦어진 화면은 없었다. 65816 실행에는 970의 새 측정값과 나머지의 기존 시간을 넣고, 새 RTL의 각 준비 시각도 준비되지 않았던 마지막 조회 뒤부터 준비를 확인한 첫 조회까지의 구간에 드는지 전부 확인했다. 970은 누락 0·1·2행을 각각 검사했다. 1222와 공개 및 DMA 이벤트 파일이 일치했다. Lua가 채운 WRAM의 미초기화 경고 주소열도 같았으며 두 사본 독립 대조를 유지했다. 상태가 깨진 이력과 STOP 뒤 전체 갱신은 기존 기록을 재검사했다. 신규 보드의 행 별칭·충돌·STOP 후 초기화 6건과 보류 중 취소·재시작 7건은 다시 실행했다.
+- 1222에서 달라진 합성 입력은 `rtl/ppu.sv`와 `nes_source_tile192.sv` 두 개다. Quartus Lite 25.1 전체 FIT 15,105/15,408 LE, 조합 논리 14,360개, 961/963 LAB, 55/56 M9K. 최소 setup +0.362ns, hold +0.139ns. 입력 포트 62/62개, 출력 80/81개는 setup/hold 미제약이다. 외부 핀 타이밍과 실기 FPS, 69장 전체 코어 동시 실행은 확인 범위 밖이다.
+
+이전 원자료를 유지한 상태에서 재현한다. 두 Questa 시험은 기존 FLOAT 래퍼에서 순서대로 실행한다.
+
+```powershell
+$w = '../probes/nes-window1223'
+New-Item -ItemType Directory -Path $w -Force | Out-Null
+python -B tools/snapshot_nes_game1223.py "$w/state02" $Mesen $game
+python -B tools/build_nes_game1223.py "$w/fit02"
+python -B tools/test_nes_game1223.py "$w/core09" $QuestaBin "$w/fit02/inputs" $game
+python -B tools/test_nes_defer1222.py "$w/tail01" $QuestaBin "$w/fit02/inputs" $game
+python -B tools/report_nes_game1223.py prepare
+python -B tools/replay_nes_ppu1221.py "$w/cpu01" $Mesen "$w/measured" --zero
+python -B tools/report_nes_game1223.py analysis/nes-window1223.json
+```
