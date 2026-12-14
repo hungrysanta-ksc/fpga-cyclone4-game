@@ -42,7 +42,8 @@ def transfers(g, tiles, old, new, refresh):
 
 
 def routine(runs, reuse_channel=False, group_blank=False, visible_budget=False, fast_side=False,
-            paired_side=False, prime=False, zero_address=False, gap_pair=False, beam_first=False):
+            paired_side=False, prime=False, zero_address=False, gap_pair=False, beam_first=False,
+            early_length=False, reuse_pair=False, late_status=True):
     if prime:
         assert reuse_channel
     c=maps.snes.Code(0x2800)
@@ -50,8 +51,16 @@ def routine(runs, reuse_channel=False, group_blank=False, visible_budget=False, 
     def check_live(name):
         m(0xad,0x6060)
         c.branch(0xd0,name)
+        if reuse_pair:c.emit(0x18)
         c.emit(0x6b)  # Caller rechecks the sticky STOP before publishing.
         c.label(name)
+    early_length=early_length and beam_first and group_blank and len(runs)>=5 and runs[0][0]==0
+    if early_length:
+        # Channel 4 is idle. Only its count can be set before admission.
+        # Set VMADD after beam admission and read data only after ready.
+        c.emit(0xc2,0x20)
+        m(0xa9,len(runs[0][2]));m(0x8d,0x4345)
+        c.emit(0xe2,0x20)
     c.label("tile_ready")
     check_live("supply_live")
     # For groups, sample the beam while the tile generator finishes.
@@ -94,7 +103,7 @@ def routine(runs, reuse_channel=False, group_blank=False, visible_budget=False, 
             c.branch(0xd0,"individual");c.emit(0xa5,0x58,0xc9,225)
             c.branch(0x90,"individual");c.emit(0xc9,latest+1)
             c.branch(0xb0,"individual");c.emit(0xe6,0x5b);c.label("individual")
-    if beam_first:
+    if beam_first and not (early_length and late_status):
         m(0xad,0x606e)
         c.branch(0xf0,"tile_ready")
     src=0xa000
@@ -157,7 +166,7 @@ def routine(runs, reuse_channel=False, group_blank=False, visible_budget=False, 
         # A completed preceding DMA has cleared both DAS bytes. Program
         # the low byte last after SEP if this paired OAM fits in one byte.
         short_tail=gap_pair and pair_limit is not None and i==1 and 0<len(data)<256
-        if not short_tail:
+        if not short_tail and not (early_length and i==0):
             regs.append((0x4345,len(data)))
         if kind!=1:
             regs.append((0x2116 if kind==0 else 0x2102,addr//2))
@@ -170,8 +179,18 @@ def routine(runs, reuse_channel=False, group_blank=False, visible_budget=False, 
         c.emit(0xe2,0x20)
         if short_tail:c.store(0x4345,len(data))
         if not prime and (not reuse_channel or i==0):c.store(0x4344,0x7e)
+        if early_length and late_status and i==0:
+            # Set VMADD only inside the admitted blank. A miss rechecks
+            # STOP and the beam. No data is read before acceptance.
+            m(0xad,0x606e)
+            c.branch(0xf0,"tile_ready")
         check_live(f"dma_live{i}");c.store(0x420b,16)
         src+=len(data)
+    if reuse_pair:
+        # Only a tile/OAM pair has a single beam check with a budget
+        # through publication. Carry the permit across RTL. Every STOP
+        # still returns C clear, and the caller tests STOP after RTL.
+        c.emit(0x38 if pair_limit is not None else 0x18)
     c.emit(0x6b)
     binary=c.finish()
     assert src<=0x10000 and len(binary)<0x1800

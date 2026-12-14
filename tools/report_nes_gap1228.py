@@ -240,7 +240,7 @@ def queue(cpu,p):
                 to_dma=margin,last_ack=events[-1][7],packets=len(acks))
 
 
-def safeguards(guards,*,root=ROOT,link="link01",fault="fault03",board_stage=old.stage):
+def safeguards(guards,*,root=ROOT,link="link01",fault="fault03",board_stage=old.stage,cpu="cpu03"):
     checks=base.old.result(1227)["guards"]
     for name,markers in checks.items():
         log=(guards/(name+".log")).read_text()
@@ -258,7 +258,7 @@ def safeguards(guards,*,root=ROOT,link="link01",fault="fault03",board_stage=old.
     for mode in ("stop","copy","identity"):
         path=root/fault/mode/"s1-p6-c1"
         assert (path/"error").read_text().endswith("CPU rejected 970")
-        assert base.old.rows(path/"events")==base.old.rows(root/"cpu03/s1-p6-c1/events")[:63]
+        assert base.old.rows(path/"events")==base.old.rows(root/cpu/"s1-p6-c1/events")[:63]
         assert not any(x.startswith("970 ") for x in (path/"dma-events").read_text().splitlines())
         faults.append(mode)
     return dict(cpu_rejected=faults,arm=base.old.digest(ELF),linked=linked,area=area,guards=checks,negative=bad,

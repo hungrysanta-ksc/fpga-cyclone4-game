@@ -69,6 +69,16 @@ class Loop(Service):
         uc.mem_write(rx,reply)
         uc.reg_write(REGS[0],1)
 
+    def prepare(self,job,w,g,point):
+        self.uc.mem_write(DATA,self.scroll[g])
+        self.uc.mem_write(job,struct.pack("<IIHHB",DATA,g-905,g-905,g-969,0))
+
+    def expected_count(self,g):
+        return g-906
+
+    def expected_failure(self,point):
+        return {"stop":0,"crc":2,"stale":2}.get(point)
+
     def attempt(self,g,bus,sides,delay,point):
         self.g=g
         ctx=self.ctx
@@ -101,8 +111,7 @@ class Loop(Service):
                 self.elapsed+=delay
                 # Independent immutable copy from previous generation,
                 # not the expected E1 wire bytes.
-                self.uc.mem_write(DATA,self.scroll[g])
-                self.uc.mem_write(job,struct.pack("<IIHHB",DATA,g-905,g-905,g-969,0))
+                self.prepare(job,w,g,point)
             if point=="entry":self.elapsed+=self.tick
             for retry in range(2):
                 self.last=0
@@ -111,7 +120,7 @@ class Loop(Service):
                 ok=self.call("nes_runtime165_step",[ctx])
                 if not ok:
                     code=self.uc.mem_read(ctx+1406,1)[0]
-                    assert (point,i) in (("stop",0),("crc",2),("stale",2)),(g,i,code,point,dict(self.margin))
+                    assert self.expected_failure(point)==i,(g,i,code,point,dict(self.margin))
                     # E0 can convey a valid credit count but a stale identity.
                     # Neither grants publication. Check sticky failure on reentry.
                     assert code and len(self.bus)==polls-i and v.word(self,job)==DATA
@@ -124,20 +133,20 @@ class Loop(Service):
             pending=self.insns-self.last
             assert len(self.bus)==polls-1-i and self.end==bus[k+1+i][1]
         assert not v.word(self,job) and not self.bus
-        assert struct.unpack("<HH",self.uc.mem_read(w+20,4))==(g-906,g-906)
+        assert struct.unpack("<HH",self.uc.mem_read(w+20,4))==(self.expected_count(g),)*2
         assert [len(self.margin[x]) for x in (225,224,208)]==[1,1,polls]
-        assert point not in ("stop","crc","stale")
+        assert self.expected_failure(point) is None
         return [steps,polls]+[min(self.margin[x]) for x in (225,224,208)]
 
 
-def runtime(folder,p,timer,tick):
+def runtime(folder,p,timer,tick,loop=Loop):
     prev.ELF=chain.ELF=v.ELF=ELF
     with tempfile.TemporaryDirectory() as t:
         _,words,_,_,_,pins=chain.split(folder,Path(t),p)
     bench=base.measurements(folder,p)
     packets=list(map(bytes.fromhex,(prev.P/"nes-window1218/output.txt").read_text().splitlines()))
     sides,_=prev.sideband(folder,p,pins,packets)
-    c=Loop(ELF)
+    c=loop(ELF)
     c.snap={}
     c.scroll={g:(prev.P/f"nes-delta231/test07/frame{g-1}.metadata").read_bytes()[5152:5173]
               for g in base.FRAMES}
@@ -174,12 +183,12 @@ def stress(folder,p,timer,tick):
                 slack={k:min(z[k] for z in tests.values()) for k in ("E1","E0","D0")})
 
 
-def report(folder,cpu,guards):
+def report(folder,cpu,guards,*,root=ROOT,link="link04",receiver="cpu03",exercise=stress):
     prev.ELF=prev.old.ELF=chain.ELF=v.ELF=ELF
-    assert cpu.resolve()==(ROOT/"cpu03").resolve()
+    assert cpu.resolve()==(root/receiver).resolve()
     timer,ticks=v.irq_profile()
     timer,tick=3*timer+24,3*max(ticks)+24
-    out=prev.safeguards(guards,root=ROOT,link="link04",fault="fault01",board_stage=stage)
+    out=prev.safeguards(guards,root=root,link=link,fault="fault01",board_stage=stage,cpu=receiver)
     a,b=base.old.result(1227),base.old.result(1228)
     with tempfile.TemporaryDirectory() as t:
         dest=Path(t)
@@ -204,7 +213,7 @@ def report(folder,cpu,guards):
         z["ack_delta"]={k:z["ack"]-ref["phases"][str(p)]["ack"]
                         for k,ref in (("1227",a),("1228",b))}
         assert z["ack_delta"]["1227"]<0 and z["queue"]["last_ack"]==z["ack"]
-        z["loop"]=stress(folder,p,timer,tick)
+        z["loop"]=exercise(folder,p,timer,tick)
         ref=b["phases"][str(p)]
         for g,x in z["frames"].items():
             check=native["frames"][g]

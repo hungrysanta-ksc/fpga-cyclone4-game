@@ -1,0 +1,1732 @@
+{
+  "cpu_rejected": [
+    "stop",
+    "copy",
+    "identity",
+    "stop_during_final_oam"
+  ],
+  "arm": "0a773cf688464f9a4e62860a94e7fec506df3f8d20da0f4e5ff0b0e85b3cff2d",
+  "linked": {
+    "bytes": 211788,
+    "free": 1204,
+    "sha": "882451ab5282162e3e8cbf2d572ee18390b5b753746a3847b4fc9f048f8feb7d"
+  },
+  "area": {
+    "board": {
+      "inclusive_entities": {
+        "nes_port1207:cart": {
+          "comb": 1246,
+          "ff": 498
+        },
+        "nes_stream1206:slots": {
+          "comb": 523,
+          "ff": 183
+        },
+        "nes_window1207:journal": {
+          "comb": 618,
+          "ff": 291
+        },
+        "nes_native_export203:native_export": {
+          "comb": 722,
+          "ff": 190
+        },
+        "nes_native_queue1191:native_records": {
+          "comb": 272,
+          "ff": 324
+        },
+        "nes_native_spi165:native_spi": {
+          "comb": 430,
+          "ff": 195
+        },
+        "nes_sink_bridge165:sink": {
+          "comb": 505,
+          "ff": 267
+        }
+      },
+      "cart_memories": {
+        "storage_rtl_0": {
+          "type": "M9K",
+          "blocks": 1
+        },
+        "fifo_rtl_0": {
+          "type": "M9K",
+          "blocks": 1
+        },
+        "packed_lookup.entries_rtl_0": {
+          "type": "M9K",
+          "blocks": 2
+        },
+        "records_rtl_0": {
+          "type": "M9K",
+          "blocks": 2
+        },
+        "scratch_rtl_0": {
+          "type": "M9K",
+          "blocks": 1
+        },
+        "journal_rtl_0": {
+          "type": "M9K",
+          "blocks": 1
+        }
+      },
+      "logic_elements": 14797,
+      "comb": 14407,
+      "registers": 6766,
+      "memory_bits": 316256,
+      "m9k": 55,
+      "fit": true,
+      "sta_report": true
+    },
+    "labs": 949,
+    "comb_free": 1001,
+    "comb_delta": 47,
+    "worst_ns": {
+      "setup": 0.542,
+      "hold": 0.142,
+      "recovery": 1.967,
+      "removal": 0.486,
+      "minimum pulse width": 2.63
+    },
+    "unconstrained_setup_hold": {
+      "Clocks": [
+        0,
+        0
+      ],
+      "Input Ports": [
+        62,
+        62
+      ],
+      "Output Ports": [
+        80,
+        81
+      ]
+    },
+    "changed_inputs": {
+      "nes_native_compact181.sv": "9fcca2a27b2a24c2c319faefe682703429353f04a9a588783c7411237a7cbe9c",
+      "nes_native_export203.sv": "a99e5589ee268e5b216a5e1bf3f9ca9b8a0a99cc5d2c941c97f409a8edcebdf3",
+      "nes_native_frame201.sv": "59830c6ef97a9348cccbe956ad957c54db1ad66e8b4c0a48ce2906402664dfdf",
+      "nes_source_tile192.sv": "bf45898b6ed9cb2bb61e5f70c764be768edbd9e2722b6e400594bddad8002cf1"
+    }
+  },
+  "guards": {
+    "guards": [
+      "PASS1207 guards",
+      "PASS1211 rows",
+      "PASS1211 corrupt history, STOP write and two reseeds"
+    ],
+    "stall": [
+      "PASS1211 stall 401 records 4812 bytes"
+    ],
+    "late": [
+      "PASS1215 late 20 cold 42"
+    ],
+    "aborts": [
+      "PASS1227 stop=21 direct=1 fallback=1"
+    ]
+  },
+  "negative": {
+    "fallback_map": 957,
+    "bad_record": 79,
+    "bad_group": 160,
+    "abort_restart": 20,
+    "missing_map": 1,
+    "token_crc": 2
+  },
+  "timer_cases": [
+    "unrelated IRQ",
+    "busy timer",
+    "DWT wrap",
+    "expiry",
+    "reset while deferred"
+  ],
+  "runtime": {
+    "initial": 423,
+    "output_yield": 88,
+    "wake": 472,
+    "stop_before_rearm": true
+  },
+  "corrupt_credit": [
+    19,
+    8,
+    15,
+    18
+  ],
+  "phases": {
+    "6": {
+      "frames": {
+        "970": {
+          "records": 64,
+          "body": 746,
+          "first_block_queued": 218245,
+          "first_d1": 222314,
+          "first_d2": 244632,
+          "counts": 305882,
+          "second_d1": 315985,
+          "release": 5076,
+          "end_d2": 369461,
+          "commit_d2": 373893,
+          "after_ack": 50280,
+          "after_next": 16529,
+          "empty": 43,
+          "retries": [
+            31,
+            9,
+            2,
+            1,
+            0,
+            0,
+            0
+          ],
+          "transactions": 61,
+          "control": {
+            "first_empty": 79,
+            "pace_only_range": [
+              43,
+              44
+            ]
+          },
+          "control_idle_polls": 9945,
+          "output": {
+            "d2": 244632,
+            "enqueue": 246864,
+            "enqueued": 249555,
+            "retired": 255319,
+            "credit": 264308,
+            "drained": 265679
+          },
+          "ready": 317897,
+          "dma_margin": 844,
+          "new_poll_margin": 728,
+          "ack_shift": 0,
+          "map_count": 115,
+          "mask_on": [
+            193,
+            337
+          ],
+          "write_offset": [
+            3,
+            3
+          ],
+          "commit_delay": 5,
+          "conflicts": 0,
+          "hits": 96,
+          "misses": 8,
+          "display_line": 232,
+          "bg_mismatch": [],
+          "obj_mismatch": 0,
+          "prg": 42394,
+          "apu": 126,
+          "ready_shift": -96,
+          "poll_shift": 624,
+          "poll_delta_1229": 298,
+          "ack_delta_1229": 102
+        },
+        "971": {
+          "records": 62,
+          "body": 724,
+          "first_block_queued": 218245,
+          "first_d1": 225336,
+          "first_d2": 247654,
+          "counts": 305882,
+          "second_d1": 310286,
+          "release": 4950,
+          "end_d2": 361130,
+          "commit_d2": 365562,
+          "after_ack": 42471,
+          "after_next": 8194,
+          "empty": 39,
+          "retries": [
+            29,
+            8,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          "transactions": 57,
+          "control": {
+            "first_empty": 69,
+            "pace_only_range": [
+              38,
+              38
+            ]
+          },
+          "control_idle_polls": 9180,
+          "output": {
+            "d2": 247654,
+            "enqueue": 249886,
+            "enqueued": 252577,
+            "retired": 258207,
+            "credit": 267330,
+            "drained": 268701
+          },
+          "ready": 317896,
+          "dma_margin": 349,
+          "new_poll_margin": 233,
+          "ack_shift": 0,
+          "map_count": 103,
+          "mask_on": [
+            193,
+            339
+          ],
+          "write_offset": [
+            0,
+            0
+          ],
+          "commit_delay": 5,
+          "conflicts": 17,
+          "hits": 96,
+          "misses": 8,
+          "display_line": 231,
+          "bg_mismatch": [
+            [
+              192,
+              326
+            ]
+          ],
+          "obj_mismatch": 0,
+          "prg": 41770,
+          "apu": 126,
+          "ready_shift": -97,
+          "poll_shift": 50,
+          "poll_delta_1229": 156,
+          "ack_delta_1229": -18
+        },
+        "972": {
+          "records": 63,
+          "body": 736,
+          "first_block_queued": 218245,
+          "first_d1": 224147,
+          "first_d2": 246465,
+          "counts": 305882,
+          "second_d1": 317818,
+          "release": 4995,
+          "end_d2": 369813,
+          "commit_d2": 374823,
+          "after_ack": 56162,
+          "after_next": 17459,
+          "empty": 42,
+          "retries": [
+            30,
+            9,
+            1,
+            1,
+            0,
+            1,
+            0
+          ],
+          "transactions": 60,
+          "control": {
+            "first_empty": 69,
+            "pace_only_range": [
+              38,
+              38
+            ]
+          },
+          "control_idle_polls": 9690,
+          "output": {
+            "d2": 246465,
+            "enqueue": 248697,
+            "enqueued": 251388,
+            "retired": 257057,
+            "credit": 266141,
+            "drained": 267512
+          },
+          "ready": 307017,
+          "dma_margin": 8308,
+          "new_poll_margin": 7844,
+          "ack_shift": 0,
+          "map_count": 20,
+          "mask_on": [
+            194,
+            2
+          ],
+          "write_offset": [
+            6,
+            6
+          ],
+          "commit_delay": 5,
+          "conflicts": 0,
+          "hits": 8,
+          "misses": 0,
+          "display_line": 228,
+          "bg_mismatch": [
+            [
+              194,
+              6
+            ]
+          ],
+          "obj_mismatch": 0,
+          "prg": 42386,
+          "apu": 124,
+          "ready_shift": 0,
+          "poll_shift": -24,
+          "poll_delta_1229": 4,
+          "ack_delta_1229": 16
+        },
+        "973": {
+          "records": 60,
+          "body": 702,
+          "first_block_queued": 218245,
+          "first_d1": 219120,
+          "first_d2": 241439,
+          "counts": 305882,
+          "second_d1": 312792,
+          "release": 4768,
+          "end_d2": 361741,
+          "commit_d2": 366173,
+          "after_ack": 47436,
+          "after_next": 8805,
+          "empty": 39,
+          "retries": [
+            28,
+            9,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          "transactions": 57,
+          "control": {
+            "first_empty": 69,
+            "pace_only_range": [
+              38,
+              38
+            ]
+          },
+          "control_idle_polls": 9180,
+          "output": {
+            "d2": 241439,
+            "enqueue": 243671,
+            "enqueued": 246362,
+            "retired": 255053,
+            "credit": 261115,
+            "drained": 262486
+          },
+          "ready": 306882,
+          "dma_margin": 10461,
+          "new_poll_margin": 9987,
+          "ack_shift": 0,
+          "map_count": 80,
+          "mask_on": [
+            193,
+            339
+          ],
+          "write_offset": [
+            6,
+            6
+          ],
+          "commit_delay": 5,
+          "conflicts": 40,
+          "hits": 0,
+          "misses": 0,
+          "display_line": 228,
+          "bg_mismatch": [
+            [
+              192,
+              326
+            ],
+            [
+              194,
+              6
+            ],
+            [
+              194,
+              150
+            ],
+            [
+              194,
+              158
+            ],
+            [
+              194,
+              166
+            ],
+            [
+              194,
+              182
+            ],
+            [
+              194,
+              190
+            ],
+            [
+              194,
+              206
+            ],
+            [
+              194,
+              214
+            ],
+            [
+              194,
+              230
+            ],
+            [
+              194,
+              238
+            ]
+          ],
+          "obj_mismatch": 0,
+          "prg": 42398,
+          "apu": 124,
+          "ready_shift": 0,
+          "poll_shift": 28,
+          "poll_delta_1229": 38,
+          "ack_delta_1229": -88
+        },
+        "974": {
+          "records": 61,
+          "body": 714,
+          "first_block_queued": 218245,
+          "first_d1": 224757,
+          "first_d2": 247076,
+          "counts": 305882,
+          "second_d1": 309707,
+          "release": 4815,
+          "end_d2": 359727,
+          "commit_d2": 364738,
+          "after_ack": 46835,
+          "after_next": 7374,
+          "empty": 41,
+          "retries": [
+            30,
+            8,
+            1,
+            1,
+            0,
+            1,
+            0
+          ],
+          "transactions": 59,
+          "control": {
+            "first_empty": 70,
+            "pace_only_range": [
+              38,
+              39
+            ]
+          },
+          "control_idle_polls": 9435,
+          "output": {
+            "d2": 247076,
+            "enqueue": 249308,
+            "enqueued": 251999,
+            "retired": 257699,
+            "credit": 266752,
+            "drained": 268123
+          },
+          "ready": 306882,
+          "dma_margin": 9705,
+          "new_poll_margin": 9295,
+          "ack_shift": 0,
+          "map_count": 60,
+          "mask_on": [
+            194,
+            5
+          ],
+          "write_offset": [
+            3,
+            3
+          ],
+          "commit_delay": 5,
+          "conflicts": 0,
+          "hits": 0,
+          "misses": 0,
+          "display_line": 227,
+          "bg_mismatch": [
+            [
+              192,
+              334
+            ],
+            [
+              193,
+              6
+            ],
+            [
+              193,
+              14
+            ]
+          ],
+          "obj_mismatch": 0,
+          "prg": 41804,
+          "apu": 122,
+          "ready_shift": 0,
+          "poll_shift": 20,
+          "poll_delta_1229": -26,
+          "ack_delta_1229": -144
+        },
+        "975": {
+          "records": 61,
+          "body": 714,
+          "first_block_queued": 218245,
+          "first_d1": 223326,
+          "first_d2": 245645,
+          "counts": 305882,
+          "second_d1": 316998,
+          "release": 4819,
+          "end_d2": 367088,
+          "commit_d2": 371520,
+          "after_ack": 54993,
+          "after_next": null,
+          "empty": 41,
+          "retries": [
+            30,
+            9,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          "transactions": 59,
+          "control": {
+            "first_empty": 69,
+            "pace_only_range": [
+              38,
+              38
+            ]
+          },
+          "control_idle_polls": 9690,
+          "output": {
+            "d2": 245645,
+            "enqueue": 247876,
+            "enqueued": 250567,
+            "retired": 256171,
+            "credit": 265320,
+            "drained": 266691
+          },
+          "ready": 306882,
+          "dma_margin": 8329,
+          "new_poll_margin": 7895,
+          "ack_shift": 0,
+          "map_count": 16,
+          "mask_on": [
+            194,
+            4
+          ],
+          "write_offset": [
+            -6,
+            -6
+          ],
+          "commit_delay": 5,
+          "conflicts": 14,
+          "hits": 0,
+          "misses": 0,
+          "display_line": 226,
+          "bg_mismatch": [
+            [
+              192,
+              334
+            ],
+            [
+              194,
+              158
+            ],
+            [
+              194,
+              166
+            ],
+            [
+              194,
+              174
+            ],
+            [
+              194,
+              190
+            ],
+            [
+              194,
+              198
+            ],
+            [
+              194,
+              214
+            ],
+            [
+              194,
+              222
+            ],
+            [
+              194,
+              238
+            ],
+            [
+              194,
+              246
+            ]
+          ],
+          "obj_mismatch": 0,
+          "prg": 42110,
+          "apu": 122,
+          "ready_shift": 0,
+          "poll_shift": 70,
+          "poll_delta_1229": 32,
+          "ack_delta_1229": -86
+        }
+      },
+      "peak": 20,
+      "records": 371,
+      "traffic": 7010,
+      "empty": 245,
+      "transactions": 353,
+      "control_idle_polls": 57120,
+      "service": {
+        "wakes": 224,
+        "wake_by_frame": {
+          "970": [
+            39,
+            8
+          ],
+          "971": [
+            36,
+            7
+          ],
+          "972": [
+            38,
+            8
+          ],
+          "973": [
+            36,
+            8
+          ],
+          "974": [
+            37,
+            7
+          ],
+          "975": [
+            38,
+            8
+          ]
+        },
+        "prefix": 46,
+        "irq_cycles": 381,
+        "min_retry_cycles": 2578,
+        "min_output_cycles": 1464,
+        "timer_range": [
+          8495,
+          22031
+        ],
+        "extra_step_margin": 1057
+      },
+      "step": 507,
+      "traffic_with_output": 7370,
+      "trace": "92f08f7a09519a1a2ffb9c5d1e24efdb2504037d4130e99e8c5cc881a1f9eebb",
+      "intervals": 68,
+      "latest": 244,
+      "ack": 24610582,
+      "queue": {
+        "empty": 24880,
+        "to_dma": 55742,
+        "last_ack": 24610582,
+        "packets": 69
+      },
+      "ack_delta": {
+        "1227": -144,
+        "1228": -48,
+        "1229": -86
+      },
+      "loop": {
+        "conditions": {
+          "0_none": {
+            "steps": 40,
+            "negative": 40,
+            "E1": 1494,
+            "E0": 1899,
+            "D0": 8288
+          },
+          "0_entry": {
+            "steps": 40,
+            "negative": 40,
+            "E1": 1167,
+            "E0": 1572,
+            "D0": 8288
+          },
+          "0_cs": {
+            "steps": 40,
+            "negative": 40,
+            "E1": 1494,
+            "E0": 1899,
+            "D0": 8288
+          },
+          "0_wake": {
+            "steps": 40,
+            "negative": 40,
+            "E1": 1494,
+            "E0": 1899,
+            "D0": 7961
+          },
+          "0_early": {
+            "steps": 80,
+            "negative": 40,
+            "E1": 1494,
+            "E0": 1899,
+            "D0": 8288
+          },
+          "256_none": {
+            "steps": 40,
+            "negative": 40,
+            "E1": 1238,
+            "E0": 1899,
+            "D0": 8288
+          },
+          "256_entry": {
+            "steps": 40,
+            "negative": 40,
+            "E1": 911,
+            "E0": 1572,
+            "D0": 8288
+          },
+          "256_cs": {
+            "steps": 40,
+            "negative": 40,
+            "E1": 1238,
+            "E0": 1899,
+            "D0": 8288
+          },
+          "256_wake": {
+            "steps": 40,
+            "negative": 40,
+            "E1": 1238,
+            "E0": 1899,
+            "D0": 7961
+          },
+          "256_early": {
+            "steps": 80,
+            "negative": 40,
+            "E1": 1238,
+            "E0": 1899,
+            "D0": 8288
+          },
+          "512_none": {
+            "steps": 40,
+            "negative": 40,
+            "E1": 982,
+            "E0": 1899,
+            "D0": 8288
+          },
+          "512_entry": {
+            "steps": 40,
+            "negative": 40,
+            "E1": 655,
+            "E0": 1572,
+            "D0": 8288
+          },
+          "512_cs": {
+            "steps": 40,
+            "negative": 40,
+            "E1": 982,
+            "E0": 1899,
+            "D0": 8288
+          },
+          "512_wake": {
+            "steps": 40,
+            "negative": 40,
+            "E1": 982,
+            "E0": 1899,
+            "D0": 7961
+          },
+          "512_early": {
+            "steps": 80,
+            "negative": 40,
+            "E1": 982,
+            "E0": 1899,
+            "D0": 8288
+          },
+          "768_none": {
+            "steps": 40,
+            "negative": 40,
+            "E1": 726,
+            "E0": 1899,
+            "D0": 8288
+          },
+          "768_entry": {
+            "steps": 40,
+            "negative": 40,
+            "E1": 399,
+            "E0": 1572,
+            "D0": 8288
+          },
+          "768_cs": {
+            "steps": 40,
+            "negative": 40,
+            "E1": 726,
+            "E0": 1899,
+            "D0": 8288
+          },
+          "768_wake": {
+            "steps": 40,
+            "negative": 40,
+            "E1": 726,
+            "E0": 1899,
+            "D0": 7961
+          },
+          "768_early": {
+            "steps": 80,
+            "negative": 40,
+            "E1": 726,
+            "E0": 1899,
+            "D0": 8288
+          }
+        },
+        "runs": 120,
+        "rejected": {
+          "stop": 6,
+          "crc": 6,
+          "stale": 6,
+          "busy": 6,
+          "wrong_source": 6,
+          "uninitialized": 6,
+          "error": 6,
+          "guard_denied": 6,
+          "spi_failed": 6
+        },
+        "max_entry_delay": 1167,
+        "slack": {
+          "E1": 399,
+          "E0": 1572,
+          "D0": 7961
+        },
+        "entry_1024": 143,
+        "wrap_vectors": 6
+      },
+      "pair_check": {
+        "pairs": 24,
+        "min_budget_after_strobe": 882
+      },
+      "controls": {
+        "cpu01": {
+          "ack": 24610692,
+          "latest": 244,
+          "poll971": 12142,
+          "last_negative": -1,
+          "ready971": 12015,
+          "ack971": 23187688
+        },
+        "cpu02": {
+          "ack": 24610724,
+          "latest": 244,
+          "poll971": 12204,
+          "last_negative": -1,
+          "ready971": 12015,
+          "ack971": 23187750
+        },
+        "cpu03": {
+          "ack": 24610582,
+          "latest": 244,
+          "poll971": 12098,
+          "last_negative": -1,
+          "ready971": 12015,
+          "ack971": 23187674
+        },
+        "cpu04": {
+          "ack": 24610582,
+          "latest": 244,
+          "poll971": 12248,
+          "last_negative": -1,
+          "ready971": 12015,
+          "ack971": 23187674
+        },
+        "late01": {
+          "ack": 24610584,
+          "latest": 244,
+          "poll971": 12872,
+          "last_negative": 12248,
+          "ready971": 12271,
+          "ack971": 23188258
+        }
+      }
+    },
+    "24": {
+      "frames": {
+        "970": {
+          "records": 64,
+          "body": 746,
+          "first_block_queued": 218245,
+          "first_d1": 222314,
+          "first_d2": 244632,
+          "counts": 305882,
+          "second_d1": 315985,
+          "release": 5076,
+          "end_d2": 369461,
+          "commit_d2": 373893,
+          "after_ack": 25762,
+          "after_next": 16529,
+          "empty": 43,
+          "retries": [
+            31,
+            9,
+            2,
+            1,
+            0,
+            0,
+            0
+          ],
+          "transactions": 61,
+          "control": {
+            "first_empty": 79,
+            "pace_only_range": [
+              43,
+              44
+            ]
+          },
+          "control_idle_polls": 9945,
+          "output": {
+            "d2": 244632,
+            "enqueue": 246864,
+            "enqueued": 249555,
+            "retired": 255315,
+            "credit": 264308,
+            "drained": 265679
+          },
+          "ready": 317897,
+          "dma_margin": 25368,
+          "new_poll_margin": 25252,
+          "ack_shift": 0,
+          "map_count": 115,
+          "mask_on": [
+            193,
+            337
+          ],
+          "write_offset": [
+            3,
+            3
+          ],
+          "commit_delay": 5,
+          "conflicts": 0,
+          "hits": 96,
+          "misses": 8,
+          "display_line": 232,
+          "bg_mismatch": [],
+          "obj_mismatch": 0,
+          "prg": 45190,
+          "apu": 134,
+          "ready_shift": -96,
+          "poll_shift": 656,
+          "poll_delta_1229": 330,
+          "ack_delta_1229": 134
+        },
+        "971": {
+          "records": 62,
+          "body": 724,
+          "first_block_queued": 218245,
+          "first_d1": 225336,
+          "first_d2": 247654,
+          "counts": 305882,
+          "second_d1": 310286,
+          "release": 4950,
+          "end_d2": 361130,
+          "commit_d2": 365562,
+          "after_ack": 17853,
+          "after_next": 8194,
+          "empty": 39,
+          "retries": [
+            29,
+            8,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          "transactions": 57,
+          "control": {
+            "first_empty": 69,
+            "pace_only_range": [
+              38,
+              38
+            ]
+          },
+          "control_idle_polls": 9180,
+          "output": {
+            "d2": 247654,
+            "enqueue": 249886,
+            "enqueued": 252577,
+            "retired": 258169,
+            "credit": 267330,
+            "drained": 268701
+          },
+          "ready": 317896,
+          "dma_margin": 24967,
+          "new_poll_margin": 24851,
+          "ack_shift": 0,
+          "map_count": 103,
+          "mask_on": [
+            193,
+            339
+          ],
+          "write_offset": [
+            0,
+            0
+          ],
+          "commit_delay": 5,
+          "conflicts": 17,
+          "hits": 96,
+          "misses": 8,
+          "display_line": 231,
+          "bg_mismatch": [
+            [
+              192,
+              326
+            ]
+          ],
+          "obj_mismatch": 0,
+          "prg": 44560,
+          "apu": 134,
+          "ready_shift": -97,
+          "poll_shift": 676,
+          "poll_delta_1229": 350,
+          "ack_delta_1229": 176
+        },
+        "972": {
+          "records": 63,
+          "body": 736,
+          "first_block_queued": 218245,
+          "first_d1": 224147,
+          "first_d2": 246465,
+          "counts": 305882,
+          "second_d1": 317818,
+          "release": 4995,
+          "end_d2": 369813,
+          "commit_d2": 374823,
+          "after_ack": 31580,
+          "after_next": 17459,
+          "empty": 42,
+          "retries": [
+            30,
+            9,
+            1,
+            1,
+            0,
+            1,
+            0
+          ],
+          "transactions": 60,
+          "control": {
+            "first_empty": 69,
+            "pace_only_range": [
+              38,
+              38
+            ]
+          },
+          "control_idle_polls": 9690,
+          "output": {
+            "d2": 246465,
+            "enqueue": 248697,
+            "enqueued": 251388,
+            "retired": 257119,
+            "credit": 266141,
+            "drained": 267512
+          },
+          "ready": 307017,
+          "dma_margin": 32872,
+          "new_poll_margin": 32408,
+          "ack_shift": 0,
+          "map_count": 20,
+          "mask_on": [
+            194,
+            2
+          ],
+          "write_offset": [
+            6,
+            6
+          ],
+          "commit_delay": 7,
+          "conflicts": 0,
+          "hits": 8,
+          "misses": 0,
+          "display_line": 228,
+          "bg_mismatch": [
+            [
+              194,
+              6
+            ]
+          ],
+          "obj_mismatch": 0,
+          "prg": 44806,
+          "apu": 132,
+          "ready_shift": 0,
+          "poll_shift": -4,
+          "poll_delta_1229": -4,
+          "ack_delta_1229": 44
+        },
+        "973": {
+          "records": 60,
+          "body": 702,
+          "first_block_queued": 218245,
+          "first_d1": 219120,
+          "first_d2": 241439,
+          "counts": 305882,
+          "second_d1": 312792,
+          "release": 4768,
+          "end_d2": 361741,
+          "commit_d2": 366173,
+          "after_ack": 22930,
+          "after_next": 8805,
+          "empty": 39,
+          "retries": [
+            28,
+            9,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          "transactions": 57,
+          "control": {
+            "first_empty": 69,
+            "pace_only_range": [
+              38,
+              38
+            ]
+          },
+          "control_idle_polls": 9180,
+          "output": {
+            "d2": 241439,
+            "enqueue": 243671,
+            "enqueued": 246362,
+            "retired": 253719,
+            "credit": 261115,
+            "drained": 262486
+          },
+          "ready": 306882,
+          "dma_margin": 34961,
+          "new_poll_margin": 34487,
+          "ack_shift": 0,
+          "map_count": 80,
+          "mask_on": [
+            193,
+            339
+          ],
+          "write_offset": [
+            6,
+            6
+          ],
+          "commit_delay": 5,
+          "conflicts": 40,
+          "hits": 0,
+          "misses": 0,
+          "display_line": 228,
+          "bg_mismatch": [
+            [
+              192,
+              326
+            ],
+            [
+              194,
+              6
+            ],
+            [
+              194,
+              150
+            ],
+            [
+              194,
+              158
+            ],
+            [
+              194,
+              166
+            ],
+            [
+              194,
+              182
+            ],
+            [
+              194,
+              190
+            ],
+            [
+              194,
+              206
+            ],
+            [
+              194,
+              214
+            ],
+            [
+              194,
+              230
+            ],
+            [
+              194,
+              238
+            ]
+          ],
+          "obj_mismatch": 0,
+          "prg": 44716,
+          "apu": 132,
+          "ready_shift": 0,
+          "poll_shift": 12,
+          "poll_delta_1229": 12,
+          "ack_delta_1229": -100
+        },
+        "974": {
+          "records": 61,
+          "body": 714,
+          "first_block_queued": 218245,
+          "first_d1": 224757,
+          "first_d2": 247076,
+          "counts": 305882,
+          "second_d1": 309707,
+          "release": 4815,
+          "end_d2": 359727,
+          "commit_d2": 364738,
+          "after_ack": 22355,
+          "after_next": 7374,
+          "empty": 41,
+          "retries": [
+            30,
+            8,
+            1,
+            1,
+            0,
+            1,
+            0
+          ],
+          "transactions": 59,
+          "control": {
+            "first_empty": 70,
+            "pace_only_range": [
+              38,
+              39
+            ]
+          },
+          "control_idle_polls": 9435,
+          "output": {
+            "d2": 247076,
+            "enqueue": 249308,
+            "enqueued": 251999,
+            "retired": 257649,
+            "credit": 266752,
+            "drained": 268123
+          },
+          "ready": 306882,
+          "dma_margin": 34183,
+          "new_poll_margin": 33773,
+          "ack_shift": 0,
+          "map_count": 60,
+          "mask_on": [
+            194,
+            5
+          ],
+          "write_offset": [
+            3,
+            3
+          ],
+          "commit_delay": 5,
+          "conflicts": 0,
+          "hits": 0,
+          "misses": 0,
+          "display_line": 227,
+          "bg_mismatch": [
+            [
+              192,
+              334
+            ],
+            [
+              193,
+              6
+            ],
+            [
+              193,
+              14
+            ]
+          ],
+          "obj_mismatch": 0,
+          "prg": 44196,
+          "apu": 132,
+          "ready_shift": 0,
+          "poll_shift": -66,
+          "poll_delta_1229": -66,
+          "ack_delta_1229": -182
+        },
+        "975": {
+          "records": 61,
+          "body": 714,
+          "first_block_queued": 218245,
+          "first_d1": 223326,
+          "first_d2": 245645,
+          "counts": 305882,
+          "second_d1": 316998,
+          "release": 4819,
+          "end_d2": 367088,
+          "commit_d2": 371520,
+          "after_ack": 30493,
+          "after_next": null,
+          "empty": 41,
+          "retries": [
+            30,
+            9,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          "transactions": 59,
+          "control": {
+            "first_empty": 69,
+            "pace_only_range": [
+              38,
+              38
+            ]
+          },
+          "control_idle_polls": 9690,
+          "output": {
+            "d2": 245645,
+            "enqueue": 247876,
+            "enqueued": 250567,
+            "retired": 256297,
+            "credit": 265320,
+            "drained": 266691
+          },
+          "ready": 306882,
+          "dma_margin": 32829,
+          "new_poll_margin": 32395,
+          "ack_shift": 0,
+          "map_count": 16,
+          "mask_on": [
+            194,
+            4
+          ],
+          "write_offset": [
+            -6,
+            -6
+          ],
+          "commit_delay": 5,
+          "conflicts": 14,
+          "hits": 0,
+          "misses": 0,
+          "display_line": 226,
+          "bg_mismatch": [
+            [
+              192,
+              334
+            ],
+            [
+              194,
+              158
+            ],
+            [
+              194,
+              166
+            ],
+            [
+              194,
+              174
+            ],
+            [
+              194,
+              190
+            ],
+            [
+              194,
+              198
+            ],
+            [
+              194,
+              214
+            ],
+            [
+              194,
+              222
+            ],
+            [
+              194,
+              238
+            ],
+            [
+              194,
+              246
+            ]
+          ],
+          "obj_mismatch": 0,
+          "prg": 44564,
+          "apu": 132,
+          "ready_shift": 0,
+          "poll_shift": 34,
+          "poll_delta_1229": 34,
+          "ack_delta_1229": -84
+        }
+      },
+      "peak": 20,
+      "records": 371,
+      "traffic": 7010,
+      "empty": 245,
+      "transactions": 353,
+      "control_idle_polls": 57120,
+      "service": {
+        "wakes": 224,
+        "wake_by_frame": {
+          "970": [
+            39,
+            8
+          ],
+          "971": [
+            36,
+            7
+          ],
+          "972": [
+            38,
+            8
+          ],
+          "973": [
+            36,
+            8
+          ],
+          "974": [
+            37,
+            7
+          ],
+          "975": [
+            38,
+            8
+          ]
+        },
+        "prefix": 46,
+        "irq_cycles": 381,
+        "min_retry_cycles": 2578,
+        "min_output_cycles": 1464,
+        "timer_range": [
+          8495,
+          22031
+        ],
+        "extra_step_margin": 1057
+      },
+      "step": 507,
+      "traffic_with_output": 7370,
+      "trace": "09a696c895120dee10a2876479dac5c126b2388c303dd65f463d3bcede488a8e",
+      "intervals": 68,
+      "latest": 234,
+      "ack": 24610562,
+      "queue": {
+        "empty": 16744,
+        "to_dma": 80398,
+        "last_ack": 24610562,
+        "packets": 69
+      },
+      "ack_delta": {
+        "1227": -116,
+        "1228": -84,
+        "1229": -84
+      },
+      "loop": {
+        "conditions": {
+          "0_none": {
+            "steps": 40,
+            "negative": 40,
+            "E1": 1494,
+            "E0": 1899,
+            "D0": 8288
+          },
+          "0_entry": {
+            "steps": 40,
+            "negative": 40,
+            "E1": 1167,
+            "E0": 1572,
+            "D0": 8288
+          },
+          "0_cs": {
+            "steps": 40,
+            "negative": 40,
+            "E1": 1494,
+            "E0": 1899,
+            "D0": 8288
+          },
+          "0_wake": {
+            "steps": 40,
+            "negative": 40,
+            "E1": 1494,
+            "E0": 1899,
+            "D0": 7961
+          },
+          "0_early": {
+            "steps": 80,
+            "negative": 40,
+            "E1": 1494,
+            "E0": 1899,
+            "D0": 8288
+          },
+          "256_none": {
+            "steps": 40,
+            "negative": 40,
+            "E1": 1238,
+            "E0": 1899,
+            "D0": 8288
+          },
+          "256_entry": {
+            "steps": 40,
+            "negative": 40,
+            "E1": 911,
+            "E0": 1572,
+            "D0": 8288
+          },
+          "256_cs": {
+            "steps": 40,
+            "negative": 40,
+            "E1": 1238,
+            "E0": 1899,
+            "D0": 8288
+          },
+          "256_wake": {
+            "steps": 40,
+            "negative": 40,
+            "E1": 1238,
+            "E0": 1899,
+            "D0": 7961
+          },
+          "256_early": {
+            "steps": 80,
+            "negative": 40,
+            "E1": 1238,
+            "E0": 1899,
+            "D0": 8288
+          },
+          "512_none": {
+            "steps": 40,
+            "negative": 40,
+            "E1": 982,
+            "E0": 1899,
+            "D0": 8288
+          },
+          "512_entry": {
+            "steps": 40,
+            "negative": 40,
+            "E1": 655,
+            "E0": 1572,
+            "D0": 8288
+          },
+          "512_cs": {
+            "steps": 40,
+            "negative": 40,
+            "E1": 982,
+            "E0": 1899,
+            "D0": 8288
+          },
+          "512_wake": {
+            "steps": 40,
+            "negative": 40,
+            "E1": 982,
+            "E0": 1899,
+            "D0": 7961
+          },
+          "512_early": {
+            "steps": 80,
+            "negative": 40,
+            "E1": 982,
+            "E0": 1899,
+            "D0": 8288
+          },
+          "768_none": {
+            "steps": 40,
+            "negative": 40,
+            "E1": 726,
+            "E0": 1899,
+            "D0": 8288
+          },
+          "768_entry": {
+            "steps": 40,
+            "negative": 40,
+            "E1": 399,
+            "E0": 1572,
+            "D0": 8288
+          },
+          "768_cs": {
+            "steps": 40,
+            "negative": 40,
+            "E1": 726,
+            "E0": 1899,
+            "D0": 8288
+          },
+          "768_wake": {
+            "steps": 40,
+            "negative": 40,
+            "E1": 726,
+            "E0": 1899,
+            "D0": 7961
+          },
+          "768_early": {
+            "steps": 80,
+            "negative": 40,
+            "E1": 726,
+            "E0": 1899,
+            "D0": 8288
+          }
+        },
+        "runs": 120,
+        "rejected": {
+          "stop": 6,
+          "crc": 6,
+          "stale": 6,
+          "busy": 6,
+          "wrong_source": 6,
+          "uninitialized": 6,
+          "error": 6,
+          "guard_denied": 6,
+          "spi_failed": 6
+        },
+        "max_entry_delay": 1167,
+        "slack": {
+          "E1": 399,
+          "E0": 1572,
+          "D0": 7961
+        },
+        "entry_1024": 143,
+        "wrap_vectors": 6
+      },
+      "pair_check": {
+        "pairs": 24,
+        "min_budget_after_strobe": 880
+      },
+      "controls": {
+        "cpu01": {
+          "ack": 24610684,
+          "latest": 234,
+          "poll971": 36654,
+          "last_negative": -1,
+          "ready971": 12015,
+          "ack971": 23187680
+        },
+        "cpu02": {
+          "ack": 24610716,
+          "latest": 234,
+          "poll971": 36710,
+          "last_negative": -1,
+          "ready971": 12015,
+          "ack971": 23187736
+        },
+        "cpu03": {
+          "ack": 24610562,
+          "latest": 234,
+          "poll971": 36716,
+          "last_negative": -1,
+          "ready971": 12015,
+          "ack971": 23187772
+        },
+        "cpu04": {
+          "ack": 24610562,
+          "latest": 234,
+          "poll971": 36866,
+          "last_negative": -1,
+          "ready971": 12015,
+          "ack971": 23187772
+        },
+        "late01": {
+          "ack": 24610562,
+          "latest": 234,
+          "poll971": 36866,
+          "last_negative": -1,
+          "ready971": 12271,
+          "ack971": 23187772
+        }
+      }
+    }
+  },
+  "retire973": 318742,
+  "timer_cost": 54,
+  "tick_cost": 327,
+  "scope": "Live game, contended SRAM and shared ROM 970..975. Continuous 65816 replay 907..975. Linked ARM runtime step from first service slot after prefix D2 through last empty D0, warm receiver checkpoints, immutable previous scroll and ready RUN callbacks. IRQ costs include linked bodies and modeled entry/exit. CPI3, gated CS deadlines, timer and bus hooks. Positive D0 and remaining input verified by linked receiver replay. Not full firmware boot, pixel equality or physical FPS."
+}

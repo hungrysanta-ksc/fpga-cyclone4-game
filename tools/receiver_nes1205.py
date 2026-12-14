@@ -9,6 +9,10 @@ def image(continuous=False, prefixes=False, fast_blank=False, echo_registers=Fal
 
     overlap = service and getattr(service.__self__,"overlap",False) if hasattr(service,"__self__") else False
 
+    reuse_pair = overlap and getattr(service.__self__,"reuse_pair",False)
+    gate_map = overlap and getattr(service.__self__,"gate_map",False)
+    fixed_map = overlap and getattr(service.__self__,"fixed_map",False)
+
     def serve(wait=False):
         if not overlap:
             return
@@ -39,6 +43,11 @@ def image(continuous=False, prefixes=False, fast_blank=False, echo_registers=Fal
 
     def window(name, limit):
         c.label(name)
+        if gate_map and name=="map_blank":
+            # Spin on HVBJOY outside VBlank, then admit using the same
+            # latched scanline and STOP checks as the original consumer.
+            m(0xad,0x4212)
+            c.branch(0x10,name)
         m(0xad, 0x213f)
         m(0xad, 0x2137)
         m(0xad, 0x213d)
@@ -67,9 +76,14 @@ def image(continuous=False, prefixes=False, fast_blank=False, echo_registers=Fal
     for k,v in ((0x4200,0),(0x4201,128),(0x2115,128),(0x2100,15)):
         c.store(k,v)
     c.emit(0xc2,0x20)
+    if fixed_map:
+        # DMA0 is dedicated to WRAM journal -> VMADD/VMDATA. DMAP,
+        # BBAD and A1B survive every normal DMA; A1T and DAS do not.
+        word(0x4300,0x1604)
     for k,v in ((0x52,906),(0x54,905),(0x48,0)):
         word(k,v)
     c.emit(0xe2,0x20)
+    if fixed_map:c.store(0x4304,0x7e)
     c.store(0x22,0x7f)
     c.store(0x26,0x7f)
     if continuous:
@@ -195,19 +209,21 @@ def image(continuous=False, prefixes=False, fast_blank=False, echo_registers=Fal
     if echo_registers:
         c.emit(0x0a,0x0a)
         m(0x8d,0x4305)
-    word(0x4300,0x1604)
+    if not fixed_map:word(0x4300,0x1604)
     word(0x4302,0x1800)
     if not echo_registers:
         c.emit(0xa5,0x74,0x0a,0x0a)
         m(0x8d,0x4305)
     c.emit(0xe2,0x20)
-    c.store(0x4304,0x7e)
+    if not fixed_map:c.store(0x4304,0x7e)
     window("map_blank",253)
     live("map_live")
     c.store(0x420b,1)
     c.label("no_map")
     c.emit(0xe2,0x20,0x22,0,0x28,0x7e)
+    if reuse_pair:c.branch(0xb0,"pair_admitted")
     window("public",246)
+    if reuse_pair:c.label("pair_admitted")
     live("display_live")
     c.emit(0xa5,0x4d)
     m(0x8d,0x2107)

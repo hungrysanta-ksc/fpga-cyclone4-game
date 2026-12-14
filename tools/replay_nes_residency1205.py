@@ -102,6 +102,9 @@ def stage(wd,rtl,stride,lead,contest,delay,stream=None):
                          paired_side=getattr(stream,"paired_side",False),
                          prime=getattr(stream,"prime",False),
                          gap_pair=getattr(stream,"gap_pair",False),
+                         reuse_pair=getattr(stream,"reuse_pair",False),
+                         early_length=getattr(stream,"early_length",False),
+                         late_status=getattr(stream,"late_status",True),
                          beam_first=getattr(stream,"beam_first",False),
                          zero_address=getattr(stream,"zero_address",False))
             # Read the staged bytes over the cartridge bus, not WRAM.
@@ -168,8 +171,17 @@ def run(args,stream=None):
                     if hasattr(stream,"queue"):
                         stream.queue(wd,lead)
                         params["QUEUE"]="true"
-                    (wd/"test.lua").write_text("".join(f"local {k}={v}\n" for k,v in params.items())+
-                                               (tb/"residency1205.lua").read_text())
+                    script=(tb/"residency1205.lua").read_text()
+                    if getattr(stream,"stop_after_pair",False):
+                        marker="bind(cb.read,0x6060,0x6060,function()return 1 end)"
+                        assert script.count(marker)==1
+                        script=script.replace(marker,"""local stopped=false
+bind(cb.write,0x2104,0x2104,function() if g==975 then stopped=true end end)
+bind(cb.read,0x6060,0x6060,function()
+  if stopped then assert(not shown and not next(ack));return 0 end
+  return 1
+end)""")
+                    (wd/"test.lua").write_text("".join(f"local {k}={v}\n" for k,v in params.items())+script)
                     with (dst/"mesen.log").open("wb") as log:
                         proc=subprocess.run([args.mesen,"--testRunner",wd/"test.lua",wd/"test.sfc",
                             "--timeout=150","--doNotSaveSettings","--enableStdout","--snes.disableFrameSkipping=true",
