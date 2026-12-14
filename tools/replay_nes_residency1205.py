@@ -96,25 +96,28 @@ def stage(wd,rtl,stride,lead,contest,delay,stream=None):
             old_meta=pages[old]+b"".join(side[old])
             new_meta=pages[g]+b"".join(side[g])
             runs=transfers(bank,tiles[g],old_meta,new_meta,False)
-            # Merge only strictly contiguous VRAM destinations in this bank.
-            body=routine(runs,reuse_channel=True,group_blank=True,visible_budget=True,
-                         fast_side=getattr(stream,"fast_side",False),
-                         paired_side=getattr(stream,"paired_side",False),
-                         prime=getattr(stream,"prime",False),
-                         map_permit=getattr(stream,"map_permit",False),
-                         gap_pair=getattr(stream,"gap_pair",False),
-                         reuse_pair=getattr(stream,"reuse_pair",False),
-                         early_length=getattr(stream,"early_length",False),
-                         late_status=getattr(stream,"late_status",True),
-                         beam_first=getattr(stream,"beam_first",False),
-                         zero_address=getattr(stream,"zero_address",False))
-            # Read the staged bytes over the cartridge bus, not WRAM.
-            bank_set = bytes.fromhex("a9 7e 8d 44 43")
-            if getattr(stream,"prime",False):
-                assert body.count(bank_set)==0
+            if getattr(stream,"runtime_list",None):
+                runs,body=stream.descriptor(g,bank,tiles[g],side,runs,needed)
             else:
-                assert body.count(bank_set)==1
-            body=body.replace(bank_set,bytes.fromhex("a9 42 8d 44 43"))
+                # Merge only strictly contiguous VRAM destinations in this bank.
+                body=routine(runs,reuse_channel=True,group_blank=True,visible_budget=True,
+                             fast_side=getattr(stream,"fast_side",False),
+                             paired_side=getattr(stream,"paired_side",False),
+                             prime=getattr(stream,"prime",False),
+                             map_permit=getattr(stream,"map_permit",False),
+                             gap_pair=getattr(stream,"gap_pair",False),
+                             reuse_pair=getattr(stream,"reuse_pair",False),
+                             early_length=getattr(stream,"early_length",False),
+                             late_status=getattr(stream,"late_status",True),
+                             beam_first=getattr(stream,"beam_first",False),
+                             zero_address=getattr(stream,"zero_address",False))
+                # Read the staged bytes over the cartridge bus, not WRAM.
+                bank_set = bytes.fromhex("a9 7e 8d 44 43")
+                if getattr(stream,"prime",False):
+                    assert body.count(bank_set)==0
+                else:
+                    assert body.count(bank_set)==1
+                body=body.replace(bank_set,bytes.fromhex("a9 42 8d 44 43"))
             ready=times[g][1]+wait
             out.write(struct.pack("<IHH",ready,len(body),len(runs))+body)
             for kind,addr,buf in runs:
@@ -158,6 +161,8 @@ def run(args,stream=None):
  end,
  check=function()
   assert(index==#window+1,"short side")""")
+                    if getattr(stream,"runtime_list",None):
+                        lua=stream.monitors(lua)
                     (wd/"side.lua").write_text(lua)
                     dma=(tb/"dma_timeline1191.lua").read_text().replace("0x7e19ff","0x7e1bff")
                     dma=dma.replace("0x7ea000,0x7effff","0x42a000,0x42ffff")
@@ -182,6 +187,8 @@ bind(cb.read,0x6060,0x6060,function()
   if stopped then assert(not shown and not next(ack));return 0 end
   return 1
 end)""")
+                    if getattr(stream,"runtime_list",None):
+                        script=stream.instrument(script)
                     (wd/"test.lua").write_text("".join(f"local {k}={v}\n" for k,v in params.items())+script)
                     with (dst/"mesen.log").open("wb") as log:
                         proc=subprocess.run([args.mesen,"--testRunner",wd/"test.lua",wd/"test.sfc",
@@ -189,7 +196,7 @@ end)""")
                             "--debug.scriptWindow.allowIoOsAccess=true","--debug.scriptWindow.scriptTimeout=15"],
                             cwd=wd,stdout=log,stderr=subprocess.STDOUT,timeout=175,
                             env=dict(os.environ,DOTNET_ROOT="C:/works/dotnet",DOTNET_ROOT_X64="C:/works/dotnet"))
-                    for name in ("events","sides.txt","dma-events","oam-port","error","access","queue.log"):
+                    for name in ("events","list.log","sides.txt","dma-events","oam-port","error","access","queue.log"):
                         if (wd/name).exists():
                             shutil.copy(wd/name,dst)
                     if (dst/"error").exists():

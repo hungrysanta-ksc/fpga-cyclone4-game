@@ -18,6 +18,11 @@ def image(continuous=False, prefixes=False, fast_blank=False, echo_registers=Fal
     if permit and not (compact and fast_blank and reuse_pair and fixed_map):
         raise ValueError("map permit requires checked prefixes, fast beam and dedicated map DMA")
 
+    runtime=getattr(getattr(service,"__self__",None),"runtime_list",None)
+    if runtime:
+        import receiver_nes_list1240 as commands
+        assert compact and fixed_map and fast_blank and echo_registers and not permit
+
     def serve(wait=False):
         if not overlap:
             return
@@ -95,6 +100,7 @@ def image(continuous=False, prefixes=False, fast_blank=False, echo_registers=Fal
         c.store(0x5a,1)
     if service:
         c.emit(0x64,0x90,0x64,0x91)
+    if runtime:commands.setup(c)
     c.label("frame")
     c.emit(0xea)
     if overlap:
@@ -108,6 +114,7 @@ def image(continuous=False, prefixes=False, fast_blank=False, echo_registers=Fal
         c.emit(0xa5,0x5a)
         c.branch(0xf0,"ready")
         c.emit(0x64,0x5a)
+    if runtime:c.jump("ready")  # Early polling still obeys $6069.
     c.label("lead")
     m(0xad,0x213f)
     m(0xad,0x2137)
@@ -216,7 +223,9 @@ def image(continuous=False, prefixes=False, fast_blank=False, echo_registers=Fal
         c.emit(0xe2,0x20)
         serve(True)
         c.emit(0xc2,0x20)
-    if echo_registers:
+    if runtime:
+        commands.build(c,require,live,runtime)
+    elif echo_registers:
         # The side DMA routine uses only A and preserves 16-bit X/Y.
         # No bus echo until both the beam and sticky STOP have been checked.
         c.emit(0xa6,0x46,0xa4,0x48)
@@ -240,8 +249,11 @@ def image(continuous=False, prefixes=False, fast_blank=False, echo_registers=Fal
     live("map_live")
     c.store(0x420b,1)
     c.label("no_map")
-    c.emit(0xe2,0x20,0x22,0,0x28,0x7e)
-    if reuse_pair:c.branch(0xb0,"pair_admitted")
+    if runtime:
+        commands.send(c,live,window,runtime)
+    else:
+        c.emit(0xe2,0x20,0x22,0,0x28,0x7e)
+        if reuse_pair:c.branch(0xb0,"pair_admitted")
     window("public",246)
     if reuse_pair:c.label("pair_admitted")
     live("display_live")
@@ -259,6 +271,7 @@ def image(continuous=False, prefixes=False, fast_blank=False, echo_registers=Fal
     c.store(0x6062,1)
     c.emit(0xc2,0x20,0xa6,0x4f,0xa5,0x46)
     m(0x9d,0x52)
+    if runtime:c.emit(0xa5,commands.COUNT,0x85,commands.PRIOR)
     c.emit(0xe2,0x20)
     c.jump("frame")
     c.label("reject")
@@ -268,6 +281,7 @@ def image(continuous=False, prefixes=False, fast_blank=False, echo_registers=Fal
     if overlap:
         c.label("scroll1228")
         service(c,require)
+        if runtime=="double":commands.stage(c)
         c.emit(0xe6,0x94,0x60)
     binary = snes.rom(True)[0]
     code = c.finish()
