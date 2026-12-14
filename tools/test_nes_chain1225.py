@@ -6,12 +6,12 @@ import test_nes_split1224 as split
 from test_nes_split1224 import game,TB
 from report_nes_split1224 import old
 
-def inputs(wd,b):
+def inputs(wd,b,cpu_root=None):
     # Bus strobes are relative to this capture, so odd-frame shortening
     # cannot detach the next generation from its own PPU start edge.
     split.inputs(wd,b)
     for phase in (6,24):
-        cpu=out_base/"cpu00"/f"s1-p{phase}-c1"
+        cpu=(cpu_root or out_base/"cpu00")/f"s1-p{phase}-c1"
         polls=cpu/"polls.txt"
         bursts=old.bursts(cpu)
         with (wd/f"bus{phase}.txt").open("w") as f:
