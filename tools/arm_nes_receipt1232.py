@@ -31,7 +31,8 @@ class Run(Driver):
             v.write(self,self.ctx+off,value)
         v.write(self,v.TIM2+12,1)
         pc=self.symbols["first1217"]&~1
-        pc+=bytes(self.uc.mem_read(pc,240)).index(b"\x30\xbf\x62\xb6")
+        end=min(a&~1 for a in self.symbols.values() if (a&~1)>pc)
+        pc+=bytes(self.uc.mem_read(pc,end-pc)).index(b"\x30\xbf\x62\xb6")
         self.uc.hook_add(UC_HOOK_CODE,self.foreground,begin=pc,end=pc)
         self.uc.hook_add(UC_HOOK_MEM_READ,self.dwt,begin=v.DWT,end=v.DWT+3)
         self.waits=[]

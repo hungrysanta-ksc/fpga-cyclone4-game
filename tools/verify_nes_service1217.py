@@ -63,7 +63,8 @@ class Service(old.Busy):
         write(self,self.ctx,RECEIVER)
         write(self,self.ctx+1410,7)
         pc=self.symbols["first1217"]&~1
-        code=bytes(self.uc.mem_read(pc,240))
+        end=min(a&~1 for a in self.symbols.values() if (a&~1)>pc)
+        code=bytes(self.uc.mem_read(pc,end-pc))
         address=pc+code.index(b"\x30\xbf\x62\xb6")
         self.uc.hook_add(UC_HOOK_CODE,self.wake,begin=address,end=address)
 
