@@ -46,7 +46,8 @@ def bench(board):
     return sim.bench(board)+'\n`include "service1228.sv"\n'
 
 
-if __name__=="__main__":
+def run():
+    global CPU
     if "--guards" in sys.argv:
         rows.guards(*map(Path,sys.argv[1:4]))
         sys.exit(0)
@@ -67,3 +68,7 @@ if __name__=="__main__":
     game.physical=inputs
     game.bench=bench
     game.run(*map(Path,sys.argv[1:5]))
+
+
+if __name__=="__main__":
+    run()

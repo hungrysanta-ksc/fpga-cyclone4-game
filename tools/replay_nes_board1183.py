@@ -42,7 +42,7 @@ def transfers(g, tiles, old, new, refresh):
 
 
 def routine(runs, reuse_channel=False, group_blank=False, visible_budget=False, fast_side=False,
-            paired_side=False, prime=False, zero_address=False, gap_pair=False):
+            paired_side=False, prime=False, zero_address=False, gap_pair=False, beam_first=False):
     if prime:
         assert reuse_channel
     c=maps.snes.Code(0x2800)
@@ -54,8 +54,12 @@ def routine(runs, reuse_channel=False, group_blank=False, visible_budget=False, 
         c.label(name)
     c.label("tile_ready")
     check_live("supply_live")
-    m(0xad,0x606e)
-    c.branch(0xf0,"tile_ready")
+    # For groups, sample the beam while the tile generator finishes.
+    # A negative status discards the permit and goes back through STOP.
+    beam_first=beam_first and group_blank and len(runs)>=5
+    if not beam_first:
+        m(0xad,0x606e)
+        c.branch(0xf0,"tile_ready")
     # For fewer than five transfers the added beam test takes more WRAM code
     # than channel reuse saves. Keep the smaller per-transfer admission path.
     group_blank=group_blank and len(runs)>=5
@@ -90,6 +94,9 @@ def routine(runs, reuse_channel=False, group_blank=False, visible_budget=False, 
             c.branch(0xd0,"individual");c.emit(0xa5,0x58,0xc9,225)
             c.branch(0x90,"individual");c.emit(0xc9,latest+1)
             c.branch(0xb0,"individual");c.emit(0xe6,0x5b);c.label("individual")
+    if beam_first:
+        m(0xad,0x606e)
+        c.branch(0xf0,"tile_ready")
     src=0xa000
     visible_start=next((i for i,r in enumerate(runs) if r[0]!=0),len(runs))
     for i,(kind,addr,data) in enumerate(runs):

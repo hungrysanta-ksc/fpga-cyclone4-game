@@ -240,15 +240,15 @@ def queue(cpu,p):
                 to_dma=margin,last_ack=events[-1][7],packets=len(acks))
 
 
-def safeguards(guards):
+def safeguards(guards,*,root=ROOT,link="link01",fault="fault03",board_stage=old.stage):
     checks=base.old.result(1227)["guards"]
     for name,markers in checks.items():
         log=(guards/(name+".log")).read_text()
         assert "Errors: 0," in log and all(s in log for s in markers)
-    area=base.old.area(ROOT/"fit01",old.stage,1223)
+    area=base.old.area(root/"fit01",board_stage,1223)
     area["changed_inputs"]={k:x for k,x in area["changed_inputs"].items()
         if base.old.digest(P/"nes-window1223/fit02/inputs"/k)!=x}
-    linked=json.loads((ROOT/"link01/link.json").read_text())["candidate"]
+    linked=json.loads((root/link/"link.json").read_text())["candidate"]
     assert linked["free"]>=0 and linked["bytes"]+linked["free"]==212992
     v.ELF=ELF
     packet=bytes.fromhex((P/"nes-window1218/output.txt").read_text().splitlines()[0])
@@ -256,9 +256,9 @@ def safeguards(guards):
         bad=old.negatives(chain.split(old.PRIOR,Path(t),6)[1][970])
     faults=[]
     for mode in ("stop","copy","identity"):
-        path=ROOT/"fault03"/mode/"s1-p6-c1"
+        path=root/fault/mode/"s1-p6-c1"
         assert (path/"error").read_text().endswith("CPU rejected 970")
-        assert base.old.rows(path/"events")==base.old.rows(ROOT/"cpu03/s1-p6-c1/events")[:63]
+        assert base.old.rows(path/"events")==base.old.rows(root/"cpu03/s1-p6-c1/events")[:63]
         assert not any(x.startswith("970 ") for x in (path/"dma-events").read_text().splitlines())
         faults.append(mode)
     return dict(cpu_rejected=faults,arm=base.old.digest(ELF),linked=linked,area=area,guards=checks,negative=bad,

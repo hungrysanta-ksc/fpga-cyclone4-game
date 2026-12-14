@@ -102,6 +102,7 @@ def stage(wd,rtl,stride,lead,contest,delay,stream=None):
                          paired_side=getattr(stream,"paired_side",False),
                          prime=getattr(stream,"prime",False),
                          gap_pair=getattr(stream,"gap_pair",False),
+                         beam_first=getattr(stream,"beam_first",False),
                          zero_address=getattr(stream,"zero_address",False))
             # Read the staged bytes over the cartridge bus, not WRAM.
             bank_set = bytes.fromhex("a9 7e 8d 44 43")

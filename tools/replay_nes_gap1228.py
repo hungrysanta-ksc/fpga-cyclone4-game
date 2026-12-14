@@ -50,14 +50,14 @@ def inject(mode):
     replay.receiver.Local.queue=staticmethod(queue)
 
 
-def exercise(mesen,out):
+def exercise(mesen,out,folder=None):
     out.mkdir()
     bench,local=replay.receiver.cpu.BENCH,replay.receiver.Local
     for mode in ("stop","copy","identity"):
         replay.receiver.cpu.BENCH,replay.receiver.Local=bench,local
         inject(mode)
         try:
-            replay.replay(PRIOR/"chain01",mesen,out/mode)
+            replay.replay(folder or PRIOR/"chain01",mesen,out/mode)
         except ValueError as e:
             if not str(e).endswith("CPU rejected 970"):
                 raise
