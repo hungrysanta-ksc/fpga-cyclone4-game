@@ -240,8 +240,9 @@ def queue(cpu,p):
                 to_dma=margin,last_ack=events[-1][7],packets=len(acks))
 
 
-def safeguards(guards,*,root=ROOT,link="link01",fault="fault03",board_stage=old.stage,cpu="cpu03"):
+def safeguards(guards,*,root=ROOT,link="link01",fault="fault03",board_stage=old.stage,cpu="cpu03",prefix=160,check_prefix=old.negatives):
     checks=base.old.result(1227)["guards"]
+    checks["aborts"]=[f"PASS1227 stop={prefix//8+1} direct=1 fallback=1"]
     for name,markers in checks.items():
         log=(guards/(name+".log")).read_text()
         assert "Errors: 0," in log and all(s in log for s in markers)
@@ -253,7 +254,7 @@ def safeguards(guards,*,root=ROOT,link="link01",fault="fault03",board_stage=old.
     v.ELF=ELF
     packet=bytes.fromhex((P/"nes-window1218/output.txt").read_text().splitlines()[0])
     with tempfile.TemporaryDirectory() as t:
-        bad=old.negatives(chain.split(old.PRIOR,Path(t),6)[1][970])
+        bad=check_prefix(chain.split(old.PRIOR,Path(t),6)[1][970])
     faults=[]
     for mode in ("stop","copy","identity"):
         path=root/fault/mode/"s1-p6-c1"

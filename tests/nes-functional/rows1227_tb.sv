@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Cut a deferred prefix at every record. Also withdraw the warm lease
 // before counts, with responses stalled at both ends of the interface.
-module rows1227_tb;
+module rows1227_tb #(parameter integer PREFIX=160);
  bit clk,reset,warm,cancel,early,owned;
  bit [7:0] rows;
  wire query,valid,busy,freed,ready;
@@ -60,9 +60,9 @@ module rows1227_tb;
    @(negedge clk);early=0;
  endtask
  initial begin
-   for(cut=0;cut<=20;cut++)begin
+   for(cut=0;cut<=PREFIX/8;cut++)begin
      start();
-     rows=160;
+     rows=PREFIX;
      while(seen<cut)@(negedge clk);
      cancel=1;@(negedge clk);cancel=0;
      while(busy)@(negedge clk);
@@ -70,13 +70,13 @@ module rows1227_tb;
    end
    for(cut=0;cut<=1;cut++)begin
      start();
-     repeat(160)begin rows++;repeat(4)@(negedge clk);end
-     while(seen<20)@(negedge clk);
+     repeat(PREFIX)begin rows++;repeat(4)@(negedge clk);end
+     while(seen<PREFIX/8)@(negedge clk);
      warm=cut;owned=1;rows=224;
-     while(ordinary<8)@(negedge clk);
-     if(decl!=1 || seen!=20 || error || abort_count)$fatal(1,"late");
+     while(ordinary<(224-PREFIX)/8)@(negedge clk);
+     if(decl!=1 || seen!=PREFIX/8 || error || abort_count)$fatal(1,"late");
    end
-   $display("PASS1227 stop=21 direct=1 fallback=1");
+   $display("PASS1227 stop=%0d direct=1 fallback=1",PREFIX/8+1);
    $finish;
  end
 endmodule

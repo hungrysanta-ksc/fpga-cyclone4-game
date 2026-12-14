@@ -109,7 +109,7 @@ def inputs(wd,b):
         for row in schedule(prefix):print(*row,file=f)
 
 
-def guards(out,questa,board):
+def guards(out,questa,board,*,prefix=160):
     from test_nes_refs1219 import guards as previous
     from test_nes_sram1211 import TB,run_process
     previous(out,questa,board)
@@ -122,8 +122,8 @@ def guards(out,questa,board):
             shutil.copy(path,wd)
         sim("vlib",["work"],"lib27")
         sim("vlog",["-sv","nes_native_export203.sv","rows1227_tb.sv"],"compile27")
-        log=sim("vsim",["-c","rows1227_tb","-do","run -all; quit -f"],"aborts")
-        assert "PASS1227 stop=21 direct=1 fallback=1" in log and "** Fatal:" not in log
+        log=sim("vsim",["-c","rows1227_tb",f"-gPREFIX={prefix}","-do","run -all; quit -f"],"aborts")
+        assert f"PASS1227 stop={prefix//8+1} direct=1 fallback=1" in log and "** Fatal:" not in log
 
 
 if __name__=="__main__":

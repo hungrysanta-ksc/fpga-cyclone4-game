@@ -129,7 +129,7 @@ def faults(video,bus,timer,tick):
     return result
 
 
-def phase(folder,dest,cpu,p,mode,*,journal=None):
+def phase(folder,dest,cpu,p,mode,*,journal=None,extend=None):
     pixels,words,wire,cdc,patches,pins=chain.split(folder,dest,p)
     bench=base.measurements(folder,p)
     with tempfile.TemporaryDirectory() as t:
@@ -141,9 +141,14 @@ def phase(folder,dest,cpu,p,mode,*,journal=None):
     frames={}
     for g in base.FRAMES:
         src=words[g]
-        assert [w for _,w in src]==[w for _,w in ref[1][g]]
+        refwords=[w for _,w in ref[1][g]]
+        counts=21
+        if extend:
+            refwords=extend(refwords)
+            counts=next(i for i,x in enumerate(refwords) if x[:2]==b"\xe0\x05")
+        assert [w for _,w in src]==refwords
         shifts=[u-t for (u,_),(t,_) in zip(src,ref[1][g],strict=True)]
-        assert not any(shifts[5:-1])
+        assert not any(shifts[5:21] if extend else shifts[5:-1])
         assert chain.raw_rows(src)==pixels[g][193][2:258]+pixels[g][194][2:258]
         stream=wire[g]
         values=prev.old.blocks([x for _,x in src])
@@ -163,7 +168,7 @@ def phase(folder,dest,cpu,p,mode,*,journal=None):
             assert receipt-start==RECEIPT
         else:
             assert [(tx[0],a-start) for a,_,tx,_ in bus]==journal[g]
-        assert 0<src[20][0]-start<FIRST<d1[0]<d2[0]<receipt-start<305881<src[21][0]-start<d1[1]
+        assert 0<src[20][0]-start<FIRST<d1[0]<d2[0]<receipt-start<305881<src[counts][0]-start<d1[1]
         assert src[-2][0]<cdc[g]<src[-1][0] and cdc[g]>start+ack
         e1,e0=bus[4],bus[7]
         delta=RETRY if mode=="retry" else EARLY
@@ -179,11 +184,11 @@ def phase(folder,dest,cpu,p,mode,*,journal=None):
             assert first-org-e1[1]>=3
         else:
             assert first-org-e1[1]>=2
-        assert e0[1]<src[21][0]
+        assert e0[1]<src[counts][0]
         frames[g]=dict(record_delay=shifts[:5],commit_shift=shifts[-1],first_block=src[20][0]-start,first_d1=d1[0],first_d2=d2[0],
             receipt=receipt-start,enqueue=e1[0]-start,enqueued=e1[1]-start,
             read_after_cs=first-org-e1[1],retired=retire[g]-start,credit_end=e0[1]-start,
-            counts=src[21][0]-start,second_d1=d1[1],release=release,end_d2=d2[-2],
+            counts=src[counts][0]-start,second_d1=d1[1],release=release,end_d2=d2[-2],
             commit_d2=d2[-1],after_ack=d2[-1]-ack,
             after_next=d2[-1]+start-bench[g+1][1] if g<975 else None,
             empty=sum(1 for _,_,tx,rx in bus if tx[0]==208 and not rx[2]&1))
