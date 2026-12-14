@@ -1680,3 +1680,57 @@ python -B tools/report_nes_game1223.py prepare
 python -B tools/replay_nes_ppu1221.py "$w/cpu01" $Mesen "$w/measured" --zero
 python -B tools/report_nes_game1223.py analysis/nes-window1223.json
 ```
+
+## 1224 · 화면 분할 시점과 외부 SRAM 경쟁
+
+[실행 결과](../../analysis/nes-window1224.json) · [NES 동시 구동](../../tools/test_nes_split1224.py) · [기준 CPU 버스 기록](../../tools/trace_nes_split1224.py) · [대조](../../tools/report_nes_split1224.py)
+
+### 970의 BG 읽기 12건
+
+Mesen의 같은 입력에서 IRQ 벡터 하위 바이트를 191선 dot 284에 읽는다. 대기 루프가 어느 명령에 있었는지에 따라 RTL의 IRQ 처리 진입이 달라진다. 아래 시각은 NES 선·도트 단위이며 DMC는 주소 $EB7E의 읽기다.
+
+| 시험 | IRQ 벡터 | DMC | $2001 끄기 → 켜기 | BG 차이 |
+|---|---|---|---|---:|
+| Mesen | 191·284 | 190·301 | 193·10 → 193·334 | 기준 |
+| 1223 초기화 순서 | 191·290 | 193·19 | 193·28 → 194·11 | 12 |
+| 이전 화면 끝에서 DMC 위상 복원 | 191·290 | 190·298 | 193·16 → 193·340 | 2 |
+| 위 복원과 진입 시점 대조 | 191·287 | 190·298 | 193·13 → 193·337 | 0 |
+
+- 192선 dot 321의 이름표 읽기는 아직 $0B14를 가리킨다. 두 번째 $2006 쓰기로 v가 0이 되는 시각은 dot 323이다. dot 326에는 이전 이름표에서 얻은 패턴을 읽었다.
+- $2006 네 번까지 쓰기 지연은 6도트다. 193선에서 T65가 $F817에 머무는 동안 DMC가 끼어들어 4 CPU클록을 썼다. 이후 지연이 18도트로 늘었다. 194선 dot 6에는 BG 요청이 없고 dot 14에는 논리 주소 0을 읽었다. 뒤의 9건은 v가 기준보다 한 칸 뒤이고 실제 요청 주소는 기준의 직전 열과 같다. 이들 요청에는 ROM 응답이 제때 왔다.
+- DMC 위상은 969의 240선 dot 0에서 마지막 비트의 카운터와 클록을 한 번 설정해 비교했다. 10건이 사라졌고 남은 두 건은 192선 dot 326과 194선 dot 6이다. 시험 전용 초기화 루틴에 NOP 두 개를 추가해 대기 루프 진입을 4 CPU클록 늦추면 오히려 IRQ 벡터는 3도트 앞당겨진다. 두 위상 모두 BG 7,360개와 OBJ 144개의 기준 요청에 같은 주소를 확인했다. 이 대조는 CPU 시작 위상에 따른 민감도를 보여준다. 제품의 IRQ나 게임 PRG에 고정 지연을 넣지 않았다.
+- 누락은 캐시로 향하는 표본에만 적용했다. 첫 누락 처리 및 외부 읽기는 화면 분할이 끝난 후다. 세 경우 모두 map 957건, 슬롯 요청 15개, 272B 전체를 별도 기준과 대조했다. 화면 전체의 픽셀과 오디오 일치는 판정하지 않았다.
+
+### 메모리와 마감
+
+기존 초기화의 3행, DMC 복원의 8행, 대기 루프 위상 대조의 8행은 모두 첫 타일의 0행부터 연속으로 제외했다. 같은 보드의 수집기·내보내기·96비트 큐·공유 SRAM 제어기·타일 생성기를 연결했다. [U511 사양](../development/FXPAK-HARDWARE-REFERENCE.ko.md)의 45ns보다 10ns 긴 55ns를 주소→데이터 시험 지연으로 줬다. 주소 확정부터 읽기 완료까지 3클록, 쓰기 펄스 1클록이며 1클록은 46.56ns다. 큐 수신기는 항상 준비된 조건이다. 실제 핀 지연 측정이나 ARM의 SPI 정체 상한은 포함하지 않았다.
+
+| 조건 | 경합 | 소유 후 반환 | 타일 준비 | 조회 여유 1 / 2 | 첫 DMA 여유 1 / 2 |
+|---|---:|---:|---:|---:|---:|
+| 3행 | 662 | 11,987 | 317,951 | 116 / 24,576 | 784 / 25,244 |
+| 8행 | 650 | 11,831 | 318,008 | 59 / 24,519 | 727 / 25,187 |
+| 8행·진입 위상 변경 | 649 | 11,839 | 317,996 | 71 / 24,531 | 739 / 25,199 |
+
+이력 12,556회 읽기·115회 쓰기, 이력과 큐의 최대 대기 7·6클록을 확인했다. 35,102클록 한도까지 최소 23,115클록이 남는다. 1223의 970 단독 시험은 소유 즉시 반환을 요청했으므로 1,083클록과 직접 비교하지 않는다.
+
+907–975는 1223의 같은 보드에서 계측한 일반 타일 시간을 사용하고 970에는 3행 누락 실측을 넣어 65816을 재실행했다. 8행 두 경우에는 반환과 타일 준비 중 늦은 쪽까지 포함해도 모든 조회 결과가 같음을 검사했다. 공개·DMA 이벤트는 1223과 일치한다. 두 위상 각각 68 VBlank, 최대 244 / 234선, 최종 ACK 24,610,702 / 24,610,692클록이다. 게임 동시 구동은 970 한 장에 한정한다.
+
+기존 수집 기록의 독립 검사에 더해 이력 오염, SRAM 쓰기 중 STOP과 두 번의 재구성, 401개 레코드 정체, 지연 취소 20회와 전체 갱신 42회를 재실행했다. Quartus Lite 합성 입력은 1223과 바이트 단위로 같고 새 전체 빌드에서 15,105 LE, 961 LAB, 55 M9K, 최소 setup +0.362ns, hold +0.139ns다. 미제약 입력 62/62개, 출력 80/81개는 별도 핀 검증 대상이다.
+
+이전 원자료를 유지하고 아래 Questa 시험은 FLOAT 래퍼에서 하나씩 실행한다.
+
+```powershell
+$w = '../probes/nes-window1224'
+New-Item -ItemType Directory -Path $w -Force | Out-Null
+Copy-Item -Recurse ../probes/nes-window1223/state02 "$w/state02"
+python -B tools/trace_nes_split1224.py $game $Mesen "$w/reference01"
+python -B tools/build_nes_game1223.py "$w/fit01"
+$b = "$w/fit01/inputs"
+python -B tools/test_nes_split1224.py "$w/three01" $QuestaBin $b $game
+python -B tools/test_nes_split1224.py "$w/eight01" $QuestaBin $b $game --align
+python -B tools/test_nes_split1224.py "$w/phase01" $QuestaBin $b $game --align --phase
+python -B tools/test_nes_split1224.py "$w/guards01" $QuestaBin $b --guards
+python -B tools/report_nes_split1224.py prepare
+python -B tools/replay_nes_ppu1221.py "$w/cpu01" $Mesen "$w/measured" --zero
+python -B tools/report_nes_split1224.py analysis/nes-window1224.json
+```
