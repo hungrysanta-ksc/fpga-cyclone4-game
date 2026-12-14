@@ -101,6 +101,7 @@ def stage(wd,rtl,stride,lead,contest,delay,stream=None):
                          fast_side=getattr(stream,"fast_side",False),
                          paired_side=getattr(stream,"paired_side",False),
                          prime=getattr(stream,"prime",False),
+                         map_permit=getattr(stream,"map_permit",False),
                          gap_pair=getattr(stream,"gap_pair",False),
                          reuse_pair=getattr(stream,"reuse_pair",False),
                          early_length=getattr(stream,"early_length",False),

@@ -93,13 +93,16 @@ def observe(folder,cpu,mode,p,dest):
     if mode=="retry":result["recovery"]=r.faults(video,buses[970],timer,tick)
     return result
 
-def display(cpu,p,mode,z,native):
+def display(cpu,p,mode,z,native,*,new_receiver=False):
     ref=base.old.result(1236)[mode][str(p)]
     for key in ("intervals","latest","ack","trace"):
         z[key]=native[key]
     events,_=r.view(cpu,p)
     prev,_=r.view(ROOT/("cpu02" if mode=="normal" else "cpu01"),p)
-    assert events[:-6]==prev[:-6]
+    if new_receiver:
+        assert [e[:3] for e in events]==[e[:3] for e in prev]
+    else:
+        assert events[:-6]==prev[:-6]
     z["queue"]=r.prev.queue(cpu,p)
     z["pairs"]=r.pairs(cpu/f"s1-p{p}-c1",events)
     assert z["queue"]["last_ack"]==z["ack"]==events[-1][7]
@@ -128,7 +131,7 @@ def display(cpu,p,mode,z,native):
         previous_conflicts=sum(x["conflicts"] for x in ref["frames"].values()))
 
 
-def path(mode,folder,cpu):
+def path(mode,folder,cpu,*,new_receiver=False):
     with tempfile.TemporaryDirectory() as d:
         dest=Path(d)
         out={p:observe(folder,cpu,mode,p,dest) for p in (6,24)}
@@ -137,7 +140,7 @@ def path(mode,folder,cpu):
         edge=base.measurements(folder,6)[973][6]+delay
         result=base.report(dest,cpu,retire973=edge)
         for p,z in out.items():
-            display(cpu,p,mode,z,result["phases"][p])
+            display(cpu,p,mode,z,result["phases"][p],new_receiver=new_receiver)
     return out
 
 

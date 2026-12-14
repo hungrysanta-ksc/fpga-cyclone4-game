@@ -9,8 +9,16 @@ ROOT=CONTROL.parent/"nes-window1238"
 
 
 if __name__=="__main__":
+    if "--permit" in sys.argv and "--compact" not in sys.argv:
+        sys.exit("--permit requires --compact")
+    if "--compact" in sys.argv:
+        gap.replay.receiver.Local.compact_prefix=True
+        gap.replay.receiver.Local.map_permit="--permit" in sys.argv
+        ROOT=ROOT/"loop"
     gap.windows=windows
-    gap.OFFSET=(RETRY if "--retry" in sys.argv else EARLY)+3403
+    # CS starts one clock before the nominal offset. Its 3399 clocks
+    # end at offset+3398. Permit replay samples ready three clocks later.
+    gap.OFFSET=(RETRY if "--retry" in sys.argv else EARLY)+(3401 if "--permit" in sys.argv else 3403)
     sys.argv.extend(["--map","--length","--reuse"])
     # Run the same phase-6 source in both phases. The report checks
     # production timing equality using the independent phase-24 log.

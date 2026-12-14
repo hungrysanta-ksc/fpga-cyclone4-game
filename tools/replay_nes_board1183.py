@@ -43,7 +43,7 @@ def transfers(g, tiles, old, new, refresh):
 
 def routine(runs, reuse_channel=False, group_blank=False, visible_budget=False, fast_side=False,
             paired_side=False, prime=False, zero_address=False, gap_pair=False, beam_first=False,
-            early_length=False, reuse_pair=False, late_status=True):
+            early_length=False, reuse_pair=False, late_status=True, map_permit=False):
     if prime:
         assert reuse_channel
     c=maps.snes.Code(0x2800)
@@ -66,12 +66,6 @@ def routine(runs, reuse_channel=False, group_blank=False, visible_budget=False, 
     # For groups, sample the beam while the tile generator finishes.
     # A negative status discards the permit and goes back through STOP.
     beam_first=beam_first and group_blank and len(runs)>=5
-    if not beam_first:
-        m(0xad,0x606e)
-        c.branch(0xf0,"tile_ready")
-    # For fewer than five transfers the added beam test takes more WRAM code
-    # than channel reuse saves. Keep the smaller per-transfer admission path.
-    group_blank=group_blank and len(runs)>=5
     # A lone tile run and final OAM run need no permit flag or fallback
     # branches. Admit both against one conservative beam cutoff. Retain
     # check_live immediately before *each* DMA and before publication.
@@ -81,6 +75,26 @@ def routine(runs, reuse_channel=False, group_blank=False, visible_budget=False, 
         cutoff=245-(work+1323)//1324
         if cutoff>225:
             pair_limit=cutoff
+    # A map latched by line 226 costs at most 512*8 clocks plus
+    # 1024 for admission, setup, resync, JSL and the first ready test.
+    # Allow four whole lines at 1320 usable clocks plus the sampled
+    # line. Reuse only when the pair cutoff admits line 231 as well.
+    carry_pair=(map_permit and gap_pair and fast_side and
+                pair_limit is not None and pair_limit>=232)
+    if not beam_first:
+        m(0xad,0x606e)
+        if carry_pair:
+            c.branch(0xd0,"first_hit")
+            c.label("retry_pair")
+            c.emit(0x38)  # SEC. Even a single miss discards the map permit.
+            c.branch(0x80,"tile_ready")
+            c.label("first_hit")
+            c.branch(0x90,"checked_pair")
+        else:
+            c.branch(0xf0,"tile_ready")
+    # For fewer than five transfers the added beam test takes more WRAM code
+    # than channel reuse saves. Keep the smaller per-transfer admission path.
+    group_blank=group_blank and len(runs)>=5
     if group_blank:
         if not reuse_channel:
             raise ValueError("blank group budget requires channel reuse")
@@ -135,7 +149,7 @@ def routine(runs, reuse_channel=False, group_blank=False, visible_budget=False, 
             if gap_pair and pair_limit is not None and fast_side and i==0:
                 # A failed beam test returns to STOP + tile_ready. The
                 # positive path still checks STOP immediately before MDMA.
-                poll="tile_ready"
+                poll="retry_pair" if carry_pair else "tile_ready"
             else:
                 c.label(poll)
                 check_live(f"blank_live{i}")
@@ -151,6 +165,9 @@ def routine(runs, reuse_channel=False, group_blank=False, visible_budget=False, 
                 c.emit(0xa5,0x58)
             c.emit(0xc9,225);c.branch(0x90,poll)
             c.emit(0xc9,limit);c.branch(0xb0,poll)
+            if carry_pair:
+                assert i==0 and pair_limit is not None and limit>=232
+                c.label("checked_pair")
             if group_blank:c.label(f"admitted{i}")
         if kind==1:
             c.store(0x2121,addr//2)

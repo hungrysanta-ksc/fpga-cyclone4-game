@@ -13,6 +13,11 @@ def image(continuous=False, prefixes=False, fast_blank=False, echo_registers=Fal
     gate_map = overlap and getattr(service.__self__,"gate_map",False)
     fixed_map = overlap and getattr(service.__self__,"fixed_map",False)
 
+    compact = prefixes and overlap and getattr(service.__self__,"compact_prefix",False)
+    permit = getattr(getattr(service,"__self__",None),"map_permit",False)
+    if permit and not (compact and fast_blank and reuse_pair and fixed_map):
+        raise ValueError("map permit requires checked prefixes, fast beam and dedicated map DMA")
+
     def serve(wait=False):
         if not overlap:
             return
@@ -143,10 +148,18 @@ def image(continuous=False, prefixes=False, fast_blank=False, echo_registers=Fal
     require(0x90,"bound")
     if prefixes:
         # Check cumulative size before either WRAM mirror can be touched.
-        c.emit(0x85,0x7a,0x18,0x65,0x74)
+        if compact:
+            # X is free until the first record. A terminal zero count
+            # changes neither the checked total nor either WRAM mirror.
+            c.emit(0xaa)
+            c.branch(0xf0,"consumed")
+            c.emit(0x18,0x65,0x74)
+        else:
+            c.emit(0x85,0x7a,0x18,0x65,0x74)
         m(0xc9,129)
         require(0x90,"total")
-        c.emit(0xa5,0x7a)
+        if compact:c.emit(0x8a)  # TXA, 16-bit count
+        else:c.emit(0xa5,0x7a)
     c.emit(0x0a,0x85,0x76)
     m(0xa2,0)
     c.label("loop")
@@ -177,10 +190,13 @@ def image(continuous=False, prefixes=False, fast_blank=False, echo_registers=Fal
     c.jump("loop")
     c.label("consumed")
     c.long(0xaf,0x41040a)
-    c.emit(0x85,0x78,0xe2,0x20)
+    # Keep the continuation word in Y across the STOP check and retire.
+    if compact:c.emit(0xa8,0xe2,0x20)
+    else:c.emit(0x85,0x78,0xe2,0x20)
     live("retire_live")
     c.store(0x606a,1)
-    c.emit(0xc2,0x20,0xa5,0x78)
+    if compact:c.emit(0xc2,0x20,0x98)
+    else:c.emit(0xc2,0x20,0xa5,0x78)
     c.branch(0xf0,"sealed")
     if prefixes:
         c.emit(0xe2,0x20)
@@ -205,6 +221,7 @@ def image(continuous=False, prefixes=False, fast_blank=False, echo_registers=Fal
         # No bus echo until both the beam and sticky STOP have been checked.
         c.emit(0xa6,0x46,0xa4,0x48)
     c.emit(0xa5,0x74)
+    if permit:c.emit(0x38)  # SEC denies reuse when there is no map DMA.
     c.branch(0xf0,"no_map")
     if echo_registers:
         c.emit(0x0a,0x0a)
@@ -217,6 +234,9 @@ def image(continuous=False, prefixes=False, fast_blank=False, echo_registers=Fal
     c.emit(0xe2,0x20)
     if not fixed_map:c.store(0x4304,0x7e)
     window("map_blank",253)
+    # Carry clear only on lines 225..226. LDA, STA, SEP and JSL
+    # preserve it. No IRQ/NMI in the measurement ROM.
+    if permit:c.emit(0xc9,227)
     live("map_live")
     c.store(0x420b,1)
     c.label("no_map")
