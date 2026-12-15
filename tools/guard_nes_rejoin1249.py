@@ -7,19 +7,19 @@ import continue_nes_handoff1248 as flow
 from timing_nes_handoff1248 import arm,Reserved,collect,json
 out=P/"nes-window1249"
 
-def check():
-    guards.check(out,"link02")
+def check(link="link02"):
+    guards.check(out,link)
     for mode in ("crc","stale"):
-        hand.trial(out/"link02/candidate/image.elf",None,mode=mode)
+        hand.trial(out/link/"candidate/image.elf",None,mode=mode)
         print("rejected",mode)
     for ready in (True,False):
-        flow.run(out,ready,"link02",Y/"bus02/feedback.txt")
+        flow.run(out,ready,link,Y/"bus02/feedback.txt")
         name=f"continuation{int(ready)}.json"
         assert (out/name).read_bytes()==(Y/name).read_bytes()
     base=arm.Stream
     reference=arm.ELF
     arm.Stream=lambda *args:(base if arm.ELF==reference else Reserved)(*args)
-    try:collect(out,"link02",fixed_source=True)
+    try:collect(out,link,fixed_source=True)
     finally:arm.Stream=base
     (out/"idle.json").write_text(json.dumps(Reserved.idle))
     for name,v in json.loads((out/"link-pins.json").read_text()).items():

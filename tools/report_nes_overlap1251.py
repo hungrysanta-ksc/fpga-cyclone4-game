@@ -10,7 +10,7 @@ def read(path):
 def ms(t):
     return round(1000*t/HZ,4)
 
-def cold(path):
+def cold(path,reference_lines=None):
     marks={k:int(t) for k,_,t in map(str.split,(path/"switch.log").read_text().splitlines())}
     base=marks["second_stop"]
     lines=[]
@@ -24,7 +24,10 @@ def cold(path):
         assert len(final)==len(shows)==2
         for r,a in zip(shows,final):
             assert r["g"]==a["g"] and int(r["clock"])<int(a["clock"])
-            assert 225<=int(r["line"])<=246
+            if reference_lines is None:
+                assert 225<=int(r["line"])<=246
+            else:
+                assert int(r["line"])==reference_lines[len(lines)]
             lines.append([int(r["line"]),int(a["line"])])
         first=next(int(r["clock"]) for r in rows if r["event"]=="load")
         audit=folder/"overlap.txt"
@@ -37,11 +40,11 @@ def cold(path):
         result.update(first_poll_ms=ms(poll-base),arm_ready_ms=ms(due-base))
     return result
 
-def warm(lead):
+def warm(lead,root=ROOT):
     def events(d):
         p=d/f"s1-p{lead}-c1/events"
         return [list(map(int,r.split())) for r in p.read_text().splitlines()]
-    rows=events(ROOT/"keys01")
+    rows=events(root/"keys01")
     old=events(ROOT.parent/"nes-window1248/keys03")
     assert len(old)==len(rows)==69 and rows[-1][7]==old[-1][7]
     assert [r[0] for r in rows]==list(range(907,976))

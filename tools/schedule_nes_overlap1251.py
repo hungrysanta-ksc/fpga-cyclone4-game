@@ -7,8 +7,8 @@ from profile_nes_overlap1251 import ROOT,W
 
 HZ=21477272
 
-def pressure(lead):
-    folder=ROOT/"core02"
+def pressure(lead,root=ROOT):
+    folder=root/"core02"
     log=(folder/f"game-{lead}.log").read_text()
     assert "PASS1223 game" in log and "DIFF1250" not in log and "** Fatal" not in log
     def row(label):
@@ -38,11 +38,11 @@ def clocked(script,parallel=True,start="assert(recoveryStart)"):
  end""")
     return s
 
-def schedule(lead,variant):
-    measured=pressure(lead)["input_ticks"]
+def schedule(lead,variant,root=ROOT,profiles=ROOT):
+    measured=pressure(lead,root)["input_ticks"]
     def pack(g,script):
         key="fast" if variant=="fast" else "ref"
-        a=ROOT/key
+        a=profiles/key
         costs=json.loads((a/str(g)/"cycles.json").read_text())
         lag=[math.ceil(HZ*((n+40)*8/2625000+ins*3/84000000)) for n,ins in costs]
         # Use the checked input duration from capture 970 for each page.

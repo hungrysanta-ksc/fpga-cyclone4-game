@@ -2,8 +2,8 @@
 """Charge Cortex-M exception frames and linked handlers at measured low SP."""
 from fat_nes_rejoin1249 import P,lab,json,UC_ARM_REG_SP,UC_HOOK_CODE,Disk
 
-def check(out):
-    work=out/"link02"
+def check(out,link="link02"):
+    work=out/link
     stats=json.loads((work/"fat1000.json").read_text())
     low=int(stats["sp"],16)
     arm=Disk(work/"candidate/image.elf")
