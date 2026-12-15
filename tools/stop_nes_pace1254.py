@@ -23,7 +23,7 @@ emu.addMemoryCallback(function()
 end,cb.exec,0x7e281b,0x7e281b)
 """
 
-def check(src,mesen,pc):
+def check(src,mesen,pc,hooks=None):
     with tempfile.TemporaryDirectory() as tmp:
         d=Path(tmp)/"stop"
         shutil.copytree(src,d)
@@ -32,7 +32,10 @@ def check(src,mesen,pc):
         script=replace(script,old,d.resolve().as_posix()+"/")
         (d/"test.lua").write_text(script+CHECK.replace("PC54",str(pc)))
         boot=d/"970/legacy.lua"
-        boot.write_text(replace(boot.read_text(),"if a==0x6001 then","if a==0x6001 then if idleStop then return 128 end"))
+        code=boot.read_text()
+        for old,new in (hooks or {"if a==0x6001 then":"if a==0x6001 then if idleStop then return 128 end"}).items():
+            code=replace(code,old,new)
+        boot.write_text(code)
         with (d/"mesen.log").open("wb") as log:
             p=subprocess.run([str(mesen),"--testRunner",str(d/"test.lua"),str(d/"test.sfc"),
                 "--timeout=60","--doNotSaveSettings","--enableStdout","--snes.disableFrameSkipping=true",
@@ -44,7 +47,7 @@ def check(src,mesen,pc):
         assert not any(" first " in l for l in trace)
         lag,halt=map(int,(d/"stopped").read_text().split())
         print(src.name,hex(pc),lag,halt,flush=True)
-        assert 0<lag<4096 and lag<halt<4096
+        assert 0<lag<halt<4096
         return dict(latched=lag,halted=halt)
 
 if __name__=="__main__":

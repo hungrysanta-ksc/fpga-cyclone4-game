@@ -2993,3 +2993,41 @@ python tools/stop_nes_tail1256.py W MESEN 24 edge 1000
 python tools/warm_nes_wait1260.py W MESEN
 python tools/report_nes_wait1260.py W
 ```
+
+## 1261 첫 패킷 수신과 STOP 통합 조회
+
+[검증 결과](../../analysis/nes-window1261.json) · 1260과 같은 1258 ARM 전송 시각을 사용했다. 첫 BEGIN을 기다릴 때만 65816이 $6003을 읽는다. STOP 또는 오류($40), CRC 수락 완료($01), E1 전송 중($80), 유휴($00) 순으로 판정한다. 전송 중에는 다음 조회만 앞당긴다. 검사 전에는 본문을 읽지 않는다. $6003 쓰기의 패드 커밋과 $6001·$6000 재시작 확인은 그대로다. 한 번에 32회까지만 조회하고 기존 루프로 돌아간다.
+
+| 섹터당 추가 대기 | 위상 | 첫 수신까지 제어 읽기 | E1 수락→본문 첫 바이트(클록) | 첫 수신 단축 | 973 ACK 지연 |
+|---|---|---:|---:|---:|---:|
+| 0 | 1 | 11,410→8,657 | 5,952→590 | 249.7µs | 0 |
+| 0 | 2 | 11,406→8,656 | 834→628 | 9.6µs | 11.2µs |
+| 1ms | 1 | 25,634→19,455 | 3,773→623 | 146.7µs | 16.0µs |
+| 1ms | 2 | 25,634→19,441 | 4,349→595 | 174.8µs | 21.6µs |
+
+첫 $41040d부터 본문 직전까지 $41040d·$6000·$6001·$6003을 합쳤다. 기본 조건의 빈 $6000은 2,852·2,851→각 248회다. 마지막 성공이 $6003에서 나와 $6000 횟수에서 1을 빼지 않았다. 통합 포트까지 포함해 준비되지 않은 상태를 읽은 횟수는 8,161·8,160회로 늘었다. STOP을 따로 읽고 외부 루프를 반복하는 비용이 줄어 총 제어 읽기는 약 24.1% 감소했다. $41040d를 빼면 8,557·8,554→8,409·8,408회다.
+
+Mesen에서는 첫 31B 중 명령 뒤 30B를 2.625MHz로 보낼 때의 1,963클록 동안 전송 중으로 모델링했다. 이번 네 조건에서 준비 조회의 최대 간격은 5,780→3,618클록이다. 32회 경계에서는 전송 중 신호를 놓칠 수 있어 다른 SD 지연에서도 628클록 이내라고 보장할 수 없다. 재복구의 준비→첫 수신은 기본 20.1838·20.1721→20.1831·20.1709ms, 1ms 추가 시 0.2222·0.2225→0.0296·0.0386ms다.
+
+- 970~973의 공개는 기본 70/79/94/102, 1ms 추가 시 117/126/142/151 VBlank를 유지했다. 위상 2 기본 971에서 78번째 VBlank의 237선에 빔을 읽어 기존 보고서의 236선 이내 표본 조건에 걸렸다. 65816의 236선 이상 대기 분기를 그대로 두고 실제 시작과 공개를 확인했다. 79번째 VBlank 225선에 팔레트·OAM 전송을 시작해 234선에 공개했다. 보고서는 늦은 표본이면 반드시 다음 VBlank 225선으로 미루고 같은 VBlank 246선 이내에 공개하는지 검사한다.
+- 두 위상에서 WRAM 8개 위치 손상 후 복원, 초기 VRAM 8,192B, 타일 672·448B, 두 뱅크 전체 갱신과 직접 표시 복귀를 검사했다. 통합 읽기에서만 보이는 STOP, SPI 선택 유지, 상승 대기와 RAW·최종 DMA 전 STOP을 주입했다. 정지 루프까지 최장 3,946클록이었다.
+- 별도 Questa SPI 시험에서 첫 바이트 뒤 전송 중 197건, 패드 쓰기, 준비와 STOP 동시 발생, 잘못된 CRC, ROM 32,768B, 복구 패킷 195건, 이력 16,384B, 메뉴 종료 7을 확인했다. 1252의 1,011개 응답과 일치했다. 1258 ARM의 ACK 198건과 SD 메뉴 명령·CRC를 재확인했다. 실제 SD와 BASE 메뉴 첫 화면은 미검증이다.
+- 907~975 연속 실행의 두 위상은 68 VBlank, 최대 242·234선, 975 ACK 24,610,824·24,610,846클록으로 동일하다. 첫 ACK는 각각 64클록 빠르고 2클록 늦다. 기존 입력 경쟁 기록의 원본 반환은 6,614/35,102클록이다.
+- Quartus Lite 전체 컴파일 0 오류, 경고 284건. 15,311/15,408 LE, 963/963 LAB, 56/56 M9K. 제약된 경로의 최소 setup +0.046ns, hold +0.144ns다. 외부 입력 62개 및 출력 80개(setup)·81개(hold)에 제약이 없어 콘솔·SRAM 핀 여유는 별도로 확인해야 한다.
+
+W는 ../probes/nes-window1261이다. MESEN과 QUESTA는 각각 실행 파일과 도구 폴더다. bus 명령은 기존 FLOAT 래퍼의 작업 스크립트에서 실행한다.
+
+```
+python tools/build_nes_status1261.py W/fit01
+python tools/bus_nes_status1261.py W/bus02 QUESTA W/fit01/inputs ../probes/nes-window1249/bus01
+python tools/replay_nes_status1261.py W/edge MESEN 0 6 24
+python tools/replay_nes_status1261.py W/edge MESEN 1000 6 24
+python tools/replay_nes_status1261.py W/edge MESEN fault 6 24
+python tools/replay_nes_status1261.py W/edge MESEN literal 6 24
+python tools/replay_nes_status1261.py W/edge MESEN match 6 24
+python tools/replay_nes_status1261.py W/edge MESEN short 6 24
+python tools/stop_nes_status1261.py W MESEN 6
+python tools/stop_nes_status1261.py W MESEN 24
+python tools/warm_nes_status1261.py W MESEN
+python tools/report_nes_status1261.py W
+```
