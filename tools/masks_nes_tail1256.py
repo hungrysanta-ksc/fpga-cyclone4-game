@@ -95,17 +95,23 @@ end,emu.callbackType.exec,0x7e1c00,0x7e1c00)
 emu.addMemoryCallback(function() transfers=transfers+1 end,emu.callbackType.write,0x420b,0x420b)
 """
 
-def test(root,mesen,tail=False):
+def test(root,mesen,tail=False,*,custom=None):
     image=bytearray(cart(contents(root/"fit01/inputs")))
     # A dedicated reset stub moves the unmodified receiver to $7e2000
     # plus an eight-byte loop at $7e1c00. Restore DB=0 for MMIO.
     code=decode(image)
     image[0x2000:0x2000+len(code)]=code
+    if custom:
+        loop,script,name,count=custom
+        assert len(loop)==8
+        image[0x1ff8:0x2000]=loop
+    else:
+        script,name,count=(TAIL,'descriptors.log',5) if tail else (LUA,'masks.log',148)
     if tail:
         # Return immediately at the post-DMA boundary, without PPU publication.
         image[0x2ce4]=0x60
         image[0x1ff8:0x2000]=bytes.fromhex("c220205c2c80f9ea")
-    else:image[0x1ff8:0x2000]=bytes.fromhex("a57020de3180f9ea")
+    elif not custom:image[0x1ff8:0x2000]=bytes.fromhex("a57020de3180f9ea")
     stub=bytes.fromhex("78 18 fb c230 a2ff1f 9a a2ff9f a0071c a90700 44 7e00 "
                        "a200a0 a00020 a9b31a 54 7e00 4b ab 5c001c7e")
     image[:len(stub)]=stub
@@ -114,14 +120,16 @@ def test(root,mesen,tail=False):
     with tempfile.TemporaryDirectory() as tmp:
         wd=Path(tmp)
         (wd/"test.sfc").write_bytes(image)
-        (wd/"test.lua").write_text("local RESULT="+json.dumps((wd/"result").as_posix())+"\n"+(TAIL if tail else LUA))
-        with (root/("descriptors.log" if tail else "masks.log")).open("wb") as log:
+        (wd/"test.lua").write_text("local RESULT="+json.dumps((wd/"result").as_posix())+"\n"+script)
+        with (root/name).open("wb") as log:
             proc=subprocess.run([str(mesen),"--testRunner",str(wd/"test.lua"),str(wd/"test.sfc"),
                 "--timeout=30","--doNotSaveSettings","--enableStdout","--snes.disableFrameSkipping=true",
                 "--debug.scriptWindow.allowIoOsAccess=true","--debug.scriptWindow.scriptTimeout=15"],
                 cwd=wd,stdout=log,stderr=subprocess.STDOUT,timeout=45,creationflags=subprocess.CREATE_NO_WINDOW,
                 env=dict(os.environ,DOTNET_ROOT="C:/works/dotnet",DOTNET_ROOT_X64="C:/works/dotnet"))
-        assert not proc.returncode and int((wd/"result").read_text())==(5 if tail else 148)
+        if custom and (wd/"result.trace").exists():
+            (root/(name+".trace")).write_bytes((wd/"result.trace").read_bytes())
+        assert not proc.returncode and int((wd/"result").read_text())==count
 
 def run(root,mesen):
     test(root,mesen)

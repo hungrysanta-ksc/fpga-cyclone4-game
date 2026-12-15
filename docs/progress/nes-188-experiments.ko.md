@@ -2840,3 +2840,38 @@ python tools/masks_nes_tail1256.py W MESEN
 python tools/warm_nes_tail1256.py W MESEN
 python tools/report_nes_tail1256.py W
 ```
+
+## 1257 복구 중 수락된 타일을 뒤쪽 map보다 먼저 전송
+
+[결과와 재현 조건](../../analysis/nes-window1257.json) · 1256과 같은 입력 및 ARM 카드 기록에 65816 복구 ROM만 교체했다. 첫 STOP 뒤 970·971을 전체 갱신하고 다시 STOP 뒤 972·973을 복구한다.
+
+- 1256의 기본 위상 1에서 973 BG의 7번째 패킷은 109번째 필드 81선에 반환됐다. 앞에서 수락한 672B만 남았을 때는 다음 항목이 없어 보류했고 이후에는 뒤쪽 map을 먼저 골랐다. 971은 BG 1,456B를 미리 보냈지만 OBJ 672B가 남았다.
+- 단독 전송만 허용한 대조군에서는 기본 일정의 973만 1필드 당겨졌다. 큰 타일의 빔 조회 허용 범위를 232선에서 243선까지로 늘려도 섹터당 1ms 추가 조건에서 위상 1은 971을 놓쳤다. 최종안은 큐 맨 앞의 수락된 타일을 우선 검사한다. 244선 이후에는 기존 짧은 타일·map 선택 규칙을 따른다. 최대 길이 2,048B와 비활성 뱅크 확인, STOP·새 패킷 재확인, 최종 236선 제한을 유지했다.
+- 기본 일정에서는 BG를 672+784B, 추가 대기에서는 1,344+112B로 나눴다. 971 OBJ 672B와 973 OBJ 448B도 SEAL 전에 마쳤다. 검사한 모든 조합에서 970→971과 972→973이 각각 10→9 VBlank다. 최종 전송 진입은 232선, 공개는 242선이다. 기본 일정에서 973 공개는 115→113, 추가 대기에서 162→160이다. 972의 시작도 앞당겨졌으므로 이 수치를 더하지 않는다.
+
+| 섹터 추가 대기 | 위상 | 첫 복구 진입→973 ACK, ms | 단축, ms |
+|---|---|---|---|
+| 없음 | 1 | 1,581.189 → 1,548.418 | 32.771 |
+| 없음 | 2 | 1,581.212 → 1,548.424 | 32.788 |
+| 1ms | 1 | 2,363.235 → 2,330.469 | 32.765 |
+| 1ms | 2 | 2,363.236 → 2,330.475 | 32.761 |
+
+- 970 공개 필드는 같고 추가 대기에서 해당 ACK는 최대 19.4µs 늦었다. 198개 응답, 두 뱅크의 수신 타일 바이트와 VRAM, map 두 사본·VRAM, raw·팔레트·OAM, 손상 후 재복사와 STOP 회귀를 확인했다. 초기화 전 읽기 경고 주소 집합은 1256과 같다. 비교 범위는 실제 전송한 영역이다.
+- 별도 시험 ROM으로 9개 경계를 검사했다. 빔을 243선에 읽은 2,048B는 258선에 반환했고 244선에서는 전송을 보류했다. 384B는 252선까지 허용했다. 활성 뱅크, 길이 초과, 전송 직전 새 패킷과 STOP에서는 DMA가 없었다. Lua가 채운 시험용 WRAM은 Mesen의 미초기화 읽기 경고가 남아 실제 목적지 바이트도 전부 대조했다. 148개 raw 조건과 5개 팔레트·OAM 목록도 통과했다.
+- 1252 입력 기록에서 반환 6,614/35,102클록, 1255 ARM 기록에서 SD 메뉴 CRC와 복귀 명령을 다시 확인했다. 69장 직접 표시는 양쪽 68 VBlank, 최대 242·234선, 975 ACK 24,610,824·24,610,846클록으로 1256과 같다. 개별 ACK 변화는 −50~+44클록이다. Quartus Lite 전체 FIT 15,242/15,408 LE, 제약 경로 setup +0.406ns·hold +0.144ns. 실물 SD·콘솔, BASE 메뉴 첫 표시, 미제약 핀과 지속 FPS는 미확인이다.
+
+W는 ../probes/nes-window1257, MESEN은 실행 파일이다. 1256 및 이전 입력과 카드 기록을 유지한다. cpu01은 단독 허용, cpu02는 243선까지 허용, cpu03은 앞 타일 우선이다.
+
+```
+python tools/build_nes_tile1257.py W/fit01
+# 각 N = 01, 02, 03
+python tools/replay_nes_tile1257.py W/cpuN MESEN 0 6 24
+python tools/replay_nes_tile1257.py W/cpuN MESEN 1000 6 24
+python tools/replay_nes_tile1257.py W/cpu03 MESEN fault 6 24
+python tools/stop_nes_tail1256.py W MESEN 6 cpu03
+python tools/stop_nes_tail1256.py W MESEN 24 cpu03
+python tools/masks_nes_tail1256.py W MESEN
+python tools/edge_nes_tile1257.py W MESEN
+python tools/warm_nes_tile1257.py W MESEN
+python tools/report_nes_tile1257.py W
+```

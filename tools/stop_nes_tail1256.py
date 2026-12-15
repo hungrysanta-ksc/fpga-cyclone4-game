@@ -50,8 +50,8 @@ lastStatus=ack[1];""")
         print(src.name,count,elapsed,flush=True)
         return elapsed
 
-def run(root,mesen,lead):
-    src=root/f"cpu01/0-{lead}"
+def run(root,mesen,lead,trial="cpu01"):
+    src=root/f"{trial}/0-{lead}"
     results={n:inject(src,mesen,n) for n in (1,7,8)}
     with tempfile.TemporaryDirectory() as tmp:
         d=Path(tmp)/"idle"
@@ -61,4 +61,4 @@ def run(root,mesen,lead):
         results["idle"]=[check(d,mesen,IDLE+i) for i,v in enumerate(idle()) if v==0xca]
     (root/f"stop-{lead}.json").write_text(json.dumps(results))
 
-if __name__=="__main__":run(Path(sys.argv[1]),Path(sys.argv[2]),int(sys.argv[3]))
+if __name__=="__main__":run(Path(sys.argv[1]),Path(sys.argv[2]),int(sys.argv[3]),*sys.argv[4:])
