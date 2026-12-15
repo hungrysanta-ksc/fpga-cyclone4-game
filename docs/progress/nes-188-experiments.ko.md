@@ -2912,3 +2912,44 @@ python tools/warm_nes_card1255.py W
 python tools/warm_nes_gpio1258.py W MESEN
 python tools/report_nes_gpio1258.py W
 ```
+
+## 1259 두 번째 STOP 뒤 E1 준비부터 첫 바이트까지
+
+[결과](../../analysis/nes-window1259.json) · 1258 ARM의 도착 시각을 고정하고 65816 ROM만 바꿨다. 기본 조건에서 두 번째 STOP 후 76.0733ms에 E1이 준비됐다. 아래 값은 그때부터 실제 첫 바이트까지 남은 시간이다.
+
+| 구간 (ms) | 1258 두 위상 | 1259 위상 1 | 1259 위상 2 |
+|---|---:|---:|---:|
+| ROM과 WRAM 대조 잔여분 | 15.8698 | 12.0267 | 12.0267 |
+| 진입·SPC | 4.9932 | 4.9828 | 4.9590 |
+| PPU 설정 | 1.5656 | 1.5637 | 1.5656 |
+| VRAM 초기화 | 8.7587 | 3.4511 | 3.4500 |
+| 초기화 완료부터 첫 조회 | 0.0825 | 0.0825 | 0.0825 |
+| 첫 조회부터 첫 바이트 | 0.0223 | 0.0205 | 0.0223 |
+| 합 | 31.2921 | 22.1272 | 22.1061 |
+
+- 강제 블랭크에서 기존 고정 0 DMA를 먼저 실행하고, 행 첫 32워드를 직접 쓴 뒤 각 1,984B 꼬리도 같은 채널로 초기화했다. 두 뱅크의 4개 영역 8,192B를 매번 수신 허가 전에 읽어 대조했다. DMA만 적용하면 25.9443·25.9466ms가 남았다.
+- 두 리터럴을 함께 대조하되 일치 구간, 단일 리터럴, 마지막 그룹은 각각 경계를 지켰다. 65816의 전체 대조는 91.9431→88.1000ms다. 압축 본문 끝 $93bc부터 $93c0까지 4B가 남는다. WRAM의 $2000·$2001·$3002·$36dc·$3aab·$3ab3 손상은 모두 첫 수신 전 $8000 재진입과 전체 복구로 이어졌다.
+- 두 변경만 적용한 대조군은 971에서 224선 이후 STOP 확인 중 시작한 VBlank를 지나쳤다. 활성 화면을 이미 읽었을 때는 STOP 검사를 포함한 상승 대기에 바로 들어가도록 했다. 늦은 VBlank의 진입 제한은 유지했다. 970~973 공개 필드는 70/79/95/103에서 70/79/94/102가 됐다. 첫 복구 시작부터 973 ACK까지 1,382.0201·1,382.0263→1,365.3860·1,365.4037ms다.
+- 첫 STOP은 778섹터 읽기가 더 늦게 끝난다. 첫 빈 조회는 3,751→3,807회, 첫 바이트는 717.6825·717.6893→717.6953·717.7010ms로 소폭 늦어졌다. 섹터당 1ms 추가 시 두 번째 E1 대기는 0.0405·0.0748ms이며 973 ACK는 2,180.7048·2,180.7109ms로 같았다.
+- 새 대기 분기에서 STOP을 걸면 직전 세대 1을 보존하고 세대 2 공개 없이 2,788·2,786클록에 취소 응답을 받았다. RAW 전송 중과 최종 DMA 직전, 유휴 대기 두 지점도 확인했다. 971·973의 선행 타일과 두 뱅크의 전체 갱신, 팔레트·OAM·세대 대조와 직접 표시 복귀를 확인했다. 1258 ARM 링크·입력 핀 기록 일치, 복구 ACK 198건과 SD 메뉴 명령·CRC를 기존 기록으로 확인했다.
+- 1258과 같은 86필드 기준에서 직접 표시 907~975의 간격 합은 두 위상 모두 68 VBlank, 가장 늦은 공개는 242·234선이다. 첫 ACK는 74·10클록 늦었고 최종 ACK는 24,610,824·24,610,846클록으로 같았다. 동일한 입력 기록의 원본 반환은 두 위상 모두 6,614클록으로 35,102클록 이내였다.
+- Quartus Lite 전체 FIT 15,242/15,408 LE, 제약 경로 최저 setup +0.406ns, hold +0.144ns. 외부 SRAM·콘솔 핀의 전체 제약, 실물 SD, BASE 메뉴 첫 표시와 지속 FPS는 미확인이다.
+
+W는 ../probes/nes-window1259이고 MESEN은 실행 파일이다. 1258 ARM 기록과 1257 보드 입력을 사용한다. 69장 실행은 호스트 시간 제한만 150초에서 420초로 늘렸다.
+
+```
+python tools/build_nes_init1259.py W/fit01
+python tools/replay_nes_init1259.py W/ref MESEN 0 6 24
+python tools/replay_nes_init1259.py W/dma MESEN 0 6 24
+python tools/replay_nes_init1259.py W/joint MESEN 0 6 24
+python tools/replay_nes_init1259.py W/joint MESEN 1000 6 24
+python tools/replay_nes_init1259.py W/edge MESEN 0 6 24
+python tools/replay_nes_init1259.py W/edge MESEN 1000 6 24
+python tools/replay_nes_init1259.py W/edge MESEN fault 6 24
+python tools/replay_nes_init1259.py W/edge MESEN match 6 24
+python tools/replay_nes_init1259.py W/edge MESEN literal 6 24
+python tools/stop_nes_tail1256.py W MESEN 6 edge
+python tools/stop_nes_tail1256.py W MESEN 24 edge
+python tools/warm_nes_init1259.py W MESEN
+python tools/report_nes_init1259.py W
+```

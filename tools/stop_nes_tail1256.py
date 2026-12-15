@@ -28,12 +28,26 @@ end""")
  end""".replace("TARGET",str(n)))
         s=replace(s,"lastStatus=ack[1];", """if cut then
  assert(commits==0 and not visible and ack[1]==0xe4 and rd(0x1236)==1)
- assert(word(0x1248)==0 and word(0x124a)==0 and rd(0x125a)==0)
+ assert(word(0x1248)==commits and word(0x124a)==0 and rd(0x125a+(word(0x1020)==0 and 0 or 1))==0)
  local f=assert(io.open(ROOT.."/canceled","w"))
  f:write(transferred," ",emu.getState().masterClock-cut);f:close()
  emu.stop(0)
 end
 lastStatus=ack[1];""")
+        if n==0:
+            # 1259 only. Cancel after the fresh active-video observation,
+            # before the first STOP check in the rising-edge wait.
+            s=replace(s,"if transferred==0 and (0<8 or rd(0x1025)==2) then","if cut then")
+            s=replace(s,"assert(commits==0 and not visible and ack[1]==0xe4 and rd(0x1236)==1)",
+                      "assert(commits==1 and completedFrame==1 and word(0x1020)~=0 and ack[1]==0xe4 and rd(0x1236)==1)")
+            s+="""
+watch(function()
+ if not cut and packet and pb(0)==3 and pw(8)==2 then
+  transferred=0
+  cut=emu.getState().masterClock
+ end
+end,emu.callbackType.exec,0x7e2e81)
+"""
         p.write_text(s)
         with (wd/"mesen.log").open("wb") as log:
             proc=subprocess.run([str(mesen),"--testRunner",str(wd/"test.lua"),str(wd/"test.sfc"),
@@ -52,7 +66,7 @@ lastStatus=ack[1];""")
 
 def run(root,mesen,lead,trial="cpu01"):
     src=root/f"{trial}/0-{lead}"
-    results={n:inject(src,mesen,n) for n in (1,7,8)}
+    results={n:inject(src,mesen,n) for n in ((0,1,7,8) if trial=="edge" else (1,7,8))}
     with tempfile.TemporaryDirectory() as tmp:
         d=Path(tmp)/"idle"
         shutil.copytree(src,d)

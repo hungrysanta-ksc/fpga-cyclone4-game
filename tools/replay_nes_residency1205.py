@@ -190,11 +190,12 @@ end)""")
                     if getattr(stream,"runtime_list",None):
                         script=stream.instrument(script)
                     (wd/"test.lua").write_text("".join(f"local {k}={v}\n" for k,v in params.items())+script)
+                    limit=int(os.environ.get("NES_RESIDENCY_TIMEOUT",150))
                     with (dst/"mesen.log").open("wb") as log:
                         proc=subprocess.run([args.mesen,"--testRunner",wd/"test.lua",wd/"test.sfc",
-                            "--timeout=150","--doNotSaveSettings","--enableStdout","--snes.disableFrameSkipping=true",
+                            f"--timeout={limit}","--doNotSaveSettings","--enableStdout","--snes.disableFrameSkipping=true",
                             "--debug.scriptWindow.allowIoOsAccess=true","--debug.scriptWindow.scriptTimeout=15"],
-                            cwd=wd,stdout=log,stderr=subprocess.STDOUT,timeout=175,
+                            cwd=wd,stdout=log,stderr=subprocess.STDOUT,timeout=limit+25,
                             env=dict(os.environ,DOTNET_ROOT="C:/works/dotnet",DOTNET_ROOT_X64="C:/works/dotnet"))
                     for name in ("events","list.log","sides.txt","dma-events","oam-port","error","access","queue.log"):
                         if (wd/name).exists():
