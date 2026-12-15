@@ -9,7 +9,7 @@ def replace(s,a,b):
     assert s.count(a)==1,a
     return s.replace(a,b)
 
-def chain(cpu,wd,mesen,lead,schedule=None,image=None,observer=""):
+def chain(cpu,wd,mesen,lead,schedule=None,image=None,observer="",timeout=90):
     wd.mkdir()
     for name in ("maps.bin","side.lua","side.bin","queue.lua","queue.bin","dma.lua"):
         shutil.copy(cpu/"970"/name,wd)
@@ -52,10 +52,10 @@ end''')
         lua=replace(lua,'epoch=2;migrating=false','recoveryStart=now();epoch=2;migrating=false')
     (wd/"test.lua").write_text(lua+observer)
     with (wd/"mesen.log").open("wb") as log:
-        proc=subprocess.run([str(mesen),"--testRunner",str(wd/"test.lua"),str(wd/"test.sfc"),"--timeout=90",
+        proc=subprocess.run([str(mesen),"--testRunner",str(wd/"test.lua"),str(wd/"test.sfc"),f"--timeout={timeout}",
             "--doNotSaveSettings","--enableStdout","--snes.disableFrameSkipping=true",
             "--debug.scriptWindow.allowIoOsAccess=true","--debug.scriptWindow.scriptTimeout=15"],
-            cwd=wd,stdout=log,stderr=subprocess.STDOUT,timeout=110,creationflags=subprocess.CREATE_NO_WINDOW,
+            cwd=wd,stdout=log,stderr=subprocess.STDOUT,timeout=timeout+20,creationflags=subprocess.CREATE_NO_WINDOW,
             env=dict(os.environ,DOTNET_ROOT="C:/works/dotnet",DOTNET_ROOT_X64="C:/works/dotnet"))
     events=[line.split()[0] for line in (wd/"switch.log").read_text().splitlines()]
     assert not proc.returncode and events==["abort","blank","hdma_off","stop","stop","released",

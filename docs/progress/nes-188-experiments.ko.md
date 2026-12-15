@@ -2762,3 +2762,44 @@ python tools/replay_nes_pace1254.py W/cpu01 MESEN W/fit01/inputs warm
 python tools/stop_nes_pace1254.py W MESEN
 python tools/report_nes_pace1254.py W
 ```
+
+## 1255 — SD 읽기 비용과 복구 화면의 공개 마감
+
+[검증 결과](../../analysis/nes-window1255.json)에서 1254와 1255 양쪽에 같은 FatFs 섹터 순서와 카드 지연을 적용했다. 기존 1254 표는 핀 처리 비용을 제외했으므로 아래 대조군과 직접 비교할 수 없다.
+
+- STM32의 disk_read와 CMD17을 연결한 ARM 실행에서 첫 전체 검증 778회, 다음 화면 10회, 재복구 32회, 다음 화면 10회, 메뉴 복사 264회를 기록했다. 별도 실행한 send_command_fast에 SD 신호를 공급했다. 66번 섹터 기준으로 대체 호출에 이미 든 833명령을 뺀 비용을 각 읽기에 한 번씩 반영했다. 84MHz·명령당 3클록, SPI 2.625MHz를 가정했다. 카드 자체의 추가 대기는 섹터당 0 또는 1ms로 따로 부과했다.
+- 네 데이터 선의 CRC16을 32비트 두 워드로 묶어 네 번의 입력을 한 번에 처리한다. 테스트 한 섹터의 전체 명령은 48,175 → 24,291개, CRC 루틴 진입부터 반환까지는 27,912 → 4,034개였다. 선형 갱신의 80개 기저, 12개 별도 섹터, 응답 오류와 네 선 각각의 CRC 오류를 확인했다. Flash 212,720/212,992B, 여유 272B다.
+- CRC만 바꾸면 세대 971에서 239선에 마지막 처리에 들어가 512B 팔레트와 544B OAM을 보낸 뒤 250선에 공개했다. 기존 ROM도 지연에 따라 248~250선에 공개했다. 이전 DMA 예산으로 빔 확인을 생략하던 분기를 제거하고 236선부터는 기존 STOP 확인 루프에서 다음 VBlank를 기다린다. 두 위상과 두 지연에서 복구 16장 모두 234~235선에 공개했다. 이 보수적인 기준 때문에 추가 대기 0ms에서 CRC만 바꾼 경우보다 세대 970은 한 VBlank, 971은 누적 두 VBlank 늦다.
+
+| 섹터 추가 대기 | 첫 빈 조회 | 첫 STOP 복구 진입 → 첫 데이터 읽기 | 첫 복구 진입 → 973 최종 ACK | 두 번째 STOP → 직접 표시 복귀 |
+|---|---:|---:|---:|---:|
+| 0ms | 8,771 → 4,708 | 1,537.7 → 874.0~874.1ms | 2,246.8 → 1,597.9ms | 436.01 → 436.02~436.03ms |
+| 1ms | 13,534 → 9,471 | 2,315.7~2,315.8 → 1,652.0~1,652.1ms | 3,063.0~3,079.6 → 2,396.6ms | 468.3~469.3 → 452.6ms |
+
+- 두 번째 STOP에서는 첫 바이트가 빨라도 65816 초기화와 VBlank를 기다린다. 0ms에서는 직접 표시 복귀가 약 10~13µs 늦었다. 전체 검증을 생략하거나 검사 결과를 재사용하는 범위는 변경하지 않았다.
+- 별도 연속 표시 시험은 첫 두 화면의 링크된 ARM 비용을 반영해 시작점을 86필드로 옮겼다. 이 기준보다 4,696,118클록 앞서 직접 표시 루틴에 진입했다. 세대 907~975의 68개 간격이 각각 1 VBlank이고 최대 공개선은 242·234, 마지막 ACK는 24,610,824·24,610,846클록으로 같다. 1252와 입력 일정이 일치해 기존 RTL 기록으로 17개 D1과 CRC, 원본 반환 6,614/35,102클록을 다시 확인했다.
+- 대기 전반·후반에 STOP을 주면 2,320클록 안에 정지했다. 두 번의 복구에서 WRAM 첫·끝 바이트 손상 시 각각 전체 재복사를 확인했다. 198개 응답과 각 4KiB map의 두 WRAM 사본 및 VRAM을 대조했다. ROM 오류 5종은 새 패킷 없이 거절했다. 메뉴 이미지 CRC32는 0xc014b571이며 복귀 명령 두 개를 확인했다.
+- Quartus Lite 전체 FIT 15,242/15,408 LE, 제약 경로 최소 setup +0.406ns, hold +0.144ns다. SRAM과 콘솔 핀은 일부 제약이 남는다. 실제 SD의 지연 분포, IRQ 중첩, BASE 메뉴 첫 화면, 공용 드라이버를 쓰는 다른 코어는 실기 검증이 필요하다.
+
+재현할 때 W는 새 ../probes/nes-window1255, B는 ../probes/nes-window1254/fit01/inputs, MESEN은 실행 파일 경로다. 1252·1254의 시험 산출물을 사용한다. 다음 명령의 반복은 각 조합마다 한 번씩 실행한다.
+
+```text
+python tools/link_nes_card1255.py W/link01
+python tools/build_nes_card1255.py W/fit01
+python tools/guard_nes_card1255.py
+python tools/vectors_nes_card1255.py W
+mkdir W/base W/fast W/final
+python tools/pins_nes_card1255.py W/base
+python tools/pins_nes_card1255.py W/fast W/link01/candidate/image.elf
+# D = 0, 1000
+python tools/arm_nes_card1255.py W/base/sdD D
+python tools/arm_nes_card1255.py W/fast/sdD D W/link01/candidate/image.elf
+python tools/replay_nes_card1255.py W/base MESEN D B cpu
+python tools/replay_nes_card1255.py W/fast MESEN D B cpu
+python tools/replay_nes_card1255.py W/fast MESEN D W/fit01/inputs cpu02
+# once
+python tools/fault_nes_card1255.py W MESEN
+python tools/warm_nes_card1255.py W
+python tools/warm_nes_card1255.py W MESEN
+python tools/report_nes_card1255.py W
+```
