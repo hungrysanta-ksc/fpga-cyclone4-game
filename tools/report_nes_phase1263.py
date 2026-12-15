@@ -30,7 +30,7 @@ def controller(page,hold,first,last):
         waits.append(int(a["line"]))
     return [min(waits),max(waits),len(waits)]
 
-def sample(root,v,lead,delay,hold,sha):
+def sample(root,v,lead,delay,hold,sha,*,begin=None):
     d=root/f"{v}-{lead}-{delay}-{hold}"
     src=BASE[v]/f"edge/0-{lead}"
     lines,_=check_pages(d,sha)
@@ -40,7 +40,7 @@ def sample(root,v,lead,delay,hold,sha):
         "verify","second_stop","fallback","grant","verify","resume"]
     for page,n in (("970",672),("972",448)):
         verify_tiles(d/page,src/page,n,ports=True)
-        if not delay and not hold:
+        if begin is None and not delay and not hold:
             for name in ("window.csv","seal528.csv","receipts.bin"):
                 assert (d/page/name).read_bytes()==(src/page/name).read_bytes()
     page=d/"970"
@@ -49,7 +49,8 @@ def sample(root,v,lead,delay,hold,sha):
     def one(i,key):
         [x]=[e for e in events if int(e["index"])==i and e["event"]==key]
         return x
-    gap=clock(one(51,"load"))-clock(one(50,"ack"))-1215951-delay
+    if begin is None:begin=1215951
+    gap=clock(one(51,"load"))-clock(one(50,"ack"))-begin-delay
     assert 0<=gap<2048
     seal=one(100,"load")
     ports=[r for r in rows(page/"tile532.csv") if r["event"]=="mapport"]
