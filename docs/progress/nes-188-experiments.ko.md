@@ -2403,3 +2403,24 @@ Quartus Lite 전체 빌드는 14,935 / 15,408 LE, 조합 논리 14,558개, 947 /
 3. 1239의 state02를 복제한다. 승인된 FLOAT 래퍼에서 tools/test_nes_oam1242.py CHAIN QUESTA PRE2 ROM ../nes-window1242/cpu03으로 chain03을 실행한다. ROM은 1241의 같은 일본판이다.
 4. 같은 래퍼에서 tools/test_nes_palette1242.py PAL QUESTA PRE2 PRE와 tools/check_nes_oam1242.py CHECK QUESTA PRE2로 pal02와 check02를 만든다.
 5. tools/report_nes_oam1242.py analysis/nes-window1242.json으로 두 빌드의 차이와 실험 기록을 확인한다.
+
+## 1243 · 중단한 화면부터 같은 65816에서 복구
+
+[검증 결과](../../analysis/nes-window1243.json)와 [시험 ROM 생성기](../../tools/replay_nes_recover1243.py)를 보존했다. 기존 수신기를 $8000에 두고 직접 표시 코드를 $A000에 배치했다. 65816은 중단을 보고하고 강제 블랭크와 HDMA 정지, STOP 확인과 해제, 큐가 비었는지 확인하고 STOP을 다시 읽은 뒤 JMP로 기존 수신기에 진입한다. 시험 도중 PC를 바꾸거나 복구할 화면 메모리를 시험기가 다시 채우지 않았다.
+
+- 905·906의 두 뱅크에서 시작해 907·908을 직접 표시했다. 909에서 map 불일치, 목록 개수 초과, 두 번째 목록 손상, OAM 전송 중 STOP을 각각 두 조건에서 주입했다. STOP 때 첫 바이트 뒤의 31바이트를 뒤집어 실제 OAM에 썼다. 모두 직접 표시와 최종 ACK가 차단됐다. 마지막 재확인에 STOP을 다시 넣은 2건은 기존 수신기 진입도 막았다. 이때와 대기 한도 초과 시 시험 ROM은 STP로 멈추므로 별도 재시작이 필요하다.
+- 기존 65816이 909와 910을 각 40패킷으로 전체 갱신하고 911은 18패킷으로 차분 갱신했다. 원본 세대는 그대로 뒀다. 911 OAM 재사용 명령의 마지막 4바이트가 이전 세션의 표시 번호 5면 두 경우 모두 상태 224로 거절됐다. 복구한 909의 새 번호 1로 연결해 통과했다. 실제 ARM도 복구용 최종 ACK가 확정된 뒤에만 이 번호를 써야 한다.
+- 기존 수신기를 별도로 부팅한 대조군과 8회 × 3장의 256×239 RGB가 바이트 단위로 일치했다. 최종 ACK에서 map, 사용 타일, 팔레트, OAM, 스크롤과 raw를 확인했다. 복구 공개는 최대 245선이고 첫 두 전체 갱신의 ACK는 공개 뒤 247선에 도달했다.
+- 중단부터 첫 공개까지 370.80~386.38ms였다. 그중 기존 코드 진입부터 첫 패킷 조회까지 6,552,306~6,553,320 마스터클록으로 약 305ms다. SD와 실제 ARM의 복구 시간은 측정하지 않았다.
+
+중단 시험의 map 준비는 114선과 96선이다. 정상 69장 시험은 1242와 동일한 시각을 별도로 사용했다. 정상·재시도 모두 두 위상에서 조회·큐·DMA·목록·OAM·공개·최종 ACK 기록이 1242와 동일했다. 68간격 합 68 VBlank, 최대 공개 242선과 234선으로 40 FPS 시험 후보를 유지한다. 명목 60 FPS에는 복구 시간과 실기 실행이 포함되지 않는다.
+
+복구용 STOP 응답·큐·벌크 창과 패킷 재구성은 시험기가 공급했다. FPGA는 수정하지 않아 1242 Lite 전체 FIT·제약 경로 STA 입력을 다시 대조했다. 실제 ARM·보드 복구 연결과 원본 반환 마감, 재시작·메뉴 복귀는 남아 있다.
+
+### 재현 순서
+
+1242 입력, nes-output664/base1과 nes-tail646/evidence/base1을 보존한다. 출력은 probes/nes-window1243 아래에 둔다.
+
+1. tools/replay_nes_list1240.py OUT MESEN --double --keys --oam-tail --recovery로 cpu01을 만들고 --retry를 추가해 retry01을 만든다.
+2. tools/replay_nes_recover1243.py OUT MESEN으로 test08을 만들고 --modes stale을 추가해 negative02를 만든다.
+3. tools/report_nes_recover1243.py analysis/nes-window1243.json으로 결과를 검증한다.

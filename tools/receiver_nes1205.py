@@ -3,8 +3,9 @@
 import measure_nes_port1165 as snes
 
 
-def image(continuous=False, prefixes=False, fast_blank=False, echo_registers=False, service=None):
-    c = snes.Code(0x8000)
+def image(continuous=False, prefixes=False, fast_blank=False, echo_registers=False, service=None, *, recovery=None):
+    base = 0x8000 if recovery is None else 0xa000
+    c = snes.Code(base)
     m = c.absolute
 
     overlap = service and getattr(service.__self__,"overlap",False) if hasattr(service,"__self__") else False
@@ -279,7 +280,10 @@ def image(continuous=False, prefixes=False, fast_blank=False, echo_registers=Fal
     c.label("reject")
     c.emit(0xe2,0x20)
     c.store(0x606b,1)
-    c.emit(0xdb)
+    if recovery is None:
+        c.emit(0xdb)
+    else:
+        recovery.handoff(c)
     if overlap:
         c.label("scroll1228")
         service(c,require)
@@ -287,5 +291,8 @@ def image(continuous=False, prefixes=False, fast_blank=False, echo_registers=Fal
         c.emit(0xe6,0x94,0x60)
     binary = snes.rom(True)[0]
     code = c.finish()
-    binary[:len(code)] = code
+    if recovery is None:
+        binary[:len(code)] = code
+    else:
+        binary=recovery.link(base,code)
     return binary,c.labels["frame"]

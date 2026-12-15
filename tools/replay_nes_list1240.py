@@ -143,6 +143,9 @@ bind(cb.read,0x428000""")
 
 
 if __name__=="__main__":
+    if "--recovery" in sys.argv:
+        from replay_nes_recover1243 import Recovery
+        Dynamic.recovery=Recovery
     gap.replay.receiver.Local=Dynamic
     gap.windows=windows
     gap.OFFSET=(RETRY if "--retry" in sys.argv else EARLY)+3401

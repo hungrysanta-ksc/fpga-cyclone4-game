@@ -133,7 +133,7 @@ def run(args,stream=None):
     rom,entry=image(args.continuous,stream is not None and stream.prefix,
                     fast_blank=getattr(args,"fast_blank",False),
                     echo_registers=getattr(args,"echo_registers",False),
-                    service=getattr(stream,"service",None))
+                    service=getattr(stream,"service",None),recovery=getattr(stream,"recovery",None))
     trace=getattr(stream,"trace",False)
     if trace:
         rom=bytearray(rom)
