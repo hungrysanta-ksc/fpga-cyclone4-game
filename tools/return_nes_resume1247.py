@@ -13,7 +13,7 @@ original=board.normal
 # the input schedule in whole even fields, not by retiming individual DMAs.
 ORIGIN=357366*46
 
-def migration(stream):
+def migration(stream, cold_schedule=None):
     queue=stream.queue
     instrument=stream.instrument
     original(stream)
@@ -33,6 +33,7 @@ def migration(stream):
         text=text.replace("lastAck=string.char","if commits==2 then pair_ready=true end;lastAck=string.char")
         text=text.replace("if sent==#lag","if sent=="+str(len(rows))+" or sent==#lag")
         text=text.replace("if (rejected or index>TOTAL)","if rejected ")
+        if cold_schedule:text=cold_schedule(text)
         (wd/"legacy.lua").write_text(text)
         f=wd/"test.sfc"
         f.write_bytes(install(f.read_bytes()))

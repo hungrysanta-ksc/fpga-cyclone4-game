@@ -2616,3 +2616,34 @@ python tools/replay_nes_epoch1250.py W/core01 W/spi01 W/cpu07 MESEN
 python tools/chain_nes_epoch1250.py W/cpu07 W/chain02 MESEN
 python tools/report_nes_epoch1250.py W/core01 W/spi01 W/cpu07 W/chain02
 ```
+
+### 1251 — 복구 첫 패킷과 65816 초기화 중첩
+
+[두 위상 결과](../../analysis/nes-window1251.json)에서 기준은 1250이다. 이전의 334.74–334.78ms에는 65816이 처음 조회한 뒤 ARM 준비 시간을 더하는 재생 규칙이 들어 있었다. ARM은 E0의 복구 상태를 확인하고 나서 첫 조회를 기다리지 않고 일한다. 재생기에서 복구 진입 시점부터 첫 패킷 준비 시간을 계산하고 65816 조회와 패킷 준비가 모두 끝난 뒤에만 읽게 했다. 후속 패킷은 직전 반환을 기다린다.
+
+| 두 번째 STOP 후 시간 | 위상 1 첫 읽기 | 위상 2 첫 읽기 | 위상 1 직접 표시 재진입 | 위상 2 직접 표시 재진입 |
+|---|---:|---:|---:|---:|
+| 같은 SPI 비용, 1250 순차 합산 | 367.375ms | 367.365ms | 702.238ms | 702.250ms |
+| 기존 ARM, 초기화 중첩 | 209.474ms | 209.464ms | 535.847ms | 535.846ms |
+| CRC 두 바이트 처리, 초기화 중첩 | 200.143ms | 200.153ms | 535.857ms | 535.846ms |
+
+- 약 157.9ms는 시뮬레이션에서 직렬로 합산하던 시간을 바로잡은 효과다. ARM 코드에서는 512B 섹터의 CRC 순서와 범위를 유지하고 반복당 두 바이트를 처리했다. 첫 E1 전 261,120명령 절감은 84MHz, 명령당 3클록 가정에서 9.326ms다. 직접 표시 전환은 같은 VBlank에 머물렀고 위상 1은 중첩 대조군보다 0.011ms 늦다. 전체 링크 212,984B로 8B가 남고 두 IRQ 중첩 가정의 스택 여유는 844B다.
+- T65·PPU·DMC·외부 SRAM 및 SPI RTL을 함께 실행했다. 최초 전체 갱신 970에서 2.625MHz, ARM의 D0–D3 사이 명령 간격과 빈 조회 재시도 12µs로 17블록을 읽었다. 두 위상 모두 4,685B, 빈 조회 87회, 큐 최대 72건, SRAM 경합 3건이다. 304건을 순서대로 전달하고 D1 본문과 CRC를 대조했다. 원본 소유 후 6,614클록에 반환해 35,102클록까지 28,488클록 남았다. 수집 시작부터 입력 처리가 끝날 때까지 446,932클록은 별도다.
+- Mesen에서 두 번의 전체 갱신을 리셋 없이 실행했다. 970–973에 970의 SPI 수신 시간을 재사용하고 이미 포함한 ARM 명령을 차감한 뒤 정렬 한 필드와 E0 다섯 번을 더했다. 100+98개 ACK, 네 화면의 4KiB map을 WRAM 두 사본과 VRAM에서 확인했다. 두 위상 모두 새 링크의 공개선은 245·235·245·235, 최종 ACK는 247·237·247·237이었다. 246선 제한은 화면 공개에 적용한다. 손상·취소·짧은 읽기·오래된 응답을 별도 시험했다.
+- 직접 표시 907–975는 기존 46필드 기점을 고정했다. 두 위상 모두 69장에 68 VBlank, 최장 242·234선, 마지막 ACK 24,610,824·24,610,846클록으로 기준과 같다. 정상·재시도 SPI 시각도 1249와 같았다. RTL 및 65816 ROM 변경이 없어 1248의 배치 결과를 재사용했다.
+- 별도 ARM FatFs 시험에서 두 번째 STOP부터 첫 E1까지 5,681,559 → 5,420,439명령이었다. 이 구간의 가상 디스크 읽기는 여전히 777회다. 메뉴 복귀 명령 두 건과 64KiB 메뉴 복사(CRC32 0xc014b571)를 확인했다. 위 표는 디스크 지연을 제외한 분리 재생 시간이다. 실제 SD 드라이버 지연, BASE 재설정과 메뉴 첫 표시는 미측정이다. 다음은 동일 ROM 재검증과 파일 접근의 비용을 구분하고 손상 시 복구를 유지하며 반복 읽기를 줄인다.
+
+재현에는 1248–1250의 기존 기록과 새 W(../probes/nes-window1251)를 사용한다. core02는 지정된 FLOAT 래퍼 안에서 실행한다. PRE는 1248/pre02, ROM은 동일한 사용자 입력이다. 초기 link01의 경로 할당 실패, core01 생성 오류, 이전 STOP 호출 횟수를 가정한 warm01 실패는 보존했다. 새 링크의 STOP은 fat 시험에서 별도로 대조한다.
+
+```text
+python tools/link_nes_overlap1251.py W/link02
+python tools/profile_nes_overlap1251.py arm01
+python tools/profile_nes_overlap1251.py ref
+python tools/profile_nes_overlap1251.py fast link02
+python tools/test_nes_overlap1251.py W/core02 Q PRE ROM
+python tools/schedule_nes_overlap1251.py chain01 MESEN serial overlap fast
+python tools/guard_nes_overlap1251.py
+python tools/fat_nes_overlap1251.py
+python tools/warm_nes_overlap1251.py W/keys01 MESEN
+python tools/report_nes_overlap1251.py
+```

@@ -1,0 +1,354 @@
+{
+  "scope": "Split RTL, linked Cortex-M4 and 65816 replay, no physical SD latency or BASE configuration.",
+  "model": "84 MHz CPI 3, SPI 2.625 MHz, first cold capture 970 reused as input allowance, one field alignment",
+  "candidate": {
+    "bytes": 212984,
+    "free": 8,
+    "sha": "6abe4afc25ea5f7a9fa946ee8b03eeef70e38db1e1dbeb118c1281c64860c5b1"
+  },
+  "irq": {
+    "levels": [
+      {
+        "name": "SysTick_Handler",
+        "calls": 130,
+        "sp": "0x20007cf0",
+        "body": 32
+      },
+      {
+        "name": "TIM2_IRQHandler",
+        "calls": 1,
+        "sp": "0x20007c88",
+        "body": 0
+      }
+    ],
+    "extra": 240,
+    "margin": 844
+  },
+  "fat": {
+    "ref": {
+      "packets": 199,
+      "receipts": 198,
+      "after_stop_insns": 5681559,
+      "sector_calls": {
+        "0": 778,
+        "50": 10,
+        "100": 777,
+        "149": 10,
+        "199": 264
+      },
+      "menu_crc32": "0xc014b571",
+      "mail": [
+        "7a00ff",
+        "7a07f801fe"
+      ],
+      "warning": 0,
+      "low_sp": "0x20007d78"
+    },
+    "fast": {
+      "packets": 199,
+      "receipts": 198,
+      "after_stop_insns": 5420439,
+      "sector_calls": {
+        "0": 778,
+        "50": 10,
+        "100": 777,
+        "149": 10,
+        "199": 264
+      },
+      "menu_crc32": "0xc014b571",
+      "mail": [
+        "7a00ff",
+        "7a07f801fe"
+      ],
+      "warning": 0,
+      "low_sp": "0x20007d78"
+    },
+    "stop": [
+      {
+        "packets": 97,
+        "result": 0,
+        "restarted": true
+      },
+      {
+        "packets": 97,
+        "result": 0,
+        "restarted": true
+      },
+      {
+        "packets": 97,
+        "result": 5,
+        "restarted": false
+      }
+    ]
+  },
+  "faults": {
+    "status": {
+      "E1": 0,
+      "D2": 0
+    },
+    "crc": {
+      "E1": 0,
+      "D2": 0
+    },
+    "rom": {
+      "E1": 0,
+      "D2": 17
+    },
+    "short": {
+      "E1": 0,
+      "D2": 17
+    },
+    "stale": {
+      "E1": 48,
+      "D2": 34
+    },
+    "abort": {
+      "E1": 3,
+      "D2": 17
+    },
+    "ack": {
+      "E1": 48,
+      "D2": 17
+    },
+    "sram": {
+      "E1": 48,
+      "D2": 17
+    }
+  },
+  "unchanged_spi": [
+    "normal6",
+    "normal24",
+    "retry6",
+    "retry24"
+  ],
+  "phases": {
+    "6": {
+      "spi": {
+        "input_ticks": 446932,
+        "release": 6614,
+        "source_free": 662,
+        "peak": 72,
+        "retries": 87,
+        "clashes": 3,
+        "bytes": 4685
+      },
+      "previous_without_spi": {
+        "first_read_ms": 334.7784,
+        "resume_ms": 635.693,
+        "publish_ack_lines": [
+          [
+            245,
+            247
+          ],
+          [
+            235,
+            237
+          ],
+          [
+            245,
+            248
+          ],
+          [
+            234,
+            237
+          ]
+        ]
+      },
+      "controlled": {
+        "serial": {
+          "first_read_ms": 367.3749,
+          "resume_ms": 702.2384,
+          "publish_ack_lines": [
+            [
+              245,
+              247
+            ],
+            [
+              235,
+              237
+            ],
+            [
+              245,
+              248
+            ],
+            [
+              235,
+              237
+            ]
+          ],
+          "first_poll_ms": 157.8958,
+          "arm_ready_ms": 367.3579
+        },
+        "overlap": {
+          "first_read_ms": 209.4742,
+          "resume_ms": 535.8467,
+          "publish_ack_lines": [
+            [
+              245,
+              247
+            ],
+            [
+              235,
+              237
+            ],
+            [
+              245,
+              247
+            ],
+            [
+              235,
+              237
+            ]
+          ],
+          "first_poll_ms": 157.9052,
+          "arm_ready_ms": 209.4642
+        },
+        "fast": {
+          "first_read_ms": 200.1433,
+          "resume_ms": 535.8573,
+          "publish_ack_lines": [
+            [
+              245,
+              247
+            ],
+            [
+              235,
+              237
+            ],
+            [
+              245,
+              247
+            ],
+            [
+              235,
+              237
+            ]
+          ],
+          "first_poll_ms": 157.8859,
+          "arm_ready_ms": 200.1385
+        }
+      },
+      "warm": {
+        "intervals": 68,
+        "max_line": 242,
+        "first_ack": 312702,
+        "last_ack": 24610824,
+        "last_ack_delta": 0
+      }
+    },
+    "24": {
+      "spi": {
+        "input_ticks": 446932,
+        "release": 6614,
+        "source_free": 662,
+        "peak": 72,
+        "retries": 87,
+        "clashes": 3,
+        "bytes": 4685
+      },
+      "previous_without_spi": {
+        "first_read_ms": 334.7379,
+        "resume_ms": 635.6921,
+        "publish_ack_lines": [
+          [
+            245,
+            247
+          ],
+          [
+            235,
+            237
+          ],
+          [
+            245,
+            248
+          ],
+          [
+            235,
+            237
+          ]
+        ]
+      },
+      "controlled": {
+        "serial": {
+          "first_read_ms": 367.3654,
+          "resume_ms": 702.2499,
+          "publish_ack_lines": [
+            [
+              245,
+              247
+            ],
+            [
+              235,
+              237
+            ],
+            [
+              245,
+              248
+            ],
+            [
+              235,
+              237
+            ]
+          ],
+          "first_poll_ms": 157.886,
+          "arm_ready_ms": 367.3481
+        },
+        "overlap": {
+          "first_read_ms": 209.4644,
+          "resume_ms": 535.8461,
+          "publish_ack_lines": [
+            [
+              245,
+              247
+            ],
+            [
+              235,
+              237
+            ],
+            [
+              245,
+              248
+            ],
+            [
+              235,
+              237
+            ]
+          ],
+          "first_poll_ms": 157.8955,
+          "arm_ready_ms": 209.4642
+        },
+        "fast": {
+          "first_read_ms": 200.1529,
+          "resume_ms": 535.8461,
+          "publish_ack_lines": [
+            [
+              245,
+              247
+            ],
+            [
+              235,
+              237
+            ],
+            [
+              245,
+              247
+            ],
+            [
+              235,
+              237
+            ]
+          ],
+          "first_poll_ms": 157.8955,
+          "arm_ready_ms": 200.1385
+        }
+      },
+      "warm": {
+        "intervals": 68,
+        "max_line": 234,
+        "first_ack": 311914,
+        "last_ack": 24610846,
+        "last_ack_delta": 0
+      }
+    }
+  }
+}

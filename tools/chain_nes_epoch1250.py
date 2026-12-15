@@ -9,7 +9,7 @@ def replace(s,a,b):
     assert s.count(a)==1,a
     return s.replace(a,b)
 
-def chain(cpu,wd,mesen,lead):
+def chain(cpu,wd,mesen,lead,schedule=None):
     wd.mkdir()
     for name in ("maps.bin","side.lua","side.bin","queue.lua","queue.bin","dma.lua"):
         shutil.copy(cpu/"970"/name,wd)
@@ -22,6 +22,7 @@ def chain(cpu,wd,mesen,lead):
         s=(cpu/str(g)/"legacy.lua").read_text()
         s=replace(s,"lastAck=string.char","if commits==2 then pair_ready=true end;lastAck=string.char")
         s=replace(s,"if (rejected or index>TOTAL)","if rejected ")
+        if schedule:s=schedule(g,s)
         (out/"legacy.lua").write_text(s)
     lua=(P/f"nes-window1247/cpu07/stop-{lead}/test.lua").read_text()
     lua=lua[:lua.index('BASE="')]+f'BASE="{wd.resolve().as_posix()}/"'+lua[lua.index('; ENTRY='):]
@@ -46,6 +47,9 @@ def chain(cpu,wd,mesen,lead):
 end''')
     lua=replace(lua," if not (canceled and blank"," if migrating then return finish_switch(0x9b00) end\n if not (canceled and blank")
     lua=replace(lua,"   assert(not direct)","   if migrating then return finish_switch(pc) end\n   assert(not direct)")
+    if schedule:
+        lua=replace(lua,'started=true;log("entry")','recoveryStart=now();started=true;log("entry")')
+        lua=replace(lua,'epoch=2;migrating=false','recoveryStart=now();epoch=2;migrating=false')
     (wd/"test.lua").write_text(lua)
     with (wd/"mesen.log").open("wb") as log:
         proc=subprocess.run([str(mesen),"--testRunner",str(wd/"test.lua"),str(wd/"test.sfc"),"--timeout=90",
