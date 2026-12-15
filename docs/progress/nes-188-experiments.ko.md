@@ -2578,3 +2578,16 @@ STOP에서 한 번만 슬롯을 비운다. 첫 전체 갱신에서는 슬롯을 
 - 실기판은 보류한다. 실제 STOP부터 연속 수집·허가 취소와 전체 재시작·SD 지연·IRQ 스택·BASE 복귀 후 첫 메뉴 공개를 한 기기에서 확인하지 못했다. 40 FPS 이상 속도 후보 기준은 유지한다.
 
 재현 경로는 probes/nes-window1248 아래이다. 기존 1247의 cpu07·gate06·keys10·state02 입력을 보존한다. Quartus Lite로 build_nes_handoff1248.py fit02, ARM으로 link_nes_handoff1248.py link08을 실행한다. test_nes_handoff1248.py의 첫 송신을 test02로 저장하고 bus_nes_handoff1248.py bus02 QUESTA fit02/inputs test02 ../nes-window1247/gate06을 실행한다. 같은 ELF와 bus02/feedback.txt로 test08을 실행하고 표준 출력을 test08.log로 남긴다. loop_nes_handoff1248.py link08, guard_nes_resume1247.check(work, "link08"), continue_nes_handoff1248.py, timing_nes_handoff1248.py, replay_nes_handoff1248.py keys03 MESEN, test_nes_chain1248.py chain02 QUESTA pre02 ROM ../nes-window1247/keys10, report_nes_handoff1248.py 순이다. 시뮬레이션은 FLOAT 래퍼로 실행한다. 현 코드로 재실행하면 최종 링크의 시각을 직접 사용한다.
+
+## 1249 두 번째 STOP과 복구 중 파일 읽기
+
+1248에서 905·906 전체 갱신을 마치고 65816의 직접 표시 진입을 기다리던 중 STOP을 주면 ARM은 97번째 E1 뒤 표시 오류 5로 끝났다. 이때 최신 E0는 전체 갱신에 쓰인 창에 있다. 재진입 실패 시 그 창을 검사하도록 바꾸고, CRC와 표식이 맞는 0x10·0x20만 기존 재시작 절차로 보낸다. 손상된 STOP과 과거 세대 ACK는 거부했다. 전체 갱신 도중 임의의 패킷 오류를 자동 재시도하는 변경은 없다.
+
+- 1248의 FIT 입력에서 추출한 RTL에 직접 진입 허가 뒤 취소 쓰기를 넣었다. 두 뱅크의 유효 비트와 허가가 취소되고, 시스템 리셋 없이 두 세대 전체 갱신과 독립 검사를 반복했다. 두 차례 합쳐 16,384B를 대조했다. 기존 65816 전환 시간에 맞춘 시험용 SPI 속도의 801회 조회 동안 조기 허가가 없었다. ARM 주 루프에서 RTL의 E0를 다시 읽어 E1 195개를 포함한 송신열이 전부 일치했다. 907 직접 표시와 EXIT 요청·응답, BASE 전환을 전제한 SD 메뉴 65,536B 복사를 확인했다.
+- 복구 PRG 읽기를 1,024B에서 512B로 바꿨다. 저장 장치의 섹터 경계와 ROM 본문의 16B 오프셋은 그대로다. 조각난 FAT16에 실제 링크의 FatFs를 실행했다. 전체 갱신 두 차례와 메뉴 전송에서 섹터 읽기 1,847회는 동일했고 UART 경고는 512회에서 0회, 송신 요청은 27,770B에서 122B로 줄었다. UART 전송 시간 자체를 측정하지 않았다. 512B 호출로 늘어난 소프트웨어 비용도 있다. 섹터당 1ms·10ms를 ticks에 부과해 모두 같은 패킷과 메뉴를 확인했다.
+- Flash는 212,968/212,992B였다. 관측된 최소 SP는 0x20007d78이다. SysTick 130회와 TIM2 핸들러를 별도로 실행하고 두 확장 예외 프레임이 중첩된다고 계산하면 1,084B 중 240B를 사용해 844B가 남는다. SD 장치 드라이버 내부와 모든 IRQ 조합의 상한은 확인하지 않았다.
+- 69장 스크롤 두 입력 방식과 970–975의 정상·재시도 두 위상별 SPI 108개가 1248과 일치했다. 보드와 65816은 그대로다. 1248의 두 위상 68 VBlank, 최종 공개선 상한 242·234, 최종 ACK 24,610,824·24,610,846클록과 공유 ROM 시험 6장의 반환 최대 4,236/35,102클록을 비교 기준으로 유지한다. 69장 전체 CPU 및 FIT·STA의 새 측정은 없다.
+
+실기판은 보류한다. 같은 두 수집 기록을 재사용했고 취소 쓰기와 65816 버스 접근 시각은 시험 입력이다. 연속 동작하는 수집기에서 다른 장면으로 다시 시작할 때의 세대·원본 반환과 실제 SD 드라이버, BASE 전환 후 메뉴 첫 화면을 검증해야 한다.
+
+재현은 probes/nes-window1249에 link_nes_rejoin1249.py link01 --control 및 link02를 만든다. 기존 1247의 abort02·gate06, 1248의 fit02·test08·bus02·link08을 사용한다. FLOAT 래퍼 안에서 bus_nes_rejoin1249.py bus01 QUESTA를 실행하고 loop_nes_rejoin1249.py bus01, stop_nes_rejoin1249.py, guard_nes_rejoin1249.py, fat_nes_rejoin1249.py link01 1000과 link02 1000·10000, irq_nes_rejoin1249.py, report_nes_rejoin1249.py 순서로 확인한다. 링크와 버스 출력 인수에는 해당 폴더 전체 경로를 사용한다.

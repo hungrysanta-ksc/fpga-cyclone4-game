@@ -79,10 +79,10 @@ endmodule
     (wd/"histories.sv").write_text(fixture.replace("hwe,permit,bad","hwe,bad").replace("ticks>1200000","ticks>3000000"))
     return tb
 
-def test(out,q,board,arm,vectors):
+def test(out,q,board,arm,vectors,*,build=bench,packets=98,extra=6):
     out.mkdir()
     count=len((arm/"expected.txt").read_text().splitlines())
-    assert count==98
+    assert count==packets
     with tempfile.TemporaryDirectory() as t:
         wd=Path(t)
         units=("nes_domain_reset124 nes_e0_store1194 nes_sink_spi165 nes_sink_bus165 "
@@ -93,14 +93,14 @@ def test(out,q,board,arm,vectors):
         for n in ["expected.txt","wire.txt"]:shutil.copy(arm/n,wd)
         for n in ["words.hex","pages.hex"]:shutil.copy(vectors/n,wd)
         shutil.copy(TB/"window1207_bus.svh",wd)
-        tb=bench(board,wd,count)
+        tb=build(board,wd,count)
         for name,args in [("vlib",["work"]),("vlog",["-sv",*files,"nes_cold1246.sv","histories.sv",tb.name]),
                           ("vsim",["-c","restart1244_tb","-do","run -all; quit -f"])]:
             log=run_process(q/(name+".exe"),args,wd,out/(name+".log"),300)
         for f in ["busy.txt","feedback.txt","egress.tsv"]:shutil.copy(wd/f,out)
         assert "PASS1248" in log and "PASS1244 packets=98 " in log and "** Fatal:" not in log
         assert (out/"egress.tsv").read_text()==(arm/"arrivals.tsv").read_text()
-        assert len((out/"feedback.txt").read_text().splitlines())==count+6
+        assert len((out/"feedback.txt").read_text().splitlines())==count+extra
         print("FPGA",count,"packets")
 
 if __name__=="__main__":test(*map(Path,sys.argv[1:]))

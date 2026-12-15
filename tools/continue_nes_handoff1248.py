@@ -40,9 +40,9 @@ def direct_blocks(g,b):
     assert all(0<len(p)<=256 for p in blocks)
     return blocks
 
-def run(out,immediate):
-    a=Live(out/"link08/candidate/image.elf")
-    a.feedback=iter(bytes.fromhex(l) for l in (out/"bus02/feedback.txt").read_text().splitlines())
+def run(out,immediate,link="link08",feedback=None):
+    a=Live(out/link/"candidate/image.elf")
+    a.feedback=iter(bytes.fromhex(l) for l in (feedback or out/"bus02/feedback.txt").read_text().splitlines())
     status=lab.response
     samples=[]
     def response(flags,*args):
