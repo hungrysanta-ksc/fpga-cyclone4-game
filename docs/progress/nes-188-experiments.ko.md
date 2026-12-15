@@ -2803,3 +2803,40 @@ python tools/warm_nes_card1255.py W
 python tools/warm_nes_card1255.py W MESEN
 python tools/report_nes_card1255.py W
 ```
+
+## 1256 — 복구 화면의 마지막 DMA와 공개
+
+[검증 결과](../../analysis/nes-window1256.json). 1255 ARM 바이너리와 778·10·32·10회 CMD17 일정, 첫 STOP 진입·직접 표시 시작 기준을 유지하고 보드 ROM만 변경했다. 시간은 Mesen 마스터 클록 기준이며 SD 지연은 모의 입력이다.
+
+- 1255의 첫 전체 갱신은 아직 공개한 화면이 없으면 주사선을 읽기 전에 다음 VBlank로 넘어갔다. 1256에서는 첫 화면에도 같은 빔 검사를 적용한다. VBlank 상태와 래치 유효성, 상위 비트, 225~235선, STOP을 모두 확인한다.
+- raw 열마다 크기와 목적지를 다시 계산하던 루프에서 X에 길이, Y에 VRAM 주소를 유지한다. 이미 같은 열이면 소스만 64B 진행한다. 각 열과 하위 바이트 채움 직전에 STOP을 읽어 취소를 기록하며, 패드 조회는 기존 VBlank 대기와 마지막 공개 전 검사에서 처리한다. raw 진입부터 마지막 처리 진입까지 13,188~13,244 → 8,760~8,818클록이다.
+- 최종 목록은 생성 위치가 한 곳이고 팔레트·OAM 두 항목이다. 개수와 두 유형을 먼저 대조하고 각 소스와 길이는 기존 목록에서 읽는다. 두 DMA와 공개에 13,282~13,440 → 12,406~12,548클록이 걸렸다.
+- 네 화면의 공개선은 모든 조건에서 242·234·242·234선이다. 세대 970과 972는 raw 직후 같은 VBlank에 마쳤다. 971은 추가 대기 0ms에서 672B 타일과 raw 뒤 237선에 빔을 읽어 다음 VBlank를 썼다. 236선 허용과 중복 패드 조회 생략을 함께 적용한 대조군에서는 971의 타일 1,456B가 더 남아 빔 확인이 246선까지 밀렸다. 공개가 더 빨라지지 않아 기존 마감과 최종 검사를 채택했다.
+
+| 추가 SD 대기 | 위상 | 970~973 공개가 빨라진 VBlank 수¹ | 첫 복구 진입 → 973 ACK 단축 | 두 번째 STOP → 직접 표시 복귀 |
+|---|---|---|---:|---:|
+| 없음 | 1 | 1·1·2·1 | 16.705ms | 436.026 → 436.053ms |
+| 없음 | 2 | 1·1·2·1 | 16.659ms | 436.022 → 436.052ms |
+| 1ms/섹터 | 1 | 1·1·2·2 | 33.343ms | 452.643 → 436.044ms |
+| 1ms/섹터 | 2 | 1·1·2·2 | 33.338ms | 452.645 → 436.044ms |
+
+¹ 첫 STOP 기준으로 각 공개가 이동한 양이므로 합산하지 않는다. 첫 빈 조회는 1회 늘어 첫 바이트가 90.9~98.8µs 늦었다. 추가 대기 0ms의 재복구만 보면 직접 표시 복귀가 27~31µs 늦었다.
+
+- 198개 응답과 각 map의 두 WRAM 사본·VRAM, raw·스크롤·CGRAM·OAM 검사 통과. 초기화 전 읽기 경고 주소 165개는 1255와 일치한다. WRAM 첫·끝 바이트 손상에서 재복사 후 두 뱅크를 복구했다. 각 위상에서 첫 raw 전송 뒤·하위 바이트 채움 중·최종 전송 직전 STOP은 2,466클록 안에 오류 응답을 남기고 공개와 정상 ACK를 차단했다. 최초 대기의 두 구간도 정지를 확인했다.
+- 별도 강제 블랭크 시험 ROM에서 양쪽 뱅크 1·2행 모든 마스크와 채움 조건 148개를 2KiB씩 확인했다. 긴 목록 512+544B, 짧은 목록 2+112B 및 잘못된 개수·유형 3개도 통과했다. 이 시험은 입력을 Lua로 초기화하므로 실제 부팅과 분리한다.
+- 1252 입력 RTL 기록의 D1 17개·CRC와 반환 6,614/35,102클록을 다시 확인했다. 86필드 기준 907~975는 양쪽 모두 68 VBlank, 최대 242·234선, 마지막 ACK 24,610,824·24,610,846클록이다. 907 ACK는 16클록 늦고 전체 개별 ACK 차이는 −26~+50클록이다. Quartus Lite 전체 FIT 15,242/15,408 LE, 제약 경로 setup +0.406ns·hold +0.144ns. 동일 ARM의 SD 메뉴 복사·복귀 명령은 1255 결과를 사용했다. 실물 SD, SRAM·콘솔 핀 전체 타이밍과 BASE 메뉴 첫 공개는 미확인이다.
+
+W는 ../probes/nes-window1256, MESEN은 실행 파일 경로다. 1255의 카드별 ARM 실행·CPU 대조군·입력 기록이 필요하다.
+
+```text
+python tools/build_nes_tail1256.py W/fit01
+python tools/replay_nes_tail1256.py W/cpu01 MESEN 0 6 24
+python tools/replay_nes_tail1256.py W/cpu01 MESEN 1000 6 24
+python tools/replay_nes_tail1256.py W/cpu01 MESEN fault 6 24
+python tools/replay_nes_tail1256.py W/cpu02 MESEN control 6 24
+python tools/stop_nes_tail1256.py W MESEN 6
+python tools/stop_nes_tail1256.py W MESEN 24
+python tools/masks_nes_tail1256.py W MESEN
+python tools/warm_nes_tail1256.py W MESEN
+python tools/report_nes_tail1256.py W
+```

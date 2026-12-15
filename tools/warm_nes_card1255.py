@@ -44,8 +44,8 @@ def profile(root):
     print(counts,lag[0],lag[48],flush=True)
     (dest/"cost.json").write_text(json.dumps(dict(counts=counts,lag=lag,mail=a.mail,stack=a.low)))
 
-def run(root,mesen):
-    lag=json.loads((root/"first02/cost.json").read_text())["lag"]
+def run(root,mesen,*,profile_root=None,transform=bytes):
+    lag=json.loads(((profile_root or root)/"first02/cost.json").read_text())["lag"]
     def timing(script):
         script,n=re.subn(r"local lag=\{[^}]+\}","local lag={"+",".join(map(str,lag))+"}",script)
         assert n==1
@@ -56,7 +56,7 @@ def run(root,mesen):
     original=prev.migration
     prev.migration=lambda stream:original(stream,timing)
     sys.argv=[sys.argv[0],str(root/"final/keys01"),str(mesen)]
-    replay(lambda b:protect(optimize(previous(b))))
+    replay(lambda b:transform(protect(optimize(previous(b)))))
 
 if __name__=="__main__":
     if len(sys.argv)==2:profile(Path(sys.argv[1]))
