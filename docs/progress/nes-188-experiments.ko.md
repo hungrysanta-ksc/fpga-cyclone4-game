@@ -2424,3 +2424,34 @@ Quartus Lite 전체 빌드는 14,935 / 15,408 LE, 조합 논리 14,558개, 947 /
 1. tools/replay_nes_list1240.py OUT MESEN --double --keys --oam-tail --recovery로 cpu01을 만들고 --retry를 추가해 retry01을 만든다.
 2. tools/replay_nes_recover1243.py OUT MESEN으로 test08을 만들고 --modes stale을 추가해 negative02를 만든다.
 3. tools/report_nes_recover1243.py analysis/nes-window1243.json으로 결과를 검증한다.
+
+## 1244 · 중단 후 WRAM 수신기 재사용과 E1 복구
+
+[검증 결과](../../analysis/nes-window1244.json)와 함께 본다. 시간은 SNES 마스터 클록 21,477,272Hz로 환산했다.
+
+| STOP 후 수신기 진입 경로 | 위상 1 첫 조회 | 위상 2 첫 조회 | STOP부터 첫 공개까지 |
+|---|---:|---:|---:|
+| 1243 시험 ROM | 305.097ms | 305.128ms | 이전 전송 모형 |
+| 1244 보드에서 항상 다시 풀기 | 292.198ms | 292.220ms | 450.33ms |
+| 같은 보드에서 WRAM 일치 | 164.519ms | 164.518ms | 333.84 / 333.87ms |
+| 마지막 바이트 손상 후 재구성 | 443.697ms | 443.671ms | 600.07 / 600.08ms |
+
+- 첫 조회는 수신기 진입부터 첫 $6000 읽기까지다. 기존 시험 ROM에서 두 번의 압축 해제 순회가 약 286ms였다. 복사에 MVN을 쓰고 범위 단위로 검사한 시험 ROM은 약 170ms였다. 이 ROM으로 ARM·SPI 비용까지 넣으면 910이 248선에 공개되는 경우가 있어 최종 후보에서 제외했다.
+- 보드의 실제 프로그램은 압축 형식과 본문이 다르다. 메뉴의 비어 있던 $9B00에 복구 진입점을 넣었다. 수신기 6,836바이트를 압축 원본과 전부 대조한다. 일치하면 복사를 생략하고, 불일치하면 $8000에서 원래의 복사와 검사를 수행한다. 복사 후 검사가 실패하면 다시 시도하지 않는다. 전원 투입은 계속 $8000을 사용한다. 각 조건에서 실패를 넣기 전에 WRAM 사본을 시험기가 심었다. 실제 사용 중 이 사본이 유지되는 빈도는 아직 모른다.
+- $606B 취소 때 큐, 이전 수락·반환 수, ACK 검사를 폐기하고 타일 경로를 리셋한다. 65816의 STOP 관측과 ARM의 표시가 든 완전한 E0, 65816의 빈 큐 관측이 끝나야 다음 BEGIN이 가능하다. 이미 보고된 보드 오류를 지우지 않는다. CRC 오류, 잘못된 세대, 범위 누락, 전송 취소, 재차 STOP과 이전 이력으로 OAM을 요청한 경우를 따로 확인했다.
+- ARM은 909·910의 여섯 구간을 각각 처음부터 연속해서 보낸 뒤 SEAL 수신량과 대조한다. 전송마다 12바이트 응답을 검사하며 최종 ACK가 성공해야 뱅크 이력을 갱신한다. 911의 OAM은 새 표시 번호 1을 사용한다. 타일은 op 7 헤더 20B, 설명 12B, 최대 224B로 나눈다. FPGA는 한 큐 페이지를 $400000, $6040, $400800에 나누어 보인다. 수락 단계에서 SPI CRC와 길이를 확인한다. 별도 타일 반환 쓰기로 페이지를 풀지 않고 65816의 패킷 ACK 검사 뒤에 반환한다.
+- 64회 조회는 선로 시간만 약 3.9ms다. 첫 BEGIN만 최소 8,192회로 늘렸다. 정상적인 후속 조회 한도는 호출자가 정한다. 보드가 반환한 첫 대기 응답을 7,600회 반복해도 성공했고, 후속 패킷에 지정한 64회 한도는 유지됐다. 매번 취소와 CRC를 검사한다.
+- Cortex-M4 ELF에서 만든 112개 E1, 116개 E0를 Questa의 실제 보드 수신기에 보내고 모든 E0를 ELF에 되먹였다. FPGA 버스에서 다시 읽은 바이트로 Mesen 65816을 구동했다. 앞선 수신 확인 뒤에 다음 패킷을 보내며 ARM 84MHz·명령당 3클록, SPI 2.625MHz와 한 번의 추가 E0를 반영한 일정이다. 첫 패킷 대기 시험은 별도다. STOP, 목록 초과, 이중 목록 손상, map 불일치 × 두 위상 × 세 가지 초기 상태에서 909·910 전체 갱신과 911 차분 갱신의 72장 모두 대조군과 RGB가 일치했다. 공개는 늦어도 245선이었다.
+- 정상과 재시도에서 69장 간격 합은 두 위상 모두 68 VBlank, 가장 늦은 공개는 242·234선, 정상 최종 ACK는 24,610,866·24,610,872클록으로 1243과 같다. 첫 구현 fit01의 970~975 공유 ROM 실행에서 반환은 두 위상 모두 최대 4,236클록으로 35,102클록 안이었다. 69장 전체와 복구 중 반환 시각은 재측정하지 않았다. fit03은 타일용 큐 해석과 보드 ROM을 추가한 구성으로 복구 버스와 메뉴를 따로 검증했다.
+- Lite 전체 fit03은 15,023 LE, 954 LAB, 56 M9K. 제약된 setup/hold 최저 +0.213/+0.140ns. 미제약 입력 62/62개, 출력 80/81개가 남는다. 최종 메뉴 ROM에서 L+R, 복귀, EXIT TO MENU 요청을 실행했고, RTL에서 $7002 요청·SPI 7A 응답·STOP과 버스 해제를 확인했다. 실제 SD 메뉴 재진입은 미확인이다.
+
+### 재현 순서
+
+출력 기준 폴더는 probes/nes-window1244다. 1242·1243 자료와 동일한 도구를 사용한다. 각 OUT은 새 경로로 생성한다. Questa는 지정된 FLOAT 래퍼로 한 번에 한 작업만 실행한다.
+
+1. tools/replay_nes_list1240.py OUT MESEN --double --keys --oam-tail --restart로 cpu01, --retry 추가로 retry01을 만든다. tools/replay_nes_restart1244.py OUT MESEN으로 test01, tools/replay_nes_segments1244.py OUT MESEN stop limit mirror map으로 segment02를 만든다.
+2. tools/build_nes_restart1244.py OUT, tools/build_nes_segments1244.py OUT, tools/build_nes_warm1244.py OUT으로 fit01~03을 만든다. 1242의 공유 시험 준비 절차에 fit01/inputs를 사용하고 tools/test_nes_oam1242.py OUT QUESTA PRE ROM ../nes-window1242/cpu03으로 chain01을 만든다.
+3. tools/arm_nes_restart1244.py OUT으로 arm04를 만든다. tools/test_nes_restart1244.py OUT QUESTA fit03/inputs arm04로 bus03을 만든다. tools/board_nes_restart1244.py OUT MESEN arm04 bus03 fit03/inputs MODE에서 cold, warm, damaged로 각각 cold02, warm02, damaged02를 만든다.
+4. tools/check_nes_restart1244.py OUT MESEN fit03/inputs segment02/stop-6/test.sfc로 menu04를 만들고 tools/report_nes_restart1244.py analysis/nes-window1244.json bus03 menu04로 검증한다.
+
+복구는 응답과 데이터를 주고받는 분리 실행이다. 직접 표시 코드는 시험용 보조 ROM이고 입력 패킷 원본과 STOP 관측 일정은 시험기가 제공한다. ARM 주 루프의 실시간 생성, 보드 내부의 직접 표시 코드 배치, SD 재부팅과 외부 핀 검증이 남는다. 40 FPS 이상 시험 후보 기준은 유지하며 설치본은 만들지 않았다.

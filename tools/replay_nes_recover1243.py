@@ -147,10 +147,10 @@ def full_packets(out,pages,side,needed):
     (out/"arrivals.tsv").write_text("".join(output))
 
 
-def direct(out,lead,pages,side,needed):
+def direct(out,lead,pages,side,needed,recovery=Recovery):
     stream=object.__new__(Direct)
     stream.log=load(P/"nes-window1220/cap01/collected.txt")
-    data,entry=image(True,True,True,True,stream.service,recovery=Recovery)
+    data,entry=image(True,True,True,True,stream.service,recovery=recovery)
     for address,base in ((0x52,906),(0x54,905)):
         init=struct.pack("<BHBH",0xa9,base,0x8d,address)
         assert data.count(init)==1
@@ -196,7 +196,7 @@ def fallback(out):
     (out/"legacy.lua").write_text(src)
 
 
-def prepare(out,lead,mode,pages,side,needed):
+def prepare(out,lead,mode,pages,side,needed,recovery=Recovery):
     out.mkdir()
     full_packets(out,pages,side,needed)
     fallback(out)
@@ -217,7 +217,7 @@ def prepare(out,lead,mode,pages,side,needed):
         root=json.dumps(out.as_posix()+"/")
         (out/"test.lua").write_text(f'local base={root}\nassert(loadfile(base.."legacy.lua"))(base,emu.addMemoryCallback,emu.addEventCallback)\n')
         return
-    stream,entry=direct(out,lead,pages,side,needed)
+    stream,entry=direct(out,lead,pages,side,needed,recovery)
     src=(TB/"map_side1183.lua").read_text()
     src=once(src,"local base=...", "local base=...;local window,index,accept_poll")
     src=once(src,"local src=0xa000","window='';index=1;accept_poll=nil")
@@ -274,7 +274,7 @@ end""")
     (out/"test.lua").write_text(pre+lua)
 
 
-def run(out,mesen,modes,leads):
+def run(out,mesen,modes,leads,recovery=Recovery):
     out=out.resolve()
     out.mkdir()
     pages,oracle,h=load_pages(P)
@@ -284,7 +284,7 @@ def run(out,mesen,modes,leads):
         for lead in (leads[:1] if mode=="clean" else leads):
             with tempfile.TemporaryDirectory(prefix="n1243-") as tmp:
                 wd=Path(tmp)/"case"
-                prepare(wd,lead,mode,pages,side,needed)
+                prepare(wd,lead,mode,pages,side,needed,recovery)
                 with (wd/"mesen.log").open("wb") as log:
                     p=subprocess.run([str(mesen),"--testRunner",str(wd/"test.lua"),str(wd/"test.sfc"),
                         "--timeout=80","--doNotSaveSettings","--enableStdout","--snes.disableFrameSkipping=true",

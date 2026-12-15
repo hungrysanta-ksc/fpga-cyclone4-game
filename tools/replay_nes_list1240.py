@@ -143,7 +143,10 @@ bind(cb.read,0x428000""")
 
 
 if __name__=="__main__":
-    if "--recovery" in sys.argv:
+    if "--restart" in sys.argv:
+        from replay_nes_restart1244 import Fast
+        Dynamic.recovery=Fast
+    elif "--recovery" in sys.argv:
         from replay_nes_recover1243 import Recovery
         Dynamic.recovery=Recovery
     gap.replay.receiver.Local=Dynamic
