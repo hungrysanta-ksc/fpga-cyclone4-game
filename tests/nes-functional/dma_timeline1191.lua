@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: MIT
 -- Observe the A-bus byte reads/writes following each actual MDMAEN strobe.
 local base,generation,bind,trace_oam=...
+local origin=tonumber(DMA_CLOCK_ORIGIN) or 0
 local out=assert(io.open(base.."dma-events","w"))
 local regs={}
 local active,permit
@@ -9,13 +10,13 @@ local first_write,last_write,first_line,last_line,count
 if bport then
  bind(emu.callbackType.write,0x2104,0x2104,function()
   local s=emu.getState()
-  first_write=first_write or s.masterClock;first_line=first_line or s["ppu.scanline"]
-  last_write=s.masterClock;last_line=s["ppu.scanline"];count=(count or 0)+1
+  first_write=first_write or s.masterClock-origin;first_line=first_line or s["ppu.scanline"]
+  last_write=s.masterClock-origin;last_line=s["ppu.scanline"];count=(count or 0)+1
  end)
 end
 local function event(tag,...)
  local s=emu.getState()
- local fields={generation() or -1,tag,s.masterClock,s["ppu.scanline"],...}
+ local fields={generation() or -1,tag,s.masterClock-origin,s["ppu.scanline"],...}
  out:write(table.concat(fields," "),"\n")
 end
 bind(emu.callbackType.write,0x4300,0x437f,function(a,v)

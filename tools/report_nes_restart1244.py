@@ -17,13 +17,15 @@ TEST=ROOT/"segment02"
 LEADS=(6,24)
 
 
-def segments(path,mode="test"):
+def segments(path,mode="test",*,rom=None):
     data=bytes.fromhex((ROOT/"fit03/inputs/sink-program.hex").read_text())
     result=json.loads((path/"result.json").read_text())
     assert result["passed"] and result["commits"]==3 and result["vram_DMA_B"]==18016
     for file in ("arrivals.tsv","receipts.bin"):
         assert digest(path/file)==digest(TEST/"stop-6"/file)
-    if mode=="test":
+    if rom is not None:
+        assert (path/"test.sfc").read_bytes()==rom
+    elif mode=="test":
         assert digest(path/"test.sfc")==digest(old.REF/"test.sfc")
     else:
         assert (path/"test.sfc").read_bytes()[:len(data)]==data

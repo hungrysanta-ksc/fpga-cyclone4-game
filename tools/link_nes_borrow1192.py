@@ -10,7 +10,7 @@ from nes_input_oracle1192 import compiler
 from nes_delta231 import sha
 from stage_nes_borrow1192 import SRC,stage
 
-def run(out, receiver_stage=None):
+def run(out, receiver_stage=None, *, window_stage=None, optimize=(), rebuild=()):
     # The MinGW LTO plugin cannot open the tool DLL through a Korean path.
     with ExitStack() as stack:
         def mapped(path):
@@ -24,9 +24,9 @@ def run(out, receiver_stage=None):
         arm=mapped(cc.parent.parent)
         out=work/out.resolve().relative_to(root)
         source=work/SRC.relative_to(root)
-        return link(out,source,arm/'bin'/cc.name,receiver_stage)
+        return link(out,source,arm/'bin'/cc.name,receiver_stage,window_stage=window_stage,optimize=optimize,rebuild=rebuild)
 
-def link(out,source,cc,receiver_stage=None):
+def link(out,source,cc,receiver_stage=None, *, window_stage=None, optimize=(), rebuild=()):
     out.mkdir(parents=True,exist_ok=True)
     obj=source/'obj-nes-100'
     objs=re.findall(r'^LOAD (obj-nes-100/[^\n]+?\.o)\s*$',(obj/'sd2snes.map').read_text(),re.M)
@@ -52,8 +52,21 @@ def link(out,source,cc,receiver_stage=None):
             target = receiver.with_suffix('.o')
             link_objs[link_objs.index('obj-nes-100/nes_native165.o')] = str(target)
             additional.append([cc,*flags,'-c',receiver,'-o',target])
+        roots=[]
+        if window_stage and name=='candidate':
+            window=d/'nes_sink_window184.c'
+            roots=window_stage(source,window)
+            target=window.with_suffix('.o')
+            link_objs[link_objs.index('obj-nes-100/nes_sink_window184.o')]=str(target)
+            additional.append([cc,*flags,*optimize,'-c',window,'-o',target])
+        if optimize and name=='candidate':
+            for unit in rebuild:
+                target=d/(unit+'.o')
+                link_objs[link_objs.index('obj-nes-100/'+unit+'.o')]=str(target)
+                additional.append([cc,*flags,*optimize,'-c',source/(unit+'.c'),'-o',target])
+            roots.extend(optimize)
         commands=[*additional,[cc,*flags,'-c',src,'-o',new],
-                  [cc,*flags,*link_objs,'-Tstm32f401.ld','-Wl,-u,nes_menu_state_io,-u,nes_menu_state_resume',
+                  [cc,*flags,*link_objs,*roots,'-Tstm32f401.ld','-Wl,-u,nes_menu_state_io,-u,nes_menu_state_resume',
                    '-Wl,--gc-sections,-u,nes_rom_verify,-u,nes_rom_verified_start','-Wl,-Map='+str(listing),'-o',image],
                   [cc.with_name('arm-none-eabi-objcopy.exe'),'--gap-fill','0xff','-O','binary','-R','.fwhdr',image,payload],
                   [source/'utils/genhdr.exe','-s','STM3','-h','0x200','-o',header,payload]]
@@ -61,6 +74,8 @@ def link(out,source,cc,receiver_stage=None):
             for c in commands:
                 p=subprocess.run(c,cwd=source,stdout=log,stderr=subprocess.STDOUT)
                 if p.returncode:raise RuntimeError(str(d/'build.log'))
+        if window_stage and payload.stat().st_size+header.stat().st_size>212992:
+            raise ValueError('ARM flash overflow including .data and header')
         firmware=d/'firmware.stm'
         firmware.write_bytes(header.read_bytes()+payload.read_bytes())
         result[name]=dict(bytes=firmware.stat().st_size,free=212992-firmware.stat().st_size,sha=sha(firmware))

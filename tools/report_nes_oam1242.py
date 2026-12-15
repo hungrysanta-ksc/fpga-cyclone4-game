@@ -19,15 +19,21 @@ GUARDS=ROOT/"check02"
 LIVE=ROOT/"chain03"
 
 
-def cpu_check(cpu,p,mode,side,cap):
+def cpu_check(cpu,p,mode,side,cap,*,reset=False):
     name=f"s1-p{p}-c1"
     f=cpu/name
     prev=PREV/("double05" if mode=="normal" else "doubleRetry05")/name
     events=rows(f/"events")
-    assert events==rows(prev/"events")
     ports=rows(f/"oam-port")
-    assert ports==rows(prev/"oam-port")
-    assert (f/"dma-events").read_bytes()==(prev/"dma-events").read_bytes()
+    if reset:
+        for filename in ("events","dma-events","oam-port"):
+            def tail(path):
+                return [s for s in (path/filename).read_text().splitlines() if int(s.split()[0])>=970]
+            assert tail(f)==tail(prev)
+    else:
+        assert events==rows(prev/"events")
+        assert ports==rows(prev/"oam-port")
+        assert (f/"dma-events").read_bytes()==(prev/"dma-events").read_bytes()
     writes={}
     for line in (f/"list.log").read_text().splitlines():
         g,kind,*fields=line.split()

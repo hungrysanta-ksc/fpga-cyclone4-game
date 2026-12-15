@@ -143,7 +143,10 @@ bind(cb.read,0x428000""")
 
 
 if __name__=="__main__":
-    if "--restart" in sys.argv:
+    if "--resident" in sys.argv:
+        from board_nes_resident1245 import normal
+        normal(Dynamic)
+    elif "--restart" in sys.argv:
         from replay_nes_restart1244 import Fast
         Dynamic.recovery=Fast
     elif "--recovery" in sys.argv:

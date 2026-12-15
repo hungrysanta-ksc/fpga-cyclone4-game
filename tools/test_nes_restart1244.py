@@ -9,7 +9,7 @@ from arm_nes_restart1244 import execute
 from test_nes_sram1211 import run_process
 
 
-def check(out, questa, board, arm):
+def check(out, questa, board, arm, prepare=None):
     out.mkdir()
     with tempfile.TemporaryDirectory() as t:
         wd = Path(t)
@@ -22,6 +22,8 @@ def check(out, questa, board, arm):
             shutil.copy(arm/name, wd)
         tb = "restart1244_tb.sv"
         shutil.copy(Path(__file__).resolve().parents[1]/"tests/nes-functional"/tb, wd)
+
+        if prepare:prepare(wd/tb,board)
 
         def sim(name, args):
             return run_process(questa/(name+".exe"), args, wd, out/(name+".log"), 300)
