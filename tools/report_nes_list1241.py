@@ -20,15 +20,15 @@ LIVE = ROOT/"chain01"
 CONTROL = RUN/"normal/chain04"
 
 
-def feedback(p):
+def feedback(p, live=LIVE, control=CONTROL):
     # Both sides include identical CPU, DMC, PSRAM, pad and input packet activity.
     with tempfile.TemporaryDirectory() as tmp:
-        old, new = [chain.split(d, Path(tmp), p) for d in (CONTROL,LIVE)]
+        old, new = [chain.split(d, Path(tmp), p) for d in (control,live)]
     assert old == new
-    a, before = r.together(CONTROL,p,old[-1])
-    b, after = r.together(LIVE,p,new[-1])
+    a, before = r.together(control,p,old[-1])
+    b, after = r.together(live,p,new[-1])
     assert a == b
-    x,y = (base.groups(d,p) for d in (CONTROL,LIVE))
+    x,y = (base.groups(d,p) for d in (control,live))
     def fields(data,g):
         return [v for v in data[g] if v[0] in ("H","T","D","R","M","W")]
     for g in base.FRAMES:
@@ -38,25 +38,32 @@ def feedback(p):
                 queue_shift={g:after[g]-before[g] for g in base.FRAMES})
 
 
-def phase(p):
+def phase(p, cpu=CPU, live=LIVE, *, tail=False, control=CONTROL):
     folder = f"s1-p{p}-c1"
-    now, ref = CPU/folder, PREV/"double05"/folder
-    for name in ("events","dma-events","polls.txt","queue.log","access"):
+    now, ref = cpu/folder, PREV/"double05"/folder
+    for name in ("events","dma-events","polls.txt","queue.log","oam-port"):
         assert (now/name).read_text()==(ref/name).read_text(), name
+    accesses=rows(now/"access")
+    if tail:
+        for record in accesses:
+            if record[3]==0x606c:
+                assert record[2]==record[4]==1
+                record[3]=0x6060
+    assert accesses==rows(ref/"access")
     trace = (now/"list.log").read_text().splitlines()
-    assert [s for s in trace if s.split()[1]!="K"]==(ref/"list.log").read_text().splitlines()
-    keys = stream(CPU,p)
+    assert [s for s in trace if s.split()[1] not in ("K","O")]==(ref/"list.log").read_text().splitlines()
+    keys = stream(cpu,p)
     events, polls = rows(now/"events"), rows(now/"polls.txt")
     assert len(polls)==len(events)
     sample = publication_sample(events)
     assert sample==(68,68)
     prior = base.old.result(1240)["results"]["double05"][str(p)]
     assert events[-1][7]==prior["final_ack"]
-    log = (LIVE/f"game-{p}.log").read_text()
+    log = (live/f"game-{p}.log").read_text()
     end = re.findall(r"^# LIST1241 +(\d+) +(\d+) +(\d+) +(\d+)",log,re.M)
     assert [int(z[0]) for z in end]==list(base.FRAMES)
     commit = {int(g):int(t) for g,t in re.findall(r"^# COMMIT1225 +(\d+) +(\d+)",log,re.M)}
-    board = base.measurements(LIVE,p)
+    board = base.measurements(live,p)
     data = {}
     for g,n,last,first in (map(int,z) for z in end):
         event, poll = events[g-907], polls[g-907]
@@ -77,7 +84,7 @@ def phase(p):
     return dict(sample=sample, latest=max(e[8] for e in events), ack=events[-1][7],
                 ack_delta_1240=events[-1][7]-prior["final_ack"],
                 ack_delta_1239=events[-1][7]-base.old.result(1239)["normal"][str(p)]["ack"],
-                reads=sum(map(len,keys.values())), live=data, feedback=feedback(p))
+                reads=sum(map(len,keys.values())), live=data, feedback=feedback(p,live,control))
 
 
 def reject():

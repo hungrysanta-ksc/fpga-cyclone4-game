@@ -48,7 +48,9 @@ def image(continuous=False, prefixes=False, fast_blank=False, echo_registers=Fal
         c.label(label)
 
     def live(label):
-        m(0xad, 0x6060)
+        # The first poll after channel 4 must include the OAM read receipt.
+        tail = label=="arm_hdma" and getattr(getattr(service,"__self__",None),"oam_tail",False)
+        m(0xad, 0x606c if tail else 0x6060)
         require(0xd0, label)
 
     def window(name, limit):

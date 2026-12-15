@@ -10,6 +10,7 @@ from replay_nes_rows1238 import ROOT
 class Dynamic(gap.replay.receiver.Local):
     runtime_list="list" if "--list-only" in sys.argv else ("double" if "--double" in sys.argv else "hdma")
     compact_prefix=True
+    oam_tail="--oam-tail" in sys.argv
 
     def descriptor(self,g,bank,tiles,side,runs,needed):
         n,old=(len(self.log[i]["O"]) for i in (g,g-1))
@@ -71,6 +72,20 @@ class Dynamic(gap.replay.receiver.Local):
   end""")
 
     def instrument(self,script):
+        if self.oam_tail:
+            assert self.runtime_list=="double"
+            marker="bind(cb.read,0x6060,0x6060,function()"
+            assert script.count(marker)==1
+            script=script.replace(" side.check()"," assert(received==g)")
+            script=script.replace(marker,"""local received
+bind(cb.read,0x606c,0x606c,function()
+  if stopped then assert(not shown and not next(ack));return 0 end
+  assert(closed and not shown and received~=g)
+  received=g
+  side.check()
+  return 1
+end)
+"""+marker)
         flags=dict(SLOT_FAULT="--slot-fault" in sys.argv, TRACE_KEYS="--keys" in sys.argv,
                    DOUBLE=self.runtime_list=="double", HDMA=self.runtime_list!="list",
                    CORRUPT="--corrupt" in sys.argv)
@@ -111,6 +126,19 @@ assert(loadfile(BASE.."dma.lua"))""")
   assert(not target or pos==16,"incomplete HDMA "..g.." "..tostring(pos))
   target=g;slot=side.scroll();pos=0
  end""")
+        if self.oam_tail:
+            if "--source-beats" in sys.argv:
+                script=script.replace("local opened,ended,reads,slot,target,pos", """local opened,ended,reads,slot,target,pos
+local original_read=side.read
+side.read=function(a)
+ local v=original_read(a)
+ records:write(g," S ",now()," ",a," ",v,"\\n")
+ return v
+end""")
+            script=script.replace("bind(cb.read,0x428000", """bind(cb.write,0x2104,0x2104,function(a,v)
+ if closed and not shown then records:write(g," O ",now()," ",v,"\\n") end
+end)
+bind(cb.read,0x428000""")
         return params+script.replace("events:close();done=true;emu.stop(0)","events:close();if HDMA then finish=true else done=true;emu.stop(0) end")
 
 
