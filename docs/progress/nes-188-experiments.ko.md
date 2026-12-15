@@ -2875,3 +2875,40 @@ python tools/edge_nes_tile1257.py W MESEN
 python tools/warm_nes_tile1257.py W MESEN
 python tools/report_nes_tile1257.py W
 ```
+
+## 1258 첫 복구의 SD 읽기와 첫 패킷 수신
+
+[결과](../../analysis/nes-window1258.json) · 1257 보드와 65816 유지. 1255 ARM 링크와 비교했다. 첫 E1 전 FAT16 탐색·ROM 대조는 서로 다른 778섹터(부트·디렉터리·헤더 각 1, FAT 7, PRG 512, CHR 256)를 읽었다. 섹터 순서·파일 바이트·검사 범위를 그대로 두었다.
+
+- 실제 링크의 CMD17 응답 종료 후 바이트 정렬된 데이터 수신 루프 두 곳에서 클록 함수를 인라인했다. 응답이 데이터와 겹칠 때의 비정렬 처리, 오프로딩, SD CRC와 시간 제한은 그대로다. 이 공통 루프를 쓰는 다른 SD 읽기도 영향받을 수 있다. 단일 섹터 66에서 disk_read 전체 24,243→18,613명령, 첫 데이터 표본→첫 CRC 표본 17,419→11,787명령이다. 명령 시작→첫 표본은 2명령 증가했다. 1,040회 모두 읽기→클록 하강→상승 순서와 각 플랭크의 DSB·NOP 2,080쌍을 실행했다. 최단 표본 간격은 12→7명령이다. 4개 CRC 레인·데이터·오류 상태·응답 번호·명령 CRC, 추가 busy 1/256/2,048회, CRC 기저 80개·입력 12개를 확인했다.
+- Cortex-M4 84MHz, 명령당 3클록 가정이다. ARM 전체 실행에 이미 든 모의 CMD17 비용을 뺀 뒤 핀 처리분만 섹터당 23,458→17,828명령으로 반영했다. 첫 복구에서 이 부분이 651.797→495.364ms다. 파일 처리·ROM 검사·수집 정렬·입력·SPI 등 나머지는 222.189ms로 같았다. 65816의 첫 조회는 약 96.13ms에 시작해 E1 준비와 겹친다. E1 준비 후 첫 바이트까지의 대기는 조회 위상에 따라 달라진다.
+
+| 섹터 추가 대기 | 위상 | E1 준비→첫 수신, µs | 복구 시작→첫 수신, ms | 복구 시작→973 ACK, ms |
+|---|---|---|---|---|
+| 없음 | 1 | 161.0→129.5 | 874.148→717.683 | 1548.418→1382.020 |
+| 없음 | 2 | 167.8→136.3 | 874.154→717.689 | 1548.424→1382.026 |
+| 1ms | 1 | 173.1→98.1 | 1652.160→1495.651 | 2330.469→2180.705 |
+| 1ms | 2 | 180.2→105.2 | 1652.167→1495.658 | 2330.475→2180.711 |
+
+- 첫 빈 조회는 4,709→3,751회, 추가 대기에서는 9,472→8,514회다. 두 대기 루프를 32→16회로 줄인 대조군은 첫 수신이 51~90µs 더 빨랐지만 빈 조회가 5,677·12,886회로 늘고 973 ACK가 같거나 늦었다. 기존 조회 간격을 선택했다. 기본 일정의 두 번째 STOP에서는 E1이 76.073ms에 준비된 뒤 초기화에 막혀 31.292ms를 더 기다렸다. 재진입 기준 첫 수신은 36~48µs 늦었지만 직접 표시 복귀는 약 16.14ms 빨랐다. 추가 대기에서는 재진입 기준 직접 표시 복귀가 약 5µs 늦었다.
+- 198개 응답, 두 뱅크의 수신 타일·map 사본·VRAM, 팔레트·OAM, STOP 후 전체 갱신과 손상 시 재복사, ROM 헤더·페이지·짧은 읽기·새 실행·이력 변경 거부를 확인했다. 새 ARM 실행에서 SD 메뉴 복사 CRC 0xc014b571과 복귀 명령을 확인했다. Flash 212,748B, 잔여 244B, IRQ 포함 스택 여유 852B다.
+- 기존 1252 입력 RTL 기록의 17블록·CRC·6,614/35,102클록 반환과 새 링크의 SPI 일치를 대조했다. 1257과 동일한 ROM 해시로 86필드 기준 907~975의 69장 간격 합 68 VBlank, 최대 242·234선, 마지막 ACK 24,610,824·24,610,846클록을 유지했다. 1257 FIT·STA 결과를 재사용했다. 실기 SD 신호 여유, 실제 카드 대기, BASE 메뉴 첫 화면과 지속 FPS는 미확인이다.
+
+W는 ../probes/nes-window1258이고 MESEN은 실행 파일이다. W/fast를 먼저 만든다. 아래 D는 0과 1000을 각각 사용한다.
+
+```
+python tools/link_nes_gpio1258.py W/link01
+python tools/pins_nes_card1255.py W/fast W/link01/candidate/image.elf
+python tools/edges_nes_gpio1258.py W
+python tools/vectors_nes_card1255.py W
+python tools/guard_nes_card1255.py W
+python tools/arm_nes_card1255.py W/fast/sdD D W/link01/candidate/image.elf
+python tools/replay_nes_gpio1258.py W/gpio MESEN D 6 24
+python tools/replay_nes_gpio1258.py W/paced MESEN D 6 24
+python tools/replay_nes_gpio1258.py W/gpio MESEN fault 6 24
+python tools/stop_nes_tail1256.py W MESEN 6 gpio
+python tools/stop_nes_tail1256.py W MESEN 24 gpio
+python tools/warm_nes_card1255.py W
+python tools/warm_nes_gpio1258.py W MESEN
+python tools/report_nes_gpio1258.py W
+```
