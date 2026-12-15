@@ -35,7 +35,8 @@ class Loop(Live):
         self.invoke("nes_diag_begin")
         # Entry is inside the diagnostic session started by the menu.
         self.uc.mem_write(self.sym("pending"),b"\1")
-        self.uc.mem_write(self.sym("nes_board_id"),b"\x7c")
+        if not getattr(self,"selected_profile",False):
+            self.uc.mem_write(self.sym("nes_board_id"),b"\x7c")
         self.feedback=iter(bytes.fromhex(line) for line in feedback.read_text().splitlines())
         for key in ("native_transfer165","native_service165"):
             at=self.sym(key)&~1

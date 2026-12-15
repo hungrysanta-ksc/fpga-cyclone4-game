@@ -3141,3 +3141,42 @@ python tools/warm_nes_live1264.py W MESEN
 python tools/boot_nes_live1264.py W/menu05 MESEN
 python tools/report_nes_live1264.py W
 ```
+
+## 1265 STOP 뒤 SD 목록과 게임 재선택
+
+[두 위상 결과](../../analysis/nes-window1265.json) · ARM·65816·RTL은 그대로 두고 1264에서 끝난 메뉴 부팅 뒤에 목록 요청과 컨트롤러 선택을 연결했다. 1258 ARM 링크의 main 분기 주소를 쓰므로 다른 링크에서는 주소를 다시 대조해야 한다.
+
+- STOP 복구와 종료 명령 뒤 BASE 설정, 메뉴 65,536B 쓰기·읽기 대조까지 실행했다. ARM SRAM과 SysTick 잔여 시간을 보존했다. 기본 CFG, 자동 실행 꺼짐으로 메뉴를 시작했다. 512번 읽기 검사, 리셋 해제와 메뉴 응답을 확인했다.
+- Mesen에서 실행한 m3nu가 7장째 보낸 목록 명령 10을 ARM에 넘겼다. FatFs와 SD 드라이버의 CMD18·CMD12, 디렉터리 정렬, SPI로 쓴 포인터와 이름을 SNES가 읽었다. 38·60장째 최대 밝기에서 폴더와 384k SELECTED.NES의 강조 행이 바뀌고 파일명 글자 모양이 유지됐다. 두 위상의 화면 버퍼도 일치했다. ↓와 A를 누르자 67장째 게임 선택 명령 1이 들어왔다. ROM 헤더 읽기 뒤 CMD12 응답 CRC 한 비트를 바꾸면 두 경우 모두 SD 인계 실패 분기 0x08021394에서 멈췄다.
+- 시험 카드의 SELECTED.NES는 사용자 보유 슈퍼 마리오 3 일본판이다. 1264의 복구 시험 초기값 0x7c와 달리 브라우저가 선택한 ID는 0x95였다. 이 결과를 두 IRQ 오프셋의 복구 시험에 다시 적용했다. PRG 256KiB, CHR 128KiB, 전체 파일 CRC32 0x5a04eed7, 보드 경로 /sd2snes/nes-m4b.bi3를 확인했다.
+- 첫 파일 변환은 1262의 수정 전 SOF여서 제외했다. 보고서는 **1262/fix/fit01**의 SOF와 같은지 확인한다. 이 파일을 Quartus Lite로 변환한 510,856B를 389,514B로 포장했다. 두 위상 모두 ARM 재선택과 ROM 대조 뒤 보드 설정 4,086,848비트와 추가 클록 3개를 대조했다. 설정 완료 핀은 모의 응답이다.
+
+| 위상 | 패드 대기선 | 971 VBlank 77 마지막 1,024B | 973 ACK 클록 | 같은 입력의 1261 대비 절감 | 1264 대비 변화 |
+|---|---:|---|---:|---:|---:|
+| 1 | 0 | 247~253선 | 28,967,074 | 358,100 | 0 |
+| 1 | 12 | 247~253선 | 28,967,226 | 357,764 | +368 |
+| 2 | 0 | 243~250선 | 28,966,850 | 1,008 | 0 |
+| 2 | 12 | 245~251선 | 28,967,090 | 456 | 0 |
+
+1264와 비교하면 각 복구 화면 첫 E1 예정 시각이 42클록 빨라졌다. 위상 1의 12선 조건에서는 971 첫 조회까지 남은 대기가 1,051→33클록으로 줄었고 973 공개는 같은 필드 101에서 241→242선으로 옮겨 ACK가 17.1µs 늦어졌다. 네 조건 모두 971 마지막 640B는 앞 필드 DMA에 포함돼 SEAL 전에 끝났고 필드 78의 242선에 공개됐다. 246선은 공개 기준이다.
+
+- 독립 검사와 양쪽 뱅크 전체 복구, 타일·WRAM·VRAM·팔레트·OAM, SD 데이터 손상 시 첫 E1 차단을 확인했다. 별도 STOP 8건은 최대 2,888클록에 취소됐다. 1252의 17블록 경쟁 기록에서 원본 반환 6,614/35,102클록을 재확인했다.
+- 별도 905·906 복구 뒤 907~975 재생은 양쪽 모두 68 VBlank, 최대 242·234선, 975 ACK 24,610,824·24,610,846클록이다. 40 FPS 후보 기준을 통과했다. Flash 244B 잔여, 1262 최종 FIT와 제약 경로 setup +0.046ns, hold +0.144ns 및 Questa 기록을 재확인했다. 재합성은 하지 않았다.
+- 이 구성은 해당 ROM으로 실기 시험을 준비할 후보이다. ARM과 SNES는 저장된 일정과 명령별 응답으로 이어졌다. ARM은 함수와 main 분기에서 나눠 실행했고 BASE 대조 뒤 호출자 성공을 주입했다. SDHC·SPI·리셋·로그 장치는 모의 환경이다. 재선택 뒤 클록 전환과 체크포인트 일부를 건너뛰었다. 실기 SD, 콘솔·SRAM 핀, 게임 재선택 후 ROM 적재부터 첫 화면까지의 연속 실행과 실기 FPS는 남았다. 설치 ZIP은 만들지 않았다.
+
+재현 시 W는 새 작업 폴더, MESEN은 실행 파일이다. N과 P는 (210000, 6), (630000, 24)로 짝지어 실행한다. 첫 두 줄은 1회, 그 뒤 두 오프셋에서 capture를 마친 뒤 재생한다. V는 1261·1262다. W/verified에 nes-window1262/fix/fit01/output_files/board.sof를 복사하고 그 폴더에서 Quartus Lite의 `quartus_cpf -c board.sof board.rbf`를 실행한다.
+
+```
+python tools/save_nes_menu1265.py W/pin210000 210000
+python tools/play_nes_menu1265.py W/pin210000 MESEN W/menu13
+python tools/save_nes_menu1265.py W/full/pinN N W/menu13/selection.json
+python tools/save_nes_menu1265.py W/final/pinN N W/menu13/selection.json
+python tools/play_nes_menu1265.py W/final/pinN MESEN W/uiP
+python tools/replay_nes_live1264.py W/full MESEN V P 0 12
+python tools/stop_nes_live1264.py W/full MESEN P
+python tools/warm_nes_live1264.py W/full N W/menu13/selection.json
+python tools/warm_nes_live1264.py W/full MESEN
+python tools/build_nes_nrom423_bi3.py --input W/verified/board.rbf --out W/verified/nes-m4b.bi3
+python tools/load_nes_menu1265.py W/final/pinN W/uiP W/verified W/verifiedP.json
+python tools/report_nes_menu1265.py W
+```

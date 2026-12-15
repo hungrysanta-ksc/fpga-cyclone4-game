@@ -46,7 +46,8 @@ class Session(Disk):
         self.low=0x20010000
         self.invoke("nes_diag_begin")
         self.uc.mem_write(self.sym("pending"),b"\1")
-        self.uc.mem_write(self.sym("nes_board_id"),b"\x7c")
+        if not getattr(self,"selected_profile",False):
+            self.uc.mem_write(self.sym("nes_board_id"),b"\x7c")
         for name in ("native_transfer165","native_service165"):
             addr=self.sym(name)&~1
             self.uc.hook_add(UC_HOOK_CODE,self.transfer if name=="native_transfer165" else self.device,

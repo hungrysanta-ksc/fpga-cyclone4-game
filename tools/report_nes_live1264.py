@@ -38,8 +38,8 @@ def negative(offset):
 def lag(script):
     return list(map(int,re.search(r"local lag=\{([^}]+)\}",script)[1].split(",")))
 
-def phase(root,lead,hw):
-    src=profile(root/"full",lead)
+def phase(root,lead,hw,*,paired=None):
+    src=profile(root/"full" if paired is None else paired,lead)
     arm=read(src/"arm.json")
     assert arm["receipts"]==198 and arm["mail"]==["7a00ff","7a07f801fe"] and not arm["warning"]
     assert arm["menu_crc32"]==hex(zlib.crc32(lab.MENU))=="0xc014b571"

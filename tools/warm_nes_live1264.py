@@ -17,9 +17,12 @@ class First(Run):
         if u.mem_read(ptr,1)[0]==225:self.spans.append([n,self.insns-self.ends[-1]])
         Retry.transfer(self,u,pc,size,data)
 
-def profile(root,offset):
+def profile(root,offset,selection=None):
     lab.STACK=0x2000fd00
     a=First(offset)
+    if selection:
+        from save_nes_menu1265 import apply
+        apply(a,selection)
     a.base_reply=lab.response
     lab.response=a.reply
     try:a.play_all(ROOT/"bus01/feedback.txt")
@@ -40,7 +43,7 @@ def profile(root,offset):
 
 if __name__=="__main__":
     root=Path(sys.argv[1])
-    if sys.argv[2].isdigit():profile(root,int(sys.argv[2]))
+    if sys.argv[2].isdigit():profile(root,int(sys.argv[2]),*sys.argv[3:])
     else:
         profiles=[json.loads((root/str(n)/"cost.json").read_text())["lag"] for n in (210000,630000)]
         lag=list(map(max,zip(*profiles)))
