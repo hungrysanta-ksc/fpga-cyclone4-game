@@ -29,7 +29,7 @@ local function finish_switch(pc)
 end
 """
 
-def test(mesen,source,out,mode,rom):
+def test(mesen,source,out,mode,rom,packet_count=97):
     out.mkdir()
     with tempfile.TemporaryDirectory() as temp:
         wd=Path(temp)
@@ -38,7 +38,7 @@ def test(mesen,source,out,mode,rom):
         (wd/"test.sfc").write_bytes(rom)
         rows=(wd/"arrivals.tsv").read_text().splitlines()
         rows=[r for r in rows if bytes.fromhex(r.split("\t")[0])[8]<=2]
-        assert len(rows)==97
+        assert len(rows)==packet_count
         (wd/"arrivals.tsv").write_text("\n".join(rows)+"\n")
         text=(wd/"legacy.lua").read_text()
         text=text.replace("lastAck=string.char","if commits==2 then pair_ready=true end;lastAck=string.char")
@@ -58,14 +58,14 @@ def test(mesen,source,out,mode,rom):
                 "--debug.scriptWindow.allowIoOsAccess=true","--debug.scriptWindow.scriptTimeout=15"],
                 cwd=wd,stdout=log,stderr=subprocess.STDOUT,timeout=95,creationflags=subprocess.CREATE_NO_WINDOW,
                 env=dict(os.environ,DOTNET_ROOT="C:/works/dotnet",DOTNET_ROOT_X64="C:/works/dotnet"))
-        for name in ("switch.log","passes.log","receipts.bin","pair.bin","after.bin"):
+        for name in ("switch.log","passes.log","receipts.bin","pair.bin","after.bin","callback-error.txt","map-error.txt"):
             if (wd/name).exists():shutil.copy(wd/name,out/name)
     events=[line.split()[0] for line in (out/"switch.log").read_text().splitlines()]
     assert not p.returncode and events[:3]==["abort","blank","hdma_off"],events
     assert events[10:]==["entry","grant","verify"]+(["second_stop"] if mode=="stop" else [])+[
         "resume" if mode=="normal" else "fallback"],events
     a=(out/"receipts.bin").read_bytes()
-    assert len(a)==97*12 and a==(source/"receipts.bin").read_bytes()[:len(a)]
+    assert len(a)==packet_count*12 and a==(source/"receipts.bin").read_bytes()[:len(a)]
     # Unowned memory includes randomized power-on RAM. Check every
     # published byte using both SEAL lengths, before and after migration.
     a=(out/"pair.bin").read_bytes()

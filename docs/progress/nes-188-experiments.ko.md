@@ -2591,3 +2591,28 @@ STOP에서 한 번만 슬롯을 비운다. 첫 전체 갱신에서는 슬롯을 
 실기판은 보류한다. 같은 두 수집 기록을 재사용했고 취소 쓰기와 65816 버스 접근 시각은 시험 입력이다. 연속 동작하는 수집기에서 다른 장면으로 다시 시작할 때의 세대·원본 반환과 실제 SD 드라이버, BASE 전환 후 메뉴 첫 화면을 검증해야 한다.
 
 재현은 probes/nes-window1249에 link_nes_rejoin1249.py link01 --control 및 link02를 만든다. 기존 1247의 abort02·gate06, 1248의 fit02·test08·bus02·link08을 사용한다. FLOAT 래퍼 안에서 bus_nes_rejoin1249.py bus01 QUESTA를 실행하고 loop_nes_rejoin1249.py bus01, stop_nes_rejoin1249.py, guard_nes_rejoin1249.py, fat_nes_rejoin1249.py link01 1000과 link02 1000·10000, irq_nes_rejoin1249.py, report_nes_rejoin1249.py 순서로 확인한다. 링크와 버스 출력 인수에는 해당 폴더 전체 경로를 사용한다.
+
+## 1250 연속 수집과 복구 도중 두 번째 STOP
+
+970·971에서 두 뱅크를 채워 직접 표시 허가를 읽은 뒤 전송만 중단했다. 게임 코어를 리셋하지 않고 972·973을 수집했다. 1248 fit02와 1249 link02를 그대로 사용했다. 새 제품 바이너리나 Quartus 빌드는 없다.
+
+- Questa에서 실제 T65·PPU·DMC와 수집기, 외부 SRAM 모델을 구동했다. 두 위상 모두 세대 1·2 → 1·2, 큐 입력·출력 각각 1,209건, PRG 191,230건, DMC 570건이었다. 소유 시작부터 원본 반환은 10,569·10,325·10,430·10,080클록으로 35,102클록 이내였다. 허가 직후 STOP에서 두 이력과 이전 진입을 무효화했다.
+- 두 위상의 큐 기록이 같아 직렬 수신기에는 한 번 재생했다. D1 67블록 14,428B와 CRC, D2, COMMIT 4건을 확인했다. 그 D1을 ARM ELF에 넣어 만든 네 map 16,384B는 RTL에 미리 준 대조본과 일치했다. 970과 971의 map은 같고 취소 후 두 장은 각각 달랐다. 평상시 이력에 남던 왼쪽 24행 × 20칸은 cold에서 0이어야 한다. 이 네 화면에서만 적용한 대조 조건이다. 표시 영역의 속성과 슬롯별 CHR 바이트, OAM과 팔레트도 확인했다.
+- 이전 기록과 달랐던 분할선 CHR 34·31·37·33B는 수집 픽셀 512개씩을 별도로 평면 변환해 대조했다. 65816이 더하는 색인 64를 제외한 첫 검사에서 VRAM 오프셋 48이 실패했다. 기존 대조본의 상위 비트와 비교해 검증기를 수정했다. 수집 이전의 픽셀 차이와 $2001 경계는 별도 과제다.
+- Mesen에서 정상 진입·허가 철회·추가 STOP을 분리한 8건을 검사했다. 이어서 같은 65816 실행에서 첫 두 장의 ACK 후 최종 STOP 검사에서 전체 갱신으로 복귀하고, 뒤의 두 장을 받은 뒤 직접 표시 코드로 진입했다. 두 위상 모두 전원 진입은 한 번, 일반 복구 진입은 두 번이었다. 100+98개 ACK와 실제 WRAM 두 사본·VRAM·팔레트·OAM·스크롤을 대조했다. 공개선은 245·235·245·234/235, ACK는 247·237·248·237선이었다. 246선 기준은 공개에 적용한다.
+- 두 번째 STOP → 첫 패킷 읽기 334.74–334.78ms, 첫 ACK까지 추가 119.34–119.38ms, 둘째 ACK까지 추가 132.43–132.44ms, 직접 표시 코드 진입까지 추가 49.13–49.15ms다. 시험 일정은 65816 초기화 뒤 첫 폴링에서 ARM 누적 비용을 더한다. 작업 중첩을 포함한 실제 회복 시간은 미측정이다.
+
+수집 시험은 호스트가 즉시 큐를 읽고, 전체 갱신 중 직접 타일 요청을 멈춘다. RTL의 증명 바이트·ACK·버스 접근, Mesen의 큐와 허가 응답은 시험 입력이다. RTL과 65816 각각의 연속 실행 사이를 기록으로 연결했으므로 실제 SPI 역압을 포함한 35,102클록 보장이나 실기 FPS로 해석할 수 없다. 69장·68 VBlank와 메뉴 64KiB 복사는 기존 결과다. 다음은 실제 수신 대기 중 원본 소유권, 초기화 중첩과 SD 메뉴 첫 표시를 확인한다.
+
+재현은 probes/nes-window1250에서 arm03 → core01 → spi01 → cpu07 → chain02 순이다. 저장소 루트에서 아래 명령의 W는 해당 폴더, Q는 Questa 실행 폴더, PRE는 1248/pre02다. core와 spi는 각각 지정된 FLOAT 래퍼 안에서 실행한다. 메인 코어는 기존 1248/state02와 같은 입력 ROM이 필요하다.
+
+```text
+python tools/arm_nes_epoch1250.py arm03
+python tools/test_nes_epoch1250.py W/core01 Q PRE ROM
+python tools/spi_nes_epoch1250.py W/spi01 Q W/core01
+python tools/check_nes_epoch1250.py core01 check01 6
+python tools/check_nes_epoch1250.py core01 check02 24
+python tools/replay_nes_epoch1250.py W/core01 W/spi01 W/cpu07 MESEN
+python tools/chain_nes_epoch1250.py W/cpu07 W/chain02 MESEN
+python tools/report_nes_epoch1250.py W/core01 W/spi01 W/cpu07 W/chain02
+```

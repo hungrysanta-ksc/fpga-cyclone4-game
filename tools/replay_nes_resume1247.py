@@ -12,19 +12,20 @@ def word(b,i):
     return int.from_bytes(b[i:i+2],"little")
 
 
-def verify(folder,trace,pages,side,needed):
+def verify(folder,trace,pages,side,needed,first=905,count=3):
     data=trace.read_text()
-    groups=[[] for _ in range(3)]
+    groups=[[] for _ in range(count)]
     for line in data.splitlines():
         p,bulk=map(bytes.fromhex,line.split("\t"))
         serial=int.from_bytes(p[4:8],"little")
-        assert 1<=serial<=3 and word(p,8)==serial
+        assert 1<=serial<=count and word(p,8)==serial
         rows=groups[serial-1]
         assert word(p,2)==len(rows) and len(p)==16+word(p,12)
         rows.append((p,bulk))
     retained={}
+    cold={}
     for gen,rows in enumerate(groups,1):
-        g=gen+904
+        g=gen+first-1
         assert rows[0][0][0]==1 and rows[-1][0][0]==3
         assert rows[0][0][18]==(gen-1)%2
         v=[bytearray() for _ in range(6)]
@@ -52,6 +53,10 @@ def verify(folder,trace,pages,side,needed):
         assert len(v[2])==4096
         for at in range(0,4096,2):
             x=word(pages[g],at);y=word(v[2],at)
+            if first!=905 and y==0:
+                assert x==0 and slots[0,0][1]==bytes(16)
+                used.add((0,0))
+                continue
             assert x>>10==y>>10
             check(0,x&1023,y&1023)
         pal,oam,hd=side[g]
@@ -60,9 +65,14 @@ def verify(folder,trace,pages,side,needed):
             if j<512 and j%4==2 and (1,x) in needed[g]:check(1,x,y)
             else:assert x==y
         retained.update(needed[g])
-        assert used==set(needed[g]) and pages[g]==v[2] and oam==v[4]
-        for key,(_,value) in slots.items():
-            assert retained[key][1]==value,(g,key)
+        if first==905:
+            assert used==set(needed[g]) and pages[g]==v[2] and oam==v[4]
+            for key,(_,value) in slots.items():
+                assert retained[key][1]==value,(g,key)
+        else:
+            for key in set(slots)-used:
+                assert cold.get(key)==slots[key],(g,key)
+            cold.update(slots)
         packed=hd[:1121]+b"".join(hd[i:i+2] for plane in range(3) for row in range(2)
                          for i in range(1121+plane*16+2*row,3169,64))+hd[3169:]
         assert v[5]==packed
