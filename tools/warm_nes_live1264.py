@@ -17,15 +17,22 @@ class First(Run):
         if u.mem_read(ptr,1)[0]==225:self.spans.append([n,self.insns-self.ends[-1]])
         Retry.transfer(self,u,pc,size,data)
 
-def profile(root,offset,selection=None):
+def profile(root,offset,selection=None,*,elf=None):
     lab.STACK=0x2000fd00
-    a=First(offset)
+    a=First(offset,elf) if elf else First(offset)
     if selection:
         from save_nes_menu1265 import apply
         apply(a,selection)
     a.base_reply=lab.response
     lab.response=a.reply
-    try:a.play_all(ROOT/"bus01/feedback.txt")
+    feedback=ROOT/"bus01/feedback.txt"
+    if elf:
+        a.statuses=[0]
+        lines=feedback.read_text().splitlines()
+        assert [bytes.fromhex(x)[2] for x in lines[:5]]==[16,32,32,48,0]
+        feedback=root/f"power-{offset}.txt"
+        feedback.write_text("\n".join(lines[4:])+"\n")
+    try:a.play_all(feedback)
     finally:lab.response=a.base_reply
     assert a.i==195 and a.stopped and a.acks[:97]==a.acks[97:194] and a.token==34
     assert a.samples==len(a.sectors)*1040 and not a.unread and not a.remaining
@@ -43,7 +50,7 @@ def profile(root,offset,selection=None):
 
 if __name__=="__main__":
     root=Path(sys.argv[1])
-    if sys.argv[2].isdigit():profile(root,int(sys.argv[2]),*sys.argv[3:])
+    if sys.argv[2].isdigit():profile(root,int(sys.argv[2]),*sys.argv[3:4],elf=Path(sys.argv[4]) if len(sys.argv)>4 else None)
     else:
         profiles=[json.loads((root/str(n)/"cost.json").read_text())["lag"] for n in (210000,630000)]
         lag=list(map(max,zip(*profiles)))

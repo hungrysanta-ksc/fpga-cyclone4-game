@@ -39,7 +39,7 @@ class Receiver:
         self.uc.mem_write(SPI, b'\x70\x47')
         self.uc.mem_write(RETURN, b'\x00\xbf')
         self.code_cache = {}
-        self.uc.hook_add(UC_HOOK_BLOCK, self.count)
+        if not getattr(self,"unmetered",False):self.uc.hook_add(UC_HOOK_BLOCK, self.count)
         self.uc.hook_add(UC_HOOK_CODE, self.transfer, begin=SPI, end=SPI)
         self.uc.hook_add(UC_HOOK_CODE, lambda uc,*_: uc.emu_stop(), begin=RETURN, end=RETURN)
         self.token = self.index = 0

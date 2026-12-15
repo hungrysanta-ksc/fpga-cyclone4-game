@@ -3180,3 +3180,29 @@ python tools/build_nes_nrom423_bi3.py --input W/verified/board.rbf --out W/verif
 python tools/load_nes_menu1265.py W/final/pinN W/uiP W/verified W/verifiedP.json
 python tools/report_nes_menu1265.py W
 ```
+
+## 1266 일본판 재선택 뒤 첫 화면
+
+[검증 기록](../../analysis/nes-window1266.json) · [ARM 적재](../../tools/launch_nes_arm1266.py) · [전원 기동](../../tools/test_nes_power1266.py) · [65816 공개 검사](../../tools/play_nes_launch1266.py)
+
+- 1265의 SD 목록에서 ↓와 A로 고른 SELECTED.NES는 슈퍼 마리오 3 일본판이다. 메뉴 명령과 파일명, 선택한 프로필을 재사용한다. 연결 지점은 메뉴 명령 경계다. ARM은 같은 인스턴스에서 ROM 선택, 적재, RESET 해제, 배터리 파일이 없을 때의 재개, 첫 입력과 출력을 실행한다. FatFs는 메모리 SD를 사용하며 주변 장치와 SPI 응답은 모델이다. FPGA는 같은 원본 PRG·CHR을 별도로 시작하며 한 클록에 모든 장치를 결합한 시험은 아니다.
+- 선택기의 0x95와 ROM 상태의 0x97 불일치를 수정했다. 전원 기동에도 두 뱅크 전체 갱신부터 시작한다. 기존 E9용 map 콜백을 끄고 전송 중 ROM을 읽을 때 로그 쓰기 권한까지 열리지 않게 했다. 디버그는 본문 393,216B 쓰기와 주소별 읽기 대조, 배포는 512B 단위 768회 쓰기와 CHR 평면 순서를 확인했다. Flash 여유는 1,604B와 2,180B다.
+- 기동 직후의 빈 화면에서는 입력 5블록을 모두 소비하고 planner 오류 3으로 E1을 하나도 보내지 못했다. Mesen의 첫 배경 허용은 12번째 프레임 248선 dot 156이다. cold 전체 갱신에서 수집을 시작할 때 배경 허용을 기다리게 했다.
+- 그 다음 224행과 30개 그룹, 팔레트 1개가 유효해도 예외가 2건이라 232선 dot 3에서 독립 검사가 거부했다. 193선의 $2006 쓰기 직후 한 타일의 두 비트면은 0x21efc1과 0x21efc8에 걸치며 같은 값이 나온다. 다음 타일은 0x21e150과 0x21e158을 읽는다. 주변과 같은 fine Y 1로 강제하면 원래 FF·00이 00·FF가 되어 색 번호가 8픽셀 모두 바뀐다. 따라서 예외가 생긴 행 전체를 기존 픽셀 저장소에 보존하도록 바꿨다.
+- 새 보드는 Quartus Lite 전체 FIT 15,274/15,408 LE, M9K 56/56이다. 제약된 경로의 최소 setup/hold는 +0.571/+0.158ns다. 입력 62/62개와 출력 80/81개 포트의 setup/hold는 미제약이다.
+- 두 링크의 독립된 STOP 2회·전체 재전송·SD 메뉴 복귀 시험에서 응답 198개와 BASE 재설정, 메뉴 65,536B의 읽기 대조를 확인했다. 69장 표시 시험에는 디버그 링크의 ARM 비용과 보드에 포함된 65816을 썼다. 1265와 같은 저장된 게임 진행 기록에서 68/68 VBlank, 가장 늦은 공개 242/234선, 975 ACK 24,610,824/24,610,846클록이었다. 971의 마지막 640B가 SEAL 전에 전송됐으며 973 ACK는 1261 대비 기본 358,100/1,008클록, 패드 지연 12에서 357,764/456클록 빨랐다. 35,102클록 반환 조건에는 1252의 입력 경쟁 기록을 다시 대조했다. 이 수치는 새 타이틀의 반환 시간이나 실기 FPS로 환산하지 않는다.
+
+- 두 위상에서 패치한 입력은 동일한 16블록이었다. 원본 185행(화면 193선)의 색 번호 256개와 직렬화 결과가 일치했다. 수집 소유 확정부터 반환 요청까지 7,529클록이며 이 시험은 외부 SRAM 큐를 소비하는 모델을 사용한다. 기존 입력 경쟁의 원본 반환은 6,614클록이다.
+- 타이틀에 OBJ가 없어서 ARM이 39개를 보낸 뒤 SEAL을 차단했다. 길이와 수신량이 모두 0이고 128개 OBJ 사용 비트가 전부 비어 있을 때만 허용했다. 한 비트를 바꾼 음성 대조에서 다시 39개로 멈췄다. 두 링크에서 40개 패킷이 같고 FPGA의 map 957단어 및 나머지 0 영역과 ARM의 4,096바이트가 일치했다.
+- Mesen에서 새 보드의 65816을 RESET부터 실행했다. 공통 패킷 열에 대해 동시 1개씩 제공하고 12바이트 응답을 전부 대조했다. WRAM·VRAM·CGRAM·OAM·HDMA 검사와 첫 공개 239선, ACK 241선, 다음 버퍼 61,184픽셀 3색을 확인했다. Mesen은 $7E3C01의 초기화 전 읽기를 경고했다. 전체 애니메이션, 실제 핀, 두 번째 화면부터의 지속성, 실기 IRQ·패드·게임 재선택은 별도 확인 대상이다.
+- 실기 시험 전용으로 원래의 1160 BASE·메뉴·GBC 파일을 유지하고 NES 보드는 nes-m4b.bi3만 포함한다. 디버그 로그명과 식별자를 같은 길이로 교체한 뒤 STM3 헤더와 CRC를 다시 만든다. 버전 문자열 이외의 ARM 본문은 동일하다. 원본 게임과 저장 파일은 포함하지 않는다.
+
+### 재현 순서
+
+1265의 ui6·ui24 및 menu13, 1262 입력, 1160 링크 트리와 개인 ROM이 필요하다. W는 nes-window1266, N은 210000·630000, P는 6·24다. 빌드·시험은 별도의 빈 디렉터리를 사용한다.
+
+1. build_nes_launch1266.py로 fit03을 만들고 SOF→RBF와 build_nes_nrom423_bi3.py로 verified03을 준비한다. fit02는 base 함수의 행 보존 전 대조다. power02는 배경 시작 조건도 없던 대조다.
+2. link_nes_launch1266.py W/obj/M M으로 M=debug·release를 링크한다. check_nes_launch1266.py W/obj M 1265/menu13/selection.json N과 1265의 warm_nes_live1264.py·replay_nes_live1264.py·stop_nes_live1264.py를 새 링크에 실행한다. warm 실행 시 마지막 인수로 W/obj/debug/candidate/image.elf를 준다.
+3. mask_nes_launch1266.py로 배경 시작을 확인한다. 임시 FLOAT 래퍼로 test_nes_power1266.py W/power05 QUESTA W/fit03/inputs ROM을 실행한다. power04는 fit02의 거부 대조다.
+4. launch_nes_arm1266.py 1265 W/fit03/inputs W/verified03 P W/obj/live03-M.json M으로 진행 중 입력의 재기동을 확인한다. first_nes_launch1266.py W 6 M obj-M 및 W 6 release bad-obj로 타이틀과 OBJ 오류를 대조한다. play_nes_launch1266.py W MESEN obj-release screen01로 65816을 실행한다.
+5. report_nes_launch1266.py W analysis/nes-window1266.json으로 대조하고 package_nes_launch1266.py W로 두 ZIP을 만든다. 각 ZIP은 파일 단위로 다시 읽어 비교한다.

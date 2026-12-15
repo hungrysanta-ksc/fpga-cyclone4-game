@@ -47,8 +47,8 @@ def install(card):
     return expand(data)
 
 class Base(Run):
-    def __init__(self,offset):
-        super().__init__(offset)
+    def __init__(self,offset,*args):
+        super().__init__(offset,*args)
         self.expected=install(self.image)
         self.cfg=self.pulses=self.extra=0
         self.din=None
