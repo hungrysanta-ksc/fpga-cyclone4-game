@@ -6,7 +6,7 @@ from report_nes_tail1256 import (ROOT,OLD,board,read,pressure,warm,previous,opti
     protect,shorten,verifier,cart,contents,measure,check_pages,ms,timeline)
 from replay_nes_tile1257 import BASE,optimize as early
 
-def verify_tiles(page,reference,expected):
+def verify_payload(page,reference,expected):
     raw=(page/"arrivals.tsv").read_bytes()
     assert raw==(reference/"arrivals.tsv").read_bytes()
     pair=(page/"pair.bin").read_bytes()
@@ -25,8 +25,12 @@ def verify_tiles(page,reference,expected):
             assert offset==totals[section]
             totals[section]+=len(v)
     assert totals==[1456,expected]
+    return totals
+
+def verify_tiles(page,reference,expected,*,ports=False):
+    totals=verify_payload(page,reference,expected)
     with (page/"tile532.csv").open() as f:
-        tiles=[r for r in csv.DictReader(f) if r["event"]=="tile"]
+        tiles=[r for r in csv.DictReader(f) if r["event"]==("port" if ports else "tile")]
     with (page/"window.csv").open() as f:
         rows=[r for r in csv.DictReader(f) if r["g"]=="2"]
     def at(r):return int(r["clock"])
@@ -42,9 +46,13 @@ def verify_tiles(page,reference,expected):
         pos[typ]+=size
         ready=[r for r in rows if r["op"]=="7" and int(r["section"])==typ and r["event"]=="ack"]
         last=ready[(pos[typ]-1)//224]
-        start=next(r for r in rows if r["event"]=="ppu_dma" and at(r)>at(tile))
+        if ports:
+            [start]=[r for r in rows if r["event"]=="ppu_dma" and at(r)==at(tile)]
+            assert int(tile["other"])==0x7f and int(tile["src"])==(dest^0x4000)
+        else:
+            start=next(r for r in rows if r["event"]=="ppu_dma" and at(r)>at(tile))
         end=next(r for r in rows if r["event"]=="ppu_last" and at(r)>at(start))
-        assert at(last)<at(tile)<at(start)<at(end)<at(seal)
+        assert at(last)<at(tile)<=at(start)<at(end)<at(seal)
         assert start["op"]=="-1" and int(start["value"])==size
         assert start["frame"]==end["frame"] and 225<=int(start["line"])<=int(end["line"])<261
         dma.append(dict(section=("BG","OBJ")[typ],size=size,accepted=stamp(last),start=stamp(start),

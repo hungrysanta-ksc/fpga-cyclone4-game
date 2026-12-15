@@ -22,6 +22,9 @@ def board(out):
     assert digest(old)==read(Path("analysis/nes-window1260.json"))["board"]["sha256"]
     assert image==optimize(old)
     assert decode(image)==decode(old) and decode(image)[0xddf:0xde3].hex()=='c9ecb010'
+    return fit_report(out,current,old,image,len(idle_code()))
+
+def fit_report(out,current,old,image,size):
     fit=out/"output_files"
     assert "0 errors" in (out/"compile.log").read_text(errors="replace")
     summary=(fit/"board.fit.summary").read_text()
@@ -37,7 +40,7 @@ def board(out):
         values=re.findall(r"Model "+kind+r" [^\n]+\nSlack : ([-.\d]+)",sta)
         slacks[kind]=min(map(float,values))
     assert min(slacks.values())>=0
-    return dict(sha256=digest(image),old=digest(old),idle_bytes=len(idle_code()),inputs=len(current),
+    return dict(sha256=digest(image),old=digest(old),idle_bytes=size,inputs=len(current),
                 rtl={k:digest(current[k]) for k in EDITS},le=count("Total logic elements"),
                 comb=count("Total combinational functions"),registers=count("Total registers"),
                 m9k=int(m9k),unconstrained_ports_setup_hold=ports,slack_ns=slacks,scope="Constrained paths only. Console / SRAM pins not fully constrained.")
@@ -77,6 +80,22 @@ def controls(d,data):
                        all_control=len(trace),ready_port=last,accepted_to_first_clocks=first-due)
     return data
 
+def beam_gate(trial,after):
+    # A late beam sample is legal only when the receiver defers BOTH
+    # palette and OAM. Check the actual branch, frame and upload line.
+    after["beam_to_upload"]=[]
+    for t in timeline(trial):
+        g=t["g"]
+        with (trial/str(g-g%2)/"window.csv").open() as f:
+            rows={r["event"]:r for r in csv.DictReader(f) if int(r["g"])==g%2+1}
+        start=rows["final212"]
+        upload=rows["final_upload212_same_blank212"]
+        beam=t["beam"][-1]
+        assert int(upload["frame"])==t["frame"]==int(start["frame"])+int(beam>=236)
+        assert (225<=int(upload["line"])<=235 if beam<236 else int(upload["line"])==225)
+        assert int(upload["line"])<=t["line"]<=246
+        after["beam_to_upload"].append([beam,int(upload["line"])])
+
 def compare(root,lead,delay,hw):
     key=f"{delay}-{lead}"
     ref=REF/"edge"/key
@@ -92,20 +111,7 @@ def compare(root,lead,delay,hw):
             return due-start
         assert ready(ref)==ready(trial)
         verify_tiles(trial/g,ref/g,672 if g=="970" else 448)
-    # A late beam sample is legal only when the receiver defers BOTH
-    # palette and OAM. Check the actual branch, frame and upload line.
-    after["beam_to_upload"]=[]
-    for t in timeline(trial):
-        g=t["g"]
-        with (trial/str(g-g%2)/"window.csv").open() as f:
-            rows={r["event"]:r for r in csv.DictReader(f) if int(r["g"])==g%2+1}
-        start=rows["final212"]
-        upload=rows["final_upload212_same_blank212"]
-        beam=t["beam"][-1]
-        assert int(upload["frame"])==t["frame"]==int(start["frame"])+int(beam>=236)
-        assert (225<=int(upload["line"])<=235 if beam<236 else int(upload["line"])==225)
-        assert int(upload["line"])<=t["line"]<=246
-        after["beam_to_upload"].append([beam,int(upload["line"])])
+    beam_gate(trial,after)
     delta={k:round(after[k]-before[k],4) for k in ("first_payload_ms","first_to_ack973_ms","retry_wait_ms")}
     assert delta["first_payload_ms"]<0
     print(lead,delay,delta,before["reads"],after["reads"],flush=True)

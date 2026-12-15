@@ -3031,3 +3031,52 @@ python tools/stop_nes_status1261.py W MESEN 24
 python tools/warm_nes_status1261.py W MESEN
 python tools/report_nes_status1261.py W
 ```
+
+## 1262 첫 E1의 32번째 조회와 복구 공개
+
+[검증 결과](../../analysis/nes-window1262.json) · 1261 보드의 123개 입력 중 sink-program.hex만 바꿨다. ARM 도착 시각은 1258과 같다. 정상 연속 표시와 STOP 복구의 시간을 분리했다.
+
+### 첫 수신
+
+기존 65816은 32번째에 E1 전송 중 신호를 읽어도 남은 횟수가 0이면 바깥 루프로 복귀했다. 유휴 조회 32회와 전송 중 추가 조회 24회의 한도를 분리했다. 유휴 루프에 들어가면 먼저 읽고, 마지막 빈 확인 뒤에는 카운트다운을 반복하지 않는다. 전송 중 신호만으로는 본문에 접근하지 않는다. STOP과 오류는 준비보다 우선한다. 인계 헤더의 16비트 LDA가 이미 설정한 Z를 재사용해 CMP #0 네 개를 없앴다. 여덟 워드의 주소와 순서는 유지했다.
+
+| 조건 | 위상 | 수락→첫 바이트(클록) | 첫 STOP→973 ACK(ms) | 공개 VBlank |
+|---|---|---:|---:|---|
+| 기본 | 1 | 590→552 | 1,365.3975→1,348.7323 | 70·79·94·102→70·78·93·101 |
+| 기본 | 2 | 628→554 | 1,365.3981→1,348.7267 | 70·79·94·102→70·78·93·101 |
+| 섹터당 1ms 추가 | 1 | 623→647 | 2,180.7264→2,180.6949 | 117·126·142·151 유지 |
+| 섹터당 1ms 추가 | 2 | 595→653 | 2,180.7318→2,180.6957 | 117·126·142·151 유지 |
+
+- 기본 제어 읽기는 8,657·8,656→8,404·8,408회, 빈 준비 확인은 8,161·8,160→7,924·7,928회다. 관측한 최대 조회 간격은 3,618→2,130클록이다. 명목 E1 전송 중 구간 1,963클록을 여전히 넘는 경우가 있다. 실제 SD의 모든 위상에 대한 상한은 아니다.
+- 별도 경계 시험에서 첫 E1만 4,750·3,100클록 앞당겨 1261의 32번째 조회에 맞췄다. 같은 시각에 1262의 수락→첫 읽기는 1,556→664, 1,542→590클록이다. 1262 자체의 32번째 조회에 맞춘 41,000·41,400클록 앞당김에서는 604·586클록이다. 위상 2의 41,000클록 대조는 578→620클록으로 늦어졌다. 다섯 쌍 모두 973 ACK는 한 VBlank 앞당겨졌다.
+
+### 971에서 앞당겨진 DMA와 973의 잔여 처리
+
+기본 조건의 971에서 1,152B map 두 묶음을 76번째 VBlank에 보냈다. 77번째에 1,152B와 마지막 640B를 보냈다. 기존에 78번째 225선에 남았던 640B를 77번째 250선에 시작해 78번째에 RAW·팔레트·OAM을 마치고 242·241선에 공개했다. 조회 횟수만 분리한 초기 대조에서도 78번째 공개를 관측했다. 일반 수신 중 빈 큐를 재확인하는 시각까지 바뀌어 DMA 묶음이 달라졌으므로 첫 바이트 단축량만으로 한 VBlank를 설명할 수 없다.
+
+기존 973은 최종 전송 진입 직전과 빔 확인 경로에서 패드를 중복 확인했다. 첫 위치는 STOP 및 보존한 중단 상태를 검사하고 패드 확인은 빔 경로에서 수행한다. 첫 진입부터 업로드까지 기본 1,856→1,400클록, 지연 추가 시 1,896→1,400클록이다. 236선 이상 대기 분기와 독립 검사를 유지했다.
+
+### 검증 범위
+
+- 첫 시도에서 마지막 RAW 직후 STOP을 넣으면 $2d36으로 바로 돌아가 오류 ACK를 기록하지 못했다. $3609로 이력을 지운 뒤 $2d39에서 $e4를 기록하도록 고쳤다. 두 위상 모두 마지막 RAW 뒤 2,128클록에 취소를 확인했다. DMA 추가 실행과 화면 공개는 없었다. SPI 선택 유지, 일시 STOP, 상승 대기, RAW 중단을 포함한 최장 STOP은 3,340클록이다.
+- 1ms 추가 시 짧은 경로로 나간 첫 OBJ 224B가 기존 $2f24 기록에 잡히지 않았다. 같은 ROM으로 $420b에서 채널 0의 주소, 길이, 수락한 바이트와 WRAM을 대조했다. 두 실행의 window.csv·SEAL 기록·수신 패킷·응답이 일치했다. BG 1,456B, OBJ 672·448B 각각의 ACK 이후 DMA와 SEAL 전 완료 및 최종 VRAM을 확인했다. 사용하지 않는 RAM은 실행 간 동일성을 가정하지 않았다.
+- 두 위상에서 WRAM 여덟 위치 손상 후 전체 복원, 초기 VRAM 8,192B, 양쪽 map, 팔레트·OAM, 직접 표시 복귀를 확인했다. Questa에서 ROM 32,768B, 패킷 195개, 이력 16,384B, STOP 우선, CRC 오류와 종료 7을 재검증했다. 1258 ARM 메뉴 명령·CRC와 1252 입력 경쟁 기록을 재사용했다. 정상 907~975는 두 위상 모두 68 VBlank, 최대 242·234선, 최종 ACK 24,610,824·24,610,846클록 유지, 원본 반환 6,614/35,102클록이다.
+- Quartus Lite 전체 컴파일 오류 0건, 경고 284건. 15,311/15,408 LE, 963/963 LAB, 56/56 M9K. 제약 경로 최소 setup +0.046ns, hold +0.144ns. 외부 핀 제약과 실제 SD·BASE 메뉴 첫 공개 및 실기 FPS는 미확인이다.
+
+W는 ../probes/nes-window1262, F는 그 아래 fix다. 각 폴더를 먼저 만들고 bus 명령은 기존 FLOAT 래퍼로 실행한다. 실패한 초기 edge와 최종 fix/edge 기록은 분리했다.
+
+```
+python tools/build_nes_edge1262.py F/fit01
+python tools/bus_nes_status1261.py F/bus01 QUESTA F/fit01/inputs ../probes/nes-window1249/bus01
+python tools/replay_nes_edge1262.py W/poll MESEN 0,1000 6 24
+python tools/replay_nes_edge1262.py W/old MESEN last,own 6 24
+python tools/replay_nes_edge1262.py W/old MESEN offset 24
+python tools/replay_nes_edge1262.py F/edge MESEN 0,1000,fault,literal,match,short 6 24
+python tools/replay_nes_edge1262.py F/seam MESEN last,own 6 24
+python tools/replay_nes_edge1262.py F/seam MESEN offset 24
+python tools/replay_nes_edge1262.py F/ports MESEN 1000 6 24
+python tools/stop_nes_edge1262.py F MESEN 6
+python tools/stop_nes_edge1262.py F MESEN 24
+python tools/warm_nes_edge1262.py F MESEN
+python tools/report_nes_edge1262.py F
+```

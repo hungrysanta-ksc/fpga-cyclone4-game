@@ -1,0 +1,2344 @@
+{
+  "scope": "Mesen receiver with fixed 1258 ARM timing and nominal E1 lead. Separate Questa SPI. Reused input trace and menu command. No physical SD, BASE scanout or FPS.",
+  "board": {
+    "sha256": "9848f2b6e4f22a20e544c18149ab690ec6b6733719342bd0f4259e187398c9c9",
+    "old": "aa6d94bc532b8d8463ae49e3adc5b3c7022b25aa41c2e78dc468386b6a76f88e",
+    "idle_bytes": 49,
+    "inputs": 123,
+    "rtl": {
+      "nes_sink_bus165.sv": "a2c481fd370f1e6fa3d0d5bc52f0abb2419bc2a1c33e79f2270b2f4b01c79335",
+      "nes_sink_bridge165.sv": "c2e0d435e6ec45a0a64913a54cf675df7b2f91ce9a9ef6c1b289e141c96da922",
+      "nes_sink_spi165.sv": "0fc467d29bee76c2b13fae57e9880f68d83c1fdef38d50d6a6faa5f5c54c22c5"
+    },
+    "le": 15311,
+    "comb": 14936,
+    "registers": 6855,
+    "m9k": 56,
+    "unconstrained_ports_setup_hold": {
+      "Input": [
+        62,
+        62
+      ],
+      "Output": [
+        80,
+        81
+      ]
+    },
+    "slack_ns": {
+      "Setup": 0.046,
+      "Hold": 0.144,
+      "Recovery": 1.016,
+      "Removal": 0.384,
+      "Minimum Pulse Width": 2.675
+    },
+    "scope": "Constrained paths only. Console / SRAM pins not fully constrained.",
+    "poll": "a85fcf4a7d016fcd1ce8e7f904521f00aaa0fb771eb1492326fb9992fc55e87d"
+  },
+  "bus": {
+    "checks": [
+      "ROM1245 reads=32768",
+      "REJOIN1249 grants=2 proofs=16384 polls=801 packets=195",
+      "PASS1248 proof=8192 direct=907 records=20",
+      "PASS1261 hints=197 pad=1 stop_ready=1 bad_crc=1",
+      "PASS1244 packets=98 bytes=6816 ack=2 exit=7 crc=1",
+      "Errors: 0,"
+    ],
+    "transactions": 1206,
+    "feedback": "145ba6a44756151dcfdf698a374cc29d9fe1060c15311051b7e1fabf31be5c8d"
+  },
+  "mail": [
+    "7a00ff",
+    "7a07f801fe"
+  ],
+  "menu_crc32": "0xc014b571",
+  "phases": {
+    "6": {
+      "boundary": {
+        "last": {
+          "before": {
+            "sample": 32,
+            "ready": 15406330,
+            "first": 1556,
+            "fields": [
+              70,
+              79,
+              94,
+              102
+            ],
+            "lines": [
+              242,
+              234,
+              242,
+              242
+            ],
+            "ack973": 29324910
+          },
+          "after": {
+            "sample": 21,
+            "ready": 15406330,
+            "first": 664,
+            "fields": [
+              70,
+              78,
+              93,
+              101
+            ],
+            "lines": [
+              242,
+              242,
+              242,
+              241
+            ],
+            "ack973": 28966858
+          }
+        },
+        "own": {
+          "before": {
+            "sample": 10,
+            "ready": 15370080,
+            "first": 624,
+            "fields": [
+              70,
+              79,
+              94,
+              102
+            ],
+            "lines": [
+              242,
+              234,
+              242,
+              242
+            ],
+            "ack973": 29324910
+          },
+          "after": {
+            "sample": 32,
+            "ready": 15370080,
+            "first": 604,
+            "fields": [
+              70,
+              78,
+              93,
+              101
+            ],
+            "lines": [
+              241,
+              242,
+              242,
+              242
+            ],
+            "ack973": 28966954
+          }
+        }
+      },
+      "input1252": {
+        "input_ticks": 447930,
+        "release": 6614,
+        "source_free": 662,
+        "peak": 72,
+        "retries": 87,
+        "clashes": 2,
+        "bytes": 4685
+      },
+      "direct": {
+        "intervals": 68,
+        "max_line": 242,
+        "first_ack": 312720,
+        "last_ack": 24610824,
+        "last_ack_delta": 0,
+        "first_delta_1261": -10,
+        "handoff_before_origin": 8627142
+      },
+      "delay_us": {
+        "0": {
+          "before": {
+            "lines": [
+              242,
+              234,
+              242,
+              242
+            ],
+            "first_payload_ms": 717.5804,
+            "retry_payload_ms": 96.2565,
+            "retry_to_resume_ms": 386.1528,
+            "first_to_ack973_ms": 1365.3975,
+            "retry_ready_ms": 76.0733,
+            "retry_wait_ms": 20.1831,
+            "retry_wait_parts_ms": {
+              "compare": 10.0928,
+              "entry_spc": 4.971,
+              "ppu_setup": 1.5656,
+              "vram_init": 3.4496,
+              "to_poll": 0.0825,
+              "poll_to_payload": 0.0216
+            },
+            "retry_full_parts_ms": {
+              "compare": 86.1662,
+              "entry_spc": 4.971,
+              "ppu_setup": 1.5656,
+              "vram_init": 3.4496,
+              "to_poll": 0.0825,
+              "poll_to_payload": 0.0216
+            },
+            "fields": [
+              70,
+              79,
+              94,
+              102
+            ],
+            "reads": {
+              "permit": 248,
+              "poll": 248,
+              "joint": 7914,
+              "status": 247,
+              "max_probe_gap": 3618,
+              "gaps_over_hint": 247,
+              "empty_6000": 248,
+              "empty_ready_samples": 8161,
+              "control_without_permit": 8409,
+              "all_control": 8657,
+              "ready_port": "joint",
+              "accepted_to_first_clocks": 590
+            },
+            "beam_to_upload": [
+              [
+                232,
+                233
+              ],
+              [
+                236,
+                225
+              ],
+              [
+                232,
+                233
+              ],
+              [
+                232,
+                233
+              ]
+            ],
+            "ready": 15411080,
+            "first_busy_read": 2,
+            "busy_before_ready": 636,
+            "ack973": 29325014,
+            "dma971": [
+              [
+                74,
+                230,
+                896
+              ],
+              [
+                75,
+                234,
+                560
+              ],
+              [
+                75,
+                242,
+                672
+              ],
+              [
+                76,
+                235,
+                1152
+              ],
+              [
+                77,
+                231,
+                1152
+              ],
+              [
+                77,
+                251,
+                1152
+              ],
+              [
+                78,
+                225,
+                640
+              ],
+              [
+                79,
+                225,
+                512
+              ],
+              [
+                79,
+                229,
+                544
+              ]
+            ],
+            "upload971": 20711528,
+            "final_to_upload": 1856,
+            "reveal_to_ack": 3092
+          },
+          "split_counters": {
+            "lines": [
+              242,
+              242,
+              242,
+              242
+            ],
+            "first_payload_ms": 717.5816,
+            "retry_payload_ms": 96.2253,
+            "retry_to_resume_ms": 385.6426,
+            "first_to_ack973_ms": 1348.7611,
+            "retry_ready_ms": 76.0733,
+            "retry_wait_ms": 20.152,
+            "retry_wait_parts_ms": {
+              "compare": 10.0928,
+              "entry_spc": 4.9399,
+              "ppu_setup": 1.5656,
+              "vram_init": 3.4496,
+              "to_poll": 0.0844,
+              "poll_to_payload": 0.0197
+            },
+            "retry_full_parts_ms": {
+              "compare": 86.1662,
+              "entry_spc": 4.9399,
+              "ppu_setup": 1.5656,
+              "vram_init": 3.4496,
+              "to_poll": 0.0844,
+              "poll_to_payload": 0.0197
+            },
+            "fields": [
+              70,
+              78,
+              93,
+              101
+            ],
+            "reads": {
+              "permit": 254,
+              "poll": 254,
+              "joint": 8137,
+              "status": 253,
+              "max_probe_gap": 2130,
+              "gaps_over_hint": 34,
+              "empty_6000": 254,
+              "empty_ready_samples": 8390,
+              "control_without_permit": 8644,
+              "all_control": 8898,
+              "ready_port": "joint",
+              "accepted_to_first_clocks": 616
+            },
+            "beam_to_upload": [
+              [
+                232,
+                233
+              ],
+              [
+                232,
+                233
+              ],
+              [
+                232,
+                233
+              ],
+              [
+                232,
+                233
+              ]
+            ],
+            "ready": 15411080,
+            "first_busy_read": 24,
+            "busy_before_ready": 1390,
+            "ack973": 28967710,
+            "dma971": [
+              [
+                74,
+                230,
+                896
+              ],
+              [
+                75,
+                239,
+                560
+              ],
+              [
+                75,
+                247,
+                768
+              ],
+              [
+                76,
+                234,
+                672
+              ],
+              [
+                76,
+                243,
+                1152
+              ],
+              [
+                77,
+                226,
+                1152
+              ],
+              [
+                77,
+                243,
+                1024
+              ],
+              [
+                78,
+                233,
+                512
+              ],
+              [
+                78,
+                237,
+                544
+              ]
+            ],
+            "upload971": 20689722,
+            "final_to_upload": 1856,
+            "reveal_to_ack": 3092
+          },
+          "after": {
+            "lines": [
+              242,
+              242,
+              242,
+              242
+            ],
+            "first_payload_ms": 717.5787,
+            "retry_payload_ms": 95.8064,
+            "retry_to_resume_ms": 385.6579,
+            "first_to_ack973_ms": 1348.7323,
+            "retry_ready_ms": 76.0733,
+            "retry_wait_ms": 19.733,
+            "retry_wait_parts_ms": {
+              "compare": 9.6549,
+              "entry_spc": 4.9612,
+              "ppu_setup": 1.5637,
+              "vram_init": 3.4511,
+              "to_poll": 0.0825,
+              "poll_to_payload": 0.0197
+            },
+            "retry_full_parts_ms": {
+              "compare": 85.7282,
+              "entry_spc": 4.9612,
+              "ppu_setup": 1.5637,
+              "vram_init": 3.4511,
+              "to_poll": 0.0825,
+              "poll_to_payload": 0.0197
+            },
+            "fields": [
+              70,
+              78,
+              93,
+              101
+            ],
+            "reads": {
+              "permit": 240,
+              "poll": 240,
+              "joint": 7685,
+              "status": 239,
+              "max_probe_gap": 2130,
+              "gaps_over_hint": 33,
+              "empty_6000": 240,
+              "empty_ready_samples": 7924,
+              "control_without_permit": 8164,
+              "all_control": 8404,
+              "ready_port": "joint",
+              "accepted_to_first_clocks": 552
+            },
+            "beam_to_upload": [
+              [
+                232,
+                233
+              ],
+              [
+                232,
+                232
+              ],
+              [
+                232,
+                233
+              ],
+              [
+                232,
+                232
+              ]
+            ],
+            "ready": 15411080,
+            "first_busy_read": 24,
+            "busy_before_ready": 1118,
+            "ack973": 28967090,
+            "dma971": [
+              [
+                74,
+                230,
+                896
+              ],
+              [
+                75,
+                237,
+                560
+              ],
+              [
+                75,
+                245,
+                672
+              ],
+              [
+                76,
+                227,
+                1152
+              ],
+              [
+                76,
+                251,
+                1152
+              ],
+              [
+                77,
+                230,
+                1152
+              ],
+              [
+                77,
+                250,
+                640
+              ],
+              [
+                78,
+                233,
+                512
+              ],
+              [
+                78,
+                236,
+                544
+              ]
+            ],
+            "upload971": 20673146,
+            "final_to_upload": 1400,
+            "reveal_to_ack": 3028,
+            "tiles970": [
+              {
+                "section": "BG",
+                "size": 896,
+                "accepted": [
+                  74,
+                  227
+                ],
+                "start": [
+                  74,
+                  230
+                ],
+                "end": [
+                  74,
+                  235
+                ],
+                "ack_to_dma": 4096
+              },
+              {
+                "section": "BG",
+                "size": 560,
+                "accepted": [
+                  74,
+                  52
+                ],
+                "start": [
+                  75,
+                  237
+                ],
+                "end": [
+                  75,
+                  240
+                ],
+                "ack_to_dma": 252720
+              },
+              {
+                "section": "OBJ",
+                "size": 672,
+                "accepted": [
+                  74,
+                  140
+                ],
+                "start": [
+                  75,
+                  245
+                ],
+                "end": [
+                  75,
+                  249
+                ],
+                "ack_to_dma": 142926
+              }
+            ],
+            "tiles972": [
+              {
+                "section": "BG",
+                "size": 896,
+                "accepted": [
+                  97,
+                  225
+                ],
+                "start": [
+                  97,
+                  228
+                ],
+                "end": [
+                  97,
+                  234
+                ],
+                "ack_to_dma": 4096
+              },
+              {
+                "section": "BG",
+                "size": 560,
+                "accepted": [
+                  97,
+                  50
+                ],
+                "start": [
+                  98,
+                  229
+                ],
+                "end": [
+                  98,
+                  233
+                ],
+                "ack_to_dma": 244368
+              },
+              {
+                "section": "OBJ",
+                "size": 448,
+                "accepted": [
+                  97,
+                  109
+                ],
+                "start": [
+                  98,
+                  237
+                ],
+                "end": [
+                  98,
+                  240
+                ],
+                "ack_to_dma": 174634
+              }
+            ]
+          }
+        },
+        "1000": {
+          "before": {
+            "lines": [
+              242,
+              242,
+              242,
+              242
+            ],
+            "first_payload_ms": 1495.5819,
+            "retry_payload_ms": 108.1029,
+            "retry_to_resume_ms": 418.9091,
+            "first_to_ack973_ms": 2180.7264,
+            "retry_ready_ms": 108.0734,
+            "retry_wait_ms": 0.0296,
+            "retry_wait_parts_ms": {
+              "compare": 0.0,
+              "entry_spc": 0.0,
+              "ppu_setup": 0.0,
+              "vram_init": 0.0,
+              "to_poll": 0.0,
+              "poll_to_payload": 0.0296
+            },
+            "retry_full_parts_ms": {
+              "compare": 86.1662,
+              "entry_spc": 4.9307,
+              "ppu_setup": 1.5637,
+              "vram_init": 3.4492,
+              "to_poll": 0.0844,
+              "poll_to_payload": 11.9088
+            },
+            "fields": [
+              117,
+              126,
+              142,
+              151
+            ],
+            "reads": {
+              "permit": 556,
+              "poll": 556,
+              "joint": 17788,
+              "status": 555,
+              "max_probe_gap": 3618,
+              "gaps_over_hint": 555,
+              "empty_6000": 556,
+              "empty_ready_samples": 18343,
+              "control_without_permit": 18899,
+              "all_control": 19455,
+              "ready_port": "joint",
+              "accepted_to_first_clocks": 623
+            },
+            "beam_to_upload": [
+              [
+                232,
+                233
+              ],
+              [
+                232,
+                233
+              ],
+              [
+                232,
+                233
+              ],
+              [
+                232,
+                233
+              ]
+            ],
+            "ready": 32120397,
+            "first_busy_read": 7,
+            "busy_before_ready": 1775,
+            "ack973": 46836054,
+            "dma971": [
+              [
+                122,
+                226,
+                1456
+              ],
+              [
+                122,
+                251,
+                224
+              ],
+              [
+                123,
+                229,
+                448
+              ],
+              [
+                123,
+                236,
+                1536
+              ],
+              [
+                124,
+                234,
+                1152
+              ],
+              [
+                125,
+                236,
+                1408
+              ],
+              [
+                126,
+                233,
+                512
+              ],
+              [
+                126,
+                237,
+                544
+              ]
+            ],
+            "upload971": 37728672,
+            "final_to_upload": 1896,
+            "reveal_to_ack": 3092
+          },
+          "split_counters": {
+            "lines": [
+              242,
+              242,
+              242,
+              242
+            ],
+            "first_payload_ms": 1495.5833,
+            "retry_payload_ms": 108.1013,
+            "retry_to_resume_ms": 418.9247,
+            "first_to_ack973_ms": 2180.7253,
+            "retry_ready_ms": 108.0734,
+            "retry_wait_ms": 0.0279,
+            "retry_wait_parts_ms": {
+              "compare": 0.0,
+              "entry_spc": 0.0,
+              "ppu_setup": 0.0,
+              "vram_init": 0.0,
+              "to_poll": 0.0,
+              "poll_to_payload": 0.0279
+            },
+            "retry_full_parts_ms": {
+              "compare": 86.1662,
+              "entry_spc": 4.964,
+              "ppu_setup": 1.5637,
+              "vram_init": 3.4515,
+              "to_poll": 0.0825,
+              "poll_to_payload": 11.8734
+            },
+            "fields": [
+              117,
+              126,
+              142,
+              151
+            ],
+            "reads": {
+              "permit": 571,
+              "poll": 571,
+              "joint": 18265,
+              "status": 570,
+              "max_probe_gap": 2130,
+              "gaps_over_hint": 79,
+              "empty_6000": 571,
+              "empty_ready_samples": 18835,
+              "control_without_permit": 19406,
+              "all_control": 19977,
+              "ready_port": "joint",
+              "accepted_to_first_clocks": 653
+            },
+            "beam_to_upload": [
+              [
+                232,
+                233
+              ],
+              [
+                232,
+                233
+              ],
+              [
+                232,
+                233
+              ],
+              [
+                232,
+                233
+              ]
+            ],
+            "ready": 32120397,
+            "first_busy_read": 8,
+            "busy_before_ready": 1393,
+            "ack973": 46836030,
+            "dma971": [
+              [
+                122,
+                241,
+                1456
+              ],
+              [
+                122,
+                252,
+                224
+              ],
+              [
+                123,
+                226,
+                448
+              ],
+              [
+                123,
+                233,
+                1536
+              ],
+              [
+                124,
+                226,
+                1152
+              ],
+              [
+                124,
+                247,
+                1152
+              ],
+              [
+                125,
+                231,
+                256
+              ],
+              [
+                126,
+                233,
+                512
+              ],
+              [
+                126,
+                237,
+                544
+              ]
+            ],
+            "upload971": 37693638,
+            "final_to_upload": 1856,
+            "reveal_to_ack": 3092
+          },
+          "after": {
+            "lines": [
+              242,
+              242,
+              241,
+              242
+            ],
+            "first_payload_ms": 1495.5831,
+            "retry_payload_ms": 108.1028,
+            "retry_to_resume_ms": 418.937,
+            "first_to_ack973_ms": 2180.6949,
+            "retry_ready_ms": 108.0734,
+            "retry_wait_ms": 0.0295,
+            "retry_wait_parts_ms": {
+              "compare": 0.0,
+              "entry_spc": 0.0,
+              "ppu_setup": 0.0,
+              "vram_init": 0.0,
+              "to_poll": 0.0,
+              "poll_to_payload": 0.0295
+            },
+            "retry_full_parts_ms": {
+              "compare": 85.7282,
+              "entry_spc": 4.9636,
+              "ppu_setup": 1.5637,
+              "vram_init": 3.4515,
+              "to_poll": 0.0825,
+              "poll_to_payload": 12.3134
+            },
+            "fields": [
+              117,
+              126,
+              142,
+              151
+            ],
+            "reads": {
+              "permit": 539,
+              "poll": 539,
+              "joint": 17249,
+              "status": 538,
+              "max_probe_gap": 2130,
+              "gaps_over_hint": 76,
+              "empty_6000": 539,
+              "empty_ready_samples": 17787,
+              "control_without_permit": 18326,
+              "all_control": 18865,
+              "ready_port": "joint",
+              "accepted_to_first_clocks": 647
+            },
+            "beam_to_upload": [
+              [
+                232,
+                232
+              ],
+              [
+                232,
+                232
+              ],
+              [
+                232,
+                232
+              ],
+              [
+                232,
+                232
+              ]
+            ],
+            "ready": 32120397,
+            "first_busy_read": 19,
+            "busy_before_ready": 1147,
+            "ack973": 46835378,
+            "dma971": [
+              [
+                122,
+                239,
+                1456
+              ],
+              [
+                122,
+                250,
+                224
+              ],
+              [
+                123,
+                226,
+                448
+              ],
+              [
+                123,
+                246,
+                1152
+              ],
+              [
+                124,
+                235,
+                1152
+              ],
+              [
+                125,
+                227,
+                1152
+              ],
+              [
+                125,
+                245,
+                640
+              ],
+              [
+                126,
+                233,
+                512
+              ],
+              [
+                126,
+                236,
+                544
+              ]
+            ],
+            "upload971": 37684622,
+            "final_to_upload": 1400,
+            "reveal_to_ack": 3028,
+            "tiles970": [
+              {
+                "section": "BG",
+                "size": 1456,
+                "accepted": [
+                  121,
+                  207
+                ],
+                "start": [
+                  122,
+                  239
+                ],
+                "end": [
+                  122,
+                  248
+                ],
+                "ack_to_dma": 43834
+              },
+              {
+                "section": "OBJ",
+                "size": 224,
+                "accepted": [
+                  122,
+                  236
+                ],
+                "start": [
+                  122,
+                  250
+                ],
+                "end": [
+                  122,
+                  252
+                ],
+                "ack_to_dma": 18768
+              },
+              {
+                "section": "OBJ",
+                "size": 448,
+                "accepted": [
+                  122,
+                  33
+                ],
+                "start": [
+                  123,
+                  226
+                ],
+                "end": [
+                  123,
+                  229
+                ],
+                "ack_to_dma": 263838
+              }
+            ],
+            "tiles972": [
+              {
+                "section": "BG",
+                "size": 1456,
+                "accepted": [
+                  146,
+                  205
+                ],
+                "start": [
+                  147,
+                  237
+                ],
+                "end": [
+                  147,
+                  246
+                ],
+                "ack_to_dma": 43962
+              },
+              {
+                "section": "OBJ",
+                "size": 224,
+                "accepted": [
+                  147,
+                  234
+                ],
+                "start": [
+                  147,
+                  248
+                ],
+                "end": [
+                  147,
+                  249
+                ],
+                "ack_to_dma": 18728
+              },
+              {
+                "section": "OBJ",
+                "size": 224,
+                "accepted": [
+                  147,
+                  2
+                ],
+                "start": [
+                  148,
+                  232
+                ],
+                "end": [
+                  148,
+                  233
+                ],
+                "ack_to_dma": 313892
+              }
+            ]
+          }
+        }
+      },
+      "stop": {
+        "8": 2128,
+        "idle": [
+          {
+            "latched": 1870,
+            "halted": 2498
+          },
+          {
+            "latched": 292,
+            "halted": 920
+          }
+        ],
+        "busy": {
+          "latched": 2696,
+          "halted": 3340
+        },
+        "0": 2930,
+        "1": 2406,
+        "7": 2406
+      },
+      "damage": {
+        "fault": {
+          "offsets": [
+            8192,
+            15027
+          ],
+          "recovery": [
+            [
+              241,
+              242,
+              241,
+              242
+            ],
+            668.5147
+          ]
+        },
+        "match": {
+          "offsets": [
+            15019,
+            14043
+          ],
+          "recovery": [
+            [
+              242,
+              242,
+              242,
+              242
+            ],
+            651.8861
+          ]
+        },
+        "literal": {
+          "offsets": [
+            8193,
+            12290
+          ],
+          "recovery": [
+            [
+              241,
+              242,
+              242,
+              242
+            ],
+            635.2364
+          ]
+        },
+        "short": {
+          "offsets": [
+            8220,
+            8285
+          ],
+          "recovery": [
+            [
+              241,
+              242,
+              241,
+              241
+            ],
+            585.3242
+          ]
+        }
+      }
+    },
+    "24": {
+      "boundary": {
+        "last": {
+          "before": {
+            "sample": 32,
+            "ready": 15407980,
+            "first": 1542,
+            "fields": [
+              70,
+              79,
+              94,
+              102
+            ],
+            "lines": [
+              242,
+              234,
+              242,
+              242
+            ],
+            "ack973": 29325026
+          },
+          "after": {
+            "sample": 22,
+            "ready": 15407980,
+            "first": 590,
+            "fields": [
+              70,
+              78,
+              93,
+              101
+            ],
+            "lines": [
+              242,
+              241,
+              242,
+              242
+            ],
+            "ack973": 28966970
+          }
+        },
+        "own": {
+          "before": {
+            "sample": 9,
+            "ready": 15370080,
+            "first": 578,
+            "fields": [
+              70,
+              79,
+              94,
+              102
+            ],
+            "lines": [
+              242,
+              234,
+              242,
+              242
+            ],
+            "ack973": 29325026
+          },
+          "after": {
+            "sample": 1,
+            "ready": 15370080,
+            "first": 620,
+            "fields": [
+              70,
+              78,
+              93,
+              101
+            ],
+            "lines": [
+              241,
+              242,
+              242,
+              242
+            ],
+            "ack973": 28967106
+          }
+        },
+        "offset": {
+          "before": {
+            "sample": 9,
+            "ready": 15369680,
+            "first": 558,
+            "fields": [
+              70,
+              79,
+              94,
+              102
+            ],
+            "lines": [
+              242,
+              234,
+              242,
+              242
+            ],
+            "ack973": 29325026
+          },
+          "after": {
+            "sample": 32,
+            "ready": 15369680,
+            "first": 586,
+            "fields": [
+              70,
+              78,
+              93,
+              101
+            ],
+            "lines": [
+              241,
+              242,
+              242,
+              241
+            ],
+            "ack973": 28966874
+          }
+        }
+      },
+      "input1252": {
+        "input_ticks": 447930,
+        "release": 6614,
+        "source_free": 662,
+        "peak": 72,
+        "retries": 87,
+        "clashes": 2,
+        "bytes": 4685
+      },
+      "direct": {
+        "intervals": 68,
+        "max_line": 234,
+        "first_ack": 311910,
+        "last_ack": 24610846,
+        "last_ack_delta": 0,
+        "first_delta_1261": -12,
+        "handoff_before_origin": 8627142
+      },
+      "delay_us": {
+        "0": {
+          "before": {
+            "lines": [
+              242,
+              234,
+              242,
+              242
+            ],
+            "first_payload_ms": 717.5822,
+            "retry_payload_ms": 96.2443,
+            "retry_to_resume_ms": 386.1472,
+            "first_to_ack973_ms": 1365.3981,
+            "retry_ready_ms": 76.0733,
+            "retry_wait_ms": 20.1709,
+            "retry_wait_parts_ms": {
+              "compare": 10.0928,
+              "entry_spc": 4.9611,
+              "ppu_setup": 1.5656,
+              "vram_init": 3.4492,
+              "to_poll": 0.0825,
+              "poll_to_payload": 0.0197
+            },
+            "retry_full_parts_ms": {
+              "compare": 86.1662,
+              "entry_spc": 4.9611,
+              "ppu_setup": 1.5656,
+              "vram_init": 3.4492,
+              "to_poll": 0.0825,
+              "poll_to_payload": 0.0197
+            },
+            "fields": [
+              70,
+              79,
+              94,
+              102
+            ],
+            "reads": {
+              "permit": 248,
+              "poll": 248,
+              "joint": 7913,
+              "status": 247,
+              "max_probe_gap": 3618,
+              "gaps_over_hint": 247,
+              "empty_6000": 248,
+              "empty_ready_samples": 8160,
+              "control_without_permit": 8408,
+              "all_control": 8656,
+              "ready_port": "joint",
+              "accepted_to_first_clocks": 628
+            },
+            "beam_to_upload": [
+              [
+                232,
+                233
+              ],
+              [
+                237,
+                225
+              ],
+              [
+                232,
+                233
+              ],
+              [
+                232,
+                233
+              ]
+            ],
+            "ready": 15411080,
+            "first_busy_read": 1,
+            "busy_before_ready": 638,
+            "ack973": 29325026,
+            "dma971": [
+              [
+                74,
+                231,
+                896
+              ],
+              [
+                75,
+                234,
+                560
+              ],
+              [
+                75,
+                242,
+                672
+              ],
+              [
+                76,
+                235,
+                1152
+              ],
+              [
+                77,
+                231,
+                1152
+              ],
+              [
+                77,
+                251,
+                1152
+              ],
+              [
+                78,
+                225,
+                640
+              ],
+              [
+                79,
+                225,
+                512
+              ],
+              [
+                79,
+                229,
+                544
+              ]
+            ],
+            "upload971": 20711818,
+            "final_to_upload": 1856,
+            "reveal_to_ack": 3092
+          },
+          "split_counters": {
+            "lines": [
+              242,
+              242,
+              242,
+              242
+            ],
+            "first_payload_ms": 717.581,
+            "retry_payload_ms": 96.2568,
+            "retry_to_resume_ms": 385.6426,
+            "first_to_ack973_ms": 1348.7576,
+            "retry_ready_ms": 76.0733,
+            "retry_wait_ms": 20.1835,
+            "retry_wait_parts_ms": {
+              "compare": 10.0928,
+              "entry_spc": 4.971,
+              "ppu_setup": 1.5656,
+              "vram_init": 3.45,
+              "to_poll": 0.0825,
+              "poll_to_payload": 0.0216
+            },
+            "retry_full_parts_ms": {
+              "compare": 86.1662,
+              "entry_spc": 4.971,
+              "ppu_setup": 1.5656,
+              "vram_init": 3.45,
+              "to_poll": 0.0825,
+              "poll_to_payload": 0.0216
+            },
+            "fields": [
+              70,
+              78,
+              93,
+              101
+            ],
+            "reads": {
+              "permit": 254,
+              "poll": 254,
+              "joint": 8138,
+              "status": 253,
+              "max_probe_gap": 2130,
+              "gaps_over_hint": 34,
+              "empty_6000": 254,
+              "empty_ready_samples": 8391,
+              "control_without_permit": 8645,
+              "all_control": 8899,
+              "ready_port": "joint",
+              "accepted_to_first_clocks": 602
+            },
+            "beam_to_upload": [
+              [
+                232,
+                233
+              ],
+              [
+                232,
+                233
+              ],
+              [
+                232,
+                233
+              ],
+              [
+                232,
+                233
+              ]
+            ],
+            "ready": 15411080,
+            "first_busy_read": 24,
+            "busy_before_ready": 1488,
+            "ack973": 28967634,
+            "dma971": [
+              [
+                74,
+                230,
+                896
+              ],
+              [
+                75,
+                239,
+                560
+              ],
+              [
+                75,
+                247,
+                768
+              ],
+              [
+                76,
+                234,
+                672
+              ],
+              [
+                76,
+                243,
+                1152
+              ],
+              [
+                77,
+                226,
+                1152
+              ],
+              [
+                77,
+                243,
+                1024
+              ],
+              [
+                78,
+                233,
+                512
+              ],
+              [
+                78,
+                237,
+                544
+              ]
+            ],
+            "upload971": 20689750,
+            "final_to_upload": 1856,
+            "reveal_to_ack": 3092
+          },
+          "after": {
+            "lines": [
+              242,
+              241,
+              242,
+              242
+            ],
+            "first_payload_ms": 717.5788,
+            "retry_payload_ms": 95.8111,
+            "retry_to_resume_ms": 385.6706,
+            "first_to_ack973_ms": 1348.7267,
+            "retry_ready_ms": 76.0733,
+            "retry_wait_ms": 19.7377,
+            "retry_wait_parts_ms": {
+              "compare": 9.6549,
+              "entry_spc": 4.9654,
+              "ppu_setup": 1.5637,
+              "vram_init": 3.4496,
+              "to_poll": 0.0844,
+              "poll_to_payload": 0.0197
+            },
+            "retry_full_parts_ms": {
+              "compare": 85.7282,
+              "entry_spc": 4.9654,
+              "ppu_setup": 1.5637,
+              "vram_init": 3.4496,
+              "to_poll": 0.0844,
+              "poll_to_payload": 0.0197
+            },
+            "fields": [
+              70,
+              78,
+              93,
+              101
+            ],
+            "reads": {
+              "permit": 240,
+              "poll": 240,
+              "joint": 7689,
+              "status": 239,
+              "max_probe_gap": 2130,
+              "gaps_over_hint": 33,
+              "empty_6000": 240,
+              "empty_ready_samples": 7928,
+              "control_without_permit": 8168,
+              "all_control": 8408,
+              "ready_port": "joint",
+              "accepted_to_first_clocks": 554
+            },
+            "beam_to_upload": [
+              [
+                232,
+                233
+              ],
+              [
+                232,
+                232
+              ],
+              [
+                232,
+                232
+              ],
+              [
+                232,
+                232
+              ]
+            ],
+            "ready": 15411080,
+            "first_busy_read": 24,
+            "busy_before_ready": 1452,
+            "ack973": 28966970,
+            "dma971": [
+              [
+                74,
+                230,
+                896
+              ],
+              [
+                75,
+                237,
+                560
+              ],
+              [
+                75,
+                245,
+                672
+              ],
+              [
+                76,
+                227,
+                1152
+              ],
+              [
+                76,
+                251,
+                1152
+              ],
+              [
+                77,
+                230,
+                1152
+              ],
+              [
+                77,
+                250,
+                640
+              ],
+              [
+                78,
+                233,
+                512
+              ],
+              [
+                78,
+                236,
+                544
+              ]
+            ],
+            "upload971": 20672952,
+            "final_to_upload": 1400,
+            "reveal_to_ack": 3028,
+            "tiles970": [
+              {
+                "section": "BG",
+                "size": 896,
+                "accepted": [
+                  74,
+                  227
+                ],
+                "start": [
+                  74,
+                  230
+                ],
+                "end": [
+                  74,
+                  235
+                ],
+                "ack_to_dma": 4096
+              },
+              {
+                "section": "BG",
+                "size": 560,
+                "accepted": [
+                  74,
+                  52
+                ],
+                "start": [
+                  75,
+                  237
+                ],
+                "end": [
+                  75,
+                  240
+                ],
+                "ack_to_dma": 252730
+              },
+              {
+                "section": "OBJ",
+                "size": 672,
+                "accepted": [
+                  74,
+                  140
+                ],
+                "start": [
+                  75,
+                  245
+                ],
+                "end": [
+                  75,
+                  249
+                ],
+                "ack_to_dma": 142910
+              }
+            ],
+            "tiles972": [
+              {
+                "section": "BG",
+                "size": 896,
+                "accepted": [
+                  97,
+                  225
+                ],
+                "start": [
+                  97,
+                  228
+                ],
+                "end": [
+                  97,
+                  234
+                ],
+                "ack_to_dma": 4096
+              },
+              {
+                "section": "BG",
+                "size": 560,
+                "accepted": [
+                  97,
+                  50
+                ],
+                "start": [
+                  98,
+                  229
+                ],
+                "end": [
+                  98,
+                  233
+                ],
+                "ack_to_dma": 244428
+              },
+              {
+                "section": "OBJ",
+                "size": 448,
+                "accepted": [
+                  97,
+                  109
+                ],
+                "start": [
+                  98,
+                  237
+                ],
+                "end": [
+                  98,
+                  240
+                ],
+                "ack_to_dma": 174756
+              }
+            ]
+          }
+        },
+        "1000": {
+          "before": {
+            "lines": [
+              242,
+              242,
+              242,
+              242
+            ],
+            "first_payload_ms": 1495.5806,
+            "retry_payload_ms": 108.112,
+            "retry_to_resume_ms": 418.9035,
+            "first_to_ack973_ms": 2180.7318,
+            "retry_ready_ms": 108.0734,
+            "retry_wait_ms": 0.0386,
+            "retry_wait_parts_ms": {
+              "compare": 0.0,
+              "entry_spc": 0.0,
+              "ppu_setup": 0.0,
+              "vram_init": 0.0,
+              "to_poll": 0.0,
+              "poll_to_payload": 0.0386
+            },
+            "retry_full_parts_ms": {
+              "compare": 86.1662,
+              "entry_spc": 4.966,
+              "ppu_setup": 1.5656,
+              "vram_init": 3.4496,
+              "to_poll": 0.0825,
+              "poll_to_payload": 11.8821
+            },
+            "fields": [
+              117,
+              126,
+              142,
+              151
+            ],
+            "reads": {
+              "permit": 556,
+              "poll": 556,
+              "joint": 17774,
+              "status": 555,
+              "max_probe_gap": 3618,
+              "gaps_over_hint": 555,
+              "empty_6000": 556,
+              "empty_ready_samples": 18329,
+              "control_without_permit": 18885,
+              "all_control": 19441,
+              "ready_port": "joint",
+              "accepted_to_first_clocks": 595
+            },
+            "beam_to_upload": [
+              [
+                232,
+                233
+              ],
+              [
+                232,
+                233
+              ],
+              [
+                232,
+                233
+              ],
+              [
+                232,
+                233
+              ]
+            ],
+            "ready": 32120397,
+            "first_busy_read": 6,
+            "busy_before_ready": 671,
+            "ack973": 46836170,
+            "dma971": [
+              [
+                122,
+                228,
+                1456
+              ],
+              [
+                122,
+                253,
+                224
+              ],
+              [
+                123,
+                231,
+                448
+              ],
+              [
+                123,
+                238,
+                1536
+              ],
+              [
+                124,
+                236,
+                1152
+              ],
+              [
+                125,
+                236,
+                1408
+              ],
+              [
+                126,
+                234,
+                512
+              ],
+              [
+                126,
+                237,
+                544
+              ]
+            ],
+            "upload971": 37728358,
+            "final_to_upload": 1896,
+            "reveal_to_ack": 3092
+          },
+          "split_counters": {
+            "lines": [
+              242,
+              242,
+              242,
+              242
+            ],
+            "first_payload_ms": 1495.5835,
+            "retry_payload_ms": 108.0993,
+            "retry_to_resume_ms": 418.9031,
+            "first_to_ack973_ms": 2180.7266,
+            "retry_ready_ms": 108.0734,
+            "retry_wait_ms": 0.0259,
+            "retry_wait_parts_ms": {
+              "compare": 0.0,
+              "entry_spc": 0.0,
+              "ppu_setup": 0.0,
+              "vram_init": 0.0,
+              "to_poll": 0.0,
+              "poll_to_payload": 0.0259
+            },
+            "retry_full_parts_ms": {
+              "compare": 86.1662,
+              "entry_spc": 4.966,
+              "ppu_setup": 1.5656,
+              "vram_init": 3.4496,
+              "to_poll": 0.0825,
+              "poll_to_payload": 11.8695
+            },
+            "fields": [
+              117,
+              126,
+              142,
+              151
+            ],
+            "reads": {
+              "permit": 571,
+              "poll": 571,
+              "joint": 18254,
+              "status": 570,
+              "max_probe_gap": 2130,
+              "gaps_over_hint": 80,
+              "empty_6000": 571,
+              "empty_ready_samples": 18824,
+              "control_without_permit": 19395,
+              "all_control": 19966,
+              "ready_port": "joint",
+              "accepted_to_first_clocks": 657
+            },
+            "beam_to_upload": [
+              [
+                232,
+                233
+              ],
+              [
+                232,
+                233
+              ],
+              [
+                232,
+                233
+              ],
+              [
+                232,
+                233
+              ]
+            ],
+            "ready": 32120397,
+            "first_busy_read": 8,
+            "busy_before_ready": 425,
+            "ack973": 46836058,
+            "dma971": [
+              [
+                122,
+                240,
+                1456
+              ],
+              [
+                122,
+                251,
+                224
+              ],
+              [
+                123,
+                226,
+                448
+              ],
+              [
+                123,
+                246,
+                1152
+              ],
+              [
+                124,
+                235,
+                1152
+              ],
+              [
+                125,
+                226,
+                1152
+              ],
+              [
+                125,
+                243,
+                640
+              ],
+              [
+                126,
+                234,
+                512
+              ],
+              [
+                126,
+                237,
+                544
+              ]
+            ],
+            "upload971": 37683014,
+            "final_to_upload": 1856,
+            "reveal_to_ack": 3092
+          },
+          "after": {
+            "lines": [
+              242,
+              242,
+              241,
+              242
+            ],
+            "first_payload_ms": 1495.5833,
+            "retry_payload_ms": 108.1014,
+            "retry_to_resume_ms": 418.937,
+            "first_to_ack973_ms": 2180.6957,
+            "retry_ready_ms": 108.0734,
+            "retry_wait_ms": 0.0281,
+            "retry_wait_parts_ms": {
+              "compare": 0.0,
+              "entry_spc": 0.0,
+              "ppu_setup": 0.0,
+              "vram_init": 0.0,
+              "to_poll": 0.0,
+              "poll_to_payload": 0.0281
+            },
+            "retry_full_parts_ms": {
+              "compare": 85.7282,
+              "entry_spc": 4.9326,
+              "ppu_setup": 1.5656,
+              "vram_init": 3.45,
+              "to_poll": 0.0844,
+              "poll_to_payload": 12.3408
+            },
+            "fields": [
+              117,
+              126,
+              142,
+              151
+            ],
+            "reads": {
+              "permit": 539,
+              "poll": 539,
+              "joint": 17246,
+              "status": 538,
+              "max_probe_gap": 2130,
+              "gaps_over_hint": 75,
+              "empty_6000": 539,
+              "empty_ready_samples": 17784,
+              "control_without_permit": 18323,
+              "all_control": 18862,
+              "ready_port": "joint",
+              "accepted_to_first_clocks": 653
+            },
+            "beam_to_upload": [
+              [
+                232,
+                232
+              ],
+              [
+                232,
+                232
+              ],
+              [
+                232,
+                232
+              ],
+              [
+                232,
+                232
+              ]
+            ],
+            "ready": 32120397,
+            "first_busy_read": 20,
+            "busy_before_ready": 765,
+            "ack973": 46835394,
+            "dma971": [
+              [
+                122,
+                239,
+                1456
+              ],
+              [
+                122,
+                250,
+                224
+              ],
+              [
+                123,
+                226,
+                448
+              ],
+              [
+                123,
+                246,
+                1152
+              ],
+              [
+                124,
+                235,
+                1152
+              ],
+              [
+                125,
+                227,
+                1152
+              ],
+              [
+                125,
+                245,
+                640
+              ],
+              [
+                126,
+                233,
+                512
+              ],
+              [
+                126,
+                236,
+                544
+              ]
+            ],
+            "upload971": 37684638,
+            "final_to_upload": 1400,
+            "reveal_to_ack": 3028,
+            "tiles970": [
+              {
+                "section": "BG",
+                "size": 1456,
+                "accepted": [
+                  121,
+                  207
+                ],
+                "start": [
+                  122,
+                  239
+                ],
+                "end": [
+                  122,
+                  248
+                ],
+                "ack_to_dma": 43834
+              },
+              {
+                "section": "OBJ",
+                "size": 224,
+                "accepted": [
+                  122,
+                  236
+                ],
+                "start": [
+                  122,
+                  250
+                ],
+                "end": [
+                  122,
+                  252
+                ],
+                "ack_to_dma": 18768
+              },
+              {
+                "section": "OBJ",
+                "size": 448,
+                "accepted": [
+                  122,
+                  33
+                ],
+                "start": [
+                  123,
+                  226
+                ],
+                "end": [
+                  123,
+                  229
+                ],
+                "ack_to_dma": 263838
+              }
+            ],
+            "tiles972": [
+              {
+                "section": "BG",
+                "size": 1456,
+                "accepted": [
+                  146,
+                  205
+                ],
+                "start": [
+                  147,
+                  237
+                ],
+                "end": [
+                  147,
+                  246
+                ],
+                "ack_to_dma": 43962
+              },
+              {
+                "section": "OBJ",
+                "size": 224,
+                "accepted": [
+                  147,
+                  234
+                ],
+                "start": [
+                  147,
+                  248
+                ],
+                "end": [
+                  147,
+                  249
+                ],
+                "ack_to_dma": 18728
+              },
+              {
+                "section": "OBJ",
+                "size": 224,
+                "accepted": [
+                  147,
+                  2
+                ],
+                "start": [
+                  148,
+                  232
+                ],
+                "end": [
+                  148,
+                  233
+                ],
+                "ack_to_dma": 313892
+              }
+            ]
+          }
+        }
+      },
+      "stop": {
+        "8": 2128,
+        "idle": [
+          {
+            "latched": 1910,
+            "halted": 2538
+          },
+          {
+            "latched": 252,
+            "halted": 920
+          }
+        ],
+        "busy": {
+          "latched": 2696,
+          "halted": 3340
+        },
+        "0": 2888,
+        "1": 2406,
+        "7": 2406
+      },
+      "damage": {
+        "fault": {
+          "offsets": [
+            8192,
+            15027
+          ],
+          "recovery": [
+            [
+              241,
+              242,
+              242,
+              242
+            ],
+            668.5151
+          ]
+        },
+        "match": {
+          "offsets": [
+            15019,
+            14043
+          ],
+          "recovery": [
+            [
+              242,
+              241,
+              241,
+              241
+            ],
+            651.8992
+          ]
+        },
+        "literal": {
+          "offsets": [
+            8193,
+            12290
+          ],
+          "recovery": [
+            [
+              241,
+              242,
+              241,
+              242
+            ],
+            635.2356
+          ]
+        },
+        "short": {
+          "offsets": [
+            8220,
+            8285
+          ],
+          "recovery": [
+            [
+              242,
+              242,
+              242,
+              242
+            ],
+            585.3328
+          ]
+        }
+      }
+    }
+  }
+}
