@@ -2688,3 +2688,36 @@ python tools/negative_nes_reuse1252.py
 python tools/replay_nes_reuse1252.py W/chain02 MESEN
 python tools/report_nes_reuse1252.py W/chain02
 ```
+
+## 1253 — STOP 뒤 첫 E1과 65816 읽기
+
+두 번째 STOP에서 ARM이 첫 E1을 준비한 뒤 실제 패킷 첫 바이트를 읽기까지 **약 112 → 71ms**로 줄었다. 가장 긴 구간은 압축 ROM에서 복구 프로그램 6,836B를 해석해 WRAM과 바이트별로 대조하는 과정이다. $9B00의 재진입 경로에서만 압축 바이트 읽기 서브루틴과 매 바이트의 모드 분기를 없애고 반복 구간을 16비트씩 비교했다. 홀수 길이는 첫 두 바이트를 비교한 뒤 한 바이트만 전진한다. 이전 바이트와 겹치는 참조도 각 위치를 자기보다 앞선 위치와 비교한다. 새 루틴은 $9A62부터 157B다. 입력 끝과 참조 범위, 목적지 끝, 압축 스트림의 정확한 종료를 검사한다. 실패하면 $8000에서 SP와 레지스터 폭을 다시 설정하고 기존 전체 복사와 재검사를 실행한다.
+
+1252의 첫 조회로 보고한 157.9ms는 PPU 쓰기에서도 실행되는 재생기 함수의 첫 호출이다. 이번에는 $6000 상태 조회와 $400000 첫 데이터 읽기를 각각 계측했다. 두 번째 STOP의 위상 1에서 1252의 실제 첫 조회는 166.730ms, 첫 바이트는 166.748ms다. 첫 E1은 양쪽 모두 STOP 재진입 후 54.753ms에 준비된다.
+
+| E1 준비 후 경과 시간(ms) | 1252 위상 1 | 1253 위상 1 | 1252 위상 2 | 1253 위상 2 |
+|---|---:|---:|---:|---:|
+| 남은 ROM·WRAM 대조 | 96.595 | 55.419 | 96.595 | 55.419 |
+| 분기·SPC·PPU·WRAM 초기화 | 13.688 | 13.666 | 13.678 | 13.678 |
+| VRAM 초기화 DMA 두 번과 설정 2 × 2,048B | 1.616 | 1.614 | 1.616 | 1.614 |
+| 상태 확인부터 첫 바이트까지 | 0.098 | 0.099 | 0.098 | 0.099 |
+| 합계 | 111.995 | 70.798 | 111.986 | 70.810 |
+
+이 경로에서는 첫 조회에 바로 응답한다. STOP 재진입부터 973 최종 ACK는 420.157 → 386.879ms, 420.158 → 386.884ms이고 직접 표시 재진입은 469.306 → 436.005ms, 469.282 → 436.010ms다. 초기화 단축분 중 약 33ms가 뒤의 VBlank 두 번을 줄였다. 첫 번째 STOP은 새 실행의 ROM 전체 확인이 있어 ARM이 약 199ms에 준비된다. 65816의 조회 수는 901·900 → 1,963·1,964회로 늘었다. 971 ACK는 위상 1에서 518클록 늦고 위상 2에서 112클록 이르다. 전체 복구 공개는 모두 245선 이내였다.
+
+두 위상에서 첫·마지막 리터럴과 2B·17B 반복 구간의 끝 바이트를 각각 훼손했다. 모두 재복사와 재검사 후 두 뱅크의 WRAM 사본 둘과 VRAM을 대조하고 198개 응답을 확인했다. ARM·FatFs도 같은 링크로 재실행했다. 첫 실행 778회, 재복구 32회 SD 읽기, 오류 주입 5종에서 추가 패킷 0개, 64KiB SD 메뉴 CRC32 0xc014b571과 복귀 명령 두 개가 일치했다.
+
+1252 입력 RTL 기록의 17블록과 CRC를 재검사했다. 반환 6,614클록은 35,102클록 이내다. 고정 기점의 907–975 직접 표시 69장은 두 위상 모두 68 VBlank, 최장 242·234선, 마지막 ACK 24,610,824·24,610,846클록이다. 전체 이벤트가 1252와 같다. Mesen의 초기화 전 읽기 경고 주소 165곳도 대조군과 같다. Quartus Lite 전체 컴파일에서 123개 입력 중 sink-program.hex만 변경됐다. 15,242/15,408 LE, 56/56 M9K, 제약된 경로의 최소 setup +0.406ns, hold +0.144ns다. 콘솔·SRAM 등 외부 I/O 제약은 불완전하다. ARM과 65816은 기록으로 연결한 분리 시험이며 실물 SD 지연과 BASE 재구성, 메뉴 첫 표시는 포함하지 않는다.
+
+재현은 1252까지의 기록을 유지한 채 W를 ../probes/nes-window1253으로 둔다. MESEN은 테스트 러너의 절대 경로다.
+
+```text
+python tools/build_nes_verify1253.py W/fit01
+python tools/arm_nes_verify1253.py W/arm02
+python tools/replay_nes_verify1253.py W/cpu01 MESEN W/fit01/inputs ref
+python tools/replay_nes_verify1253.py W/cpu01 MESEN W/fit01/inputs fast
+python tools/replay_nes_verify1253.py W/cpu01 MESEN W/fit01/inputs fault
+python tools/replay_nes_verify1253.py W/cpu01 MESEN W/fit01/inputs match
+python tools/replay_nes_verify1253.py W/cpu01 MESEN W/fit01/inputs warm
+python tools/report_nes_verify1253.py W
+```

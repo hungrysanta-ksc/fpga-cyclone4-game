@@ -6,11 +6,11 @@ import return_nes_resume1247 as prev
 from bridge_nes_resume1247 import contents,cart,install
 
 W=Path("../probes/nes-window1248")
-if __name__=="__main__":
+def replay(transform=lambda image:image):
     board=W/"fit02/inputs"
-    rom=cart(contents(board))
+    rom=transform(cart(contents(board)))
     def same(image):
-        image=install(image)
+        image=transform(install(image))
         assert image==rom
         return image
     prev.install=same
@@ -27,3 +27,6 @@ if __name__=="__main__":
         try:runpy.run_module("replay_nes_list1240",run_name="__main__")
         finally:
             for f in prev.audit.glob("switch-*.log"):shutil.copy(f,Path(sys.argv[1])/f.name)
+
+if __name__=="__main__":
+    replay()

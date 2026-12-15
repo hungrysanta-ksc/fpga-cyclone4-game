@@ -9,11 +9,11 @@ def replace(s,a,b):
     assert s.count(a)==1,a
     return s.replace(a,b)
 
-def chain(cpu,wd,mesen,lead,schedule=None):
+def chain(cpu,wd,mesen,lead,schedule=None,image=None,observer=""):
     wd.mkdir()
     for name in ("maps.bin","side.lua","side.bin","queue.lua","queue.bin","dma.lua"):
         shutil.copy(cpu/"970"/name,wd)
-    (wd/"test.sfc").write_bytes(cart(contents(P/"nes-window1248/fit02/inputs")))
+    (wd/"test.sfc").write_bytes(image if image is not None else cart(contents(P/"nes-window1248/fit02/inputs")))
     for g in (970,972):
         out=wd/str(g)
         out.mkdir()
@@ -50,7 +50,7 @@ end''')
     if schedule:
         lua=replace(lua,'started=true;log("entry")','recoveryStart=now();started=true;log("entry")')
         lua=replace(lua,'epoch=2;migrating=false','recoveryStart=now();epoch=2;migrating=false')
-    (wd/"test.lua").write_text(lua)
+    (wd/"test.lua").write_text(lua+observer)
     with (wd/"mesen.log").open("wb") as log:
         proc=subprocess.run([str(mesen),"--testRunner",str(wd/"test.lua"),str(wd/"test.sfc"),"--timeout=90",
             "--doNotSaveSettings","--enableStdout","--snes.disableFrameSkipping=true",
