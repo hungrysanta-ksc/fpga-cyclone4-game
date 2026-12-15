@@ -64,9 +64,15 @@ end,emu.callbackType.exec,0x7e2e81)
         print(src.name,count,elapsed,flush=True)
         return elapsed
 
-def run(root,mesen,lead,trial="cpu01"):
+def run(root,mesen,lead,trial="cpu01",seam_delay="0"):
     src=root/f"{trial}/0-{lead}"
-    results={n:inject(src,mesen,n) for n in ((0,1,7,8) if trial=="edge" else (1,7,8))}
+    # Some arrivals are already blank at $2e7c. Exercise $2e81 on
+    # a trace that actually reaches it. Keep the other cuts at zero lag.
+    results={}
+    if trial=="edge":
+        results[0]=inject(root/f"{trial}/{seam_delay}-{lead}",mesen,0)
+        results["seam_delay_us"]=int(seam_delay)
+    results.update({n:inject(src,mesen,n) for n in (1,7,8)})
     with tempfile.TemporaryDirectory() as tmp:
         d=Path(tmp)/"idle"
         shutil.copytree(src,d)

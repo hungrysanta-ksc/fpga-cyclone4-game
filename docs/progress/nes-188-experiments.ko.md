@@ -2953,3 +2953,43 @@ python tools/stop_nes_tail1256.py W MESEN 24 edge
 python tools/warm_nes_init1259.py W MESEN
 python tools/report_nes_init1259.py W
 ```
+
+## 1260 복구 ROM 대조와 빈 큐 조회
+
+[결과](../../analysis/nes-window1260.json) · 1259의 ARM 도착 시각과 65816 수신기 본문 6,836B를 고정했다. 두 번째 STOP에서 첫 E1이 준비되는 76.0733ms 이후 남은 ROM 대조를 12.0267→10.0928ms로 줄였다.
+
+- 압축 길이 하한을 먼저 구하고, 남은 ROM에 들어가는 후보 중 두 바이트 리터럴 대조를 늘리고 홀수 길이 역참조를 줄이는 경로를 선택했다. 가중치는 빌드 시 경로 선택에만 썼다. 길이 2~4의 역참조가 648→590개, 전체가 950→898개가 됐다. 압축 구간은 4,822→4,826B로 남은 4B를 모두 썼다. 독립 디코더가 확인한 본문 해시는 같다.
+- 대조 루프에서 이미 인코딩된 길이−2를 사용하고 마지막 쌍을 항상 대조한다. 홀수 길이는 한 바이트를 겹쳐 읽고 카운터가 음수가 된 후에는 상위 바이트를 비운다. Mesen에서 루프만 변경하면 88.1000→88.0019ms, 압축 경로까지 바꾸면 86.1662ms다.
+- 활성 화면과 직전 공개 이력이 모두 없을 때 빈 큐 대기의 두 카운터를 32→48로 늘렸다. 중간 STOP 확인은 그대로다. 조회 간격만 변경한 경우 첫 빈 조회는 2,843회이나 첫 수신이 약 0.107ms 늦어졌다. ROM 변경만 적용하면 두 위상 모두 빈 조회가 3,819회로 늘었다.
+
+| 섹터당 추가 지연 | 위상 | 첫 빈 조회 | 첫 수신 차이 | 두 번째 E1 대기 | 973 ACK 차이 |
+|---|---|---|---:|---|---:|
+| 0 | 1 | 3,807→2,852 | +134.8µs | 22.1272→20.1838ms | +11.5µs |
+| 0 | 2 | 3,807→2,851 | −109.2µs | 22.1061→20.1721ms | −16.8µs |
+| 1ms | 1 | 8,570→6,408 | +65.0µs | 0.0405→0.2222ms | +5.6µs |
+| 1ms | 2 | 8,570→6,408 | +86.1µs | 0.0748→0.2225ms | −0.7µs |
+
+양수는 지연이다. 970~973 공개 필드는 기본 70/79/94/102, 추가 지연 117/126/142/151로 그대로다. 긴 조회 주기는 SD가 늦을 때 첫 수신을 지연시켰다. 두 위상의 973 ACK가 함께 빨라진 결과는 얻지 못했다. 다음 비교는 패킷 준비 시점이 달라도 수신 지연을 제한할 수 있는지부터 본다.
+
+- $2000·$2001·$2014·$205d·$3002·$36db·$3aab·$3ab3을 각각 손상시켜 첫 수신 전 원본 복원 및 전체 갱신을 확인했다. 초기 VRAM 8,192B, 양쪽 map, 타일 선행 전송, 팔레트·OAM, 세대 대조와 직접 표시 복귀를 확인했다. 위상 2 기본 기록은 $2e81을 거치지 않아 해당 STOP만 실제로 그 주소를 지나는 1ms 추가 기록에서 검사했다. RAW·최종 DMA 직전·유휴 대기는 기본 기록에서 검사했다. 최장 STOP은 2,896클록이다.
+- 86필드 기준으로 907~975의 간격 합 68 VBlank, 최대 242·234선, 첫 ACK와 최종 ACK 24,610,824·24,610,846클록이 1259와 같다. 동일한 입력 기록의 반환은 6,614/35,102클록이다. 1258 ARM 링크·핀 기록과 ACK 198건, 메뉴 명령·CRC를 재사용했다.
+- Quartus Lite 전체 FIT 15,242/15,408 LE, 제약 경로 최저 setup +0.406ns, hold +0.144ns다. 외부 SRAM·콘솔 핀 전체 제약, 실물 SD와 BASE 메뉴 첫 표시, 지속 FPS는 아직 확인하지 않았다.
+
+W는 ../probes/nes-window1260이다. MESEN은 실행 파일이며 각 실행에는 새 출력 경로를 쓴다.
+
+```
+python tools/build_nes_wait1260.py W/fit01
+python tools/replay_nes_wait1260.py W/counter-verify MESEN 0 6 24
+python tools/replay_nes_wait1260.py W/verify MESEN 0 6 24
+python tools/replay_nes_wait1260.py W/poll MESEN 0 6 24
+python tools/replay_nes_wait1260.py W/edge MESEN 0 6 24
+python tools/replay_nes_wait1260.py W/edge MESEN 1000 6 24
+python tools/replay_nes_wait1260.py W/edge MESEN fault 6 24
+python tools/replay_nes_wait1260.py W/edge MESEN match 6 24
+python tools/replay_nes_wait1260.py W/edge MESEN literal 6 24
+python tools/replay_nes_wait1260.py W/edge MESEN short 6 24
+python tools/stop_nes_tail1256.py W MESEN 6 edge
+python tools/stop_nes_tail1256.py W MESEN 24 edge 1000
+python tools/warm_nes_wait1260.py W MESEN
+python tools/report_nes_wait1260.py W
+```
