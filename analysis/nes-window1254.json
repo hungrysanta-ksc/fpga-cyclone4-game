@@ -1,0 +1,714 @@
+{
+  "scope": "Separate Mesen and ARM/FatFs runs. Same 1252 input RTL traces rechecked. No physical SD or BASE/menu scanout.",
+  "board": {
+    "sha256": "80b6638ea9f0df2ef3e4af4839c1b59a0848a8f2e825cb8f6171da41ca33aa69",
+    "routine": 136,
+    "inputs": 123,
+    "slack_ns": {
+      "Setup": 0.406,
+      "Hold": 0.144,
+      "Recovery": 0.677,
+      "Removal": 0.461,
+      "Minimum Pulse Width": 2.674
+    },
+    "scope": "Constrained paths only. Console / SRAM pins not fully constrained.",
+    "idle_bytes": 34
+  },
+  "arm": {
+    "packets": 199,
+    "receipts": 198,
+    "after_stop_insns": 615796,
+    "sector_calls": {
+      "0": 778,
+      "50": 10,
+      "100": 32,
+      "149": 10,
+      "199": 264
+    },
+    "menu_crc32": "0xc014b571",
+    "mail": [
+      "7a00ff",
+      "7a07f801fe"
+    ],
+    "warning": 0,
+    "low_sp": "0x20007d80",
+    "reads": {
+      "0": {
+        "boot": 1,
+        "directory": 1,
+        "header": 1,
+        "fat": 7,
+        "prg": 512,
+        "chr": 256,
+        "calls": 778,
+        "distinct": 778
+      },
+      "50": {
+        "directory": 1,
+        "header": 1,
+        "fat": 6,
+        "chr": 2,
+        "calls": 10,
+        "distinct": 10
+      },
+      "100": {
+        "directory": 1,
+        "header": 1,
+        "fat": 6,
+        "chr": 24,
+        "calls": 32,
+        "distinct": 32
+      },
+      "149": {
+        "directory": 1,
+        "header": 1,
+        "fat": 6,
+        "chr": 2,
+        "calls": 10,
+        "distinct": 10
+      }
+    },
+    "logical_reads": 15
+  },
+  "expiry": {
+    "header": {
+      "bytes": 16,
+      "new_packets": 0
+    },
+    "page": {
+      "bytes": 528,
+      "new_packets": 0
+    },
+    "short_page": {
+      "bytes": 527,
+      "new_packets": 0
+    },
+    "new": {
+      "bytes": 393232,
+      "new_packets": 0
+    },
+    "table": {
+      "bytes": 528,
+      "new_packets": 0
+    }
+  },
+  "stop": [
+    {
+      "packets": 97,
+      "result": 0,
+      "restarted": true
+    },
+    {
+      "packets": 97,
+      "result": 0,
+      "restarted": true
+    },
+    {
+      "packets": 97,
+      "result": 5,
+      "restarted": false
+    }
+  ],
+  "idle_stop": {
+    "6": [
+      {
+        "latched": 1676,
+        "halted": 2280
+      },
+      {
+        "latched": 1622,
+        "halted": 2226
+      }
+    ],
+    "24": [
+      {
+        "latched": 1676,
+        "halted": 2320
+      },
+      {
+        "latched": 1622,
+        "halted": 2266
+      }
+    ]
+  },
+  "phases": {
+    "6": {
+      "input1252": {
+        "input_ticks": 447930,
+        "release": 6614,
+        "source_free": 662,
+        "peak": 72,
+        "retries": 87,
+        "clashes": 2,
+        "bytes": 4685
+      },
+      "direct": {
+        "intervals": 68,
+        "max_line": 242,
+        "first_ack": 312710,
+        "last_ack": 24610824,
+        "last_ack_delta": 0,
+        "ack_changed": 2,
+        "max_abs_ack_delta": 88
+      },
+      "ref": {
+        "resume_ms": 436.005,
+        "publish_ack_lines": [
+          [
+            245,
+            247
+          ],
+          [
+            235,
+            237
+          ],
+          [
+            245,
+            247
+          ],
+          [
+            235,
+            237
+          ]
+        ],
+        "arm_ready_ms": 54.7527,
+        "970": {
+          "polls": 1963,
+          "ready": 4277785,
+          "first_poll": 2645938,
+          "first_byte": 4278236,
+          "wait_ms": 0.021,
+          "ack": 10017500,
+          "empty": 1962,
+          "status": 1963,
+          "permit": 1963,
+          "port_reads": 5889,
+          "max_poll_gap": 1918
+        },
+        "972": {
+          "polls": 1,
+          "ready": 1175892,
+          "first_poll": 2696040,
+          "first_byte": 2696434,
+          "wait_ms": 70.7977,
+          "ack": 8309110,
+          "verify_total": 2366138,
+          "clocks": {
+            "verify_remaining": 1190246,
+            "dispatch": 560,
+            "spc": 105842,
+            "ppu_wram_init": 187030,
+            "dma_with_setup": 34658,
+            "ready": 70,
+            "poll": 1742,
+            "fetch": 394
+          },
+          "ms": {
+            "verify_remaining": 55.4189,
+            "dispatch": 0.0261,
+            "spc": 4.9281,
+            "ppu_wram_init": 8.7083,
+            "dma_with_setup": 1.6137,
+            "ready": 0.0033,
+            "poll": 0.0811,
+            "fetch": 0.0183
+          },
+          "empty": 0,
+          "status": 1,
+          "permit": 1,
+          "port_reads": 3,
+          "max_poll_gap": 0
+        },
+        "uninitialized_unique": 165
+      },
+      "fast": {
+        "resume_ms": 419.3823,
+        "publish_ack_lines": [
+          [
+            245,
+            247
+          ],
+          [
+            235,
+            237
+          ],
+          [
+            245,
+            248
+          ],
+          [
+            235,
+            237
+          ]
+        ],
+        "arm_ready_ms": 54.7527,
+        "970": {
+          "polls": 578,
+          "ready": 4277785,
+          "first_poll": 2256016,
+          "first_byte": 4280042,
+          "wait_ms": 0.1051,
+          "ack": 10017102,
+          "empty": 577,
+          "status": 1155,
+          "permit": 578,
+          "port_reads": 2311,
+          "max_poll_gap": 4588
+        },
+        "972": {
+          "polls": 1,
+          "ready": 1175892,
+          "first_poll": 2307328,
+          "first_byte": 2307808,
+          "wait_ms": 52.703,
+          "ack": 7952100,
+          "verify_total": 1976420,
+          "clocks": {
+            "verify_remaining": 800528,
+            "dispatch": 560,
+            "spc": 106840,
+            "ppu_wram_init": 187070,
+            "dma_with_setup": 34666,
+            "ready": 70,
+            "poll": 1702,
+            "fetch": 480
+          },
+          "ms": {
+            "verify_remaining": 37.2733,
+            "dispatch": 0.0261,
+            "spc": 4.9746,
+            "ppu_wram_init": 8.7101,
+            "dma_with_setup": 1.6141,
+            "ready": 0.0033,
+            "poll": 0.0792,
+            "fetch": 0.0223
+          },
+          "empty": 0,
+          "status": 1,
+          "permit": 1,
+          "port_reads": 3,
+          "max_poll_gap": 0
+        },
+        "uninitialized_unique": 165
+      },
+      "fault": {
+        "resume_ms": 702.2484,
+        "publish_ack_lines": [
+          [
+            245,
+            247
+          ],
+          [
+            235,
+            237
+          ],
+          [
+            245,
+            247
+          ],
+          [
+            235,
+            237
+          ]
+        ],
+        "arm_ready_ms": 54.7527,
+        "970": {
+          "polls": 2,
+          "ready": 4277785,
+          "first_poll": 5990444,
+          "first_byte": 6270156,
+          "wait_ms": 92.7665,
+          "ack": 11803930
+        },
+        "972": {
+          "polls": 2,
+          "ready": 1175892,
+          "first_poll": 7965678,
+          "first_byte": 8294970,
+          "wait_ms": 331.4703,
+          "ack": 14026940
+        },
+        "uninitialized_unique": 165,
+        "corrupt_wram": [
+          "0x2000",
+          "0x3ab3"
+        ]
+      },
+      "match": {
+        "resume_ms": 685.6057,
+        "publish_ack_lines": [
+          [
+            245,
+            248
+          ],
+          [
+            235,
+            237
+          ],
+          [
+            245,
+            247
+          ],
+          [
+            234,
+            237
+          ]
+        ],
+        "arm_ready_ms": 54.7527,
+        "970": {
+          "polls": 2,
+          "ready": 4277785,
+          "first_poll": 7961644,
+          "first_byte": 8240734,
+          "wait_ms": 184.5183,
+          "ack": 13948278
+        },
+        "972": {
+          "polls": 2,
+          "ready": 1175892,
+          "first_poll": 7662652,
+          "first_byte": 7993048,
+          "wait_ms": 317.4126,
+          "ack": 13669344
+        },
+        "uninitialized_unique": 165,
+        "corrupt_wram": [
+          "0x3aab",
+          "0x36dc"
+        ]
+      },
+      "body": {
+        "resume_ms": 702.2396,
+        "publish_ack_lines": [
+          [
+            245,
+            247
+          ],
+          [
+            235,
+            237
+          ],
+          [
+            245,
+            247
+          ],
+          [
+            234,
+            237
+          ]
+        ],
+        "arm_ready_ms": 54.7527,
+        "970": {
+          "polls": 2,
+          "ready": 4277785,
+          "first_poll": 7587216,
+          "first_byte": 7865508,
+          "wait_ms": 167.0474,
+          "ack": 13591028
+        },
+        "972": {
+          "polls": 2,
+          "ready": 1175892,
+          "first_poll": 7901414,
+          "first_byte": 8232216,
+          "wait_ms": 328.5484,
+          "ack": 14026594
+        },
+        "uninitialized_unique": 165,
+        "corrupt_wram": [
+          "0x35cc",
+          "0x3a1e"
+        ]
+      }
+    },
+    "24": {
+      "input1252": {
+        "input_ticks": 447930,
+        "release": 6614,
+        "source_free": 662,
+        "peak": 72,
+        "retries": 87,
+        "clashes": 2,
+        "bytes": 4685
+      },
+      "direct": {
+        "intervals": 68,
+        "max_line": 234,
+        "first_ack": 311922,
+        "last_ack": 24610846,
+        "last_ack_delta": 0,
+        "ack_changed": 1,
+        "max_abs_ack_delta": 48
+      },
+      "ref": {
+        "resume_ms": 436.0102,
+        "publish_ack_lines": [
+          [
+            245,
+            247
+          ],
+          [
+            235,
+            237
+          ],
+          [
+            245,
+            247
+          ],
+          [
+            235,
+            237
+          ]
+        ],
+        "arm_ready_ms": 54.7527,
+        "970": {
+          "polls": 1964,
+          "ready": 4277785,
+          "first_poll": 2645416,
+          "first_byte": 4278532,
+          "wait_ms": 0.0348,
+          "ack": 10017416,
+          "empty": 1963,
+          "status": 1964,
+          "permit": 1964,
+          "port_reads": 5892,
+          "max_poll_gap": 1918
+        },
+        "972": {
+          "polls": 1,
+          "ready": 1175892,
+          "first_poll": 2696294,
+          "first_byte": 2696688,
+          "wait_ms": 70.8096,
+          "ack": 8309222,
+          "verify_total": 2366138,
+          "clocks": {
+            "verify_remaining": 1190246,
+            "dispatch": 560,
+            "spc": 106096,
+            "ppu_wram_init": 187030,
+            "dma_with_setup": 34658,
+            "ready": 70,
+            "poll": 1742,
+            "fetch": 394
+          },
+          "ms": {
+            "verify_remaining": 55.4189,
+            "dispatch": 0.0261,
+            "spc": 4.9399,
+            "ppu_wram_init": 8.7083,
+            "dma_with_setup": 1.6137,
+            "ready": 0.0033,
+            "poll": 0.0811,
+            "fetch": 0.0183
+          },
+          "empty": 0,
+          "status": 1,
+          "permit": 1,
+          "port_reads": 3,
+          "max_poll_gap": 0
+        },
+        "uninitialized_unique": 165
+      },
+      "fast": {
+        "resume_ms": 419.3709,
+        "publish_ack_lines": [
+          [
+            245,
+            248
+          ],
+          [
+            235,
+            237
+          ],
+          [
+            245,
+            247
+          ],
+          [
+            235,
+            237
+          ]
+        ],
+        "arm_ready_ms": 54.7527,
+        "970": {
+          "polls": 578,
+          "ready": 4277785,
+          "first_poll": 2255584,
+          "first_byte": 4279604,
+          "wait_ms": 0.0847,
+          "ack": 10017416,
+          "empty": 577,
+          "status": 1155,
+          "permit": 578,
+          "port_reads": 2311,
+          "max_poll_gap": 4588
+        },
+        "972": {
+          "polls": 1,
+          "ready": 1175892,
+          "first_poll": 2306330,
+          "first_byte": 2306770,
+          "wait_ms": 52.6546,
+          "ack": 7951854,
+          "verify_total": 1976420,
+          "clocks": {
+            "verify_remaining": 800528,
+            "dispatch": 560,
+            "spc": 105842,
+            "ppu_wram_init": 187030,
+            "dma_with_setup": 34666,
+            "ready": 70,
+            "poll": 1742,
+            "fetch": 440
+          },
+          "ms": {
+            "verify_remaining": 37.2733,
+            "dispatch": 0.0261,
+            "spc": 4.9281,
+            "ppu_wram_init": 8.7083,
+            "dma_with_setup": 1.6141,
+            "ready": 0.0033,
+            "poll": 0.0811,
+            "fetch": 0.0205
+          },
+          "empty": 0,
+          "status": 1,
+          "permit": 1,
+          "port_reads": 3,
+          "max_poll_gap": 0
+        },
+        "uninitialized_unique": 165
+      },
+      "fault": {
+        "resume_ms": 702.2488,
+        "publish_ack_lines": [
+          [
+            245,
+            247
+          ],
+          [
+            235,
+            237
+          ],
+          [
+            245,
+            248
+          ],
+          [
+            235,
+            237
+          ]
+        ],
+        "arm_ready_ms": 54.7527,
+        "970": {
+          "polls": 2,
+          "ready": 4277785,
+          "first_poll": 5990444,
+          "first_byte": 6270824,
+          "wait_ms": 92.7976,
+          "ack": 11803958
+        },
+        "972": {
+          "polls": 2,
+          "ready": 1175892,
+          "first_poll": 7965678,
+          "first_byte": 8295708,
+          "wait_ms": 331.5047,
+          "ack": 14027092
+        },
+        "uninitialized_unique": 165,
+        "corrupt_wram": [
+          "0x2000",
+          "0x3ab3"
+        ]
+      },
+      "match": {
+        "resume_ms": 685.6057,
+        "publish_ack_lines": [
+          [
+            245,
+            247
+          ],
+          [
+            235,
+            237
+          ],
+          [
+            245,
+            247
+          ],
+          [
+            234,
+            237
+          ]
+        ],
+        "arm_ready_ms": 54.7527,
+        "970": {
+          "polls": 2,
+          "ready": 4277785,
+          "first_poll": 7961644,
+          "first_byte": 8240228,
+          "wait_ms": 184.4947,
+          "ack": 13948306
+        },
+        "972": {
+          "polls": 2,
+          "ready": 1175892,
+          "first_poll": 7662652,
+          "first_byte": 7993048,
+          "wait_ms": 317.4126,
+          "ack": 13669344
+        },
+        "uninitialized_unique": 165,
+        "corrupt_wram": [
+          "0x3aab",
+          "0x36dc"
+        ]
+      },
+      "body": {
+        "resume_ms": 702.2376,
+        "publish_ack_lines": [
+          [
+            245,
+            247
+          ],
+          [
+            235,
+            237
+          ],
+          [
+            245,
+            247
+          ],
+          [
+            235,
+            237
+          ]
+        ],
+        "arm_ready_ms": 54.7527,
+        "970": {
+          "polls": 2,
+          "ready": 4277785,
+          "first_poll": 7587216,
+          "first_byte": 7866730,
+          "wait_ms": 167.1043,
+          "ack": 13591056
+        },
+        "972": {
+          "polls": 2,
+          "ready": 1175892,
+          "first_poll": 7901414,
+          "first_byte": 8232006,
+          "wait_ms": 328.5387,
+          "ack": 14027112
+        },
+        "uninitialized_unique": 165,
+        "corrupt_wram": [
+          "0x35cc",
+          "0x3a1e"
+        ]
+      }
+    }
+  }
+}

@@ -10,13 +10,14 @@ from report_nes_overlap1251 import ms,cold,warm
 def read(p):
     return json.loads(p.read_text())
 
-def measure(path,mode,arm):
+def measure(path,mode,arm,*,old_decoder=None):
     data=cold(path)
     data.pop("first_poll_ms")  # The first rpc can also be a PPU write.
     data.pop("first_read_ms")  # Packet load is triggered on $6000.
-    damaged=mode in ("fault","match")
+    damaged=mode in ("fault","match","body")
+    if old_decoder is None:old_decoder=mode=="ref"
     boot=[l.split()[0] for l in (path/"passes.log").read_text().splitlines()]
-    assert boot.count("8000")==1+2*damaged and boot.count("8028")==2+4*damaged+2*(mode=="ref")
+    assert boot.count("8000")==1+2*damaged and boot.count("8028")==2+4*damaged+2*old_decoder
     rows=[s.split() for s in (path/"init.log").read_text().splitlines()]
     for epoch,g in enumerate((970,972),1):
         events=[(k,int(t),int(v)) for idx,t,k,v in rows if int(idx)==epoch]
@@ -55,14 +56,14 @@ def measure(path,mode,arm):
     data["uninitialized_unique"]=len(warnings)
     return data
 
-def board(out):
+def board(out,transform=optimize,verify=verifier):
     def tree(p):
         return {f.relative_to(p).as_posix():f.read_bytes() for f in p.rglob("*") if f.is_file()}
     current=tree(out/"inputs")
     ref=tree(ROOT.parent/"nes-window1248/fit02/inputs")
     assert [n for n in current.keys()|ref.keys() if current.get(n)!=ref.get(n)]==["sink-program.hex"]
     image=cart(contents(out/"inputs"))
-    assert image==optimize(cart(contents(ROOT.parent/"nes-window1248/fit02/inputs")))
+    assert image==transform(cart(contents(ROOT.parent/"nes-window1248/fit02/inputs")))
     fit=out/"output_files"
     assert "0 errors" in (out/"compile.log").read_text(errors="replace")
     assert "Fitter Status : Successful" in (fit/"board.fit.summary").read_text()
@@ -72,7 +73,7 @@ def board(out):
         values=re.findall(r"Model "+kind+r" [^\n]+\nSlack : ([-.\d]+)",sta)
         slacks[kind]=min(map(float,values))
     assert min(slacks.values())>=0
-    return dict(sha256=hashlib.sha256(image).hexdigest(),routine=len(verifier(0x93a6)),inputs=len(current),
+    return dict(sha256=hashlib.sha256(image).hexdigest(),routine=len(verify(0x93a6)),inputs=len(current),
                 slack_ns=slacks,scope="Constrained paths only. Console / SRAM pins not fully constrained.")
 
 def report(root):

@@ -2721,3 +2721,44 @@ python tools/replay_nes_verify1253.py W/cpu01 MESEN W/fit01/inputs match
 python tools/replay_nes_verify1253.py W/cpu01 MESEN W/fit01/inputs warm
 python tools/report_nes_verify1253.py W
 ```
+
+## 1254 — 첫 STOP 빈 조회와 재복구 ROM 대조
+
+1253의 ARM 링크와 SPI 도착 일정을 고정하고 65816 ROM만 교체했다. 첫 STOP에서는 패킷이 없고 아직 프레임을 처리하거나 뱅크를 확정하지 않았을 때만 두 차례 짧게 기다린다. 중간에 $6001 STOP을 읽고, 대기가 끝난 뒤에는 기존 STOP·키 처리 루프를 지난다. $6000의 유효 응답은 즉시 반환한다. 이 변경은 빈 상태에서 카트리지 포트 접근을 줄이며 65816의 대기 시간을 다른 작업으로 전환하지는 않는다.
+
+| 첫 STOP, 세대 970–971 | 1253 위상 1 | 1254 위상 1 | 1253 위상 2 | 1254 위상 2 |
+|---|---:|---:|---:|---:|
+| $6000 빈 조회 | 1,962 | 577 | 1,963 | 577 |
+| $6000·$6001·$41040D 읽기 합 | 5,889 | 2,311 | 5,892 | 2,311 |
+| E1 준비 → 첫 바이트(µs) | 21.0 | 105.1 | 34.8 | 84.7 |
+| 진입 → 971 최종 ACK(클록) | 10,017,500 | 10,017,102 | 10,017,416 | 10,017,416 |
+
+첫 패킷을 읽는 시점은 84.1·49.9µs 늦어졌다. 970·971은 두 위상에서 종전과 같은 VBlank 245·235선에 공개됐다. 조회 간격의 관측 최댓값은 4,588클록이다. 대기 전반·후반의 첫 명령에 STOP을 넣어 두 위상에서 확인했다. 1,622–1,676클록에 $1236이 설정되고 2,226–2,320클록에 정지 루프에 진입했다. 추가 큐 조회와 패킷 읽기는 없었다. 중단을 요청한 뒤에도 Mesen이 같은 PC를 실행하므로 첫 진입만 기록했다.
+
+재복구에서는 압축 플래그 하나가 가리키는 8개 토큰의 최대 입력 17B와 최대 출력 136B가 모두 남았을 때만 범위를 한 번에 확인한다. 역참조 원본의 하한은 매번 검사한다. 끝에 가까우면 플래그 경계에서 기존 바이트별 검사기로 넘겨 압축 입력과 WRAM 출력의 끝을 각각 확인한다. ROM 전체 대조는 2,366,138 → 1,976,420클록으로 줄었다. 원본 ROM에서 비교하는 대상은 기존과 같은 6,836B다.
+
+| 두 번째 STOP, 세대 972–973 | 1253 위상 1 | 1254 위상 1 | 1253 위상 2 | 1254 위상 2 |
+|---|---:|---:|---:|---:|
+| 첫 E1 준비 뒤 남은 대조(ms) | 55.419 | 37.273 | 55.419 | 37.273 |
+| 첫 E1 준비 → 첫 바이트(ms) | 70.798 | 52.703 | 70.810 | 52.655 |
+| 진입 → 973 최종 ACK(ms) | 386.879 | 370.257 | 386.884 | 370.245 |
+| 진입 → 직접 표시 복귀(ms) | 436.005 | 419.382 | 436.010 | 419.371 |
+
+- 재복구는 첫 조회에서 패킷을 받았고 두 화면 모두 한 VBlank 앞당겼다. WRAM 6곳을 한 번에 한 바이트씩 훼손했다. 묶음 검사 4곳과 마지막 바이트별 검사 2곳 모두 전체 재복사·재검사를 거쳤다. 198개 응답과 양쪽 뱅크의 WRAM 사본 두 개 및 VRAM을 독립 대조했다. 초기화 전 읽기 경고 주소 165곳은 1253과 같다.
+- 1252의 입력 RTL 기록 17블록과 CRC를 다시 확인했다. 반환은 두 위상 모두 6,614클록이다. 같은 수집 시각으로 907–975를 다시 실행해 69장 간격 합 68 VBlank, 최장 242·234선, 마지막 ACK 24,610,824·24,610,846클록을 확인했다. 중간 ACK는 2장·1장에서 최대 88·48클록 달라졌다.
+- ARM·FatFs 재실행에서 첫 실행 SD 읽기 778회와 재복구 32회, 오류 5종 추가 패킷 0개, 64KiB 메뉴 CRC32 0xc014b571과 복귀 명령 2개를 확인했다. Quartus Lite 전체 FIT는 15,242/15,408 LE, M9K 56/56이다. 제약된 경로의 최소 setup +0.406ns, hold +0.144ns다. 콘솔·SRAM 외부 I/O 제약은 불완전하다. 분리 재생이며 실제 SD 지연과 BASE 재구성, 메뉴 첫 표시는 포함하지 않는다.
+
+재현은 1253까지의 기록을 유지한 채 W를 ../probes/nes-window1254로 둔다. MESEN은 테스트 러너의 절대 경로다.
+
+```text
+python tools/build_nes_pace1254.py W/fit01
+python tools/arm_nes_verify1253.py W/arm01
+python tools/replay_nes_pace1254.py W/cpu01 MESEN W/fit01/inputs ref
+python tools/replay_nes_pace1254.py W/cpu01 MESEN W/fit01/inputs fast
+python tools/replay_nes_pace1254.py W/cpu01 MESEN W/fit01/inputs fault
+python tools/replay_nes_pace1254.py W/cpu01 MESEN W/fit01/inputs match
+python tools/replay_nes_pace1254.py W/cpu01 MESEN W/fit01/inputs body
+python tools/replay_nes_pace1254.py W/cpu01 MESEN W/fit01/inputs warm
+python tools/stop_nes_pace1254.py W MESEN
+python tools/report_nes_pace1254.py W
+```
