@@ -10,7 +10,7 @@ from nes_input_oracle1192 import compiler
 from nes_delta231 import sha
 from stage_nes_borrow1192 import SRC,stage
 
-def run(out, receiver_stage=None, *, window_stage=None, optimize=(), rebuild=(), runtime_flags=()):
+def run(out, receiver_stage=None, *, window_stage=None, optimize=(), rebuild=(), runtime_flags=(),receiver_flags=()):
     # The MinGW LTO plugin cannot open the tool DLL through a Korean path.
     with ExitStack() as stack:
         def mapped(path):
@@ -24,9 +24,9 @@ def run(out, receiver_stage=None, *, window_stage=None, optimize=(), rebuild=(),
         arm=mapped(cc.parent.parent)
         out=work/out.resolve().relative_to(root)
         source=work/SRC.relative_to(root)
-        return link(out,source,arm/'bin'/cc.name,receiver_stage,window_stage=window_stage,optimize=optimize,rebuild=rebuild,runtime_flags=runtime_flags)
+        return link(out,source,arm/'bin'/cc.name,receiver_stage,window_stage=window_stage,optimize=optimize,rebuild=rebuild,runtime_flags=runtime_flags,receiver_flags=receiver_flags)
 
-def link(out,source,cc,receiver_stage=None, *, window_stage=None, optimize=(), rebuild=(), runtime_flags=()):
+def link(out,source,cc,receiver_stage=None, *, window_stage=None, optimize=(), rebuild=(), runtime_flags=(),receiver_flags=()):
     out.mkdir(parents=True,exist_ok=True)
     obj=source/'obj-nes-100'
     objs=re.findall(r'^LOAD (obj-nes-100/[^\n]+?\.o)\s*$',(obj/'sd2snes.map').read_text(),re.M)
@@ -51,7 +51,7 @@ def link(out,source,cc,receiver_stage=None, *, window_stage=None, optimize=(), r
             receiver_stage(source, receiver)
             target = receiver.with_suffix('.o')
             link_objs[link_objs.index('obj-nes-100/nes_native165.o')] = str(target)
-            additional.append([cc,*flags,'-c',receiver,'-o',target])
+            additional.append([cc,*flags,*receiver_flags,'-c',receiver,'-o',target])
         roots=[]
         if window_stage and name=='candidate':
             window=d/'nes_sink_window184.c'

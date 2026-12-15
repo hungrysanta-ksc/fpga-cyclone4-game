@@ -10,10 +10,10 @@ class Reload(Live):
             if self.fault=="stale" and self.seeks:
                 self.data=self.data[:self.pos]+bytes([self.data[self.pos]^1])+self.data[self.pos+1:]
         return super().device(u,pc,size,name)
-def check(work):
+def check(work,link='link07'):
     result={}
     for fault in ("status","crc","rom","short","stale","abort","ack","sram"):
-        a=Reload(work/"link07/candidate/image.elf",fault)
+        a=Reload(work/link/"candidate/image.elf",fault)
         if fault=="crc":a.spoil="crc"
         ok=a.boot()
         if fault=="status":assert not ok and len(a.spi)==1

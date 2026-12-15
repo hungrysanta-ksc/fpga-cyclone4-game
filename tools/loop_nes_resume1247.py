@@ -5,6 +5,8 @@ import test_nes_runtime1246 as lab
 
 
 class Loop(Live):
+    packets=146
+
     def count(self,u,pc,size,data):
         self.low=min(self.low,u.reg_read(UC_ARM_REG_SP))
         super().count(u,pc,size,data)
@@ -42,7 +44,7 @@ class Loop(Live):
         self.gen=905
         self.next_input()
         self.invoke("native_frames222",zlib.crc32(ROM))
-        assert self.i==146 and self.mail==["7a00ff","7a07f801fe"]
+        assert self.i==self.packets and self.mail==["7a00ff","7a07f801fe"]
         assert next(self.feedback,None) is None
         assert self.uc.mem_read(self.ctx,8)==bytes(8)
         assert self.uc.mem_read(self.ctx+1406,1)==b"\1"

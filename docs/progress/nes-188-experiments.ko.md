@@ -2567,3 +2567,14 @@ STOP에서 한 번만 슬롯을 비운다. 첫 전체 갱신에서는 슬롯을 
 2. replay_nes_resume1247.py cpu07 MESEN run07 bus01 B, loop_nes_resume1247.py, guard_nes_resume1247.py, abort_nes_resume1247.py MESEN cpu07 abort02를 실행한다.
 3. return_nes_resume1247.py keys10 MESEN --resident B --double --oam-tail --keys와 retry01의 --retry 추가 실행을 비교한다. timing_nes_resume1247.py로 발행 시각을 얻는다.
 4. 1245의 state02를 복사하고 test_nes_chain1247.py chain02 QUESTA pre02 ROM ../nes-window1247/keys10을 실행한다. test_nes_resume1247.py gate06 QUESTA B bus01을 실행한 뒤 report_nes_resume1247.py analysis/nes-window1247.json gate06로 대조한다.
+
+### 1248 · 두 번째 전체 ACK에서 첫 직접 스크롤까지
+
+- 1247에서 시험용으로 넣었던 허가를 보드에 연결했다. 실제 E1의 map 주소와 데이터를 20비트 메일박스로 옮겨 SRAM의 두 이력과 바이트 단위로 대조한다. 완전한 두 세대와 검증된 SEAL 반환 후에만 $41040D에서 A7을 읽을 수 있다. 그 뒤 $00A000 읽기를 확인해야 ARM 쪽의 빈 큐 SEAL 상태에 복귀 비트가 선다. 이전 97개 패킷의 카운터는 유지하고 새 스크롤 순번만 0으로 시작한다.
+- 연속 실행에서 다음 D1이 이미 준비됐을 때 타임스탬프가 남지 않아 스크롤이 빠지는 문제를 재현했다. 검증한 첫 D2 응답에서는 시각을 남기고 E1 뒤에 D0를 다시 읽는다. 추가 D0는 실제 수신에 포함했다. 새 데이터는 다음 D2 전까지 반환하지 않는다. 905·906 복구 뒤 907–975의 두 조건에서 각각 D2 388개와 스크롤 69개를 대조했다. 마지막 6장은 FPGA 기록을 적용했다. 앞 63장은 기존 수집 기록에서 map을 제외하고 다시 묶었다. 이 시험이 증명하는 것은 기존 21B 테이블의 가로 스크롤 두 곳이다. 다른 테이블 형상과 동적 분할은 검증 대상에 남아 있다.
+- 98개 E1을 보낸 ARM 링크와 두 클록의 FPGA 브리지를 비교했다. SRAM 8,192B 대조, 단일 뱅크 허가 금지, 사전 허가 없는 진입 금지, E0 02→0A→02, 907의 20개 변경 기록, 종료 명령 7과 STOP 무효화를 확인했다. CPU 읽기·ACK와 수집 행·4클록 SRAM은 벤치에서 공급했다. 실제 RTL 응답을 다시 ARM에 공급하고 CRC 변조·STOP·오래된 ACK에서 첫 스크롤이 차단되는지 확인했다. 기존 오류 8종도 통과했다. ARM 주 루프에서는 BASE 복구를 가정하고 FatFs 모델을 통해 메뉴 65,536B를 대조했다.
+- 1246 대비 정상 최종 ACK는 42·26클록 빨랐고 1247과 동일했다. Mesen 시험의 허가 핀은 모델 입력이다. 공유 ROM 시험은 970–975의 정상 일정에서 첫 링크로 실행했다. 최종 링크의 108개 SPI 시작은 이 예약보다 0–3클록 이르다. 970–975에서 위상별 D0 표본 53건의 준비 여부는 같았고 최소 여유는 107클록이었다. 원본 반환은 최대 4,236클록이었다. 남는 드라이버 시간은 유휴 시간으로 계산했다. 재시도 핀 예측을 별도의 69장 RTL 재실행으로 세지 않는다.
+- 첫 FIT의 setup −6.265ns는 오류 경로가 동기화기 입력에 조합 논리로 연결되어 발생했다. STOP과 reset으로 지워지는 진입 플립플롭만 넘겼다. Lite 전체 FIT·STA는 15,242 LE, 960/963 LAB, 56/56 M9K, setup +0.406ns, hold +0.144ns였다. 경고 284개와 외부 I/O 미제약이 남아 있다. ARM은 헤더 포함 212,984B로 여유 8B, 모델에서 IRQ 제외 스택 여유 1,084B다.
+- 실기판은 보류한다. 실제 STOP부터 연속 수집·허가 취소와 전체 재시작·SD 지연·IRQ 스택·BASE 복귀 후 첫 메뉴 공개를 한 기기에서 확인하지 못했다. 40 FPS 이상 속도 후보 기준은 유지한다.
+
+재현 경로는 probes/nes-window1248 아래이다. 기존 1247의 cpu07·gate06·keys10·state02 입력을 보존한다. Quartus Lite로 build_nes_handoff1248.py fit02, ARM으로 link_nes_handoff1248.py link08을 실행한다. test_nes_handoff1248.py의 첫 송신을 test02로 저장하고 bus_nes_handoff1248.py bus02 QUESTA fit02/inputs test02 ../nes-window1247/gate06을 실행한다. 같은 ELF와 bus02/feedback.txt로 test08을 실행하고 표준 출력을 test08.log로 남긴다. loop_nes_handoff1248.py link08, guard_nes_resume1247.check(work, "link08"), continue_nes_handoff1248.py, timing_nes_handoff1248.py, replay_nes_handoff1248.py keys03 MESEN, test_nes_chain1248.py chain02 QUESTA pre02 ROM ../nes-window1247/keys10, report_nes_handoff1248.py 순이다. 시뮬레이션은 FLOAT 래퍼로 실행한다. 현 코드로 재실행하면 최종 링크의 시각을 직접 사용한다.

@@ -178,6 +178,7 @@ class Run(Driver):
         assert v.word(self,self.ctx+48)==(g-906)*65537
         assert v.word(self,self.job+4)==g-905
         assert self.bus[0][2][0]==211
+        if hasattr(self,"finish_direct"):return self.finish_direct(g)
         # Stop at the native input boundary instead of running the
         # unrelated legacy full planner after COMMIT.
         fn=self.sym("transfer")

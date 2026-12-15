@@ -43,12 +43,13 @@ def window(source,target):
     return [str(q),"-Wl,-u,nes_runtime165_step,-u,nes_runtime165_begin,-u,nes_return_copy_menu,-u,f_open,-u,f_close,-u,f_read,-u,f_lseek,-u,nes_native165_bulk"]
 
 
-if __name__=="__main__":
-    units=("nes_native_video165","nes_native_sink165","nes_plan_service200","nes_planner211",
+UNITS=("nes_native_video165","nes_native_sink165","nes_plan_service200","nes_planner211",
            "nes_resident211","nes_sink_trace168","nes_trace166","nes_budget210","nes_sink_io170",
            "nes_rom_spi","usbcore","usbuser","cdcuser","usbinterface","printf","ymodem","rle",
            "main","memory","fpga","msu1","sgb","smc","snes","savestate","cic","cfg","yaml","fileops","cheat","sort","cli","sysinfo","filetypes",
            "gbc_dump","gbc_save","gbc_memio","gbc_menu","gbc_state_slots","gbc_state_transfer",
            "ff","nes_menu_diagnostic","nes_rom_verify","nes_h1_session","nes_savefile","nes_checkpoint_host","nes_h1_stm32")
+
+if __name__=="__main__":
     run(Path(sys.argv[1]),receiver_stage=receiver,window_stage=window,
-        optimize=("-flto","-flto-partition=one","-Oz"),rebuild=units,runtime_flags=("-Oz","-flto"))
+        optimize=("-flto","-flto-partition=one","-Oz"),rebuild=UNITS,runtime_flags=("-Oz","-flto"))

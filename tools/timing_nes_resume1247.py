@@ -6,11 +6,11 @@ import arm_nes_rows1238 as arm
 from run_nes_input_arm1192 import Receiver
 
 W=Path("../probes/nes-window1247")
-def collect():
+def collect(W=W,link="link07",fixed_source=False):
     original=Receiver.__init__
     prior=arm.ELF
     def aliases(self,elf):
-        original(self,elf)
+        original(self,prior if fixed_source and isinstance(self,arm.old.Producer) else elf)
         for k,v in list(self.symbols.items()):
             if ".lto_priv." in k:
                 self.symbols.setdefault(k.split(".lto_priv.")[0],v)
@@ -21,7 +21,7 @@ def collect():
             for lead in (6,24):
                 arm.ELF=prior
                 ref=arm.predict(mode,lead)
-                arm.ELF=(W/"link07/candidate/image.elf").resolve()
+                arm.ELF=(W/link/"candidate/image.elf").resolve()
                 actual=arm.predict(mode,lead)
                 assert list(ref)==list(actual)==list(range(970,976))
                 delta=[]

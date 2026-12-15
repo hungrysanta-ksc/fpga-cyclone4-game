@@ -11,29 +11,7 @@ def check(out,q,b,arm):
     tb=Path("tests/nes-functional")
     for name in ("nes_resume1247.sv","resume1247_tb.sv","window1207_bus.svh"):
         shutil.copy(tb/name,out)
-    history=(b/"nes_history1211.sv").read_text()
-    history=once(history,"input wire clk,","input wire seed,clk,")
-    history=once(history,"wire backed=parent","wire backed=seed || parent")
-    (out/"nes_history1211.sv").write_text(history)
-    src=(b/"nes_split1204.sv").read_text()
-    (out/"nes_split1204.sv").write_text(once(src,"if(reset)begin active","if(reset||stop)begin active"))
-    s=(b/"nes_window1207.sv").read_text()
-    s=once(s," output wire hreq", """ input wire cold_commit,proof_valid,input wire [7:0] proof_byte,
- input wire [11:0] proof_offset,output wire proof_take,
- input wire [15:0] cold_owner,output wire permit,bad,
- output wire hreq""")
-    s=once(s,"wire room=pending<128;","wire seed,complete,accepted;wire room=seed||pending<128;")
-    s=once(s,"wire fence=receipt && echoed==15;","wire fence=seed?complete:receipt && echoed==15;")
-    s=once(s,"nes_history1211 rows(.bad(bad_row),.*);","""wire row_req;
-   wire [12:0] row_addr;
-   assign hreq=proof_req || row_req;
-   assign haddr=proof_req ? proof_addr : row_addr;
-   nes_history1211 rows(.bad(bad_row),.haddr(row_addr),.hreq(row_req),.*);""")
-    s=once(s,"wire ack=alive", """wire proof_req;
- wire [12:0] proof_addr;
- nes_resume1247 resume(.failed(!alive || rejected),.seal(complete),.accept(accepted),.*);
- wire ack=seed ? accepted : alive""")
-    (out/"nes_window1207.sv").write_text(s)
+    journal(b,out)
     raw=(b.parents[2]/"nes-share1184/source02/cold.bin").read_bytes()
     images=[bytearray() for _ in range(3)]
     for row in (arm/"egress.tsv").read_text().splitlines():
@@ -65,5 +43,32 @@ def check(out,q,b,arm):
                    ("vsim",["-c","resume1247_tb","-do","run -all; quit -f"])]:
         log=run_process(q/(exe+".exe"),args,wd,out/(exe+".log"),150)
     assert "PASS1247" in log and "** Fatal:" not in log
+
+
+def journal(b,out):
+    history=(b/"nes_history1211.sv").read_text()
+    history=once(history,"input wire clk,","input wire seed,clk,")
+    history=once(history,"wire backed=parent","wire backed=seed || parent")
+    (out/"nes_history1211.sv").write_text(history)
+    src=(b/"nes_split1204.sv").read_text()
+    (out/"nes_split1204.sv").write_text(once(src,"if(reset)begin active","if(reset||stop)begin active"))
+    s=(b/"nes_window1207.sv").read_text()
+    s=once(s," output wire hreq", """ input wire cold_commit,proof_valid,input wire [7:0] proof_byte,
+ input wire [11:0] proof_offset,output wire proof_take,
+ input wire [15:0] cold_owner,output wire permit,bad,
+ output wire hreq""")
+    s=once(s,"wire room=pending<128;","wire seed,complete,accepted;wire room=seed||pending<128;")
+    s=once(s,"wire fence=receipt && echoed==15;","wire fence=seed?complete:receipt && echoed==15;")
+    s=once(s,"nes_history1211 rows(.bad(bad_row),.*);","""wire row_req;
+   wire [12:0] row_addr;
+   assign hreq=proof_req || row_req;
+   assign haddr=proof_req ? proof_addr : row_addr;
+   nes_history1211 rows(.bad(bad_row),.haddr(row_addr),.hreq(row_req),.*);""")
+    s=once(s,"wire ack=alive", """wire proof_req;
+ wire [12:0] proof_addr;
+ nes_resume1247 resume(.failed(!alive || rejected),.seal(complete),.accept(accepted),.*);
+ wire ack=seed ? accepted : alive""")
+    (out/"nes_window1207.sv").write_text(s)
+
 
 if __name__=="__main__":check(*map(Path,sys.argv[1:]))
