@@ -19,10 +19,9 @@ class Coverage(Bus):
             page[pos:pos+size]=b'\1'*size
         return super().exchange(tx,t)
 
-def restart(work,mode,lead):
-    src=OUT/'arm02'
+def restart(work,mode,lead,src,driver,progress):
     layout=Machine(OLD/mode/'link/src',palette(),buffers=(0x20008000,0x2000c000,0x20011000,0x20014000)).layout
-    costs=profile(src/mode/'link/src/obj-nes-100/sd2snes.elf')
+    costs=driver(src/mode/'link/src/obj-nes-100/sd2snes.elf')
     m=Timed(src,mode,layout)
     stream=defaultdict(list)
     for line in D1.read_text().splitlines():
@@ -35,6 +34,7 @@ def restart(work,mode,lead):
         folder=work/f'{mode}-{lead}-{name}'
         folder.mkdir()
         peer=cls(folder,phase,data,stop)
+        peer.progress_enabled=progress
         peer.maps=[bytearray(4096),bytearray(4096)]
         try:
             m.monitor(peer,costs,stream,phase)
@@ -57,19 +57,18 @@ def restart(work,mode,lead):
             peer.close()
     return dict(stop_ack='e403',stop_frame=910,no_publish=True,cold_map_bytes=[4096,4096],cold_ppu=cold)
 
-def main(work):
+def main(work,src=OUT/'arm02',driver=profile,progress=False):
     work.mkdir()
-    src=OUT/'arm02'
     result={}
     for mode in ('debug','release'):
-        rows=[restart(work,mode,i) for i in (24,6)]
+        rows=[restart(work,mode,i,src,driver,progress) for i in (24,6)]
         print(mode,rows,flush=True)
         checks=check(src,mode,OUT/'game02')
-        wire=compare_links(src,mode)
+        wire=compare_links(src,mode,map_poll_cut=progress)
         result[mode]=dict(restarts=rows,guards=sorted(checks['guards']),stop=wire['stop_restart_packets'],
                           bad_identity=wire['identity_restart_packets'],firmware=linked(src,mode))
     # The original menu helper expects probes/nes-ff3-1050 beside the log folder.
-    logs=BASE.parent/('nes-window1276-'+work.name)
+    logs=BASE.parent/(work.parent.name+'-'+work.name)
     logs.mkdir()
     menu(logs,{BOARD:0})
     for k in ('exit','resume','load','turbo'):

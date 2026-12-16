@@ -34,10 +34,10 @@ def stats(directory):
             calls[op]+=1
             sizes[op]+=int(size)
     driver=run['driver']
-    overhead=sum(v*sum(driver[k] if k in driver else driver['208' if int(k)<224 else '225']) for k,v in calls.items())
+    overhead=sum(v*sum((driver[k] if k in driver else driver['208' if int(k)<224 else '225'])[:4]) for k,v in calls.items())
     body=sum(x['ins'] for x in b)
     actual=1000*(b[-1]['ea']-a[0]['ea'])/MASTER
-    estimates=[1000*body*3/ARM_HZ,1000*overhead/ARM_HZ,1000*sum(sizes.values())*8/2625000]
+    estimates=[1000*body*3/ARM_HZ,1000*overhead/ARM_HZ,sum(1000*n*8/((driver.get(k,[])[4:5] or [2625000])[0]) for k,n in sizes.items())]
     assert abs(sum(estimates)-actual)<1.0,(actual,estimates)
     bus=list(csv.reader((directory/'cpu.csv').read_text().splitlines()))
     late=[i for i,r in enumerate(a) if r['pub_line']>246]

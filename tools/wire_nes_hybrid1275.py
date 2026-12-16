@@ -69,12 +69,14 @@ class Wire(Run):
         self.total=0
         self.cut=None
         self.trace=[]
+        self.calls=[]
         self.start_session(early=True)
 
     def transfer(self,uc,addr,size,userdata):
         _,txptr,rxptr,n=(uc.reg_read(reg) for reg in REGS)
         tx=bytes(uc.mem_read(txptr,n))
         op=tx[0]
+        self.calls.append(op)
         self.t+=1
         if op in (0xd0,0xd1,0xd2,0xd3):
             return Receiver.transfer(self,uc,addr,size,userdata)
@@ -120,7 +122,7 @@ class Wire(Run):
                 return self.fast
         raise AssertionError((g,self.index))
 
-def compare_links(root,mode,packets=None):
+def compare_links(root,mode,packets=None,map_poll_cut=False):
     layout=Machine(OLD/mode/'link/src',palette(),buffers=(0x20008000,0x2000c000,0x20011000,0x20014000)).layout
     baseline,current=[Wire(x,mode,layout) for x in (OLD,root)]
     baseline.start()
@@ -134,9 +136,15 @@ def compare_links(root,mode,packets=None):
     hit=[]
     for g,blocks in enumerate(packets,1):
         before=len(current.trace)
+        first,second=baseline.t,current.t
         baseline.play(g,blocks)
         if current.play(g,blocks):hit.append(g)
-        assert baseline.trace[before:]==current.trace[before:] and baseline.t==current.t,g
+        assert baseline.trace[before:]==current.trace[before:],g
+        # 1277 F may retire a fragmented map with one E0 instead of 96.
+        old,new=baseline.calls[first:],current.calls[second:]
+        assert [x for x in old if x!=0xe0]==[x for x in new if x!=0xe0],g
+        saved=old.count(0xe0)-new.count(0xe0)
+        assert saved in ((0,95) if map_poll_cut else (0,)),(g,saved)
 
     summary=dict(frames=g,fast=hit,e1=current.peer.sent,retired=current.peer.retired,
                  e9=sum(p[0]==0xe9 for p in current.trace),ea=sum(p[0]==0xea for p in current.trace),

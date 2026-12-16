@@ -69,6 +69,8 @@ class Bus(Peer):
     def __init__(self,folder,phase,chrdata,stop=0):
         super().__init__(0)
         self.stop=stop
+        self.progress_enabled=False
+        self.progress=False
         self.free=False
         self.a=SimpleNamespace(rom_phase=phase,rom_stride=48)
         from test_nes_service509_schedule import Calendar
@@ -128,6 +130,7 @@ class Bus(Peer):
             self.advance(clock)
             self.writer.writerow([self.generation,clock,frame,line,k,arg])
             self.history.append((clock,frame,line,k,arg))
+            if k=='progress' and not self.pending and self.retired:self.progress=True
             if k=='consume':
                 assert self.jobs.pop(0)['token']==int(arg)
                 self.producer_clock=max(self.producer_clock,clock)
@@ -180,13 +183,20 @@ class Bus(Peer):
 
     def exchange(self,tx,t):
         op=tx[0]
-        if self.pending or op==0xe1:self.rpc(t)
+        if self.pending or op==0xe1 or (op==0xe0 and self.progress_enabled):self.rpc(t)
         else:self.advance(t)
         if op==0xe9:
             self.plan(tx,t)
             return bytes(len(tx))
         if op==0xe8:return Link.response(self,tx)
+        if op==0xe0 and self.progress_enabled and self.progress and not self.pending:
+            rx=bytearray(super().exchange(tx,t))
+            assert rx[2]==2
+            rx[2]|=8
+            rx[19]=crc(rx[1:19],8)
+            return bytes(rx)
         if op!=0xe1:return super().exchange(tx,t)
+        self.progress=False
         b=tx[1:-2]
         assert crc_hqx(tx[:-2],65535)==int.from_bytes(tx[-2:],'big')
         if b[0]==1:
@@ -218,6 +228,8 @@ class Timed(Run):
         self.phase=phase
         self.ins_total=0
         self.spi=[]
+        self.repeated=defaultdict(int)
+        self.prev_response={}
         self.source(1,self.start)
         self.start_session(early=True)
 
@@ -246,20 +258,25 @@ class Timed(Run):
         _,ptr,dst,n=(uc.reg_read(r) for r in REGS)
         tx=bytes(uc.mem_read(ptr,n))
         op=tx[0]
-        a,b,c,d=self.driver.get(op,self.driver[208 if op<224 else 225])
+        a,b,c,d,*baud=self.driver.get(op,self.driver[208 if op<224 else 225])
         self.now=self.clock+(3*self.insns+a+b)*RATIO
-        end=self.now+n*8*MASTER/2625000
+        end=self.now+n*8*MASTER/(baud[0] if baud else 2625000)
         self.clock+=(a+b+c+d)*RATIO+end-self.now
         self.spi.append([self.peer.generation,round(self.now),round(end),op,n,tx[1] if op==225 else 0])
         if op<224:
             assert op in (208,209,210,211)
             if op!=208:assert self.now>=self.ready
+            elif self.now<self.ready and self.peer.generation>3:self.repeated["D0_empty"]+=1
             Receiver.transfer(self,uc,addr,size,userdata)
             if op==210 and self.index==len(self.blocks):
                 start=self.phase+(math.floor((end-self.phase)/PERIOD)+1)*PERIOD
                 self.source(self.gen-903,start+240*LINE)
             return
         rx=self.peer.exchange(tx,self.now if op in (224,232) else end)
+        if op in (224,232):
+            key=(self.peer.generation,op)
+            if key[0]>3 and self.prev_response.get(key)==rx:self.repeated[f"{op:02X}_same"]+=1
+            self.prev_response[key]=bytes(rx)
         if dst:uc.mem_write(dst,rx)
         uc.reg_write(UC_ARM_REG_R0,1)
         uc.reg_write(UC_ARM_REG_PC,uc.reg_read(UC_ARM_REG_LR))
@@ -300,7 +317,7 @@ class Timed(Run):
             first_dma=dma[0][0],last_dma=ends[-1][0],pub=publish[0][0],pub_line=publish[0][2],
             ack=ack[0],vb=publish[0][1],line=ack[2],ea=spi[-1][2])
 
-def run(folder,root,mode,lead,count,free=False,title=False):
+def run(folder,root,mode,lead,count,free=False,title=False,driver=profile,version=None):
     folder.mkdir(parents=True)
     stream=defaultdict(list)
     for line in D1.read_text().splitlines():
@@ -318,10 +335,11 @@ def run(folder,root,mode,lead,count,free=False,title=False):
         count=len(stream)
     layout=Machine(OLD/mode/'link/src',palette(),buffers=(0x20008000,0x2000c000,0x20011000,0x20014000)).layout
     arm=Timed(root,mode,layout)
-    costs=profile(root/mode/'link/src/obj-nes-100/sd2snes.elf')
+    costs=driver(root/mode/'link/src/obj-nes-100/sd2snes.elf')
     phase=-(lead+15)*LINE
     peer=Bus(folder,phase,rom('smb3').read_bytes()[0x40010:])
     peer.free=free
+    peer.progress_enabled=version==1277
     frames=[]
     try:
         arm.monitor(peer,costs,stream,phase)
@@ -337,8 +355,8 @@ def run(folder,root,mode,lead,count,free=False,title=False):
     finally:
         with (folder/'spi.csv').open('w',newline='') as fp:csv.writer(fp).writerows(arm.spi)
         peer.close()
-    (folder/'run.json').write_text(json.dumps(dict(driver=costs,free=free,title=title,mode=mode,lead=lead,
-        version=1160 if root==OLD else 1275,stream_hash=peer.digest.hexdigest(),rom_reads=peer.rom_reads,packets=peer.sent,frames=frames),indent=2))
+    (folder/'run.json').write_text(json.dumps(dict(driver=costs,repeated=arm.repeated,free=free,title=title,mode=mode,lead=lead,
+        version=version or (1160 if root==OLD else 1275),stream_hash=peer.digest.hexdigest(),rom_reads=peer.rom_reads,packets=peer.sent,frames=frames),indent=2))
 
 if __name__=='__main__':
     p=argparse.ArgumentParser()

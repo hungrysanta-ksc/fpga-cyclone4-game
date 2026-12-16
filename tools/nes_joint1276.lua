@@ -108,6 +108,10 @@ emu.addMemoryCallback(function(a,v)
 end,emu.callbackType.write,0x6010,0x601c)
 local n,port,remain=0,0,0
 emu.addMemoryCallback(function(a,v)
+ assert(v==0xa5 and remain==0,'map DMA progress')
+ record(emu.getState(),'progress',v)
+end,emu.callbackType.write,0x601d)
+emu.addMemoryCallback(function(a,v)
  if a==0x4301 then port=v elseif a==0x4305 then n=v elseif a==0x4306 then n=(n&255)+256*v end
 end,emu.callbackType.write,0x4301,0x4306)
 emu.addMemoryCallback(function(a,v)

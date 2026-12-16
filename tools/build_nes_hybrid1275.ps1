@@ -1,8 +1,7 @@
-param([ValidateSet('debug','release')][string]$Mode,[string]$Trial='arm02')
-$Edition=1275
+param([ValidateSet('debug','release')][string]$Mode,[string]$Trial='arm02',[ValidateSet(1275,1277)][int]$Edition=1275)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
-$link = Join-Path $root "probes/nes-window1275/$Trial/$Mode/link"
+$link = Join-Path $root "probes/nes-window$Edition/$Trial/$Mode/link"
 $arm = Join-Path $root '.tools/arm-gnu-toolchain-13.3.rel1/arm-gnu-toolchain-13.3.rel1-mingw-w64-i686-arm-none-eabi'
 $make = 'C:/altera_lite/25.1std/nios2eds/bin/gnu/H-x86_64-mingw32/bin/make.exe'
 if ((Test-Path W:/) -or (Test-Path V:/)) {throw 'Build drive occupied'}
