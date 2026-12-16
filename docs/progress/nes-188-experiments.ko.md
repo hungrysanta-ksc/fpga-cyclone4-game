@@ -3490,3 +3490,46 @@ DEBUG1272는 ROM CRC32 5a04eed7, DISPLAY_NEXT 184700 → DISPLAY_STOPPED 185900 
 - 두 65816 후보의 Quartus Lite 전체 FIT·STA가 통과했다. page02는 15,253/15,408 LE, setup +0.386ns, hold +0.145ns, SPI 최저 +3.749ns다. 수신기 5B, 배포·디버그 Flash 2780·2596B가 남았다. 실제 카트리지 전기적 타이밍과 표시 FPS는 측정하지 않았다. 40 FPS와 246선 조건에 미달해 실기판을 만들지 않았다.
 - 1280 held02 및 1279 B03 입력을 유지한다. `tools/stage_nes_joint1281.py credit release debug` 후 `tools/build_nes_hybrid1275.ps1 -Edition 1281 -Trial credit/B03 -Mode release`와 debug로 링크한다. `tools/receiver_nes_joint1281.py page02`와 `fit fit02 page02`를 실행한다. page01과 fit01도 같다.
 - `tools/run_nes_joint1281.py credit+page02 release stagedwt2`에서 base와 후보 각각에 release·debug와 stagedwt2·titledwt2를 조합하고 release는 stage·title도 실행한다. 추가 비교는 JSON의 controls에 있는 각 ARM·수신기 조합을 해당 장면에 실행한다. 후보의 추가 인수 쌍은 `guard creditguard`, `guard creditguarddwt3`, `preclaim idle01`, `fault creditfault2`, `stop creditstop2`다. `tools/report_nes_joint1281.py analysis/nes-window1281.json`으로 집계한다.
+
+## 1282 타일 요청과 큐 삽입 분리
+
+**1280을 유지한다.** [12가지 배포판 조합과 상세 결과](../../analysis/nes-window1282.json) 중 `paced+page02`와 `flex+page02`가 두 위상에서 947의 타일 공급과 map 수신을 겹치고 첫 VBlank에 1536B를 보냈다. 두 링크를 모두 검사한 이 두 후보 중 `paced`가 배포판의 전체 공개 간격이 더 짧았다. 두 위상 모두 타이틀·첫 스테이지·마감을 함께 개선한 조합은 없었다.
+
+### 947에서 실제로 겹친 구간
+
+- 이전 뱅크가 유효하고 첫 타일 요청 뒤 7B씩 BG 두 개가 준비된 경우, 남은 오른쪽 map이 연속 두 패킷일 때 E8의 생산자 credit을 확인한다. ready와 credit이 함께 있으면 ARM은 기존 12B 저장소에 타일 정보를 보관하고 E9부터 발행한다. op7을 큐에 넣기 전에 E8의 세대·토큰과 나머지 필드를 전부 다시 비교한다. 타일 수락·뱅크 반환·최종 ACK는 기존 검사로 각각 확인한다. 게임명과 세대 번호로 동작을 선택하지 않는다.
+- `paced`는 map 두 패킷 앞에서 첫 조회와 최대 두 번의 재조회를 허용한다. credit이 없으면 map을 계속 보내고 끝에서 다시 확인한다. `flex`는 첫 조회가 비었을 때 즉시 map으로 돌아간다. `receipt`에서는 실제 큐 반환까지 기다리자 두 위상 모두 ROM 허가 구간을 놓쳤다. `local`과 `plain`은 1280의 일반 입력·조회 대기를 유지해도 타이틀 24선에서 121·122 VBlank로 늦어졌다.
+- 1280의 DWT를 켠 대조군을 사용했다. ARM 명령당 3클록과 드라이버 비용, 5.25MHz SPI, 반복 ROM 허가 기록과 Mesen의 65816을 같은 시간축에서 실행했다. 타이틀 7개 샘플 각 3회와 첫 스테이지 905~975는 별도 재생이다. 아래 시간은 946 공개를 기준으로 측정한 배포 링크의 ms다.
+
+| 947 관측 지점 | 24선 시작 1280→paced | 6선 시작 1280→paced |
+|---|---|---|
+| 두 번째 E9 완료 | 14.857→14.601 | 15.797→15.945 |
+| 첫 타일 op7 발행 완료 | 14.760→19.846 | 15.700→19.802 |
+| 마지막 map 반환 | 24.956→16.734 | 25.856→16.680 |
+| 1536B 단일 DMA 시작 | 32.376→16.938 | 33.190→16.884 |
+| SEAL 선두 관측 | 30.009→26.083 | 30.917→26.026 |
+| 공개 간격과 공개선 | 2회 251선→2회 246선 | 3회 236선→2회 246선 |
+| 최종 ACK | 33.915→33.576 | 49.623→33.605 |
+
+두 번째 E9에 필요한 ROM 허가 16건 모두 첫 192B map 전송 완료와 마지막 map 반환 사이에 들어왔다. 24선에서 ROM 응답이 14.645ms, 6선에서 15.986ms에 끝났다. 실제 VRAM DMA는 248~257선과 247~256선이다. DMA 도중에는 허가가 0건이었다. 해당 DMA 앞 마지막 ROM 허가가 15.138·16.300ms, 이후 첫 허가가 30.981·32.142ms여서 같은 DMA 시간 안에 ROM을 읽도록 기다리면 다음 허가 구간으로 넘어간다.
+
+### 전체 일정
+
+| 링크와 시작 여유 | 907~975 간격 합 | 표시 FPS | 975 최종 ACK 변화 | 스테이지 246선 초과 | 타이틀 간격 합 |
+|---|---|---|---|---|---|
+| 배포 24선 | 188→189 | 21.73→21.62 | 16.64ms 늦음 | 4→4 | 119→119 |
+| 배포 6선 | 193→189 | 21.17→21.62 | 66.55ms 빠름 | 0→2 | 121→122 |
+| 디버그 24선 | 189→190 | 21.62→21.51 | 16.66ms 늦음 | 3→4 | 121→120 |
+| 디버그 6선 | 193→188 | 21.17→21.73 | 83.20ms 빠름 | 0→2 | 121→120 |
+
+- 배포 24선의 915·937·951·963과 6선의 938·939가 246선을 넘었다. 배포 921은 두 위상 모두 2→3회로 늘었다. 직전 공개부터 SEAL 선두까지 28.22→33.92ms와 29.30→34.83ms가 걸렸다. 6선에서는 947 다음의 948도 2→3회로 늘어 947의 이득을 바로 반납했다.
+- 배포 타이틀 10번째의 간격은 7→8회와 6→8회다. 타이틀 마지막 ACK는 0.064·16.621ms 늦어졌다. 디버그 타이틀은 두 위상에서 한 VBlank씩 줄었으나 공개 마감 초과가 남았다. 디버그 947은 24선에서 두 번째 E9가 15.429ms로 마지막 허가 15.037ms를 놓쳐 3회, 6선에서는 2회였다. 배포와 디버그의 일정 차이를 없애지 못했다.
+- 모든 비교의 VRAM·OAM·CGRAM 지문, 변경 열·범위와 ROM 읽기 수를 대조했다. `paced`와 `flex`의 배포 947에서는 첫 E9 뒤 보관한 타일과 재조회 결과가 일치했다. 별도 24선 시험에서 보관 후 토큰 한 비트를 바꾸고 CRC를 다시 계산해도 ARM이 오류 6으로 op7·SEAL·공개 전에 중단했다.
+- 두 후보 모두 op10 손상·누락 검사, 첫 읽기 전 STOP 두 VBlank 정지와 읽기 후 E40A, op5·9 선행 DMA 직전과 직후 E405·E409를 확인했다. 두 링크 두 위상에서 별도로 910 SEAL STOP 후 수신기를 재시작해 4096B씩 두 뱅크 전체 갱신과 초기 지문 일치를 확인했다. 코어 메뉴 재개·로드·연사·종료 및 SD 메뉴 해제도 통과했다. 각 손상 지점에서 실기 SD 재선택까지 연속 실행한 것은 아니다.
+- `paced`는 배포·디버그 Flash 2448·2264B가 남았다. 1281 page02의 동일한 65816 프로그램과 보드를 재사용해 기존 FIT·STA 결과와 프로그램 해시를 대조했다. 새 합성이나 실기 측정은 하지 않았다. 40 FPS와 246선 기준 미달로 실기판은 보류했다.
+
+### 재실행
+
+1280·1281의 로컬 자료를 보존한다. `tools/stage_nes_joint1282.py paced release debug`로 준비하고 `tools/build_nes_hybrid1275.ps1 -Edition 1282 -Trial paced/merge/B03 -Mode release`와 debug를 실행한다. 다른 후보는 `variant_for`로 merge·credit을 선택한다. `tools/run_nes_joint1282.py paced+page02 release stagedwt` 및 titledwt로 두 위상을 재생한다. 배포판은 TRIALS 전부, 디버그판은 flex·paced·receipt, base는 release stagedwt를 실행한다. 나머지 대조군은 1281의 base 기록을 유지한다.
+
+보호 시험은 paced와 flex 각각에 `guard pacedguarddwt`, `preclaim pacedpreclaimdwt`, `stop pacedstopdwt`, `fault pacedfaultdwt`, `mismatch pacedmismatchdwt` 형식으로 실행한다. flex의 mismatch 폴더는 swap01이다. `tools/report_nes_joint1282.py analysis/nes-window1282.json`으로 집계한다.

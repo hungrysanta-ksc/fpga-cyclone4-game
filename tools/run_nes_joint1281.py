@@ -76,10 +76,10 @@ def preclaim(folder,client,src):
         else:raise AssertionError('pre-admission STOP did not quiesce')
     assert len((folder/'records.jsonl').read_text().splitlines())==5
 
-def main(trial,mode,part):
+def main(trial,mode,part,src=None,client=None):
     arm,_,receiver=trial.partition('+')
-    src=PREV/'B03' if arm=='base' else ROOT/arm/'B03'
-    client=ROOT/receiver if receiver else BASE/'held02'
+    if src is None:src=PREV/'B03' if arm=='base' else ROOT/arm/'B03'
+    if client is None:client=ROOT/receiver if receiver else BASE/'held02'
     if mode=='preclaim':return preclaim(ROOT/part,client,src)
     if mode in ('guard','fault','stop'):
         if mode=='stop':
