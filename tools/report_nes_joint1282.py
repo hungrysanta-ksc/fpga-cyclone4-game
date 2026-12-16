@@ -131,7 +131,7 @@ def compare(mode,part,lead,trials):
                 z['f947']=timeline(folder,rows,lead)
     return result
 
-def safety(trial):
+def safety(trial,held_name='stopdwt',idle_name='preclaimdwt'):
     g=read(ROOT/f'{trial}guarddwt/guards.json')
     assert g['client']=='page02' and g['sd']['menu_released']
     assert set(g['menu'])=={'load','turbo','exit','resume'}
@@ -143,12 +143,12 @@ def safety(trial):
             assert r['no_publish'] and r['stop_ack']=='e403' and r['cold_map_bytes']==[4096,4096]
     bad=read(ROOT/f'{trial}faultdwt/results.json')
     assert {k:v[:4] for k,v in bad.items()}==dict(stale='e00a',cross='e00a',omitted='e00a',stop='e40a')
-    held=read(ROOT/f'{trial}stopdwt/stop.json')
+    held=read(ROOT/f'{trial}{held_name}/stop.json')
     for op in (5,9):
         for after in (0,1):
             r=held[f'op{op}-{after}']
             assert r['no_publish'] and r['prior_dma']==after and r['ack'].startswith(f'e4{op:02x}')
-    idle=list(records(ROOT/f'{trial}preclaimdwt','cpu.csv'))
+    idle=list(records(ROOT/f'{trial}{idle_name}','cpu.csv'))
     at=next(i for i,x in enumerate(idle) if x[4]=='stop')
     assert idle[at-1][4:]==['head','10'] and all(x[4] in ('stop','map') for x in idle[at:])
     dt=int(idle[-1][1])-int(idle[at][1])

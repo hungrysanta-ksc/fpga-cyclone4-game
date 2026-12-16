@@ -3533,3 +3533,35 @@ DEBUG1272는 ROM CRC32 5a04eed7, DISPLAY_NEXT 184700 → DISPLAY_STOPPED 185900 
 1280·1281의 로컬 자료를 보존한다. `tools/stage_nes_joint1282.py paced release debug`로 준비하고 `tools/build_nes_hybrid1275.ps1 -Edition 1282 -Trial paced/merge/B03 -Mode release`와 debug를 실행한다. 다른 후보는 `variant_for`로 merge·credit을 선택한다. `tools/run_nes_joint1282.py paced+page02 release stagedwt` 및 titledwt로 두 위상을 재생한다. 배포판은 TRIALS 전부, 디버그판은 flex·paced·receipt, base는 release stagedwt를 실행한다. 나머지 대조군은 1281의 base 기록을 유지한다.
 
 보호 시험은 paced와 flex 각각에 `guard pacedguarddwt`, `preclaim pacedpreclaimdwt`, `stop pacedstopdwt`, `fault pacedfaultdwt`, `mismatch pacedmismatchdwt` 형식으로 실행한다. flex의 mismatch 폴더는 swap01이다. `tools/report_nes_joint1282.py analysis/nes-window1282.json`으로 집계한다.
+
+## 1283 — 긴 map의 첫 행 확인과 OAM 뒤 SEAL 예약
+
+1280의 DWT 활성 대조군과 1282 paced, 1283 배포 링크 20개 후보를 비교했다. 타이틀 시료 7개를 3회씩 표시한 시험과 905~975 스테이지 재생은 별개다. 스테이지 FPS는 907 공개부터 975 공개까지 68개 간격으로 계산했다. Cortex-M4 링크를 명령당 3클록으로 실행하고 SPI 드라이버와 반복 ROM 허가 기록, Mesen 65816 실행을 같은 시간축에서 대조했다. 실기 FPS, 실시간 FPGA 경쟁, 타이틀부터 첫 스테이지까지 연속 플레이로 확대 해석할 수 없다.
+
+### 배포 링크에서 확인한 원인
+
+- 921은 짧은 map 구간에도 BG 쌍을 보류했다. 1283은 오른쪽 첫 패킷의 세 행이 이미 dirty 또는 stale인 때만 map 작업을 먼저 진행한다. DMA와 수신 검사는 최종 확정된 범위를 그대로 쓴다. 첫 세 행은 작업 순서를 정하는 힌트이고 미확정 행의 값은 전송하지 않는다.
+- 921의 두 번째 E9 완료는 1282 대비 16.048→15.087ms, 16.384→16.296ms다. 묶음 내 가장 긴 ROM 요청~응답은 15.275→0.005ms, 15.843→0.012ms로 줄었다. 6선 위상은 요청이 일부만 허가 구간 안에 들어오던 경우다. SEAL 선두 도달은 33.916→28.305ms, 34.832→29.522ms로 3→2회가 됐다. 1280보다 각각 0.083·0.222ms 늦다.
+- 947의 두 번째 E9 뒤 16건 모두 map 전송 중 처리했다. 1,536B DMA는 직전 공개 후 첫 VBlank의 246~256선과 248~257선에 끝났다. 두 위상 모두 두 번째 VBlank 246선 공개다. 여기서 246선 조건은 **표시 공개**에 적용한다.
+- 948은 947을 먼저 공개하면서 다음 데이터 준비부터 공개까지의 여유가 6선 위상에서 1280의 17.763ms에서 1.720ms로 줄었다. 1283은 OAM 재사용 op9와 세대·시리얼이 같고 확인된 여유가 두 슬롯 이상이면 SEAL을 뒤에 넣는다. 선행 OAM 검사가 끝날 때까지 FIFO 순서를 유지하고, 최종 ACK 전체 대조 후에만 반환한다. 6선에서 SEAL 발행 완료 26.572ms, OAM 반환 29.888ms, SEAL 선두 29.923ms다. 1282의 선두 31.173ms보다 1.249ms 빨라져 3→2회, 두 위상 모두 242선 공개다. 선두 도달 시각과 검사 완료는 다르다.
+- room은 위 정책과 BG 중복 검색 절감을 적용했다. literal은 연속된 6B map 레코드에서 세대·인덱스·개수를 확인해 같은 처리 반복을 줄인다. 블록 CRC와 D2 확인은 그대로다. 타이틀 7개 시료의 COMMIT 전 패킷 처리 명령 합은 1,817,710→839,485다. 모든 블록의 중간 메모리와 링크별 손상·잘림 63건에서 두 구현의 결과가 일치했다.
+
+### 1280 대비 literal
+
+| 링크와 위상 | 스테이지 VBlank 합 | 표시 FPS | 975 ACK 단축 | 스테이지 246선 초과 | 타이틀 합 | 9→10 간격 |
+|---|---:|---:|---:|---|---:|---:|
+| 배포 24선 | 188→187 | 21.73→21.85 | 16.64ms | 915·937·957·963·973 | 119→117 | 7→7 |
+| 배포 6선 | 193→189 | 21.17→21.62 | 66.55ms | 915·938·939 | 121→115 | 6→7 |
+| 디버그 24선 | 189→186 | 21.62→21.97 | 49.90ms | 937·940·943·946·951·957 | 121→115 | 8→7 |
+| 디버그 6선 | 193→188 | 21.17→21.73 | 83.20ms | 937·951 | 121→115 | 7→7 |
+
+타이틀 10번째 배포 공개는 절대 VBlank 64→60·64→61이다. 9번째 공개가 각각 4회 먼저 끝나 개별 간격은 개선되지 않았다. 24선은 249선 공개로 늦고, 6선은 236선이다. 6선에서 10번째 첫 E9는 16.552→14.421ms로 빨라져도 마지막 E9는 83.646→83.710ms였다. 1280은 944B를 마지막 map 128B·64B와 같은 VBlank에 전송했다. literal은 64B와 944B가 서로 다른 VBlank로 갈라졌다. 전체 타이틀 ACK는 33.22·99.85ms 단축됐다.
+
+디버그 24선 947은 두 번째 E9 19.842ms, ROM 대기 최대 10.881ms로 1,536B가 두 번째 VBlank로 밀려 3회였다. 디버그 6선은 947 선행 DMA가 유지돼도 948이 3회였다. 모든 후보에서 지문·변경 열·범위·ROM 읽기 수는 각각의 기준과 일치했다. 두 위상에서 모든 조건을 동시에 만족한 후보는 없었다. 기준은 1280을 유지하고 40 FPS 미달로 실기판은 보류한다.
+
+### 보호와 재현
+
+- room과 literal에서 947 고정 토큰 손상, op10 누락·교차·이력 손상을 거부했다. 첫 읽기 전 STOP은 DWT 활성에서 2 VBlank 동안 ACK가 없었다. 초기 DWT 비활성 시험은 이미 읽기를 시작해 E40A였다. op5는 기존 906, op9는 907에서 VBlank 중 진입하지 않아 DWT 활성 924의 실제 소유 구간에서 선행 DMA 전후 E405·E409를 확인했다. 948에서 SEAL이 이미 들어간 뒤 STOP을 주입해 E409와 미공개를 확인했다. 초기 시험의 타일 전용 읽기 카운터를 실제 OAM 수신 여부로 교체했다.
+- 별도 시험에서 910 SEAL STOP 후 두 뱅크 4,096B씩 전체 복구와 지문 일치, 메뉴 재개·연사·로드·종료와 SD 메뉴 해제를 확인했다. 모든 오류에서 SD 재선택까지 연속 실행한 범위는 아니다. literal Flash 여유는 배포 2,068B, 디버그 1,884B다. 보드와 65816은 동일한 page02의 기존 FIT·STA와 해시를 대조했다.
+- 1281·1282 자료를 보존하고 `tools/stage_nes_joint1283.py literal release debug`, `tools/build_nes_hybrid1275.ps1 -Edition 1283 -Trial literal/paced/merge/B03 -Mode release`와 debug로 준비한다. `tools/run_nes_joint1283.py literal+page02 release stagedwt`와 titledwt를 실행한다. 배포는 TRIALS 전부, 디버그와 보호 시험은 room·literal 대상이다.
+- 보호 시험의 mode와 part는 `guard literalguarddwt`, `fault literalfaultdwt`, `mismatch literalmismatchdwt`, `idle literalidle02`, `held literalheld02`, `queued literalqueued02`로 주고 room도 같은 방식으로 실행한다. `tools/report_nes_joint1283.py analysis/nes-window1283.json`으로 집계한다.
