@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: MIT
 """Decode a retained failure and repackage the debug image with unchanged 1266 gateware."""
-from package_nes_launch1266 import firmware,sha,Path,sys,json,zipfile,zlib
+from package_nes_launch1266 import firmware,check_debug_image,sha,Path,sys,json,zipfile
+
+EDITION=1268
 
 def status(reply,marker):
     crc=0
@@ -44,31 +46,33 @@ def archive(root):
         data={k:z.read(k) for k in z.namelist() if k.startswith("sd2snes/")}
         assert json.loads(z.read("manifest.json"))["files"]=={k:sha(v) for k,v in data.items()}
     assert data["sd2snes/nes-m4b.bi3"]==(prev/"verified03/nes-m4b.bi3").read_bytes()
-    fw=firmware(root,"debug")
-    b=fw[512:]
-    assert b.count(b"debug1266")==4 and b.count(b"DEBUG1266")==1
-    b=b.replace(b"debug1266",b"debug1267").replace(b"DEBUG1266",b"DEBUG1267")
-    crc=zlib.crc32(b)
-    fw=fw[:12]+crc.to_bytes(4,"little")+(crc^0xffffffff).to_bytes(4,"little")+fw[20:512]+b
-    assert len(fw)<=212992 and fw[:4]==b"STM3" and int.from_bytes(fw[8:12],"little")==len(b)
+    prior=data["sd2snes/firmware.stm"]
+    check_debug_image(prior,1266)
+    fw=firmware(root,"debug",edition=EDITION)
+    check_debug_image(fw,EDITION,prior)
+    assert b"D067" in fw[512:]
     data["sd2snes/firmware.stm"]=fw
-    manifest=dict(mode="debug",version=1267,rom_crc32="5a04eed7",diagnostic_only=True,
+    manifest=dict(mode="debug",version=EDITION,rom_crc32="5a04eed7",diagnostic_only=True,
+                  stm3_version=f"{int.from_bytes(fw[4:8],'little'):08x}",
                   files={k:sha(v) for k,v in data.items()})
     data["manifest.json"]=(json.dumps(manifest,indent=2)+"\n").encode()
-    data["README-KO.txt"]="""1267 슈퍼 마리오 3 일본판 수신 오류 진단 전용
-기존 SD를 백업하고 sd2snes 폴더를 SD 루트에 덮어씁니다.
+    data["README-KO.txt"]=f"""{EDITION} 슈퍼 마리오 3 일본판 수신 오류 진단 전용
+전원을 완전히 끄고 기존 SD를 백업한 뒤 sd2snes 폴더를 SD 루트에 덮어씁니다.
+sd2snes/firmware.stm이 {len(fw):,}바이트인지 확인하고 전원을 켭니다.
 일본판 원본 Super Mario Bros 3 (J).nes (파일 CRC32 5a04eed7)를 선택하세요.
 입력 없이 자동 종료나 메뉴 복귀를 기다리세요. 디버그판은 60초 제한이 있습니다.
-다음 실행 전에 nes-frame-debug1267.bin과 같은 번호의 stop, game-last, progress 파일을 보관하세요.
+다음 실행 전에 nes-frame-debug{EDITION}.bin과 같은 번호의 stop, game-last, progress 파일을 보관하세요.
+progress 첫 줄이 DEBUG{EDITION}이면 새 진단판이 적용된 것입니다.
 1266의 종료 원인을 구별하는 진단판입니다. 게임, 저장 파일, RESTORE는 포함하지 않습니다.
 """.encode("utf-8-sig")
-    out=root/"handoff/NES-1267-SMB3-J-DEBUG-SD-ROOT.zip"
-    out.parent.mkdir(exist_ok=True)
-    with zipfile.ZipFile(out,"w",zipfile.ZIP_DEFLATED) as z:
+    out=root.parent/f"nes-window{EDITION}/handoff/NES-{EDITION}-SMB3-J-DEBUG-SD-ROOT.zip"
+    out.parent.mkdir(parents=True,exist_ok=True)
+    with zipfile.ZipFile(out,"x",zipfile.ZIP_DEFLATED) as z:
         for name,file in data.items():z.writestr(name,file)
     with zipfile.ZipFile(out) as z:
         assert z.testzip() is None and z.namelist()==list(data)
         for name,file in data.items():assert z.read(name)==file
+        check_debug_image(z.read("sd2snes/firmware.stm"),EDITION,prior)
     print(len(fw),sha(out.read_bytes()))
 
 if __name__=="__main__":

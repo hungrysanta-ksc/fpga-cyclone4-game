@@ -3219,3 +3219,13 @@ python tools/report_nes_menu1265.py W
 ### 재현 방법
 
 W를 1267 출력 위치, P를 기존 1266 위치로 둔다. link_nes_reject1267.py W/obj/debug, test_nes_reject1267.py W를 실행한다. 1266의 check_nes_launch1266.py를 W/obj debug로 두 위상 실행하고 launch_nes_arm1266.py에서 기존 P/fit03/inputs, P/verified03 및 출력 W/obj/live-debug.json을 사용한다. package_nes_reject1267.py W로 진단 ZIP을 만들고, 동일 도구에 실기 nes-frame-debug1267.bin 경로를 주면 진단 정보를 읽는다.
+
+## 1268 진단판 설치 확인
+
+두 번째 실기 progress는 DEBUG1266이고 DISPLAY_NEXT 184510ms에서 DISPLAY_STOPPED 185740ms까지 1.23초다. STOP의 마지막 값도 바뀌었으나 rt=4, rx=21, gen=2가 반복됐고 frame 끝에 D067이 없다. 새로 실행한 1266의 결과다.
+
+기존 1267은 1266으로 생성한 STM3에서 진단 이름과 본문 CRC·보수만 바꿔 헤더 4–7바이트가 두 판 모두 0x48D059B7이었다. 버전으로 업데이트 여부를 판단할 경우 구버전이 유지된다. 실기 부트로더의 업데이트 판단 자체는 기록되지 않았다.
+
+1267 진단 링크를 그대로 사용하면서 genhdr의 버전 문자열과 네 경로, progress 내부 식별자에 1268을 함께 적용했다. 버전 값은 0xAF6874B0이다. 기존 ZIP과 비교해 로그 이름 외의 ARM 코드, FPGA, 65816은 동일하다. 이 변경은 진단판 설치 문제만 다룬다. 실행 직후 종료 원인은 1268의 응답 기록으로 확인한다.
+
+1267 검증 산출물을 유지한 채 package_nes_reject1267.py에 nes-window1267 경로를 주면 새 nes-window1268/handoff에 진단 ZIP을 만든다. test_nes_identity1268.py는 동결된 1266·1267 및 새 1268 ZIP의 내용을 대조한다. 기존 1267과 버전 중복·본문 손상 대조군은 거부됐고 1268의 헤더·진단 이름·파일 해시 검사는 통과했다.
