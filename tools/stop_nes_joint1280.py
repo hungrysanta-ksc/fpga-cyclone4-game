@@ -6,11 +6,11 @@ from pathlib import Path
 from unittest.mock import patch
 from run_nes_joint1280 import ROOT,PREV,test,CHECK
 
-def main(out,client):
+def main(out,client,oam_gen=5):
     out.mkdir()
     read=Path.read_text
     result={}
-    for kind,g in ((5,2),(9,5)):
+    for kind,g in ((5,2),(9,oam_gen)):
         for after in (0,1):
             folder=out/f'op{kind}-{after}'
             def inject(file,*args,**kwargs):

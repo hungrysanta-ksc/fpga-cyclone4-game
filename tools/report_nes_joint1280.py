@@ -8,7 +8,7 @@ from stage_nes_joint1280 import ROOT,PREV
 from report_nes_joint1276 import stats,MASTER,ARM_HZ
 import report_nes_joint1278 as fit
 
-def audit(folder,rows,part):
+def audit(folder,rows,part,require_dma=True):
     events=list(csv.reader((folder/'cpu.csv').read_text().splitlines()))
     sizes=Counter()
     counts=Counter()
@@ -49,11 +49,11 @@ def audit(folder,rows,part):
         counts[kind]+=1
         ends.append(int(end[3]))
         if int(vb)==r['vb']-1:moved[g]+=n
-    assert owner is None and ends
+    assert owner is None and (ends or not require_dma)
     targets={r['frame']:dict(previous_bytes=prior[g],previous_held=moved[g],final_bytes=final[g],
                             pub_line=r['pub_line']) for g,r in enumerate(rows,1) if part=='stage' and r['frame'] in (924,959,975)}
     assert all(x['pub_line']<=246 for x in targets.values())
-    return dict(dma_count=dict(counts),bytes_by_op=dict(sizes),last_end_line=max(ends),targets=targets)
+    return dict(dma_count=dict(counts),bytes_by_op=dict(sizes),last_end_line=max(ends,default=None),targets=targets)
 
 def query_cost(folder,s,rows):
     # Same ARM step slice as stats(). This is occupied time, not recoverable time.

@@ -7,7 +7,7 @@ from stage_nes_joint1278 import ROOT
 from run_nes_joint1277 import profile77
 import run_nes_joint1276 as test
 
-def main(work,client,src=ROOT/'B01'):
+def main(work,client,src=ROOT/'B01',after_admission=False):
     work.mkdir()
     read=Path.read_text
     result={}
@@ -20,6 +20,14 @@ def main(work,client,src=ROOT/'B01'):
         def inject(file,*args,**kwargs):
             body=read(file,*args,**kwargs)
             if file.name!='nes_joint1276.lua':return body
+            if name=='stop' and after_admission:
+                # Idle DMA checks can see $6000 before the receiver has taken
+                # ownership. Wait for the first packet read to test E40A.
+                key='if a==0x6000 then'
+                assert body.count(key)==1
+                return body.replace('local packet,tile,reads,claimed','local packet,tile,reads,claimed,admitted').replace(
+                    "assert(packet and a-0x400000<#packet", "if packet and pb(0)==10 and pw(8)==6 then admitted=true end; assert(packet and a-0x400000<#packet").replace(
+                    'pb(0)==3 and pw(8)==@STOP@','admitted and pb(0)==10 and pw(8)==6')
             if name=='stop':
                 return body.replace('pb(0)==3 and pw(8)==@STOP@','pb(0)==10 and pw(8)==6')
             key="record(st,'head',pb(0))"
