@@ -15,11 +15,11 @@ import report_nes_joint1282 as old
 
 
 
-def safety(name, *, preclaim=None, receiver=PREV/GATE, program_hash=None, queued="queueddwt"):
+def safety(name, *, preclaim=None, receiver=PREV/GATE, program_hash=None, queued="queueddwt", arm=None, held="held02"):
     with patch.object(old,'ROOT',ROOT):
-        x=old.safety(name,'held02',preclaim or ('idle6dwt' if name=='joined' else 'head5dwt'),receiver.name)
+        x=old.safety(name,held,preclaim or ('idle6dwt' if name=='joined' else 'head5dwt'),receiver.name)
     for mode in ('release','debug'):
-        obj=ROOT/name/'front/row/literal/paced/merge/B03'/mode/'link/src/obj-nes-100'
+        obj=(arm or ROOT/name)/'front/row/literal/paced/merge/B03'/mode/'link/src/obj-nes-100'
         assert digest(obj/'firmware.stm')==x['guard'][mode]['firmware']['firmware_sha256']
     q=read(ROOT/(name+queued)/'stop.json')
     assert q['queued'] and q['ack'].startswith('e409') and not q['published']
@@ -28,7 +28,7 @@ def safety(name, *, preclaim=None, receiver=PREV/GATE, program_hash=None, queued
         for i in (0,1):
             v=x['stop'][f'op{op}-{i}']
             assert v['ack'].startswith(f'e4{op:02x}') and v['no_publish'] and v['prior_dma']==i
-            events=list(records(ROOT/(name+'held02')/f'op{op}-{i}','cpu.csv'))
+            events=list(records(ROOT/(name+held)/f'op{op}-{i}','cpu.csv'))
             stop=next(j for j,e in enumerate(events) if e[4]=='stop')
             head=max(j for j,e in enumerate(events[:stop]) if e[4]=='head')
             assert events[head][5]==str(op) and events[-1][5]==v['ack']

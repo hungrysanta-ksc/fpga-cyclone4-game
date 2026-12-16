@@ -5,7 +5,7 @@ from pathlib import Path
 from unittest.mock import patch
 from run_nes_joint1290 import ROOT,PREV,base
 
-def main():
+def main(*,root=ROOT,board=PREV/'budget1289',arm=ROOT/'parallel',after_map=False):
     old=base.old.prev.old
     test=old.test
     read=Path.read_text
@@ -24,7 +24,12 @@ def main():
     latch1290=true
     record(st,'request1290',pw(10))
    end""")
-        return body.replace('if packet and '+key,'if latch1290').replace("record(emu.getState(),'stop',pw(8))","record(emu.getState(),'stop',67)")
+        if after_map:
+            body=body.replace('latch1290=true','latch1290=1')
+            event="record(emu.getState(),'progress',v)"
+            assert body.count(event)==1
+            body=body.replace(event,event+";if latch1290==1 then latch1290=true end")
+        return body.replace('if packet and '+key,'if latch1290==true').replace("record(emu.getState(),'stop',pw(8))","record(emu.getState(),'stop',67)")
     class Idle(Exception):pass
     class Watch(test.Bus):
         def rpc(self,*args,**kw):
@@ -32,10 +37,10 @@ def main():
             if self.generation!=67:return
             cut=next((i for i,x in enumerate(self.history) if x[3]=='stop'),None)
             if cut is not None and self.history[-1][0]-self.history[cut][0]>=2*test.PERIOD:raise Idle
-    folder=ROOT/'latchedstop'
-    with patch.object(Path,'read_text',inject),patch.object(test,'BOARD',PREV/'budget1289'), \
+    folder=root/('progress_stop' if after_map else 'latchedstop')
+    with patch.object(Path,'read_text',inject),patch.object(test,'BOARD',board), \
          patch.object(test,'Timed',old.ClockedGuard),patch.object(test,'Bus',Watch):
-        try:test.run(folder,ROOT/'parallel/front/row/literal/paced/merge/B03','release',24,67,driver=old.profile77,version=1278)
+        try:test.run(folder,arm/'front/row/literal/paced/merge/B03','release',24,67,driver=old.profile77,version=1278)
         except Idle:pass
         except AssertionError as ex:
             info=ex.args[0]
@@ -45,7 +50,12 @@ def main():
         events=[x for x in csv.reader(f) if x[0]=='67']
     print([x for x in events if x[4] not in ('map','stop')][-6:])
     assert any(x[4]=='stop' for x in events)
-    assert not any(x[4] in ('dma','ppu') for x in events)
+    at=next(i for i,x in enumerate(events) if x[4]=='stop')
+    if after_map:
+        progress=next(i for i,x in enumerate(events) if x[4]=='progress')
+        assert progress<at and [int(x[5])&65535 for x in events[:at] if x[4]=='dma']==[384]
+    else:assert not any(x[4] in ('dma','ppu') for x in events)
+    assert not any(x[4] in ('dma','ppu','consume') for x in events[at:])
     assert len((folder/'records.jsonl').read_text().splitlines())==66
 
 if __name__=='__main__':main()

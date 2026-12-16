@@ -56,7 +56,7 @@ def mismatch(folder,src,board):
         assert not any(k=='ppu' or (k=='ack' and a.startswith('0103')) for k,a in events)
     (folder/'rejected.json').write_text(json.dumps(dict(arm_error=status,frame=947)))
 
-def preclaim(folder,src,board,g):
+def preclaim(folder,src,board,g,*,owned=False):
     from pathlib import Path
     test=old.prev.old.test
     read=Path.read_text
@@ -77,14 +77,19 @@ def preclaim(folder,src,board,g):
             assert self.history[cut-1][3:]==('head','10')
             assert all(x[3] in ('stop','map') for x in self.history[cut:])
             if self.history[-1][0]-self.history[cut][0]>=2*test.PERIOD:raise Idle
-    with patch.object(Path,'read_text',inject),patch.object(test,'BOARD',board),patch.object(test,'Bus',Watch),patch.object(test,'Timed',old.prev.old.ClockedGuard):
+    with patch.object(Path,'read_text',inject),patch.object(test,'BOARD',board), \
+         patch.object(test,'Bus',test.Bus if owned else Watch),patch.object(test,'Timed',old.prev.old.ClockedGuard):
         try:test.run(folder,src,'release',24,g,driver=old.prev.old.profile77,version=1278)
-        except Idle:pass
-        else:raise AssertionError('no preclaim STOP')
+        except Idle:assert not owned
+        except AssertionError as ex:
+            if not owned:raise
+            info=ex.args[0]
+            assert len(info)==4 and info[0]==g and info[2].startswith('e40a'),info
+        else:raise AssertionError('missing column STOP')
     assert len((folder/'records.jsonl').read_text().splitlines())==g-1
 
-def main(trial,mode,part):
-    src=ROOT/trial/'front/row/literal/paced/merge/B03'
+def main(trial,mode,part,*,arm=None, table_gen=9):
+    src=(arm or ROOT/trial)/'front/row/literal/paced/merge/B03'
     board=PREV/GATE
     old.prev.old.CHECK=old.prev.old.CHECK.replace('pb(0)==9 or','pb(0)==2 or pb(0)==9 or')
     folder=ROOT/(trial+part)
@@ -107,7 +112,7 @@ def main(trial,mode,part):
         import stop_nes_joint1280 as stop
         with patch.object(stop,'PREV',src.parent),patch.object(stop,'CHECK',old.prev.old.CHECK), \
              patch.object(stop.test,'Timed',old.prev.old.ClockedGuard):
-            return stop.main(folder,board,oam_gen=20,extra=((2,9),),fill_gen=15)
+            return stop.main(folder,board,oam_gen=20,extra=((2,table_gen),),fill_gen=15)
     if mode in ('release','debug','guard','fault'):
         if mode in ('guard','fault'):part=trial+part
         with patch.object(old.prev.old,'ROOT',ROOT),patch.object(old.prev.old,'Trace',old.prev.Trace):

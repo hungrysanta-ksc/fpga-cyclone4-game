@@ -3807,3 +3807,32 @@ tools/receiver_nes_joint1289.py로 두 ROM을 만든다. tools/stage_nes_joint12
 ### 재현
 
 tools/stage_nes_joint1290.py parallel release → tools/build_nes_hybrid1275.ps1 -Edition 1290 -Trial parallel/front/row/literal/paced/merge/B03 -Mode release → tools/run_nes_joint1290.py parallel release stagedwt 순이다. ROWS의 모든 후보는 배포 stagedwt를, parallel은 두 링크에서 stagedwt·titledwt를 실행한다. parallel의 보호 시험 인자는 guard guarddwt, fault faultdwt, held held02, queued queueddwt, duplicate duplicate03, mismatch mismatchdwt, head8 head8dwt다. tools/trace_nes_joint1290.py parallel release의 표준 출력을 probes/nes-window1290/trace.log에 기록하고 tools/stop_nes_joint1290.py를 실행한다. tools/report_nes_joint1290.py analysis/nes-window1290.json으로 집계한다.
+
+## 1291 첫 타일과 raw 전송
+
+1286을 기준으로 유지한다. 1291 mask는 두 위상의 구간 성능이 좋아진 시험 후보이며 971의 두 번째 공개 조건은 통과하지 못했다. 1290의 오른쪽 map 6행과 같은 ARM 코드를 사용했다. ROM 허가 기록과 ARM 명령당 3클록, SPI 드라이버, Mesen의 65816을 결합한 재생 결과다. 수치는 위상 1 / 2 순서다. 새 보드 배치나 실기 FPS 측정은 하지 않았다.
+
+| 스테이지 69장 | 68간격 합 | 표시 FPS | 975 최종 ACK 단축(ms) | 최대 공개선 |
+|---|---|---|---|---|
+| 1286 배포 | 184 / 184 | 22.206 / 22.207 | 0 / 0 | 245 / 244 |
+| 1290 parallel 배포 | 188 / 185 | 21.733 / 22.088 | −66.559 / −16.650 | 245 / 245 |
+| 1291 mask 배포 | 180 / 178 | 22.700 / 22.956 | 83.394 / 99.843 | 245 / 245 |
+| 1286 디버그 | 183 / 185 | 22.328 / 22.087 | 0 / 0 | 245 / 244 |
+| 1291 mask 디버그 | 179 / 177 | 22.833 / 23.084 | 67.598 / 132.896 | 245 / 245 |
+
+### 971의 두 경계
+
+- 1290 parallel의 위상 2에서 192B 타일은 245선까지 수락됐지만 384B map 진행 통지 뒤 970클록 만에 다음 타일이 도착했다. 일반 조회로 돌아간 뒤 첫 타일의 DMA가 밀렸다. chain은 진행 통지와 패드·STOP 처리를 보존하며 다음 작은 타일 한 건씩만 검사한다. 연속 전송 전에도 대상·길이·빔·STOP·새 패킷을 확인한다. 이것만으로는 위상 2의 map이 256선에 끝나 해결되지 않았다.
+- 1290 runs의 ARM은 192B 리터럴을 66B 반복·62B 데이터·64B 반복으로 보낸다. 기존 대상 뱅크의 유효한 반복 이력으로 0·2번 행을 생략해 raw DMA가 6건 384B에서 4건 256B가 됐다. 추가 패킷으로 SEAL이 31.016 / 31.892ms로 밀렸다. fill과 both는 128B 단위 채우기를 단독 및 chain과 함께 시험했다.
+- pair부터 동일한 WRAM 두 사본을 16B씩 대조하면서 32B 경계에서 서비스로 돌아온다. 불연속 주소 $200에서 $270으로 건너뛴 뒤에는 16B만 비교해 $280에서 다시 확인한다. 384B 이하 연속 타일에 한해 253–255선도 허용했다. mask에서는 채우기 상한이 256B로 늘어 STOP을 샘플하는 간격도 길어질 수 있다. 범위 검사는 바이트에 속한 비트를 먼저 모아 중복을 확인하고 수신·이력 비트맵을 갱신한다. 별도 비트벡터 모델 8,192건과 실제 중복 슬롯 거절을 확인했다.
+- 배포 mask에서 970 공개 기준 SEAL은 28.444 / 29.607ms였다. 첫 VBlank에 $5800 map 384B는 231–233 / 235–237선, $0930 BG 192B는 235–236 / 253–254선에 전송했다. 위상 1에는 32B OBJ도 들어갔다. 두 번째에 $5980 map 1,152B가 238 / 239선에 끝났고 raw 4건은 243 / 244선에 끝났다. 마지막 빔 확인이 242선 미만이어야 해서 팔레트 2B와 OAM 112B는 모두 세 번째로 밀렸다. 971 공개는 모두 228선이다. 970 공개부터 971 ACK까지 49.701 / 49.640 → 48.965 / 48.986ms로 줄었다. 전체 단축은 앞선 화면들의 영향이 크다.
+- 타일 네 건의 반환은 1290보다 위상 1에서 0.264–0.410ms 빨라졌고 위상 2에서 0.200–0.251ms 늦어졌다. 위상 2의 D3는 8.155 → 8.109ms, 첫 E9는 13.853 → 13.807ms였으나 E8이 15.647ms에 비어 있었다. 첫 유효 응답은 15.693 → 16.046ms, 타일 패킷 수락 시작은 15.854 → 16.214ms, 반환은 16.616 → 16.867ms였다. 이때 map이 먼저 전송됐다. 디버그에서는 두 위상 모두 384B와 192B를 전송했고 971은 3회였다.
+- local은 짧은 팔레트·OAM의 빔 확인을 한 줄 늦췄고 위상 1에서 971을 두 번째 246선에 공개했다. 위상 2는 첫 타일이 다시 밀렸다. joint는 906이 247선으로 넘어가 제외했다. 마감 완화는 채택하지 않았다. 압축 ROM의 부팅 시간도 달라지므로 전체 차이를 명령 하나의 절감으로 해석하지 않는다.
+
+### 보호 조건과 재현
+
+두 링크의 두 위상 모두 921·947·948·970은 2회다. 1286과 화면별 PPU 지문·열 선택·변경 범위·ROM 읽기 수가 같았다. 타이틀 간격은 배포 113 / 113 → 114 / 111, 디버그 112 / 111 → 107 / 113으로 일관된 개선은 없었다. mask의 Flash 여유는 배포 276B·디버그 100B, 수신기 압축 ROM은 22B다.
+
+- CRC·세대·범위·토큰 오류와 중복 슬롯, op2·5·9 보유 전송 중 STOP, 대기 SEAL 취소, 두 뱅크 4,096B씩 전체 갱신과 SD 메뉴 복귀를 확인했다. 1290과 달리 세대 9의 op2에서는 보유 DMA가 없어 세대 4로 옮겼다. op10은 세대 12가 읽기 전 STOP이고 5·6·8·9·15는 읽기 뒤 E40A로 종료했다. 971의 두 번째 map 수신 중과 첫 map DMA 완료 직후 STOP을 유지하면 각각 12,214·168클록 뒤에 감지하며 이후 두 주기 동안 추가 DMA·공개가 없었다. 물리 핀의 펄스 폭은 미검증이다.
+- 1290 parallel·runs 링크를 쓴다. runs 디버그도 1290 빌드 절차로 만든다. `tools/receiver_nes_joint1291.py`에 CASES의 후보명을 넘겨 수신기를 만든 뒤 `tools/run_nes_joint1291.py 후보 release stagedwt`로 각각 비교한다. mask는 debug stagedwt, 양쪽 titledwt, release stagedwttrace도 실행한다. DMA 주소 추적 전후 SPI·응답·ROM 허가·CPU 시각이 같다.
+- mask의 모드와 결과 폴더 접미사는 guard guarddwt, fault faultdwt, held held04, queued queueddwt, duplicate duplicate03, mismatch mismatchdwt, head12 head12dwt, ownedN ownedN(N=5·6·8·9·15), stop map, stop progress다. `tools/report_nes_joint1291.py analysis/nes-window1291.json`으로 집계한다. 40 FPS 시험판 기준에 미달해 설치본을 만들지 않았다.
