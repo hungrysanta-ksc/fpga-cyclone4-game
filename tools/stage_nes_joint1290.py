@@ -8,12 +8,12 @@ from stage_nes_joint1278 import once
 ROOT=prev.ROOT.with_name('nes-window1290')
 ROWS={'prefix':3,'two':6,'three':9,'after':3,'parallel':6,'overlap':6,'check':6,'wide':9,'shared':9,'credit':9,'bridge':9,'runs':6,'refresh':9}
 
-def make(name,mode):
+def make(name,mode,*,dest1292=None):
     count=ROWS[name]
     with patch.object(prev,'ROOT',ROOT):
-        prev.make('split',mode,dest=name)
+        prev.make('split',mode,dest=dest1292 or name)
     # The staging scripts write to the trial directory before linking.
-    src=ROOT/name/'front/row/literal/paced/merge/B03'/mode/'link/src'
+    src=ROOT/(dest1292 or name)/'front/row/literal/paced/merge/B03'/mode/'link/src'
     f=src/'nes_planner211.c'
     s=f.read_text()
     i=s.index('   /* map_next is zero')

@@ -1,0 +1,8864 @@
+{
+ "scope": "CPI3 ARM / SPI driver / recorded ROM grants / Mesen 65816. DMA source, size, relative VBlank, start/end line. Positive gain = earlier. E8 times in master clocks from 970 publish. Setup gaps include service, alignment and refresh between VRAM bursts.",
+ "candidate": "late_stride",
+ "guards": {
+  "guard": {
+   "client": "stride",
+   "release": {
+    "restarts": [
+     {
+      "stop_ack": "e403",
+      "stop_frame": 910,
+      "no_publish": true,
+      "cold_map_bytes": [
+       4096,
+       4096
+      ],
+      "cold_ppu": [
+       "ea1acc96309ec138aefd244f",
+       "7e2dcfbbc437cf5caefd244f"
+      ]
+     },
+     {
+      "stop_ack": "e403",
+      "stop_frame": 910,
+      "no_publish": true,
+      "cold_map_bytes": [
+       4096,
+       4096
+      ],
+      "cold_ppu": [
+       "ea1acc96309ec138aefd244f",
+       "7e2dcfbbc437cf5caefd244f"
+      ]
+     }
+    ],
+    "guards": [
+     "ack",
+     "coverage",
+     "crc",
+     "ineligible",
+     "missing_target",
+     "stop",
+     "token"
+    ],
+    "bad_identity": 277,
+    "firmware": {
+     "firmware_sha256": "5b57b404612b7061b1c32768318948230eed588f182a8e137e2f6b30c8dc5346",
+     "flash_bytes": 212716,
+     "free": 276
+    }
+   },
+   "debug": {
+    "restarts": [
+     {
+      "stop_ack": "e403",
+      "stop_frame": 910,
+      "no_publish": true,
+      "cold_map_bytes": [
+       4096,
+       4096
+      ],
+      "cold_ppu": [
+       "ea1acc96309ec138aefd244f",
+       "7e2dcfbbc437cf5caefd244f"
+      ]
+     },
+     {
+      "stop_ack": "e403",
+      "stop_frame": 910,
+      "no_publish": true,
+      "cold_map_bytes": [
+       4096,
+       4096
+      ],
+      "cold_ppu": [
+       "ea1acc96309ec138aefd244f",
+       "7e2dcfbbc437cf5caefd244f"
+      ]
+     }
+    ],
+    "guards": [
+     "ack",
+     "coverage",
+     "crc",
+     "ineligible",
+     "missing_target",
+     "stop",
+     "token"
+    ],
+    "bad_identity": 277,
+    "firmware": {
+     "firmware_sha256": "65d167cc2ccbe1dde22e228d094b63bf048a4f3242b1ef0044a278af3e302a3a",
+     "flash_bytes": 212892,
+     "free": 100
+    }
+   },
+   "menu": [
+    "exit",
+    "resume",
+    "load",
+    "turbo"
+   ],
+   "sd": {
+    "commands": [
+     96,
+     98,
+     99,
+     100,
+     99,
+     100
+    ],
+    "stage_blocks": 768,
+    "base": "/sd2snes/fpga_base.bi3",
+    "sd_writes": 0,
+    "menu_released": true
+   }
+  },
+  "fault": {
+   "stale": "e00a0300060000000600659a",
+   "cross": "e00a0300060000000600659a",
+   "omitted": "e00a0300060000000600659a",
+   "stop": "e40a0300060000000600659a"
+  },
+  "stop": {
+   "op5-0": {
+    "frame": 919,
+    "ack": "e40507000f0000000f00659a",
+    "prior_dma": 0,
+    "no_publish": true
+   },
+   "op5-1": {
+    "frame": 919,
+    "ack": "e40507000f0000000f00659a",
+    "prior_dma": 1,
+    "no_publish": true
+   },
+   "op9-0": {
+    "frame": 924,
+    "ack": "e4091100140000001400659a",
+    "prior_dma": 0,
+    "no_publish": true
+   },
+   "op9-1": {
+    "frame": 924,
+    "ack": "e4091100140000001400659a",
+    "prior_dma": 1,
+    "no_publish": true
+   },
+   "op2-0": {
+    "frame": 910,
+    "ack": "e4020800060000000600659a",
+    "prior_dma": 0,
+    "no_publish": true
+   },
+   "op2-1": {
+    "frame": 910,
+    "ack": "e4020800060000000600659a",
+    "prior_dma": 1,
+    "no_publish": true
+   }
+  },
+  "preclaim_ms": 33.3721,
+  "corrupt": {
+   "arm_error": "02002b0000000002060100d7040200020100300010072b004a000000001a",
+   "frame": 947
+  },
+  "queued_stop": {
+   "gen": 44,
+   "ack": "e4090b002c0000002c00659a",
+   "queued": true,
+   "published": false
+  },
+  "duplicate_slot87": [
+   688,
+   720,
+   "e00711000a0000000a00659a"
+  ],
+  "program_hash": "e0d49e6c7afe4486eb615dc17965ca3044fc8980b8c0687eb22a8789fa8c6166",
+  "coverage_model": 8192,
+  "owned_column_stop": {
+   "9": "e40a0400090000000900659a"
+  },
+  "latchedstop": {
+   "request_line": 206,
+   "quiet": 715284,
+   "sample_clocks": 12242
+  },
+  "progress_stop": {
+   "request_line": 238,
+   "quiet": 715494,
+   "sample_clocks": 168
+  }
+ },
+ "free_B": 2,
+ "cases": {
+  "release-stage-24": {
+   "1286": {
+    "vblanks": 184,
+    "last_ack": 80387228,
+    "rom_reads": 3610,
+    "ppu_hash": "64ea0f99a0c0c28629e7576a72781c582a5ee04d0a8c31af2e7bdfb60869c295",
+    "wire_bytes": 507515,
+    "stream_hash": "1108e1a2d7edffd5acf58622e7ff85a6ff15d994500f7c6f99283d13ab86fbf1",
+    "fps": 22.205915,
+    "ack_gain_ms": 0.0,
+    "latest": 245,
+    "late": [],
+    "ownership": {
+     "dma_count": {
+      "2": 14,
+      "5": 2,
+      "9": 24
+     },
+     "bytes_by_op": {
+      "2": 15232,
+      "5": 3072,
+      "9": 6416
+     },
+     "last_end_line": 256,
+     "targets": {
+      "924": {
+       "previous_bytes": 1296,
+       "previous_held": 1296,
+       "final_bytes": 370,
+       "pub_line": 234
+      },
+      "959": {
+       "previous_bytes": 896,
+       "previous_held": 896,
+       "final_bytes": 610,
+       "pub_line": 237
+      },
+      "975": {
+       "previous_bytes": 128,
+       "previous_held": 0,
+       "final_bytes": 1346,
+       "pub_line": 245
+      }
+     }
+    },
+    "protected": true,
+    "timeline": {
+     "ready": -2.7295,
+     "d3": 7.1906,
+     "e9": [
+      [
+       18,
+       12.9518
+      ],
+      [
+       64,
+       15.3453
+      ],
+      [
+       48,
+       31.3922
+      ]
+     ],
+     "long_requests": [
+      [
+       1,
+       12.9827,
+       14.3007
+      ],
+      [
+       2,
+       15.4428,
+       30.9408
+      ]
+     ],
+     "seal": 36.0581,
+     "dma": [
+      [
+       1,
+       226,
+       227,
+       128
+      ],
+      [
+       1,
+       233,
+       233,
+       128
+      ],
+      [
+       1,
+       239,
+       239,
+       16
+      ],
+      [
+       2,
+       240,
+       249,
+       1536
+      ],
+      [
+       3,
+       225,
+       226,
+       64
+      ],
+      [
+       3,
+       226,
+       227,
+       192
+      ],
+      [
+       3,
+       228,
+       228,
+       32
+      ],
+      [
+       3,
+       229,
+       229,
+       32
+      ],
+      [
+       3,
+       231,
+       231,
+       64
+      ],
+      [
+       3,
+       232,
+       232,
+       64
+      ],
+      [
+       3,
+       233,
+       233,
+       64
+      ],
+      [
+       3,
+       234,
+       234,
+       64
+      ],
+      [
+       3,
+       235,
+       236,
+       2
+      ],
+      [
+       3,
+       236,
+       236,
+       112
+      ]
+     ],
+     "end": 49.4524,
+     "pub": 49.5694,
+     "ack": 49.7013,
+     "interval": 3,
+     "line": 238,
+     "request": 12.9827,
+     "last_grant": 31.5598,
+     "first_vb_bytes": 272,
+     "returns": [
+      15.0744,
+      32.7888,
+      34.2236,
+      35.2008
+     ],
+     "local_gain_ms": -0.7367,
+     "pub_line": 238,
+     "after_vb2": 690
+    },
+    "gain_vs_mask_ms": -83.3942,
+    "protected_frames": {
+     "921": 2,
+     "947": 2,
+     "948": 2,
+     "970": 2
+    },
+    "changes_vs_mask": {
+     "908": -1,
+     "912": 1,
+     "925": 1,
+     "928": 1,
+     "941": 1,
+     "944": 1,
+     "966": -1,
+     "967": 1,
+     "972": -1,
+     "973": 1
+    }
+   },
+   "1291": {
+    "vblanks": 180,
+    "last_ack": 78596148,
+    "rom_reads": 3610,
+    "ppu_hash": "64ea0f99a0c0c28629e7576a72781c582a5ee04d0a8c31af2e7bdfb60869c295",
+    "wire_bytes": 501664,
+    "stream_hash": "bb3d0b325d22f0d4fa988bba3798c24f99ee7fa2f90343239ac2f3da36368b91",
+    "fps": 22.700285,
+    "ack_gain_ms": 83.3942,
+    "latest": 245,
+    "late": [],
+    "ownership": {
+     "dma_count": {
+      "2": 14,
+      "5": 3,
+      "9": 11
+     },
+     "bytes_by_op": {
+      "2": 10864,
+      "5": 1856,
+      "9": 5712
+     },
+     "last_end_line": 256,
+     "targets": {
+      "924": {
+       "previous_bytes": 1296,
+       "previous_held": 1296,
+       "final_bytes": 370,
+       "pub_line": 234
+      },
+      "959": {
+       "previous_bytes": 192,
+       "previous_held": 0,
+       "final_bytes": 1314,
+       "pub_line": 244
+      },
+      "975": {
+       "previous_bytes": 512,
+       "previous_held": 0,
+       "final_bytes": 962,
+       "pub_line": 242
+      }
+     }
+    },
+    "protected": true,
+    "timeline": {
+     "ready": -2.8146,
+     "d3": 7.0941,
+     "e9": [
+      [
+       111,
+       12.7921
+      ],
+      [
+       11,
+       17.015
+      ]
+     ],
+     "long_requests": [
+      [
+       1,
+       12.9612,
+       14.2163
+      ]
+     ],
+     "seal": 28.4439,
+     "dma": [
+      [
+       1,
+       231,
+       233,
+       384
+      ],
+      [
+       1,
+       235,
+       236,
+       192
+      ],
+      [
+       1,
+       248,
+       249,
+       32
+      ],
+      [
+       2,
+       225,
+       226,
+       32
+      ],
+      [
+       2,
+       226,
+       226,
+       16
+      ],
+      [
+       2,
+       227,
+       228,
+       128
+      ],
+      [
+       2,
+       229,
+       229,
+       128
+      ],
+      [
+       2,
+       230,
+       231,
+       64
+      ],
+      [
+       2,
+       231,
+       238,
+       1152
+      ],
+      [
+       2,
+       240,
+       240,
+       64
+      ],
+      [
+       2,
+       241,
+       241,
+       64
+      ],
+      [
+       2,
+       242,
+       242,
+       64
+      ],
+      [
+       2,
+       243,
+       243,
+       64
+      ],
+      [
+       3,
+       225,
+       225,
+       2
+      ],
+      [
+       3,
+       225,
+       226,
+       112
+      ]
+     ],
+     "end": 48.7154,
+     "pub": 48.8327,
+     "ack": 48.9646,
+     "interval": 3,
+     "line": 228,
+     "request": 12.9612,
+     "last_grant": 14.5454,
+     "first_vb_bytes": 608,
+     "returns": [
+      15.4739,
+      16.5879,
+      17.5214,
+      18.4829
+     ],
+     "local_gain_ms": 0.0,
+     "pub_line": 228,
+     "after_vb2": 114,
+     "detail": {
+      "first": {
+       "token": 169,
+       "kind": 0,
+       "size": 192,
+       "e8": 14.6319,
+       "e1_end": 14.7874,
+       "head": 14.8008,
+       "consume": 15.4739
+      },
+      "ready": 312307,
+      "polls": [
+       230746,
+       272487,
+       279775,
+       304620,
+       314254
+      ],
+      "wait": 1947,
+      "setup_gaps": 9086,
+      "span": 24100,
+      "ack_line": 230
+     }
+    },
+    "gain_vs_mask_ms": 0.0,
+    "protected_frames": {
+     "921": 2,
+     "947": 2,
+     "948": 2,
+     "970": 2
+    },
+    "changes_vs_mask": {}
+   },
+   "original_stride": {
+    "vblanks": 178,
+    "last_ack": 77884174,
+    "rom_reads": 3610,
+    "ppu_hash": "64ea0f99a0c0c28629e7576a72781c582a5ee04d0a8c31af2e7bdfb60869c295",
+    "wire_bytes": 496424,
+    "stream_hash": "fe23aba512983c9059c9f555796d19c09af9486be219ca6ec57019ff8710230f",
+    "fps": 22.953893,
+    "ack_gain_ms": 116.5443,
+    "latest": 246,
+    "late": [],
+    "ownership": {
+     "dma_count": {
+      "2": 11,
+      "5": 2,
+      "9": 9
+     },
+     "bytes_by_op": {
+      "2": 10576,
+      "5": 1600,
+      "9": 3792
+     },
+     "last_end_line": 258,
+     "targets": {
+      "924": {
+       "previous_bytes": 1296,
+       "previous_held": 1296,
+       "final_bytes": 370,
+       "pub_line": 233
+      },
+      "959": {
+       "previous_bytes": 448,
+       "previous_held": 0,
+       "final_bytes": 1058,
+       "pub_line": 239
+      },
+      "975": {
+       "previous_bytes": 128,
+       "previous_held": 0,
+       "final_bytes": 1346,
+       "pub_line": 244
+      }
+     }
+    },
+    "protected": true,
+    "timeline": {
+     "ready": -2.6148,
+     "d3": 7.2344,
+     "e9": [
+      [
+       111,
+       12.9325
+      ],
+      [
+       11,
+       17.1553
+      ]
+     ],
+     "long_requests": [
+      [
+       1,
+       13.1016,
+       14.4161
+      ]
+     ],
+     "seal": 28.582,
+     "dma": [
+      [
+       1,
+       230,
+       232,
+       384
+      ],
+      [
+       1,
+       234,
+       235,
+       192
+      ],
+      [
+       1,
+       247,
+       248,
+       32
+      ],
+      [
+       2,
+       225,
+       225,
+       32
+      ],
+      [
+       2,
+       226,
+       226,
+       16
+      ],
+      [
+       2,
+       227,
+       227,
+       128
+      ],
+      [
+       2,
+       228,
+       229,
+       128
+      ],
+      [
+       2,
+       229,
+       229,
+       64
+      ],
+      [
+       2,
+       230,
+       237,
+       1152
+      ],
+      [
+       2,
+       238,
+       238,
+       64
+      ],
+      [
+       2,
+       239,
+       239,
+       64
+      ],
+      [
+       2,
+       239,
+       240,
+       64
+      ],
+      [
+       2,
+       240,
+       241,
+       64
+      ],
+      [
+       2,
+       243,
+       243,
+       2
+      ],
+      [
+       2,
+       243,
+       244,
+       112
+      ]
+     ],
+     "end": 33.396,
+     "pub": 33.5131,
+     "ack": 33.645,
+     "interval": 2,
+     "line": 246,
+     "request": 13.1016,
+     "last_grant": 14.7452,
+     "first_vb_bytes": 608,
+     "returns": [
+      15.6139,
+      16.7286,
+      17.6617,
+      18.6223
+     ],
+     "local_gain_ms": 15.3196,
+     "pub_line": 246,
+     "after_vb2": 0,
+     "detail": {
+      "first": {
+       "token": 169,
+       "kind": 0,
+       "size": 192,
+       "e8": 14.7723,
+       "e1_end": 14.9278,
+       "head": 14.9401,
+       "consume": 15.6139
+      },
+      "ready": 316599,
+      "polls": [
+       233761,
+       275501,
+       282790,
+       307634,
+       317269
+      ],
+      "wait": 670,
+      "setup_gaps": 6228,
+      "span": 21166,
+      "ack_line": 248
+     }
+    },
+    "gain_vs_mask_ms": 33.1501,
+    "protected_frames": {
+     "921": 2,
+     "947": 2,
+     "948": 2,
+     "970": 2
+    },
+    "changes_vs_mask": {
+     "937": -1,
+     "938": 1,
+     "939": -1,
+     "952": 1,
+     "966": -1,
+     "967": 1,
+     "971": -1,
+     "972": -1
+    }
+   },
+   "stride": {
+    "vblanks": 179,
+    "last_ack": 78238292,
+    "rom_reads": 3610,
+    "ppu_hash": "64ea0f99a0c0c28629e7576a72781c582a5ee04d0a8c31af2e7bdfb60869c295",
+    "wire_bytes": 498764,
+    "stream_hash": "0ec20b4a573640a3cb1932ca904c9753b39741088dd740f670fe13a42677d839",
+    "fps": 22.826846,
+    "ack_gain_ms": 100.0563,
+    "latest": 246,
+    "late": [],
+    "ownership": {
+     "dma_count": {
+      "2": 12,
+      "5": 2,
+      "9": 9
+     },
+     "bytes_by_op": {
+      "2": 12112,
+      "5": 1600,
+      "9": 3792
+     },
+     "last_end_line": 258,
+     "targets": {
+      "924": {
+       "previous_bytes": 1296,
+       "previous_held": 1296,
+       "final_bytes": 370,
+       "pub_line": 233
+      },
+      "959": {
+       "previous_bytes": 448,
+       "previous_held": 0,
+       "final_bytes": 1058,
+       "pub_line": 239
+      },
+      "975": {
+       "previous_bytes": 512,
+       "previous_held": 0,
+       "final_bytes": 962,
+       "pub_line": 241
+      }
+     }
+    },
+    "protected": true,
+    "timeline": {
+     "ready": -2.6148,
+     "d3": 7.2344,
+     "e9": [
+      [
+       111,
+       12.9325
+      ],
+      [
+       11,
+       17.1553
+      ]
+     ],
+     "long_requests": [
+      [
+       1,
+       13.1016,
+       14.4161
+      ]
+     ],
+     "seal": 28.8376,
+     "dma": [
+      [
+       1,
+       232,
+       234,
+       384
+      ],
+      [
+       1,
+       248,
+       250,
+       192
+      ],
+      [
+       2,
+       225,
+       225,
+       32
+      ],
+      [
+       2,
+       226,
+       226,
+       32
+      ],
+      [
+       2,
+       227,
+       227,
+       16
+      ],
+      [
+       2,
+       227,
+       228,
+       128
+      ],
+      [
+       2,
+       228,
+       229,
+       128
+      ],
+      [
+       2,
+       230,
+       230,
+       64
+      ],
+      [
+       2,
+       230,
+       237,
+       1152
+      ],
+      [
+       2,
+       239,
+       239,
+       64
+      ],
+      [
+       2,
+       239,
+       240,
+       64
+      ],
+      [
+       2,
+       240,
+       241,
+       64
+      ],
+      [
+       2,
+       241,
+       241,
+       64
+      ],
+      [
+       2,
+       244,
+       244,
+       2
+      ],
+      [
+       2,
+       244,
+       245,
+       112
+      ]
+     ],
+     "end": 33.4429,
+     "pub": 33.5601,
+     "ack": 33.692,
+     "interval": 2,
+     "line": 246,
+     "request": 13.1016,
+     "last_grant": 14.7452,
+     "first_vb_bytes": 576,
+     "returns": [
+      15.7289,
+      16.779,
+      17.7697,
+      18.7428
+     ],
+     "local_gain_ms": 15.2726,
+     "pub_line": 246,
+     "after_vb2": 0,
+     "detail": {
+      "first": {
+       "token": 169,
+       "kind": 0,
+       "size": 192,
+       "e8": 14.8402,
+       "e1_end": 14.9957,
+       "head": 15.0286,
+       "consume": 15.7289
+      },
+      "ready": 316599,
+      "polls": [
+       233761,
+       275501,
+       282790,
+       307634,
+       318726
+      ],
+      "wait": 2127,
+      "setup_gaps": 6762,
+      "span": 22032,
+      "ack_line": 248
+     }
+    },
+    "gain_vs_mask_ms": 16.6621,
+    "protected_frames": {
+     "921": 2,
+     "947": 2,
+     "948": 2,
+     "970": 2
+    },
+    "changes_vs_mask": {
+     "937": -1,
+     "938": 1,
+     "939": -1,
+     "952": 1,
+     "966": -1,
+     "967": 1,
+     "971": -1
+    }
+   },
+   "late_strideppu": {
+    "vblanks": 179,
+    "last_ack": 78241442,
+    "rom_reads": 3610,
+    "ppu_hash": "64ea0f99a0c0c28629e7576a72781c582a5ee04d0a8c31af2e7bdfb60869c295",
+    "wire_bytes": 498780,
+    "stream_hash": "0ec20b4a573640a3cb1932ca904c9753b39741088dd740f670fe13a42677d839",
+    "fps": 22.8256,
+    "ack_gain_ms": 99.9096,
+    "latest": 246,
+    "late": [],
+    "ownership": {
+     "dma_count": {
+      "2": 13,
+      "5": 2,
+      "9": 10
+     },
+     "bytes_by_op": {
+      "2": 11744,
+      "5": 1600,
+      "9": 4176
+     },
+     "last_end_line": 258,
+     "targets": {
+      "924": {
+       "previous_bytes": 1296,
+       "previous_held": 1296,
+       "final_bytes": 370,
+       "pub_line": 233
+      },
+      "959": {
+       "previous_bytes": 192,
+       "previous_held": 0,
+       "final_bytes": 1314,
+       "pub_line": 242
+      },
+      "975": {
+       "previous_bytes": 128,
+       "previous_held": 0,
+       "final_bytes": 1346,
+       "pub_line": 244
+      }
+     }
+    },
+    "protected": true,
+    "timeline": {
+     "ready": -2.3932,
+     "d3": 7.4205,
+     "e9": [
+      [
+       111,
+       13.1186
+      ],
+      [
+       11,
+       17.5644
+      ]
+     ],
+     "long_requests": [
+      [
+       1,
+       13.2877,
+       14.6377
+      ]
+     ],
+     "seal": 29.1084,
+     "dma": [
+      [
+       1,
+       234,
+       237,
+       384
+      ],
+      [
+       1,
+       251,
+       252,
+       192
+      ],
+      [
+       2,
+       225,
+       225,
+       32
+      ],
+      [
+       2,
+       226,
+       226,
+       32
+      ],
+      [
+       2,
+       227,
+       227,
+       16
+      ],
+      [
+       2,
+       227,
+       228,
+       128
+      ],
+      [
+       2,
+       228,
+       229,
+       128
+      ],
+      [
+       2,
+       230,
+       230,
+       64
+      ],
+      [
+       2,
+       230,
+       237,
+       1152
+      ],
+      [
+       2,
+       238,
+       239,
+       64
+      ],
+      [
+       2,
+       239,
+       240,
+       64
+      ],
+      [
+       2,
+       240,
+       240,
+       64
+      ],
+      [
+       2,
+       241,
+       241,
+       64
+      ],
+      [
+       2,
+       243,
+       243,
+       2
+      ],
+      [
+       2,
+       244,
+       244,
+       112
+      ]
+     ],
+     "end": 33.657,
+     "pub": 33.7711,
+     "ack": 33.903,
+     "interval": 2,
+     "line": 246,
+     "request": 13.2877,
+     "last_grant": 14.9668,
+     "first_vb_bytes": 576,
+     "returns": [
+      16.1247,
+      17.1808,
+      18.2313,
+      19.1505
+     ],
+     "local_gain_ms": 15.0616,
+     "pub_line": 246,
+     "after_vb2": 0,
+     "detail": {
+      "first": {
+       "token": 169,
+       "kind": 0,
+       "size": 192,
+       "e8": 15.2482,
+       "e1_end": 15.4036,
+       "head": 15.4303,
+       "consume": 16.1247
+      },
+      "ready": 321357,
+      "polls": [
+       237758,
+       279498,
+       286787,
+       311631,
+       327489
+      ],
+      "wait": 6132,
+      "setup_gaps": 6750,
+      "span": 22010,
+      "ack_line": 248
+     }
+    },
+    "gain_vs_mask_ms": 16.5154,
+    "protected_frames": {
+     "921": 2,
+     "947": 2,
+     "948": 2,
+     "970": 2
+    },
+    "changes_vs_mask": {
+     "937": -1,
+     "938": 1,
+     "939": -1,
+     "952": 1,
+     "966": -1,
+     "967": 1,
+     "971": -1
+    }
+   },
+   "late_stridebyte": {
+    "vblanks": 178,
+    "last_ack": 78241936,
+    "rom_reads": 3610,
+    "ppu_hash": "64ea0f99a0c0c28629e7576a72781c582a5ee04d0a8c31af2e7bdfb60869c295",
+    "wire_bytes": 496240,
+    "stream_hash": "0ec20b4a573640a3cb1932ca904c9753b39741088dd740f670fe13a42677d839",
+    "fps": 22.953764,
+    "ack_gain_ms": 99.8866,
+    "latest": 246,
+    "late": [],
+    "ownership": {
+     "dma_count": {
+      "2": 13,
+      "5": 2,
+      "9": 9
+     },
+     "bytes_by_op": {
+      "2": 11744,
+      "5": 1600,
+      "9": 3792
+     },
+     "last_end_line": 258,
+     "targets": {
+      "924": {
+       "previous_bytes": 1296,
+       "previous_held": 1296,
+       "final_bytes": 370,
+       "pub_line": 233
+      },
+      "959": {
+       "previous_bytes": 192,
+       "previous_held": 0,
+       "final_bytes": 1314,
+       "pub_line": 242
+      },
+      "975": {
+       "previous_bytes": 128,
+       "previous_held": 0,
+       "final_bytes": 1346,
+       "pub_line": 244
+      }
+     }
+    },
+    "protected": true,
+    "timeline": {
+     "ready": -2.6148,
+     "d3": 7.234,
+     "e9": [
+      [
+       111,
+       12.932
+      ],
+      [
+       11,
+       17.4921
+      ]
+     ],
+     "long_requests": [
+      [
+       1,
+       13.1012,
+       14.4161
+      ]
+     ],
+     "seal": 28.9421,
+     "dma": [
+      [
+       1,
+       235,
+       238,
+       384
+      ],
+      [
+       1,
+       252,
+       253,
+       192
+      ],
+      [
+       2,
+       225,
+       225,
+       32
+      ],
+      [
+       2,
+       226,
+       226,
+       32
+      ],
+      [
+       2,
+       227,
+       227,
+       16
+      ],
+      [
+       2,
+       227,
+       228,
+       128
+      ],
+      [
+       2,
+       228,
+       229,
+       128
+      ],
+      [
+       2,
+       229,
+       230,
+       64
+      ],
+      [
+       2,
+       230,
+       237,
+       1152
+      ],
+      [
+       2,
+       238,
+       239,
+       64
+      ],
+      [
+       2,
+       239,
+       240,
+       64
+      ],
+      [
+       2,
+       240,
+       240,
+       64
+      ],
+      [
+       2,
+       241,
+       241,
+       64
+      ],
+      [
+       2,
+       243,
+       243,
+       2
+      ],
+      [
+       2,
+       244,
+       244,
+       112
+      ]
+     ],
+     "end": 33.4321,
+     "pub": 33.5492,
+     "ack": 33.6811,
+     "interval": 2,
+     "line": 246,
+     "request": 13.1012,
+     "last_grant": 14.7452,
+     "first_vb_bytes": 576,
+     "returns": [
+      15.9533,
+      17.0076,
+      18.0627,
+      18.9796
+     ],
+     "local_gain_ms": 15.2835,
+     "pub_line": 246,
+     "after_vb2": 0,
+     "detail": {
+      "first": {
+       "token": 169,
+       "kind": 0,
+       "size": 192,
+       "e8": 15.0616,
+       "e1_end": 15.2171,
+       "head": 15.2586,
+       "consume": 15.9533
+      },
+      "ready": 316599,
+      "polls": [
+       233751,
+       275492,
+       282781,
+       307625,
+       323482
+      ],
+      "wait": 6883,
+      "setup_gaps": 6870,
+      "span": 22010,
+      "ack_line": 248
+     }
+    },
+    "gain_vs_mask_ms": 16.4924,
+    "protected_frames": {
+     "921": 2,
+     "947": 2,
+     "948": 2,
+     "970": 2
+    },
+    "changes_vs_mask": {
+     "937": -1,
+     "938": 1,
+     "939": -1,
+     "949": -1,
+     "952": 1,
+     "966": -1,
+     "967": 1,
+     "971": -1
+    }
+   },
+   "late_stridebyteppu": {
+    "vblanks": 178,
+    "last_ack": 77880618,
+    "rom_reads": 3610,
+    "ppu_hash": "64ea0f99a0c0c28629e7576a72781c582a5ee04d0a8c31af2e7bdfb60869c295",
+    "wire_bytes": 496012,
+    "stream_hash": "0ec20b4a573640a3cb1932ca904c9753b39741088dd740f670fe13a42677d839",
+    "fps": 22.955098,
+    "ack_gain_ms": 116.7099,
+    "latest": 246,
+    "late": [],
+    "ownership": {
+     "dma_count": {
+      "2": 13,
+      "5": 2,
+      "9": 9
+     },
+     "bytes_by_op": {
+      "2": 12128,
+      "5": 1600,
+      "9": 3792
+     },
+     "last_end_line": 258,
+     "targets": {
+      "924": {
+       "previous_bytes": 1296,
+       "previous_held": 1296,
+       "final_bytes": 370,
+       "pub_line": 233
+      },
+      "959": {
+       "previous_bytes": 448,
+       "previous_held": 0,
+       "final_bytes": 1058,
+       "pub_line": 239
+      },
+      "975": {
+       "previous_bytes": 512,
+       "previous_held": 0,
+       "final_bytes": 962,
+       "pub_line": 241
+      }
+     }
+    },
+    "protected": true,
+    "timeline": {
+     "ready": -2.6235,
+     "d3": 7.1419,
+     "e9": [
+      [
+       111,
+       12.8399
+      ],
+      [
+       11,
+       17.4
+      ]
+     ],
+     "long_requests": [
+      [
+       1,
+       13.0091,
+       14.4077
+      ]
+     ],
+     "seal": 28.8497,
+     "dma": [
+      [
+       1,
+       234,
+       236,
+       384
+      ],
+      [
+       1,
+       251,
+       252,
+       192
+      ],
+      [
+       2,
+       225,
+       225,
+       32
+      ],
+      [
+       2,
+       226,
+       226,
+       32
+      ],
+      [
+       2,
+       227,
+       227,
+       16
+      ],
+      [
+       2,
+       227,
+       228,
+       128
+      ],
+      [
+       2,
+       228,
+       229,
+       128
+      ],
+      [
+       2,
+       230,
+       230,
+       64
+      ],
+      [
+       2,
+       230,
+       237,
+       1152
+      ],
+      [
+       2,
+       238,
+       239,
+       64
+      ],
+      [
+       2,
+       239,
+       240,
+       64
+      ],
+      [
+       2,
+       240,
+       240,
+       64
+      ],
+      [
+       2,
+       241,
+       241,
+       64
+      ],
+      [
+       2,
+       243,
+       243,
+       2
+      ],
+      [
+       2,
+       244,
+       244,
+       112
+      ]
+     ],
+     "end": 33.4267,
+     "pub": 33.5409,
+     "ack": 33.6727,
+     "interval": 2,
+     "line": 246,
+     "request": 13.0091,
+     "last_grant": 14.7368,
+     "first_vb_bytes": 576,
+     "returns": [
+      15.8669,
+      16.9152,
+      17.9657,
+      18.8848
+     ],
+     "local_gain_ms": 15.2919,
+     "pub_line": 246,
+     "after_vb2": 0,
+     "detail": {
+      "first": {
+       "token": 169,
+       "kind": 0,
+       "size": 192,
+       "e8": 14.9695,
+       "e1_end": 15.125,
+       "head": 15.1707,
+       "consume": 15.8669
+      },
+      "ready": 316419,
+      "polls": [
+       231774,
+       273514,
+       280803,
+       305647,
+       321505
+      ],
+      "wait": 5086,
+      "setup_gaps": 6750,
+      "span": 22010,
+      "ack_line": 248
+     }
+    },
+    "gain_vs_mask_ms": 33.3157,
+    "protected_frames": {
+     "921": 2,
+     "947": 2,
+     "948": 2,
+     "970": 2
+    },
+    "changes_vs_mask": {
+     "937": -1,
+     "938": 1,
+     "939": -1,
+     "949": -1,
+     "952": 1,
+     "966": -1,
+     "967": 1,
+     "971": -1
+    }
+   },
+   "mask": {
+    "vblanks": 180,
+    "last_ack": 78600870,
+    "rom_reads": 3610,
+    "ppu_hash": "64ea0f99a0c0c28629e7576a72781c582a5ee04d0a8c31af2e7bdfb60869c295",
+    "wire_bytes": 501700,
+    "stream_hash": "bb3d0b325d22f0d4fa988bba3798c24f99ee7fa2f90343239ac2f3da36368b91",
+    "fps": 22.698619,
+    "ack_gain_ms": 83.1743,
+    "latest": 245,
+    "late": [],
+    "ownership": {
+     "dma_count": {
+      "2": 14,
+      "5": 3,
+      "9": 11
+     },
+     "bytes_by_op": {
+      "2": 10864,
+      "5": 1856,
+      "9": 5712
+     },
+     "last_end_line": 256,
+     "targets": {
+      "924": {
+       "previous_bytes": 1296,
+       "previous_held": 1296,
+       "final_bytes": 370,
+       "pub_line": 234
+      },
+      "959": {
+       "previous_bytes": 192,
+       "previous_held": 0,
+       "final_bytes": 1314,
+       "pub_line": 244
+      },
+      "975": {
+       "previous_bytes": 128,
+       "previous_held": 0,
+       "final_bytes": 1346,
+       "pub_line": 245
+      }
+     }
+    },
+    "protected": true,
+    "timeline": {
+     "ready": -2.8146,
+     "d3": 7.0941,
+     "e9": [
+      [
+       111,
+       12.7921
+      ],
+      [
+       11,
+       17.015
+      ]
+     ],
+     "long_requests": [
+      [
+       1,
+       12.9612,
+       14.2163
+      ]
+     ],
+     "seal": 28.7059,
+     "dma": [
+      [
+       1,
+       233,
+       235,
+       384
+      ],
+      [
+       1,
+       249,
+       251,
+       192
+      ],
+      [
+       2,
+       225,
+       225,
+       32
+      ],
+      [
+       2,
+       226,
+       226,
+       32
+      ],
+      [
+       2,
+       227,
+       227,
+       16
+      ],
+      [
+       2,
+       228,
+       229,
+       128
+      ],
+      [
+       2,
+       229,
+       230,
+       128
+      ],
+      [
+       2,
+       231,
+       231,
+       64
+      ],
+      [
+       2,
+       232,
+       239,
+       1152
+      ],
+      [
+       2,
+       240,
+       241,
+       64
+      ],
+      [
+       2,
+       241,
+       242,
+       64
+      ],
+      [
+       2,
+       242,
+       243,
+       64
+      ],
+      [
+       2,
+       243,
+       244,
+       64
+      ],
+      [
+       3,
+       225,
+       225,
+       2
+      ],
+      [
+       3,
+       226,
+       226,
+       112
+      ]
+     ],
+     "end": 48.7318,
+     "pub": 48.849,
+     "ack": 48.9809,
+     "interval": 3,
+     "line": 228,
+     "request": 12.9612,
+     "last_grant": 14.5454,
+     "first_vb_bytes": 576,
+     "returns": [
+      15.5881,
+      16.6386,
+      17.6292,
+      18.6053
+     ],
+     "local_gain_ms": -0.0163,
+     "pub_line": 228,
+     "after_vb2": 114,
+     "detail": {
+      "first": {
+       "token": 169,
+       "kind": 0,
+       "size": 192,
+       "e8": 14.6998,
+       "e1_end": 14.8553,
+       "head": 14.8893,
+       "consume": 15.5881
+      },
+      "ready": 312307,
+      "polls": [
+       230746,
+       272487,
+       279775,
+       304620,
+       315711
+      ],
+      "wait": 3404,
+      "setup_gaps": 10202,
+      "span": 25344,
+      "ack_line": 230
+     }
+    },
+    "gain_vs_mask_ms": -0.2199,
+    "protected_frames": {
+     "921": 2,
+     "947": 2,
+     "948": 2,
+     "970": 2
+    },
+    "changes_vs_mask": {}
+   },
+   "late_mask": {
+    "vblanks": 180,
+    "last_ack": 78600870,
+    "rom_reads": 3610,
+    "ppu_hash": "64ea0f99a0c0c28629e7576a72781c582a5ee04d0a8c31af2e7bdfb60869c295",
+    "wire_bytes": 501724,
+    "stream_hash": "bb3d0b325d22f0d4fa988bba3798c24f99ee7fa2f90343239ac2f3da36368b91",
+    "fps": 22.698619,
+    "ack_gain_ms": 83.1743,
+    "latest": 245,
+    "late": [],
+    "ownership": {
+     "dma_count": {
+      "2": 14,
+      "5": 3,
+      "9": 12
+     },
+     "bytes_by_op": {
+      "2": 10864,
+      "5": 1856,
+      "9": 5840
+     },
+     "last_end_line": 256,
+     "targets": {
+      "924": {
+       "previous_bytes": 1296,
+       "previous_held": 1296,
+       "final_bytes": 370,
+       "pub_line": 234
+      },
+      "959": {
+       "previous_bytes": 192,
+       "previous_held": 0,
+       "final_bytes": 1314,
+       "pub_line": 244
+      },
+      "975": {
+       "previous_bytes": 128,
+       "previous_held": 0,
+       "final_bytes": 1346,
+       "pub_line": 245
+      }
+     }
+    },
+    "protected": true,
+    "timeline": {
+     "ready": -2.8146,
+     "d3": 7.0941,
+     "e9": [
+      [
+       111,
+       12.7921
+      ],
+      [
+       11,
+       17.3521
+      ]
+     ],
+     "long_requests": [
+      [
+       1,
+       12.9612,
+       14.2163
+      ]
+     ],
+     "seal": 28.8037,
+     "dma": [
+      [
+       1,
+       236,
+       238,
+       384
+      ],
+      [
+       1,
+       253,
+       254,
+       192
+      ],
+      [
+       2,
+       225,
+       226,
+       32
+      ],
+      [
+       2,
+       226,
+       227,
+       32
+      ],
+      [
+       2,
+       227,
+       227,
+       16
+      ],
+      [
+       2,
+       228,
+       229,
+       128
+      ],
+      [
+       2,
+       230,
+       230,
+       128
+      ],
+      [
+       2,
+       231,
+       232,
+       64
+      ],
+      [
+       2,
+       232,
+       239,
+       1152
+      ],
+      [
+       2,
+       241,
+       241,
+       64
+      ],
+      [
+       2,
+       242,
+       242,
+       64
+      ],
+      [
+       2,
+       243,
+       243,
+       64
+      ],
+      [
+       2,
+       244,
+       244,
+       64
+      ],
+      [
+       3,
+       225,
+       225,
+       2
+      ],
+      [
+       3,
+       226,
+       226,
+       112
+      ]
+     ],
+     "end": 48.721,
+     "pub": 48.8383,
+     "ack": 48.9702,
+     "interval": 3,
+     "line": 228,
+     "request": 12.9612,
+     "last_grant": 14.5454,
+     "first_vb_bytes": 576,
+     "returns": [
+      15.812,
+      16.8662,
+      17.9212,
+      18.8404
+     ],
+     "local_gain_ms": -0.0056,
+     "pub_line": 228,
+     "after_vb2": 114,
+     "detail": {
+      "first": {
+       "token": 169,
+       "kind": 0,
+       "size": 192,
+       "e8": 14.9217,
+       "e1_end": 15.0772,
+       "head": 15.1198,
+       "consume": 15.812
+      },
+      "ready": 312307,
+      "polls": [
+       230746,
+       272487,
+       279775,
+       304620,
+       320477
+      ],
+      "wait": 8170,
+      "setup_gaps": 10114,
+      "span": 25388,
+      "ack_line": 230
+     }
+    },
+    "gain_vs_mask_ms": -0.2199,
+    "protected_frames": {
+     "921": 2,
+     "947": 2,
+     "948": 2,
+     "970": 2
+    },
+    "changes_vs_mask": {}
+   },
+   "split_stride": {
+    "vblanks": 179,
+    "last_ack": 78242048,
+    "rom_reads": 3610,
+    "ppu_hash": "64ea0f99a0c0c28629e7576a72781c582a5ee04d0a8c31af2e7bdfb60869c295",
+    "wire_bytes": 498812,
+    "stream_hash": "0ec20b4a573640a3cb1932ca904c9753b39741088dd740f670fe13a42677d839",
+    "fps": 22.825506,
+    "ack_gain_ms": 99.8814,
+    "latest": 246,
+    "late": [],
+    "ownership": {
+     "dma_count": {
+      "2": 12,
+      "5": 2,
+      "9": 9
+     },
+     "bytes_by_op": {
+      "2": 12112,
+      "5": 1600,
+      "9": 3792
+     },
+     "last_end_line": 258,
+     "targets": {
+      "924": {
+       "previous_bytes": 1296,
+       "previous_held": 1296,
+       "final_bytes": 370,
+       "pub_line": 233
+      },
+      "959": {
+       "previous_bytes": 448,
+       "previous_held": 0,
+       "final_bytes": 1058,
+       "pub_line": 239
+      },
+      "975": {
+       "previous_bytes": 128,
+       "previous_held": 0,
+       "final_bytes": 1346,
+       "pub_line": 244
+      }
+     }
+    },
+    "protected": true,
+    "timeline": {
+     "ready": -2.6148,
+     "d3": 7.2344,
+     "e9": [
+      [
+       111,
+       12.9325
+      ],
+      [
+       11,
+       17.2696
+      ]
+     ],
+     "long_requests": [
+      [
+       1,
+       13.1016,
+       14.4161
+      ]
+     ],
+     "seal": 28.8119,
+     "dma": [
+      [
+       1,
+       233,
+       236,
+       384
+      ],
+      [
+       1,
+       250,
+       251,
+       192
+      ],
+      [
+       2,
+       225,
+       225,
+       32
+      ],
+      [
+       2,
+       226,
+       226,
+       32
+      ],
+      [
+       2,
+       226,
+       227,
+       16
+      ],
+      [
+       2,
+       227,
+       228,
+       128
+      ],
+      [
+       2,
+       228,
+       229,
+       128
+      ],
+      [
+       2,
+       229,
+       230,
+       64
+      ],
+      [
+       2,
+       230,
+       237,
+       1152
+      ],
+      [
+       2,
+       238,
+       239,
+       64
+      ],
+      [
+       2,
+       239,
+       240,
+       64
+      ],
+      [
+       2,
+       240,
+       240,
+       64
+      ],
+      [
+       2,
+       241,
+       241,
+       64
+      ],
+      [
+       2,
+       243,
+       243,
+       2
+      ],
+      [
+       2,
+       244,
+       244,
+       112
+      ]
+     ],
+     "end": 33.4235,
+     "pub": 33.5409,
+     "ack": 33.6727,
+     "interval": 2,
+     "line": 246,
+     "request": 13.1016,
+     "last_grant": 14.7452,
+     "first_vb_bytes": 576,
+     "returns": [
+      15.8386,
+      16.8872,
+      17.8797,
+      18.8553
+     ],
+     "local_gain_ms": 15.2919,
+     "pub_line": 246,
+     "after_vb2": 0,
+     "detail": {
+      "first": {
+       "token": 169,
+       "kind": 0,
+       "size": 192,
+       "e8": 14.908,
+       "e1_end": 15.0635,
+       "head": 15.1705,
+       "consume": 15.8386
+      },
+      "ready": 316599,
+      "polls": [
+       233761,
+       275501,
+       282790,
+       307634,
+       320183
+      ],
+      "wait": 3584,
+      "setup_gaps": 6830,
+      "span": 22006,
+      "ack_line": 248
+     }
+    },
+    "gain_vs_mask_ms": 16.4872,
+    "protected_frames": {
+     "921": 2,
+     "947": 2,
+     "948": 2,
+     "970": 2
+    },
+    "changes_vs_mask": {
+     "937": -1,
+     "938": 1,
+     "939": -1,
+     "952": 1,
+     "966": -1,
+     "967": 1,
+     "971": -1
+    }
+   },
+   "late_cursor": {
+    "vblanks": 179,
+    "last_ack": 78241506,
+    "rom_reads": 3610,
+    "ppu_hash": "64ea0f99a0c0c28629e7576a72781c582a5ee04d0a8c31af2e7bdfb60869c295",
+    "wire_bytes": 498824,
+    "stream_hash": "0ec20b4a573640a3cb1932ca904c9753b39741088dd740f670fe13a42677d839",
+    "fps": 22.825773,
+    "ack_gain_ms": 99.9066,
+    "latest": 246,
+    "late": [],
+    "ownership": {
+     "dma_count": {
+      "2": 13,
+      "5": 2,
+      "9": 10
+     },
+     "bytes_by_op": {
+      "2": 12128,
+      "5": 1600,
+      "9": 4176
+     },
+     "last_end_line": 259,
+     "targets": {
+      "924": {
+       "previous_bytes": 1296,
+       "previous_held": 1296,
+       "final_bytes": 370,
+       "pub_line": 233
+      },
+      "959": {
+       "previous_bytes": 448,
+       "previous_held": 0,
+       "final_bytes": 1058,
+       "pub_line": 239
+      },
+      "975": {
+       "previous_bytes": 128,
+       "previous_held": 0,
+       "final_bytes": 1346,
+       "pub_line": 244
+      }
+     }
+    },
+    "protected": true,
+    "timeline": {
+     "ready": -2.634,
+     "d3": 7.1821,
+     "e9": [
+      [
+       111,
+       12.8802
+      ],
+      [
+       11,
+       17.4402
+      ]
+     ],
+     "long_requests": [
+      [
+       1,
+       13.0493,
+       14.3968
+      ]
+     ],
+     "seal": 28.8831,
+     "dma": [
+      [
+       1,
+       235,
+       237,
+       384
+      ],
+      [
+       1,
+       252,
+       253,
+       192
+      ],
+      [
+       2,
+       225,
+       225,
+       32
+      ],
+      [
+       2,
+       226,
+       226,
+       32
+      ],
+      [
+       2,
+       226,
+       227,
+       16
+      ],
+      [
+       2,
+       227,
+       228,
+       128
+      ],
+      [
+       2,
+       228,
+       229,
+       128
+      ],
+      [
+       2,
+       229,
+       230,
+       64
+      ],
+      [
+       2,
+       230,
+       237,
+       1152
+      ],
+      [
+       2,
+       238,
+       239,
+       64
+      ],
+      [
+       2,
+       239,
+       240,
+       64
+      ],
+      [
+       2,
+       240,
+       240,
+       64
+      ],
+      [
+       2,
+       241,
+       241,
+       64
+      ],
+      [
+       2,
+       243,
+       243,
+       2
+      ],
+      [
+       2,
+       244,
+       244,
+       112
+      ]
+     ],
+     "end": 33.4128,
+     "pub": 33.53,
+     "ack": 33.6619,
+     "interval": 2,
+     "line": 246,
+     "request": 13.0493,
+     "last_grant": 14.7259,
+     "first_vb_bytes": 576,
+     "returns": [
+      15.8964,
+      16.9525,
+      18.003,
+      18.922
+     ],
+     "local_gain_ms": 15.3027,
+     "pub_line": 246,
+     "after_vb2": 0,
+     "detail": {
+      "first": {
+       "token": 169,
+       "kind": 0,
+       "size": 192,
+       "e8": 15.0097,
+       "e1_end": 15.1652,
+       "head": 15.2029,
+       "consume": 15.8964
+      },
+      "ready": 316185,
+      "polls": [
+       232637,
+       274378,
+       281667,
+       306511,
+       322368
+      ],
+      "wait": 6183,
+      "setup_gaps": 7062,
+      "span": 22198,
+      "ack_line": 248
+     }
+    },
+    "gain_vs_mask_ms": 16.5124,
+    "protected_frames": {
+     "921": 2,
+     "947": 2,
+     "948": 2,
+     "970": 2
+    },
+    "changes_vs_mask": {
+     "937": -1,
+     "938": 1,
+     "939": -1,
+     "952": 1,
+     "966": -1,
+     "967": 1,
+     "971": -1
+    }
+   },
+   "late_stride": {
+    "vblanks": 179,
+    "last_ack": 78237958,
+    "rom_reads": 3610,
+    "ppu_hash": "64ea0f99a0c0c28629e7576a72781c582a5ee04d0a8c31af2e7bdfb60869c295",
+    "wire_bytes": 498788,
+    "stream_hash": "0ec20b4a573640a3cb1932ca904c9753b39741088dd740f670fe13a42677d839",
+    "fps": 22.826965,
+    "ack_gain_ms": 100.0718,
+    "latest": 246,
+    "late": [],
+    "ownership": {
+     "dma_count": {
+      "2": 12,
+      "5": 2,
+      "9": 9
+     },
+     "bytes_by_op": {
+      "2": 12112,
+      "5": 1600,
+      "9": 3792
+     },
+     "last_end_line": 258,
+     "targets": {
+      "924": {
+       "previous_bytes": 1296,
+       "previous_held": 1296,
+       "final_bytes": 370,
+       "pub_line": 233
+      },
+      "959": {
+       "previous_bytes": 448,
+       "previous_held": 0,
+       "final_bytes": 1058,
+       "pub_line": 239
+      },
+      "975": {
+       "previous_bytes": 512,
+       "previous_held": 0,
+       "final_bytes": 962,
+       "pub_line": 241
+      }
+     }
+    },
+    "protected": true,
+    "timeline": {
+     "ready": -2.6148,
+     "d3": 7.2344,
+     "e9": [
+      [
+       111,
+       12.9325
+      ],
+      [
+       11,
+       17.4925
+      ]
+     ],
+     "long_requests": [
+      [
+       1,
+       13.1016,
+       14.4161
+      ]
+     ],
+     "seal": 28.9363,
+     "dma": [
+      [
+       1,
+       235,
+       238,
+       384
+      ],
+      [
+       1,
+       252,
+       253,
+       192
+      ],
+      [
+       2,
+       225,
+       225,
+       32
+      ],
+      [
+       2,
+       226,
+       226,
+       32
+      ],
+      [
+       2,
+       226,
+       227,
+       16
+      ],
+      [
+       2,
+       227,
+       228,
+       128
+      ],
+      [
+       2,
+       228,
+       229,
+       128
+      ],
+      [
+       2,
+       229,
+       230,
+       64
+      ],
+      [
+       2,
+       230,
+       237,
+       1152
+      ],
+      [
+       2,
+       238,
+       239,
+       64
+      ],
+      [
+       2,
+       239,
+       240,
+       64
+      ],
+      [
+       2,
+       240,
+       240,
+       64
+      ],
+      [
+       2,
+       241,
+       241,
+       64
+      ],
+      [
+       2,
+       243,
+       243,
+       2
+      ],
+      [
+       2,
+       244,
+       244,
+       112
+      ]
+     ],
+     "end": 33.4272,
+     "pub": 33.5445,
+     "ack": 33.6763,
+     "interval": 2,
+     "line": 246,
+     "request": 13.1016,
+     "last_grant": 14.7452,
+     "first_vb_bytes": 576,
+     "returns": [
+      15.9533,
+      17.0076,
+      18.0627,
+      18.9796
+     ],
+     "local_gain_ms": 15.2883,
+     "pub_line": 246,
+     "after_vb2": 0,
+     "detail": {
+      "first": {
+       "token": 169,
+       "kind": 0,
+       "size": 192,
+       "e8": 15.0621,
+       "e1_end": 15.2175,
+       "head": 15.2586,
+       "consume": 15.9533
+      },
+      "ready": 316599,
+      "polls": [
+       233761,
+       275501,
+       282790,
+       307634,
+       323492
+      ],
+      "wait": 6893,
+      "setup_gaps": 6882,
+      "span": 22032,
+      "ack_line": 248
+     },
+     "dma_source": [
+      [
+       22528,
+       384,
+       1,
+       235,
+       238
+      ],
+      [
+       2352,
+       192,
+       1,
+       252,
+       253
+      ],
+      [
+       16448,
+       32,
+       2,
+       225,
+       225
+      ],
+      [
+       16512,
+       32,
+       2,
+       226,
+       226
+      ],
+      [
+       0,
+       16,
+       2,
+       226,
+       227
+      ],
+      [
+       20992,
+       128,
+       2,
+       227,
+       228
+      ],
+      [
+       21376,
+       128,
+       2,
+       228,
+       229
+      ],
+      [
+       22080,
+       64,
+       2,
+       229,
+       230
+      ],
+      [
+       22912,
+       1152,
+       2,
+       230,
+       237
+      ],
+      [
+       27041,
+       64,
+       2,
+       238,
+       239
+      ],
+      [
+       27169,
+       64,
+       2,
+       239,
+       240
+      ],
+      [
+       27233,
+       64,
+       2,
+       240,
+       240
+      ],
+      [
+       27297,
+       64,
+       2,
+       241,
+       241
+      ],
+      [
+       24576,
+       2,
+       2,
+       243,
+       243
+      ],
+      [
+       25088,
+       112,
+       2,
+       244,
+       244
+      ]
+     ]
+    },
+    "gain_vs_mask_ms": 16.6776,
+    "protected_frames": {
+     "921": 2,
+     "947": 2,
+     "948": 2,
+     "970": 2
+    },
+    "changes_vs_mask": {
+     "937": -1,
+     "938": 1,
+     "939": -1,
+     "952": 1,
+     "966": -1,
+     "967": 1,
+     "971": -1
+    },
+    "last_dma_line": 258
+   }
+  },
+  "release-stage-6": {
+   "1286": {
+    "vblanks": 184,
+    "last_ack": 80383262,
+    "rom_reads": 3610,
+    "ppu_hash": "64ea0f99a0c0c28629e7576a72781c582a5ee04d0a8c31af2e7bdfb60869c295",
+    "wire_bytes": 504695,
+    "stream_hash": "5d27457f4eaaa3767a4e2a0e429f4143226124b41bdb69fe5f5f83733892c65f",
+    "fps": 22.207098,
+    "ack_gain_ms": 0.0,
+    "latest": 244,
+    "late": [],
+    "ownership": {
+     "dma_count": {
+      "2": 18,
+      "9": 39,
+      "5": 4
+     },
+     "bytes_by_op": {
+      "2": 17408,
+      "9": 17056,
+      "5": 3520
+     },
+     "last_end_line": 258,
+     "targets": {
+      "924": {
+       "previous_bytes": 1296,
+       "previous_held": 1296,
+       "final_bytes": 370,
+       "pub_line": 234
+      },
+      "959": {
+       "previous_bytes": 896,
+       "previous_held": 896,
+       "final_bytes": 610,
+       "pub_line": 236
+      },
+      "975": {
+       "previous_bytes": 512,
+       "previous_held": 512,
+       "final_bytes": 962,
+       "pub_line": 242
+      }
+     }
+    },
+    "protected": true,
+    "timeline": {
+     "ready": -1.5919,
+     "d3": 8.1603,
+     "e9": [
+      [
+       18,
+       13.9215
+      ],
+      [
+       64,
+       16.795
+      ],
+      [
+       48,
+       32.6005
+      ]
+     ],
+     "long_requests": [
+      [
+       1,
+       13.9525,
+       15.4382
+      ],
+      [
+       2,
+       16.8926,
+       32.0783
+      ]
+     ],
+     "seal": 36.6154,
+     "dma": [
+      [
+       1,
+       227,
+       228,
+       128
+      ],
+      [
+       1,
+       245,
+       245,
+       128
+      ],
+      [
+       1,
+       251,
+       251,
+       16
+      ],
+      [
+       2,
+       227,
+       236,
+       1536
+      ],
+      [
+       2,
+       240,
+       241,
+       64
+      ],
+      [
+       3,
+       225,
+       227,
+       192
+      ],
+      [
+       3,
+       227,
+       228,
+       32
+      ],
+      [
+       3,
+       228,
+       228,
+       32
+      ],
+      [
+       3,
+       230,
+       230,
+       64
+      ],
+      [
+       3,
+       231,
+       231,
+       64
+      ],
+      [
+       3,
+       232,
+       232,
+       64
+      ],
+      [
+       3,
+       233,
+       233,
+       64
+      ],
+      [
+       3,
+       235,
+       235,
+       2
+      ],
+      [
+       3,
+       235,
+       236,
+       112
+      ]
+     ],
+     "end": 49.3913,
+     "pub": 49.5084,
+     "ack": 49.6403,
+     "interval": 3,
+     "line": 237,
+     "request": 13.9525,
+     "last_grant": 32.7762,
+     "first_vb_bytes": 272,
+     "returns": [
+      16.4317,
+      33.9079,
+      34.9476,
+      35.8253
+     ],
+     "local_gain_ms": -0.6539,
+     "pub_line": 237,
+     "after_vb2": 626
+    },
+    "gain_vs_mask_ms": -99.8433,
+    "protected_frames": {
+     "921": 2,
+     "947": 2,
+     "948": 2,
+     "970": 2
+    },
+    "changes_vs_mask": {
+     "923": 1,
+     "925": 1,
+     "928": 1,
+     "936": 1,
+     "938": -1,
+     "941": 1,
+     "944": 1,
+     "952": 1,
+     "972": -1,
+     "973": 1
+    }
+   },
+   "1291": {
+    "vblanks": 178,
+    "last_ack": 78238900,
+    "rom_reads": 3610,
+    "ppu_hash": "64ea0f99a0c0c28629e7576a72781c582a5ee04d0a8c31af2e7bdfb60869c295",
+    "wire_bytes": 495184,
+    "stream_hash": "1ae5c9c936df3cf34c6f4af3f4771fe94561ad9f68414b714c3056992507103e",
+    "fps": 22.955766,
+    "ack_gain_ms": 99.8433,
+    "latest": 245,
+    "late": [],
+    "ownership": {
+     "dma_count": {
+      "2": 17,
+      "5": 5,
+      "9": 8
+     },
+     "bytes_by_op": {
+      "2": 17232,
+      "5": 2624,
+      "9": 2880
+     },
+     "last_end_line": 255,
+     "targets": {
+      "924": {
+       "previous_bytes": 576,
+       "previous_held": 0,
+       "final_bytes": 1090,
+       "pub_line": 240
+      },
+      "959": {
+       "previous_bytes": 448,
+       "previous_held": 0,
+       "final_bytes": 1058,
+       "pub_line": 241
+      },
+      "975": {
+       "previous_bytes": 512,
+       "previous_held": 512,
+       "final_bytes": 962,
+       "pub_line": 242
+      }
+     }
+    },
+    "protected": true,
+    "timeline": {
+     "ready": -1.6714,
+     "d3": 8.1088,
+     "e9": [
+      [
+       111,
+       13.8069
+      ],
+      [
+       11,
+       18.2478
+      ]
+     ],
+     "long_requests": [
+      [
+       1,
+       13.976,
+       15.3598
+      ]
+     ],
+     "seal": 29.607,
+     "dma": [
+      [
+       1,
+       235,
+       237,
+       384
+      ],
+      [
+       1,
+       253,
+       254,
+       192
+      ],
+      [
+       2,
+       225,
+       225,
+       32
+      ],
+      [
+       2,
+       226,
+       226,
+       32
+      ],
+      [
+       2,
+       227,
+       227,
+       16
+      ],
+      [
+       2,
+       228,
+       229,
+       128
+      ],
+      [
+       2,
+       229,
+       230,
+       128
+      ],
+      [
+       2,
+       231,
+       231,
+       64
+      ],
+      [
+       2,
+       232,
+       239,
+       1152
+      ],
+      [
+       2,
+       241,
+       241,
+       64
+      ],
+      [
+       2,
+       241,
+       242,
+       64
+      ],
+      [
+       2,
+       243,
+       243,
+       64
+      ],
+      [
+       2,
+       243,
+       244,
+       64
+      ],
+      [
+       3,
+       226,
+       226,
+       2
+      ],
+      [
+       3,
+       226,
+       227,
+       112
+      ]
+     ],
+     "end": 48.7374,
+     "pub": 48.8545,
+     "ack": 48.9864,
+     "interval": 3,
+     "line": 228,
+     "request": 13.976,
+     "last_grant": 15.6889,
+     "first_vb_bytes": 576,
+     "returns": [
+      16.8665,
+      17.8108,
+      18.7179,
+      19.6368
+     ],
+     "local_gain_ms": 0.0,
+     "pub_line": 228,
+     "after_vb2": 114,
+     "detail": {
+      "first": {
+       "token": 169,
+       "kind": 0,
+       "size": 192,
+       "e8": 16.0458,
+       "e1_end": 16.2012,
+       "head": 16.2141,
+       "consume": 16.8665
+      },
+      "ready": 336867,
+      "polls": [
+       252541,
+       294281,
+       301570,
+       326414,
+       336049,
+       344619
+      ],
+      "wait": 7752,
+      "setup_gaps": 10150,
+      "span": 25334,
+      "ack_line": 230
+     }
+    },
+    "gain_vs_mask_ms": 0.0,
+    "protected_frames": {
+     "921": 2,
+     "947": 2,
+     "948": 2,
+     "970": 2
+    },
+    "changes_vs_mask": {}
+   },
+   "original_stride": {
+    "vblanks": 176,
+    "last_ack": 77523194,
+    "rom_reads": 3610,
+    "ppu_hash": "64ea0f99a0c0c28629e7576a72781c582a5ee04d0a8c31af2e7bdfb60869c295",
+    "wire_bytes": 489240,
+    "stream_hash": "51e1403782cb3003f804d54fb84698d2d9d8ac7cf01f332ed0e408c75bed4ab6",
+    "fps": 23.216223,
+    "ack_gain_ms": 133.1672,
+    "latest": 246,
+    "late": [],
+    "ownership": {
+     "dma_count": {
+      "2": 18,
+      "5": 6,
+      "9": 6
+     },
+     "bytes_by_op": {
+      "2": 18704,
+      "5": 2560,
+      "9": 2880
+     },
+     "last_end_line": 256,
+     "targets": {
+      "924": {
+       "previous_bytes": 576,
+       "previous_held": 0,
+       "final_bytes": 1090,
+       "pub_line": 239
+      },
+      "959": {
+       "previous_bytes": 448,
+       "previous_held": 0,
+       "final_bytes": 1058,
+       "pub_line": 239
+      },
+      "975": {
+       "previous_bytes": 512,
+       "previous_held": 512,
+       "final_bytes": 962,
+       "pub_line": 241
+      }
+     }
+    },
+    "protected": true,
+    "timeline": {
+     "ready": -1.4714,
+     "d3": 8.2578,
+     "e9": [
+      [
+       111,
+       13.9559
+      ],
+      [
+       11,
+       18.6354
+      ]
+     ],
+     "long_requests": [
+      [
+       1,
+       14.125,
+       15.5602
+      ]
+     ],
+     "seal": 29.658,
+     "dma": [
+      [
+       1,
+       234,
+       236,
+       384
+      ],
+      [
+       1,
+       253,
+       255,
+       192
+      ],
+      [
+       2,
+       225,
+       225,
+       32
+      ],
+      [
+       2,
+       226,
+       226,
+       32
+      ],
+      [
+       2,
+       226,
+       227,
+       16
+      ],
+      [
+       2,
+       227,
+       228,
+       128
+      ],
+      [
+       2,
+       228,
+       229,
+       128
+      ],
+      [
+       2,
+       229,
+       230,
+       64
+      ],
+      [
+       2,
+       230,
+       237,
+       1152
+      ],
+      [
+       2,
+       238,
+       239,
+       64
+      ],
+      [
+       2,
+       239,
+       240,
+       64
+      ],
+      [
+       2,
+       240,
+       240,
+       64
+      ],
+      [
+       2,
+       241,
+       241,
+       64
+      ],
+      [
+       2,
+       243,
+       243,
+       2
+      ],
+      [
+       2,
+       244,
+       244,
+       112
+      ]
+     ],
+     "end": 33.4293,
+     "pub": 33.5463,
+     "ack": 33.6782,
+     "interval": 2,
+     "line": 246,
+     "request": 14.125,
+     "last_grant": 15.8893,
+     "first_vb_bytes": 576,
+     "returns": [
+      17.1108,
+      18.1703,
+      19.1932,
+      20.1121
+     ],
+     "local_gain_ms": 15.3082,
+     "pub_line": 246,
+     "after_vb2": 0,
+     "detail": {
+      "first": {
+       "token": 169,
+       "kind": 0,
+       "size": 192,
+       "e8": 16.1947,
+       "e1_end": 16.3503,
+       "head": 16.4857,
+       "consume": 17.1108
+      },
+      "ready": 341171,
+      "polls": [
+       255741,
+       297481,
+       304770,
+       329614,
+       339249,
+       347819
+      ],
+      "wait": 6648,
+      "setup_gaps": 6882,
+      "span": 22028,
+      "ack_line": 248
+     }
+    },
+    "gain_vs_mask_ms": 33.3239,
+    "protected_frames": {
+     "921": 2,
+     "947": 2,
+     "948": 2,
+     "970": 2
+    },
+    "changes_vs_mask": {
+     "938": -1,
+     "971": -1
+    }
+   },
+   "stride": {
+    "vblanks": 176,
+    "last_ack": 77523194,
+    "rom_reads": 3610,
+    "ppu_hash": "64ea0f99a0c0c28629e7576a72781c582a5ee04d0a8c31af2e7bdfb60869c295",
+    "wire_bytes": 489240,
+    "stream_hash": "51e1403782cb3003f804d54fb84698d2d9d8ac7cf01f332ed0e408c75bed4ab6",
+    "fps": 23.216223,
+    "ack_gain_ms": 133.1672,
+    "latest": 246,
+    "late": [],
+    "ownership": {
+     "dma_count": {
+      "2": 18,
+      "5": 6,
+      "9": 6
+     },
+     "bytes_by_op": {
+      "2": 18704,
+      "5": 2560,
+      "9": 2880
+     },
+     "last_end_line": 256,
+     "targets": {
+      "924": {
+       "previous_bytes": 576,
+       "previous_held": 0,
+       "final_bytes": 1090,
+       "pub_line": 239
+      },
+      "959": {
+       "previous_bytes": 448,
+       "previous_held": 0,
+       "final_bytes": 1058,
+       "pub_line": 239
+      },
+      "975": {
+       "previous_bytes": 512,
+       "previous_held": 512,
+       "final_bytes": 962,
+       "pub_line": 241
+      }
+     }
+    },
+    "protected": true,
+    "timeline": {
+     "ready": -1.4714,
+     "d3": 8.2578,
+     "e9": [
+      [
+       111,
+       13.9559
+      ],
+      [
+       11,
+       18.6354
+      ]
+     ],
+     "long_requests": [
+      [
+       1,
+       14.125,
+       15.5602
+      ]
+     ],
+     "seal": 29.658,
+     "dma": [
+      [
+       1,
+       234,
+       236,
+       384
+      ],
+      [
+       1,
+       253,
+       255,
+       192
+      ],
+      [
+       2,
+       225,
+       225,
+       32
+      ],
+      [
+       2,
+       226,
+       226,
+       32
+      ],
+      [
+       2,
+       226,
+       227,
+       16
+      ],
+      [
+       2,
+       227,
+       228,
+       128
+      ],
+      [
+       2,
+       228,
+       229,
+       128
+      ],
+      [
+       2,
+       229,
+       230,
+       64
+      ],
+      [
+       2,
+       230,
+       237,
+       1152
+      ],
+      [
+       2,
+       238,
+       239,
+       64
+      ],
+      [
+       2,
+       239,
+       240,
+       64
+      ],
+      [
+       2,
+       240,
+       240,
+       64
+      ],
+      [
+       2,
+       241,
+       241,
+       64
+      ],
+      [
+       2,
+       243,
+       243,
+       2
+      ],
+      [
+       2,
+       244,
+       244,
+       112
+      ]
+     ],
+     "end": 33.4293,
+     "pub": 33.5463,
+     "ack": 33.6782,
+     "interval": 2,
+     "line": 246,
+     "request": 14.125,
+     "last_grant": 15.8893,
+     "first_vb_bytes": 576,
+     "returns": [
+      17.1108,
+      18.1703,
+      19.1932,
+      20.1121
+     ],
+     "local_gain_ms": 15.3082,
+     "pub_line": 246,
+     "after_vb2": 0,
+     "detail": {
+      "first": {
+       "token": 169,
+       "kind": 0,
+       "size": 192,
+       "e8": 16.1947,
+       "e1_end": 16.3503,
+       "head": 16.4857,
+       "consume": 17.1108
+      },
+      "ready": 341171,
+      "polls": [
+       255741,
+       297481,
+       304770,
+       329614,
+       340706,
+       347819
+      ],
+      "wait": 6648,
+      "setup_gaps": 6882,
+      "span": 22028,
+      "ack_line": 248
+     }
+    },
+    "gain_vs_mask_ms": 33.3239,
+    "protected_frames": {
+     "921": 2,
+     "947": 2,
+     "948": 2,
+     "970": 2
+    },
+    "changes_vs_mask": {
+     "938": -1,
+     "971": -1
+    }
+   },
+   "late_strideppu": {
+    "vblanks": 176,
+    "last_ack": 77523474,
+    "rom_reads": 3610,
+    "ppu_hash": "64ea0f99a0c0c28629e7576a72781c582a5ee04d0a8c31af2e7bdfb60869c295",
+    "wire_bytes": 489160,
+    "stream_hash": "51e1403782cb3003f804d54fb84698d2d9d8ac7cf01f332ed0e408c75bed4ab6",
+    "fps": 23.217189,
+    "ack_gain_ms": 133.1542,
+    "latest": 246,
+    "late": [],
+    "ownership": {
+     "dma_count": {
+      "2": 17,
+      "5": 6,
+      "9": 5
+     },
+     "bytes_by_op": {
+      "2": 16976,
+      "5": 2880,
+      "9": 2496
+     },
+     "last_end_line": 254,
+     "targets": {
+      "924": {
+       "previous_bytes": 576,
+       "previous_held": 0,
+       "final_bytes": 1090,
+       "pub_line": 239
+      },
+      "959": {
+       "previous_bytes": 640,
+       "previous_held": 0,
+       "final_bytes": 866,
+       "pub_line": 237
+      },
+      "975": {
+       "previous_bytes": 512,
+       "previous_held": 512,
+       "final_bytes": 962,
+       "pub_line": 241
+      }
+     }
+    },
+    "protected": true,
+    "timeline": {
+     "ready": -1.4796,
+     "d3": 8.2668,
+     "e9": [
+      [
+       111,
+       13.9649
+      ],
+      [
+       11,
+       18.2965
+      ]
+     ],
+     "long_requests": [
+      [
+       1,
+       14.1341,
+       15.552
+      ]
+     ],
+     "seal": 29.6145,
+     "dma": [
+      [
+       1,
+       234,
+       236,
+       384
+      ],
+      [
+       1,
+       252,
+       253,
+       192
+      ],
+      [
+       2,
+       225,
+       225,
+       32
+      ],
+      [
+       2,
+       226,
+       226,
+       32
+      ],
+      [
+       2,
+       226,
+       226,
+       16
+      ],
+      [
+       2,
+       227,
+       228,
+       128
+      ],
+      [
+       2,
+       228,
+       229,
+       128
+      ],
+      [
+       2,
+       229,
+       230,
+       64
+      ],
+      [
+       2,
+       230,
+       237,
+       1152
+      ],
+      [
+       2,
+       238,
+       239,
+       64
+      ],
+      [
+       2,
+       239,
+       239,
+       64
+      ],
+      [
+       2,
+       240,
+       240,
+       64
+      ],
+      [
+       2,
+       241,
+       241,
+       64
+      ],
+      [
+       2,
+       243,
+       243,
+       2
+      ],
+      [
+       2,
+       244,
+       244,
+       112
+      ]
+     ],
+     "end": 33.4151,
+     "pub": 33.5292,
+     "ack": 33.6611,
+     "interval": 2,
+     "line": 246,
+     "request": 14.1341,
+     "last_grant": 15.8811,
+     "first_vb_bytes": 576,
+     "returns": [
+      17.0034,
+      17.8897,
+      18.7374,
+      19.6562
+     ],
+     "local_gain_ms": 15.3253,
+     "pub_line": 246,
+     "after_vb2": 0,
+     "detail": {
+      "first": {
+       "token": 169,
+       "kind": 0,
+       "size": 192,
+       "e8": 16.0945,
+       "e1_end": 16.25,
+       "head": 16.351,
+       "consume": 17.0034
+      },
+      "ready": 340995,
+      "polls": [
+       255934,
+       297675,
+       304964,
+       329808,
+       345665
+      ],
+      "wait": 4670,
+      "setup_gaps": 6842,
+      "span": 22068,
+      "ack_line": 248
+     }
+    },
+    "gain_vs_mask_ms": 33.3108,
+    "protected_frames": {
+     "921": 2,
+     "947": 2,
+     "948": 2,
+     "970": 2
+    },
+    "changes_vs_mask": {
+     "938": -1,
+     "971": -1
+    }
+   },
+   "late_stridebyte": {
+    "vblanks": 176,
+    "last_ack": 77523538,
+    "rom_reads": 3610,
+    "ppu_hash": "64ea0f99a0c0c28629e7576a72781c582a5ee04d0a8c31af2e7bdfb60869c295",
+    "wire_bytes": 489900,
+    "stream_hash": "51e1403782cb3003f804d54fb84698d2d9d8ac7cf01f332ed0e408c75bed4ab6",
+    "fps": 23.21614,
+    "ack_gain_ms": 133.1512,
+    "latest": 245,
+    "late": [],
+    "ownership": {
+     "dma_count": {
+      "2": 17,
+      "5": 5,
+      "9": 6
+     },
+     "bytes_by_op": {
+      "2": 18576,
+      "5": 2432,
+      "9": 2880
+     },
+     "last_end_line": 256,
+     "targets": {
+      "924": {
+       "previous_bytes": 576,
+       "previous_held": 0,
+       "final_bytes": 1090,
+       "pub_line": 239
+      },
+      "959": {
+       "previous_bytes": 448,
+       "previous_held": 0,
+       "final_bytes": 1058,
+       "pub_line": 239
+      },
+      "975": {
+       "previous_bytes": 512,
+       "previous_held": 512,
+       "final_bytes": 962,
+       "pub_line": 241
+      }
+     }
+    },
+    "protected": true,
+    "timeline": {
+     "ready": -1.4879,
+     "d3": 8.4784,
+     "e9": [
+      [
+       111,
+       14.1765
+      ],
+      [
+       11,
+       18.508
+      ]
+     ],
+     "long_requests": [
+      [
+       1,
+       14.3456,
+       15.5437
+      ]
+     ],
+     "seal": 29.7852,
+     "dma": [
+      [
+       1,
+       237,
+       240,
+       384
+      ],
+      [
+       2,
+       225,
+       226,
+       192
+      ],
+      [
+       2,
+       227,
+       227,
+       32
+      ],
+      [
+       2,
+       227,
+       228,
+       32
+      ],
+      [
+       2,
+       228,
+       228,
+       16
+      ],
+      [
+       2,
+       229,
+       230,
+       128
+      ],
+      [
+       2,
+       230,
+       231,
+       128
+      ],
+      [
+       2,
+       231,
+       232,
+       64
+      ],
+      [
+       2,
+       232,
+       239,
+       1152
+      ],
+      [
+       2,
+       240,
+       240,
+       64
+      ],
+      [
+       2,
+       241,
+       241,
+       64
+      ],
+      [
+       2,
+       242,
+       242,
+       64
+      ],
+      [
+       2,
+       242,
+       243,
+       64
+      ],
+      [
+       3,
+       225,
+       225,
+       2
+      ],
+      [
+       3,
+       226,
+       226,
+       112
+      ]
+     ],
+     "end": 48.9146,
+     "pub": 49.0318,
+     "ack": 49.1637,
+     "interval": 3,
+     "line": 228,
+     "request": 14.3456,
+     "last_grant": 15.8728,
+     "first_vb_bytes": 384,
+     "returns": [
+      17.2123,
+      18.0642,
+      18.9938,
+      19.7966
+     ],
+     "local_gain_ms": -0.1773,
+     "pub_line": 228,
+     "after_vb2": 114,
+     "detail": {
+      "first": {
+       "token": 169,
+       "kind": 0,
+       "size": 192,
+       "e8": 16.306,
+       "e1_end": 16.4615,
+       "head": 16.5599,
+       "consume": 17.2123
+      },
+      "ready": 340817,
+      "polls": [
+       260478,
+       302219,
+       309507,
+       334352,
+       350209
+      ],
+      "wait": 9392,
+      "setup_gaps": 7366,
+      "span": 24160,
+      "ack_line": 230
+     }
+    },
+    "gain_vs_mask_ms": 33.3079,
+    "protected_frames": {
+     "921": 2,
+     "947": 2,
+     "948": 2,
+     "970": 2
+    },
+    "changes_vs_mask": {
+     "938": -1,
+     "972": -1
+    }
+   },
+   "late_stridebyteppu": {
+    "vblanks": 176,
+    "last_ack": 77522970,
+    "rom_reads": 3610,
+    "ppu_hash": "64ea0f99a0c0c28629e7576a72781c582a5ee04d0a8c31af2e7bdfb60869c295",
+    "wire_bytes": 489768,
+    "stream_hash": "51e1403782cb3003f804d54fb84698d2d9d8ac7cf01f332ed0e408c75bed4ab6",
+    "fps": 23.217375,
+    "ack_gain_ms": 133.1776,
+    "latest": 245,
+    "late": [],
+    "ownership": {
+     "dma_count": {
+      "2": 18,
+      "5": 6,
+      "9": 6
+     },
+     "bytes_by_op": {
+      "2": 20112,
+      "5": 2624,
+      "9": 2880
+     },
+     "last_end_line": 255,
+     "targets": {
+      "924": {
+       "previous_bytes": 576,
+       "previous_held": 0,
+       "final_bytes": 1090,
+       "pub_line": 239
+      },
+      "959": {
+       "previous_bytes": 448,
+       "previous_held": 0,
+       "final_bytes": 1058,
+       "pub_line": 239
+      },
+      "975": {
+       "previous_bytes": 512,
+       "previous_held": 512,
+       "final_bytes": 962,
+       "pub_line": 241
+      }
+     }
+    },
+    "protected": true,
+    "timeline": {
+     "ready": -1.493,
+     "d3": 8.4504,
+     "e9": [
+      [
+       111,
+       14.1484
+      ],
+      [
+       11,
+       18.48
+      ]
+     ],
+     "long_requests": [
+      [
+       1,
+       14.3176,
+       15.5386
+      ]
+     ],
+     "seal": 29.7644,
+     "dma": [
+      [
+       1,
+       237,
+       239,
+       384
+      ],
+      [
+       2,
+       225,
+       226,
+       192
+      ],
+      [
+       2,
+       227,
+       227,
+       32
+      ],
+      [
+       2,
+       227,
+       228,
+       32
+      ],
+      [
+       2,
+       228,
+       228,
+       16
+      ],
+      [
+       2,
+       229,
+       230,
+       128
+      ],
+      [
+       2,
+       230,
+       231,
+       128
+      ],
+      [
+       2,
+       231,
+       232,
+       64
+      ],
+      [
+       2,
+       232,
+       239,
+       1152
+      ],
+      [
+       2,
+       240,
+       241,
+       64
+      ],
+      [
+       2,
+       241,
+       241,
+       64
+      ],
+      [
+       2,
+       242,
+       242,
+       64
+      ],
+      [
+       2,
+       243,
+       243,
+       64
+      ],
+      [
+       3,
+       225,
+       225,
+       2
+      ],
+      [
+       3,
+       225,
+       226,
+       112
+      ]
+     ],
+     "end": 48.8942,
+     "pub": 49.0084,
+     "ack": 49.1402,
+     "interval": 3,
+     "line": 228,
+     "request": 14.3176,
+     "last_grant": 15.8677,
+     "first_vb_bytes": 384,
+     "returns": [
+      17.187,
+      18.037,
+      18.9681,
+      19.7705
+     ],
+     "local_gain_ms": -0.1538,
+     "pub_line": 228,
+     "after_vb2": 114,
+     "detail": {
+      "first": {
+       "token": 169,
+       "kind": 0,
+       "size": 192,
+       "e8": 16.278,
+       "e1_end": 16.4335,
+       "head": 16.5327,
+       "consume": 17.187
+      },
+      "ready": 340707,
+      "polls": [
+       259876,
+       301617,
+       308905,
+       333750,
+       349607
+      ],
+      "wait": 8900,
+      "setup_gaps": 7388,
+      "span": 24174,
+      "ack_line": 230
+     }
+    },
+    "gain_vs_mask_ms": 33.3343,
+    "protected_frames": {
+     "921": 2,
+     "947": 2,
+     "948": 2,
+     "970": 2
+    },
+    "changes_vs_mask": {
+     "938": -1,
+     "949": 1,
+     "965": -1,
+     "966": 1,
+     "967": -1,
+     "972": -1
+    }
+   },
+   "mask": {
+    "vblanks": 178,
+    "last_ack": 78239292,
+    "rom_reads": 3610,
+    "ppu_hash": "64ea0f99a0c0c28629e7576a72781c582a5ee04d0a8c31af2e7bdfb60869c295",
+    "wire_bytes": 495184,
+    "stream_hash": "1ae5c9c936df3cf34c6f4af3f4771fe94561ad9f68414b714c3056992507103e",
+    "fps": 22.955625,
+    "ack_gain_ms": 99.8251,
+    "latest": 245,
+    "late": [],
+    "ownership": {
+     "dma_count": {
+      "2": 17,
+      "5": 5,
+      "9": 9
+     },
+     "bytes_by_op": {
+      "2": 17232,
+      "5": 2624,
+      "9": 3008
+     },
+     "last_end_line": 255,
+     "targets": {
+      "924": {
+       "previous_bytes": 576,
+       "previous_held": 0,
+       "final_bytes": 1090,
+       "pub_line": 240
+      },
+      "959": {
+       "previous_bytes": 448,
+       "previous_held": 0,
+       "final_bytes": 1058,
+       "pub_line": 241
+      },
+      "975": {
+       "previous_bytes": 512,
+       "previous_held": 512,
+       "final_bytes": 962,
+       "pub_line": 242
+      }
+     }
+    },
+    "protected": true,
+    "timeline": {
+     "ready": -1.6714,
+     "d3": 8.1088,
+     "e9": [
+      [
+       111,
+       13.8069
+      ],
+      [
+       11,
+       18.2582
+      ]
+     ],
+     "long_requests": [
+      [
+       1,
+       13.976,
+       15.3598
+      ]
+     ],
+     "seal": 29.6377,
+     "dma": [
+      [
+       1,
+       250,
+       252,
+       384
+      ],
+      [
+       2,
+       225,
+       227,
+       192
+      ],
+      [
+       2,
+       227,
+       228,
+       32
+      ],
+      [
+       2,
+       228,
+       228,
+       32
+      ],
+      [
+       2,
+       229,
+       229,
+       16
+      ],
+      [
+       2,
+       230,
+       231,
+       128
+      ],
+      [
+       2,
+       232,
+       232,
+       128
+      ],
+      [
+       2,
+       233,
+       233,
+       64
+      ],
+      [
+       2,
+       234,
+       241,
+       1152
+      ],
+      [
+       2,
+       243,
+       243,
+       64
+      ],
+      [
+       2,
+       244,
+       244,
+       64
+      ],
+      [
+       2,
+       245,
+       245,
+       64
+      ],
+      [
+       2,
+       246,
+       246,
+       64
+      ],
+      [
+       3,
+       225,
+       225,
+       2
+      ],
+      [
+       3,
+       226,
+       226,
+       112
+      ]
+     ],
+     "end": 48.731,
+     "pub": 48.8483,
+     "ack": 48.9801,
+     "interval": 3,
+     "line": 228,
+     "request": 13.976,
+     "last_grant": 15.6889,
+     "first_vb_bytes": 384,
+     "returns": [
+      16.6786,
+      17.7927,
+      18.7245,
+      19.6647
+     ],
+     "local_gain_ms": 0.0062,
+     "pub_line": 228,
+     "after_vb2": 114,
+     "detail": {
+      "first": {
+       "token": 169,
+       "kind": 0,
+       "size": 192,
+       "e8": 15.7146,
+       "e1_end": 15.87,
+       "head": 15.9612,
+       "consume": 16.6786
+      },
+      "ready": 336867,
+      "polls": [
+       252541,
+       294281,
+       301570,
+       326414,
+       337506
+      ],
+      "wait": 639,
+      "setup_gaps": 11114,
+      "span": 27980,
+      "ack_line": 230
+     }
+    },
+    "gain_vs_mask_ms": -0.0183,
+    "protected_frames": {
+     "921": 2,
+     "947": 2,
+     "948": 2,
+     "970": 2
+    },
+    "changes_vs_mask": {}
+   },
+   "late_mask": {
+    "vblanks": 178,
+    "last_ack": 78239292,
+    "rom_reads": 3610,
+    "ppu_hash": "64ea0f99a0c0c28629e7576a72781c582a5ee04d0a8c31af2e7bdfb60869c295",
+    "wire_bytes": 495164,
+    "stream_hash": "1ae5c9c936df3cf34c6f4af3f4771fe94561ad9f68414b714c3056992507103e",
+    "fps": 22.955625,
+    "ack_gain_ms": 99.8251,
+    "latest": 245,
+    "late": [],
+    "ownership": {
+     "dma_count": {
+      "2": 17,
+      "5": 5,
+      "9": 9
+     },
+     "bytes_by_op": {
+      "2": 17232,
+      "5": 2624,
+      "9": 3008
+     },
+     "last_end_line": 255,
+     "targets": {
+      "924": {
+       "previous_bytes": 576,
+       "previous_held": 0,
+       "final_bytes": 1090,
+       "pub_line": 240
+      },
+      "959": {
+       "previous_bytes": 448,
+       "previous_held": 0,
+       "final_bytes": 1058,
+       "pub_line": 241
+      },
+      "975": {
+       "previous_bytes": 512,
+       "previous_held": 512,
+       "final_bytes": 962,
+       "pub_line": 242
+      }
+     }
+    },
+    "protected": true,
+    "timeline": {
+     "ready": -1.6714,
+     "d3": 8.1088,
+     "e9": [
+      [
+       111,
+       13.8069
+      ],
+      [
+       11,
+       18.3771
+      ]
+     ],
+     "long_requests": [
+      [
+       1,
+       13.976,
+       15.3598
+      ]
+     ],
+     "seal": 29.5799,
+     "dma": [
+      [
+       1,
+       235,
+       237,
+       384
+      ],
+      [
+       1,
+       253,
+       254,
+       192
+      ],
+      [
+       2,
+       225,
+       225,
+       32
+      ],
+      [
+       2,
+       226,
+       226,
+       32
+      ],
+      [
+       2,
+       227,
+       227,
+       16
+      ],
+      [
+       2,
+       228,
+       229,
+       128
+      ],
+      [
+       2,
+       229,
+       230,
+       128
+      ],
+      [
+       2,
+       231,
+       231,
+       64
+      ],
+      [
+       2,
+       232,
+       239,
+       1152
+      ],
+      [
+       2,
+       241,
+       241,
+       64
+      ],
+      [
+       2,
+       241,
+       242,
+       64
+      ],
+      [
+       2,
+       243,
+       243,
+       64
+      ],
+      [
+       2,
+       243,
+       244,
+       64
+      ],
+      [
+       3,
+       226,
+       226,
+       2
+      ],
+      [
+       3,
+       226,
+       227,
+       112
+      ]
+     ],
+     "end": 48.7374,
+     "pub": 48.8545,
+     "ack": 48.9864,
+     "interval": 3,
+     "line": 228,
+     "request": 13.976,
+     "last_grant": 15.6889,
+     "first_vb_bytes": 576,
+     "returns": [
+      16.8665,
+      17.9252,
+      18.832,
+      19.7515
+     ],
+     "local_gain_ms": 0.0,
+     "pub_line": 228,
+     "after_vb2": 114,
+     "detail": {
+      "first": {
+       "token": 169,
+       "kind": 0,
+       "size": 192,
+       "e8": 15.9365,
+       "e1_end": 16.0919,
+       "head": 16.2141,
+       "consume": 16.8665
+      },
+      "ready": 336867,
+      "polls": [
+       252541,
+       294281,
+       301570,
+       326414,
+       342272
+      ],
+      "wait": 5405,
+      "setup_gaps": 10150,
+      "span": 25334,
+      "ack_line": 230
+     }
+    },
+    "gain_vs_mask_ms": -0.0183,
+    "protected_frames": {
+     "921": 2,
+     "947": 2,
+     "948": 2,
+     "970": 2
+    },
+    "changes_vs_mask": {}
+   },
+   "split_stride": {
+    "vblanks": 177,
+    "last_ack": 77880796,
+    "rom_reads": 3610,
+    "ppu_hash": "64ea0f99a0c0c28629e7576a72781c582a5ee04d0a8c31af2e7bdfb60869c295",
+    "wire_bytes": 491888,
+    "stream_hash": "51e1403782cb3003f804d54fb84698d2d9d8ac7cf01f332ed0e408c75bed4ab6",
+    "fps": 23.084993,
+    "ack_gain_ms": 116.5169,
+    "latest": 245,
+    "late": [],
+    "ownership": {
+     "dma_count": {
+      "2": 16,
+      "5": 5,
+      "9": 6
+     },
+     "bytes_by_op": {
+      "2": 17040,
+      "5": 2432,
+      "9": 2880
+     },
+     "last_end_line": 256,
+     "targets": {
+      "924": {
+       "previous_bytes": 576,
+       "previous_held": 0,
+       "final_bytes": 1090,
+       "pub_line": 239
+      },
+      "959": {
+       "previous_bytes": 448,
+       "previous_held": 0,
+       "final_bytes": 1058,
+       "pub_line": 239
+      },
+      "975": {
+       "previous_bytes": 512,
+       "previous_held": 512,
+       "final_bytes": 962,
+       "pub_line": 241
+      }
+     }
+    },
+    "protected": true,
+    "timeline": {
+     "ready": -1.4714,
+     "d3": 8.2578,
+     "e9": [
+      [
+       111,
+       13.9559
+      ],
+      [
+       11,
+       18.293
+      ]
+     ],
+     "long_requests": [
+      [
+       1,
+       14.125,
+       15.5602
+      ]
+     ],
+     "seal": 29.6234,
+     "dma": [
+      [
+       1,
+       249,
+       251,
+       384
+      ],
+      [
+       2,
+       225,
+       226,
+       192
+      ],
+      [
+       2,
+       227,
+       227,
+       32
+      ],
+      [
+       2,
+       227,
+       227,
+       32
+      ],
+      [
+       2,
+       228,
+       228,
+       16
+      ],
+      [
+       2,
+       229,
+       230,
+       128
+      ],
+      [
+       2,
+       230,
+       231,
+       128
+      ],
+      [
+       2,
+       231,
+       232,
+       64
+      ],
+      [
+       2,
+       232,
+       239,
+       1152
+      ],
+      [
+       2,
+       240,
+       240,
+       64
+      ],
+      [
+       2,
+       241,
+       241,
+       64
+      ],
+      [
+       2,
+       242,
+       242,
+       64
+      ],
+      [
+       2,
+       242,
+       243,
+       64
+      ],
+      [
+       3,
+       225,
+       225,
+       2
+      ],
+      [
+       3,
+       226,
+       226,
+       112
+      ]
+     ],
+     "end": 48.9311,
+     "pub": 49.0483,
+     "ack": 49.1802,
+     "interval": 3,
+     "line": 228,
+     "request": 14.125,
+     "last_grant": 15.8893,
+     "first_vb_bytes": 384,
+     "returns": [
+      16.8127,
+      17.8685,
+      18.7269,
+      19.6689
+     ],
+     "local_gain_ms": -0.1938,
+     "pub_line": 228,
+     "after_vb2": 114,
+     "detail": {
+      "first": {
+       "token": 169,
+       "kind": 0,
+       "size": 192,
+       "e8": 15.9314,
+       "e1_end": 16.0869,
+       "head": 16.0954,
+       "consume": 16.8127
+      },
+      "ready": 341171,
+      "polls": [
+       255741,
+       297481,
+       304770,
+       329614,
+       342163
+      ],
+      "wait": 992,
+      "setup_gaps": 7392,
+      "span": 24130,
+      "ack_line": 230
+     }
+    },
+    "gain_vs_mask_ms": 16.6736,
+    "protected_frames": {
+     "921": 2,
+     "947": 2,
+     "948": 2,
+     "970": 2
+    },
+    "changes_vs_mask": {
+     "938": -1,
+     "972": -1,
+     "973": 1
+    }
+   },
+   "late_cursor": {
+    "vblanks": 177,
+    "last_ack": 77880512,
+    "rom_reads": 3610,
+    "ppu_hash": "64ea0f99a0c0c28629e7576a72781c582a5ee04d0a8c31af2e7bdfb60869c295",
+    "wire_bytes": 491724,
+    "stream_hash": "a993c21981da903fd4e83eb4578ace82be059c557f65d8505647600bc5ef00be",
+    "fps": 23.085227,
+    "ack_gain_ms": 116.5302,
+    "latest": 245,
+    "late": [],
+    "ownership": {
+     "dma_count": {
+      "2": 17,
+      "5": 7,
+      "9": 10
+     },
+     "bytes_by_op": {
+      "2": 18384,
+      "5": 3136,
+      "9": 4176
+     },
+     "last_end_line": 255,
+     "targets": {
+      "924": {
+       "previous_bytes": 1296,
+       "previous_held": 1296,
+       "final_bytes": 370,
+       "pub_line": 233
+      },
+      "959": {
+       "previous_bytes": 640,
+       "previous_held": 0,
+       "final_bytes": 866,
+       "pub_line": 237
+      },
+      "975": {
+       "previous_bytes": 512,
+       "previous_held": 512,
+       "final_bytes": 962,
+       "pub_line": 241
+      }
+     }
+    },
+    "protected": true,
+    "timeline": {
+     "ready": -1.2626,
+     "d3": 8.4761,
+     "e9": [
+      [
+       111,
+       14.1741
+      ],
+      [
+       11,
+       18.5057
+      ]
+     ],
+     "long_requests": [
+      [
+       1,
+       14.3433,
+       15.7686
+      ]
+     ],
+     "seal": 29.8219,
+     "dma": [
+      [
+       1,
+       234,
+       236,
+       384
+      ],
+      [
+       1,
+       252,
+       253,
+       192
+      ],
+      [
+       2,
+       225,
+       225,
+       32
+      ],
+      [
+       2,
+       226,
+       226,
+       32
+      ],
+      [
+       2,
+       227,
+       227,
+       16
+      ],
+      [
+       2,
+       227,
+       228,
+       128
+      ],
+      [
+       2,
+       228,
+       229,
+       128
+      ],
+      [
+       2,
+       230,
+       230,
+       64
+      ],
+      [
+       2,
+       230,
+       237,
+       1152
+      ],
+      [
+       2,
+       239,
+       239,
+       64
+      ],
+      [
+       2,
+       239,
+       240,
+       64
+      ],
+      [
+       2,
+       240,
+       241,
+       64
+      ],
+      [
+       2,
+       241,
+       242,
+       64
+      ],
+      [
+       3,
+       225,
+       225,
+       2
+      ],
+      [
+       3,
+       226,
+       226,
+       112
+      ]
+     ],
+     "end": 49.1399,
+     "pub": 49.2571,
+     "ack": 49.389,
+     "interval": 3,
+     "line": 228,
+     "request": 14.3433,
+     "last_grant": 16.0977,
+     "first_vb_bytes": 576,
+     "returns": [
+      17.2096,
+      18.0963,
+      18.9435,
+      19.8633
+     ],
+     "local_gain_ms": -0.4026,
+     "pub_line": 228,
+     "after_vb2": 114,
+     "detail": {
+      "first": {
+       "token": 169,
+       "kind": 0,
+       "size": 192,
+       "e8": 16.3037,
+       "e1_end": 16.4592,
+       "head": 16.5572,
+       "consume": 17.2096
+      },
+      "ready": 345647,
+      "polls": [
+       260429,
+       302169,
+       309458,
+       334302,
+       350160
+      ],
+      "wait": 4513,
+      "setup_gaps": 6962,
+      "span": 22240,
+      "ack_line": 230
+     }
+    },
+    "gain_vs_mask_ms": 16.6868,
+    "protected_frames": {
+     "921": 2,
+     "947": 2,
+     "948": 2,
+     "970": 2
+    },
+    "changes_vs_mask": {
+     "923": 1,
+     "938": -1,
+     "952": 1,
+     "965": -1,
+     "966": 1,
+     "967": -1,
+     "972": -1
+    }
+   },
+   "late_stride": {
+    "vblanks": 176,
+    "last_ack": 77523034,
+    "rom_reads": 3610,
+    "ppu_hash": "64ea0f99a0c0c28629e7576a72781c582a5ee04d0a8c31af2e7bdfb60869c295",
+    "wire_bytes": 489320,
+    "stream_hash": "d119f4c4bdd5dff69828dc229eb9508b8c7df2dc8c4463adf648f5341e3a1cf0",
+    "fps": 23.216282,
+    "ack_gain_ms": 133.1746,
+    "latest": 246,
+    "late": [],
+    "ownership": {
+     "dma_count": {
+      "2": 18,
+      "5": 6,
+      "9": 6
+     },
+     "bytes_by_op": {
+      "2": 18704,
+      "5": 2560,
+      "9": 2880
+     },
+     "last_end_line": 256,
+     "targets": {
+      "924": {
+       "previous_bytes": 576,
+       "previous_held": 0,
+       "final_bytes": 1090,
+       "pub_line": 239
+      },
+      "959": {
+       "previous_bytes": 448,
+       "previous_held": 0,
+       "final_bytes": 1058,
+       "pub_line": 239
+      },
+      "975": {
+       "previous_bytes": 512,
+       "previous_held": 512,
+       "final_bytes": 962,
+       "pub_line": 241
+      }
+     }
+    },
+    "protected": true,
+    "timeline": {
+     "ready": -1.4714,
+     "d3": 8.2578,
+     "e9": [
+      [
+       111,
+       13.9559
+      ],
+      [
+       11,
+       18.5261
+      ]
+     ],
+     "long_requests": [
+      [
+       1,
+       14.125,
+       15.5602
+      ]
+     ],
+     "seal": 29.6808,
+     "dma": [
+      [
+       1,
+       234,
+       236,
+       384
+      ],
+      [
+       1,
+       252,
+       253,
+       192
+      ],
+      [
+       2,
+       225,
+       225,
+       32
+      ],
+      [
+       2,
+       226,
+       226,
+       32
+      ],
+      [
+       2,
+       226,
+       227,
+       16
+      ],
+      [
+       2,
+       227,
+       228,
+       128
+      ],
+      [
+       2,
+       228,
+       229,
+       128
+      ],
+      [
+       2,
+       229,
+       230,
+       64
+      ],
+      [
+       2,
+       230,
+       237,
+       1152
+      ],
+      [
+       2,
+       238,
+       239,
+       64
+      ],
+      [
+       2,
+       239,
+       240,
+       64
+      ],
+      [
+       2,
+       240,
+       240,
+       64
+      ],
+      [
+       2,
+       241,
+       241,
+       64
+      ],
+      [
+       2,
+       243,
+       243,
+       2
+      ],
+      [
+       2,
+       244,
+       244,
+       112
+      ]
+     ],
+     "end": 33.4244,
+     "pub": 33.5416,
+     "ack": 33.6735,
+     "interval": 2,
+     "line": 246,
+     "request": 14.125,
+     "last_grant": 15.8893,
+     "first_vb_bytes": 576,
+     "returns": [
+      17.0007,
+      18.056,
+      19.0801,
+      19.997
+     ],
+     "local_gain_ms": 15.3129,
+     "pub_line": 246,
+     "after_vb2": 0,
+     "detail": {
+      "first": {
+       "token": 169,
+       "kind": 0,
+       "size": 192,
+       "e8": 16.0855,
+       "e1_end": 16.2409,
+       "head": 16.3479,
+       "consume": 17.0007
+      },
+      "ready": 341171,
+      "polls": [
+       255741,
+       297481,
+       304770,
+       329614,
+       345472
+      ],
+      "wait": 4301,
+      "setup_gaps": 6830,
+      "span": 22010,
+      "ack_line": 248
+     },
+     "dma_source": [
+      [
+       22528,
+       384,
+       1,
+       234,
+       236
+      ],
+      [
+       2352,
+       192,
+       1,
+       252,
+       253
+      ],
+      [
+       16448,
+       32,
+       2,
+       225,
+       225
+      ],
+      [
+       16512,
+       32,
+       2,
+       226,
+       226
+      ],
+      [
+       0,
+       16,
+       2,
+       226,
+       227
+      ],
+      [
+       20992,
+       128,
+       2,
+       227,
+       228
+      ],
+      [
+       21376,
+       128,
+       2,
+       228,
+       229
+      ],
+      [
+       22080,
+       64,
+       2,
+       229,
+       230
+      ],
+      [
+       22912,
+       1152,
+       2,
+       230,
+       237
+      ],
+      [
+       27041,
+       64,
+       2,
+       238,
+       239
+      ],
+      [
+       27169,
+       64,
+       2,
+       239,
+       240
+      ],
+      [
+       27233,
+       64,
+       2,
+       240,
+       240
+      ],
+      [
+       27297,
+       64,
+       2,
+       241,
+       241
+      ],
+      [
+       24576,
+       2,
+       2,
+       243,
+       243
+      ],
+      [
+       25088,
+       112,
+       2,
+       244,
+       244
+      ]
+     ]
+    },
+    "gain_vs_mask_ms": 33.3313,
+    "protected_frames": {
+     "921": 2,
+     "947": 2,
+     "948": 2,
+     "970": 2
+    },
+    "changes_vs_mask": {
+     "938": -1,
+     "971": -1
+    },
+    "last_dma_line": 259
+   }
+  },
+  "release-title-24": {
+   "1286": {
+    "vblanks": 113,
+    "last_ack": 48210228,
+    "rom_reads": 6496,
+    "ppu_hash": "c71c396922886ffecea30c446a12314fc127f9fa57b48afccbae143a0fb21b41",
+    "wire_bytes": 339095,
+    "stream_hash": "bcb4118cc39146141fe4bbaef020f04a5428130a9448eac737c631e88b3063d8",
+    "fps": 10.639327,
+    "ack_gain_ms": 0.0,
+    "latest": 243,
+    "late": [],
+    "ownership": {
+     "dma_count": {
+      "2": 2
+     },
+     "bytes_by_op": {
+      "2": 80
+     },
+     "last_end_line": 232,
+     "targets": {}
+    },
+    "gain_vs_mask_ms": 16.6484
+   },
+   "1291": {
+    "vblanks": 114,
+    "last_ack": 48567790,
+    "rom_reads": 6496,
+    "ppu_hash": "c71c396922886ffecea30c446a12314fc127f9fa57b48afccbae143a0fb21b41",
+    "wire_bytes": 340551,
+    "stream_hash": "c4272451d80dd0e38ebcfd760b374e13cd2ab5865e16207a5956462733faf968",
+    "fps": 10.545809,
+    "ack_gain_ms": -16.6484,
+    "latest": 241,
+    "late": [],
+    "ownership": {
+     "dma_count": {
+      "2": 1
+     },
+     "bytes_by_op": {
+      "2": 64
+     },
+     "last_end_line": 234,
+     "targets": {}
+    },
+    "gain_vs_mask_ms": 0.0
+   },
+   "late_stride": {
+    "vblanks": 114,
+    "last_ack": 48565230,
+    "rom_reads": 6496,
+    "ppu_hash": "c71c396922886ffecea30c446a12314fc127f9fa57b48afccbae143a0fb21b41",
+    "wire_bytes": 339987,
+    "stream_hash": "0d692fdb90997cf688391f8260d9f03ba90269e83228ba410505c33afb757dcc",
+    "fps": 10.546291,
+    "ack_gain_ms": -16.5292,
+    "latest": 244,
+    "late": [],
+    "ownership": {
+     "dma_count": {
+      "2": 1
+     },
+     "bytes_by_op": {
+      "2": 64
+     },
+     "last_end_line": 234,
+     "targets": {}
+    },
+    "gain_vs_mask_ms": 0.1192
+   }
+  },
+  "release-title-6": {
+   "1286": {
+    "vblanks": 113,
+    "last_ack": 48210564,
+    "rom_reads": 6496,
+    "ppu_hash": "c71c396922886ffecea30c446a12314fc127f9fa57b48afccbae143a0fb21b41",
+    "wire_bytes": 337243,
+    "stream_hash": "49554a63ab564357ff552b9d0c8e1a2ed3d5d725a2f688d902964df5388bfdb8",
+    "fps": 10.638743,
+    "ack_gain_ms": 0.0,
+    "latest": 245,
+    "late": [],
+    "ownership": {
+     "dma_count": {
+      "2": 2
+     },
+     "bytes_by_op": {
+      "2": 1168
+     },
+     "last_end_line": 257,
+     "targets": {}
+    },
+    "gain_vs_mask_ms": -33.2906
+   },
+   "1291": {
+    "vblanks": 111,
+    "last_ack": 47495572,
+    "rom_reads": 6496,
+    "ppu_hash": "c71c396922886ffecea30c446a12314fc127f9fa57b48afccbae143a0fb21b41",
+    "wire_bytes": 334995,
+    "stream_hash": "f8c47fa90317da2fd7aa775c08653292f4c78b5e1ef8ee67d198d6a1a2ec2cdb",
+    "fps": 10.830481,
+    "ack_gain_ms": 33.2906,
+    "latest": 245,
+    "late": [],
+    "ownership": {
+     "dma_count": {
+      "2": 1
+     },
+     "bytes_by_op": {
+      "2": 1472
+     },
+     "last_end_line": 258,
+     "targets": {}
+    },
+    "gain_vs_mask_ms": 0.0
+   },
+   "late_stride": {
+    "vblanks": 112,
+    "last_ack": 47850746,
+    "rom_reads": 6496,
+    "ppu_hash": "c71c396922886ffecea30c446a12314fc127f9fa57b48afccbae143a0fb21b41",
+    "wire_bytes": 336579,
+    "stream_hash": "2c15481daa7b25fd6a0ff067ad0b5eb5901057230b2e60b145b0337caa1ed755",
+    "fps": 10.734169,
+    "ack_gain_ms": 16.7534,
+    "latest": 246,
+    "late": [],
+    "ownership": {
+     "dma_count": {
+      "2": 1
+     },
+     "bytes_by_op": {
+      "2": 1472
+     },
+     "last_end_line": 259,
+     "targets": {}
+    },
+    "gain_vs_mask_ms": -16.5372
+   }
+  },
+  "debug-stage-24": {
+   "1286": {
+    "vblanks": 183,
+    "last_ack": 79672624,
+    "rom_reads": 3610,
+    "ppu_hash": "64ea0f99a0c0c28629e7576a72781c582a5ee04d0a8c31af2e7bdfb60869c295",
+    "wire_bytes": 522763,
+    "stream_hash": "5cec79717de106270cd7c68cf2c43500124a77af96b760e60c715a709a6ac103",
+    "fps": 22.328466,
+    "ack_gain_ms": 0.0,
+    "latest": 245,
+    "late": [],
+    "ownership": {
+     "dma_count": {
+      "2": 13,
+      "5": 3,
+      "9": 28
+     },
+     "bytes_by_op": {
+      "2": 15808,
+      "5": 1984,
+      "9": 7696
+     },
+     "last_end_line": 259,
+     "targets": {
+      "924": {
+       "previous_bytes": 1296,
+       "previous_held": 1296,
+       "final_bytes": 370,
+       "pub_line": 234
+      },
+      "959": {
+       "previous_bytes": 896,
+       "previous_held": 896,
+       "final_bytes": 610,
+       "pub_line": 236
+      },
+      "975": {
+       "previous_bytes": 128,
+       "previous_held": 0,
+       "final_bytes": 1346,
+       "pub_line": 245
+      }
+     }
+    },
+    "protected": true,
+    "timeline": {
+     "ready": -2.7559,
+     "d3": 6.6659,
+     "e9": [
+      [
+       18,
+       12.2607
+      ],
+      [
+       64,
+       15.4919
+      ],
+      [
+       48,
+       31.2755
+      ]
+     ],
+     "long_requests": [
+      [
+       1,
+       12.2916,
+       14.275
+      ],
+      [
+       2,
+       15.5894,
+       30.9139
+      ]
+     ],
+     "seal": 35.7444,
+     "dma": [
+      [
+       1,
+       227,
+       228,
+       128
+      ],
+      [
+       1,
+       233,
+       234,
+       128
+      ],
+      [
+       1,
+       240,
+       240,
+       16
+      ],
+      [
+       2,
+       237,
+       247,
+       1536
+      ],
+      [
+       3,
+       225,
+       226,
+       64
+      ],
+      [
+       3,
+       226,
+       227,
+       192
+      ],
+      [
+       3,
+       228,
+       228,
+       32
+      ],
+      [
+       3,
+       229,
+       229,
+       32
+      ],
+      [
+       3,
+       231,
+       231,
+       64
+      ],
+      [
+       3,
+       232,
+       232,
+       64
+      ],
+      [
+       3,
+       233,
+       233,
+       64
+      ],
+      [
+       3,
+       234,
+       234,
+       64
+      ],
+      [
+       3,
+       235,
+       235,
+       2
+      ],
+      [
+       3,
+       236,
+       236,
+       112
+      ]
+     ],
+     "end": 49.4244,
+     "pub": 49.5417,
+     "ack": 49.6735,
+     "interval": 3,
+     "line": 238,
+     "request": 12.2916,
+     "last_grant": 31.4783,
+     "first_vb_bytes": 272,
+     "returns": [
+      15.1064,
+      32.5844,
+      34.0188,
+      34.8873
+     ],
+     "local_gain_ms": -0.6972,
+     "pub_line": 238,
+     "after_vb2": 690
+    },
+    "gain_vs_mask_ms": -67.5979,
+    "protected_frames": {
+     "921": 2,
+     "947": 2,
+     "948": 2,
+     "970": 2
+    },
+    "changes_vs_mask": {
+     "912": 1,
+     "920": 1,
+     "925": 1,
+     "928": 1,
+     "941": 1,
+     "944": 1,
+     "949": -1,
+     "966": -1,
+     "967": 1,
+     "972": -1,
+     "973": 1,
+     "975": -1
+    }
+   },
+   "1291": {
+    "vblanks": 179,
+    "last_ack": 78220806,
+    "rom_reads": 3610,
+    "ppu_hash": "64ea0f99a0c0c28629e7576a72781c582a5ee04d0a8c31af2e7bdfb60869c295",
+    "wire_bytes": 516504,
+    "stream_hash": "ef566cf3551200ff9b9e4b64f1bf36b3a48f77f07035971b9f7cff6fce7ab09c",
+    "fps": 22.833417,
+    "ack_gain_ms": 67.5979,
+    "latest": 245,
+    "late": [],
+    "ownership": {
+     "dma_count": {
+      "2": 11,
+      "5": 3,
+      "9": 11
+     },
+     "bytes_by_op": {
+      "2": 10576,
+      "5": 3456,
+      "9": 5712
+     },
+     "last_end_line": 256,
+     "targets": {
+      "924": {
+       "previous_bytes": 1296,
+       "previous_held": 1296,
+       "final_bytes": 370,
+       "pub_line": 234
+      },
+      "959": {
+       "previous_bytes": 448,
+       "previous_held": 0,
+       "final_bytes": 1058,
+       "pub_line": 241
+      },
+      "975": {
+       "previous_bytes": 1360,
+       "previous_held": 0,
+       "final_bytes": 114,
+       "pub_line": 228
+      }
+     }
+    },
+    "protected": true,
+    "timeline": {
+     "ready": -2.8086,
+     "d3": 6.7641,
+     "e9": [
+      [
+       111,
+       12.3486
+      ],
+      [
+       11,
+       16.8892
+      ]
+     ],
+     "long_requests": [
+      [
+       1,
+       12.5177,
+       14.223
+      ]
+     ],
+     "seal": 28.3225,
+     "dma": [
+      [
+       1,
+       230,
+       233,
+       384
+      ],
+      [
+       1,
+       247,
+       248,
+       192
+      ],
+      [
+       2,
+       225,
+       226,
+       32
+      ],
+      [
+       2,
+       226,
+       227,
+       32
+      ],
+      [
+       2,
+       227,
+       227,
+       16
+      ],
+      [
+       2,
+       228,
+       229,
+       128
+      ],
+      [
+       2,
+       230,
+       230,
+       128
+      ],
+      [
+       2,
+       231,
+       232,
+       64
+      ],
+      [
+       2,
+       232,
+       239,
+       1152
+      ],
+      [
+       2,
+       241,
+       241,
+       64
+      ],
+      [
+       2,
+       242,
+       242,
+       64
+      ],
+      [
+       2,
+       243,
+       243,
+       64
+      ],
+      [
+       2,
+       244,
+       244,
+       64
+      ],
+      [
+       3,
+       225,
+       225,
+       2
+      ],
+      [
+       3,
+       226,
+       226,
+       112
+      ]
+     ],
+     "end": 48.7273,
+     "pub": 48.8445,
+     "ack": 48.9763,
+     "interval": 3,
+     "line": 228,
+     "request": 12.5177,
+     "last_grant": 14.5521,
+     "first_vb_bytes": 576,
+     "returns": [
+      15.4604,
+      16.5109,
+      17.5012,
+      18.3571
+     ],
+     "local_gain_ms": 0.0,
+     "pub_line": 228,
+     "after_vb2": 114
+    },
+    "gain_vs_mask_ms": 0.0,
+    "protected_frames": {
+     "921": 2,
+     "947": 2,
+     "948": 2,
+     "970": 2
+    },
+    "changes_vs_mask": {}
+   },
+   "original_stride": {
+    "vblanks": 176,
+    "last_ack": 77166198,
+    "rom_reads": 3610,
+    "ppu_hash": "64ea0f99a0c0c28629e7576a72781c582a5ee04d0a8c31af2e7bdfb60869c295",
+    "wire_bytes": 508168,
+    "stream_hash": "be157689ad2b2ebf8c0d4e37d47040a261aea53235fcab1dae89dd7d807baf02",
+    "fps": 23.215681,
+    "ack_gain_ms": 116.7013,
+    "latest": 246,
+    "late": [],
+    "ownership": {
+     "dma_count": {
+      "2": 12,
+      "5": 2,
+      "9": 9
+     },
+     "bytes_by_op": {
+      "2": 12256,
+      "5": 1920,
+      "9": 3792
+     },
+     "last_end_line": 260,
+     "targets": {
+      "924": {
+       "previous_bytes": 1296,
+       "previous_held": 1296,
+       "final_bytes": 370,
+       "pub_line": 233
+      },
+      "959": {
+       "previous_bytes": 448,
+       "previous_held": 0,
+       "final_bytes": 1058,
+       "pub_line": 239
+      },
+      "975": {
+       "previous_bytes": 512,
+       "previous_held": 0,
+       "final_bytes": 962,
+       "pub_line": 241
+      }
+     }
+    },
+    "protected": true,
+    "timeline": {
+     "ready": -2.4024,
+     "d3": 7.1413,
+     "e9": [
+      [
+       111,
+       12.7258
+      ],
+      [
+       11,
+       17.369
+      ]
+     ],
+     "long_requests": [
+      [
+       1,
+       12.8949,
+       14.6292
+      ]
+     ],
+     "seal": 28.7929,
+     "dma": [
+      [
+       1,
+       232,
+       234,
+       384
+      ],
+      [
+       1,
+       249,
+       250,
+       192
+      ],
+      [
+       2,
+       225,
+       225,
+       32
+      ],
+      [
+       2,
+       226,
+       226,
+       32
+      ],
+      [
+       2,
+       227,
+       227,
+       16
+      ],
+      [
+       2,
+       227,
+       228,
+       128
+      ],
+      [
+       2,
+       229,
+       229,
+       128
+      ],
+      [
+       2,
+       230,
+       230,
+       64
+      ],
+      [
+       2,
+       230,
+       237,
+       1152
+      ],
+      [
+       2,
+       239,
+       239,
+       64
+      ],
+      [
+       2,
+       239,
+       240,
+       64
+      ],
+      [
+       2,
+       240,
+       241,
+       64
+      ],
+      [
+       2,
+       241,
+       241,
+       64
+      ],
+      [
+       2,
+       244,
+       244,
+       2
+      ],
+      [
+       2,
+       244,
+       245,
+       112
+      ]
+     ],
+     "end": 33.6578,
+     "pub": 33.775,
+     "ack": 33.9068,
+     "interval": 2,
+     "line": 246,
+     "request": 12.8949,
+     "last_grant": 14.9583,
+     "first_vb_bytes": 576,
+     "returns": [
+      15.9474,
+      16.9979,
+      17.9885,
+      18.8339
+     ],
+     "local_gain_ms": 15.0695,
+     "pub_line": 246,
+     "after_vb2": 0
+    },
+    "gain_vs_mask_ms": 49.1034,
+    "protected_frames": {
+     "921": 2,
+     "947": 2,
+     "948": 2,
+     "970": 2
+    },
+    "changes_vs_mask": {
+     "908": 1,
+     "966": -1,
+     "971": -1,
+     "972": -1,
+     "975": -1
+    }
+   },
+   "stride": {
+    "vblanks": 176,
+    "last_ack": 77166198,
+    "rom_reads": 3610,
+    "ppu_hash": "64ea0f99a0c0c28629e7576a72781c582a5ee04d0a8c31af2e7bdfb60869c295",
+    "wire_bytes": 508168,
+    "stream_hash": "be157689ad2b2ebf8c0d4e37d47040a261aea53235fcab1dae89dd7d807baf02",
+    "fps": 23.215681,
+    "ack_gain_ms": 116.7013,
+    "latest": 246,
+    "late": [],
+    "ownership": {
+     "dma_count": {
+      "2": 12,
+      "5": 2,
+      "9": 9
+     },
+     "bytes_by_op": {
+      "2": 12256,
+      "5": 1920,
+      "9": 3792
+     },
+     "last_end_line": 260,
+     "targets": {
+      "924": {
+       "previous_bytes": 1296,
+       "previous_held": 1296,
+       "final_bytes": 370,
+       "pub_line": 233
+      },
+      "959": {
+       "previous_bytes": 448,
+       "previous_held": 0,
+       "final_bytes": 1058,
+       "pub_line": 239
+      },
+      "975": {
+       "previous_bytes": 512,
+       "previous_held": 0,
+       "final_bytes": 962,
+       "pub_line": 241
+      }
+     }
+    },
+    "protected": true,
+    "timeline": {
+     "ready": -2.4024,
+     "d3": 7.1413,
+     "e9": [
+      [
+       111,
+       12.7258
+      ],
+      [
+       11,
+       17.369
+      ]
+     ],
+     "long_requests": [
+      [
+       1,
+       12.8949,
+       14.6292
+      ]
+     ],
+     "seal": 28.7929,
+     "dma": [
+      [
+       1,
+       232,
+       234,
+       384
+      ],
+      [
+       1,
+       249,
+       250,
+       192
+      ],
+      [
+       2,
+       225,
+       225,
+       32
+      ],
+      [
+       2,
+       226,
+       226,
+       32
+      ],
+      [
+       2,
+       227,
+       227,
+       16
+      ],
+      [
+       2,
+       227,
+       228,
+       128
+      ],
+      [
+       2,
+       229,
+       229,
+       128
+      ],
+      [
+       2,
+       230,
+       230,
+       64
+      ],
+      [
+       2,
+       230,
+       237,
+       1152
+      ],
+      [
+       2,
+       239,
+       239,
+       64
+      ],
+      [
+       2,
+       239,
+       240,
+       64
+      ],
+      [
+       2,
+       240,
+       241,
+       64
+      ],
+      [
+       2,
+       241,
+       241,
+       64
+      ],
+      [
+       2,
+       244,
+       244,
+       2
+      ],
+      [
+       2,
+       244,
+       245,
+       112
+      ]
+     ],
+     "end": 33.6578,
+     "pub": 33.775,
+     "ack": 33.9068,
+     "interval": 2,
+     "line": 246,
+     "request": 12.8949,
+     "last_grant": 14.9583,
+     "first_vb_bytes": 576,
+     "returns": [
+      15.9474,
+      16.9979,
+      17.9885,
+      18.8339
+     ],
+     "local_gain_ms": 15.0695,
+     "pub_line": 246,
+     "after_vb2": 0
+    },
+    "gain_vs_mask_ms": 49.1034,
+    "protected_frames": {
+     "921": 2,
+     "947": 2,
+     "948": 2,
+     "970": 2
+    },
+    "changes_vs_mask": {
+     "908": 1,
+     "966": -1,
+     "971": -1,
+     "972": -1,
+     "975": -1
+    }
+   },
+   "late_strideppu": {
+    "vblanks": 177,
+    "last_ack": 77523474,
+    "rom_reads": 3610,
+    "ppu_hash": "64ea0f99a0c0c28629e7576a72781c582a5ee04d0a8c31af2e7bdfb60869c295",
+    "wire_bytes": 511116,
+    "stream_hash": "43438237a7fd5b9a1b128f4caec9df161279a8f65d3dbc0323a97ff941ae0e8d",
+    "fps": 23.084638,
+    "ack_gain_ms": 100.0662,
+    "latest": 246,
+    "late": [],
+    "ownership": {
+     "dma_count": {
+      "2": 11,
+      "5": 3,
+      "9": 8
+     },
+     "bytes_by_op": {
+      "2": 12128,
+      "5": 2304,
+      "9": 3536
+     },
+     "last_end_line": 260,
+     "targets": {
+      "924": {
+       "previous_bytes": 1296,
+       "previous_held": 1296,
+       "final_bytes": 370,
+       "pub_line": 233
+      },
+      "959": {
+       "previous_bytes": 448,
+       "previous_held": 0,
+       "final_bytes": 1058,
+       "pub_line": 239
+      },
+      "975": {
+       "previous_bytes": 512,
+       "previous_held": 0,
+       "final_bytes": 962,
+       "pub_line": 241
+      }
+     }
+    },
+    "protected": true,
+    "timeline": {
+     "ready": -2.633,
+     "d3": 6.9536,
+     "e9": [
+      [
+       111,
+       12.5381
+      ],
+      [
+       11,
+       17.186
+      ]
+     ],
+     "long_requests": [
+      [
+       1,
+       12.7073,
+       14.3982
+      ]
+     ],
+     "seal": 28.3452,
+     "dma": [
+      [
+       1,
+       230,
+       233,
+       384
+      ],
+      [
+       1,
+       235,
+       236,
+       192
+      ],
+      [
+       1,
+       248,
+       248,
+       32
+      ],
+      [
+       2,
+       225,
+       226,
+       32
+      ],
+      [
+       2,
+       226,
+       226,
+       16
+      ],
+      [
+       2,
+       227,
+       228,
+       128
+      ],
+      [
+       2,
+       228,
+       229,
+       128
+      ],
+      [
+       2,
+       229,
+       230,
+       64
+      ],
+      [
+       2,
+       230,
+       237,
+       1152
+      ],
+      [
+       2,
+       238,
+       238,
+       64
+      ],
+      [
+       2,
+       239,
+       239,
+       64
+      ],
+      [
+       2,
+       240,
+       240,
+       64
+      ],
+      [
+       2,
+       240,
+       241,
+       64
+      ],
+      [
+       2,
+       243,
+       243,
+       2
+      ],
+      [
+       2,
+       243,
+       244,
+       112
+      ]
+     ],
+     "end": 33.3911,
+     "pub": 33.5033,
+     "ack": 33.6352,
+     "interval": 2,
+     "line": 246,
+     "request": 12.7073,
+     "last_grant": 14.7273,
+     "first_vb_bytes": 608,
+     "returns": [
+      15.6337,
+      16.7477,
+      17.6793,
+      18.5258
+     ],
+     "local_gain_ms": 15.3411,
+     "pub_line": 246,
+     "after_vb2": 0
+    },
+    "gain_vs_mask_ms": 32.4684,
+    "protected_frames": {
+     "921": 2,
+     "947": 2,
+     "948": 2,
+     "970": 2
+    },
+    "changes_vs_mask": {
+     "908": 1,
+     "952": 1,
+     "966": -1,
+     "971": -1,
+     "972": -1,
+     "975": -1
+    }
+   },
+   "late_stridebyte": {
+    "vblanks": 175,
+    "last_ack": 76814984,
+    "rom_reads": 3610,
+    "ppu_hash": "64ea0f99a0c0c28629e7576a72781c582a5ee04d0a8c31af2e7bdfb60869c295",
+    "wire_bytes": 505892,
+    "stream_hash": "7ba3a0ae14c0f08cc0498e7b2c938eb1b2d911c1eac1d8c143287a291e6a859d",
+    "fps": 23.346108,
+    "ack_gain_ms": 133.0541,
+    "latest": 246,
+    "late": [],
+    "ownership": {
+     "dma_count": {
+      "2": 11,
+      "5": 3,
+      "9": 6
+     },
+     "bytes_by_op": {
+      "2": 13472,
+      "5": 2304,
+      "9": 2880
+     },
+     "last_end_line": 259,
+     "targets": {
+      "924": {
+       "previous_bytes": 576,
+       "previous_held": 0,
+       "final_bytes": 1090,
+       "pub_line": 239
+      },
+      "959": {
+       "previous_bytes": 448,
+       "previous_held": 0,
+       "final_bytes": 1058,
+       "pub_line": 239
+      },
+      "975": {
+       "previous_bytes": 0,
+       "previous_held": 0,
+       "final_bytes": 1474,
+       "pub_line": 246
+      }
+     }
+    },
+    "protected": true,
+    "timeline": {
+     "ready": -2.6258,
+     "d3": 6.9659,
+     "e9": [
+      [
+       111,
+       12.5504
+      ],
+      [
+       11,
+       17.0908
+      ]
+     ],
+     "long_requests": [
+      [
+       1,
+       12.7195,
+       14.4051
+      ]
+     ],
+     "seal": 28.5301,
+     "dma": [
+      [
+       1,
+       231,
+       233,
+       384
+      ],
+      [
+       1,
+       248,
+       249,
+       192
+      ],
+      [
+       2,
+       225,
+       225,
+       32
+      ],
+      [
+       2,
+       226,
+       226,
+       32
+      ],
+      [
+       2,
+       227,
+       227,
+       16
+      ],
+      [
+       2,
+       227,
+       228,
+       128
+      ],
+      [
+       2,
+       228,
+       229,
+       128
+      ],
+      [
+       2,
+       230,
+       230,
+       64
+      ],
+      [
+       2,
+       230,
+       237,
+       1152
+      ],
+      [
+       2,
+       238,
+       239,
+       64
+      ],
+      [
+       2,
+       239,
+       240,
+       64
+      ],
+      [
+       2,
+       240,
+       240,
+       64
+      ],
+      [
+       2,
+       241,
+       241,
+       64
+      ],
+      [
+       2,
+       243,
+       243,
+       2
+      ],
+      [
+       2,
+       244,
+       244,
+       112
+      ]
+     ],
+     "end": 33.4241,
+     "pub": 33.5412,
+     "ack": 33.6731,
+     "interval": 2,
+     "line": 246,
+     "request": 12.7195,
+     "last_grant": 14.7348,
+     "first_vb_bytes": 576,
+     "returns": [
+      15.6619,
+      16.7124,
+      17.7049,
+      18.5627
+     ],
+     "local_gain_ms": 15.3032,
+     "pub_line": 246,
+     "after_vb2": 0
+    },
+    "gain_vs_mask_ms": 65.4563,
+    "protected_frames": {
+     "921": 2,
+     "947": 2,
+     "948": 2,
+     "970": 2
+    },
+    "changes_vs_mask": {
+     "908": 1,
+     "923": -1,
+     "949": -1,
+     "952": 1,
+     "966": -1,
+     "971": -1,
+     "972": -1,
+     "975": -1
+    }
+   },
+   "late_stridebyteppu": {
+    "vblanks": 177,
+    "last_ack": 77522970,
+    "rom_reads": 3610,
+    "ppu_hash": "64ea0f99a0c0c28629e7576a72781c582a5ee04d0a8c31af2e7bdfb60869c295",
+    "wire_bytes": 510960,
+    "stream_hash": "8853e8ea60cc688808c5c313100cc6be5d90dcc1cced0223be84904824be5a2f",
+    "fps": 23.084737,
+    "ack_gain_ms": 100.0897,
+    "latest": 248,
+    "late": [
+     906
+    ],
+    "ownership": {
+     "dma_count": {
+      "2": 11,
+      "5": 4,
+      "9": 8
+     },
+     "bytes_by_op": {
+      "2": 12128,
+      "5": 2688,
+      "9": 3536
+     },
+     "last_end_line": 259,
+     "targets": {
+      "924": {
+       "previous_bytes": 1296,
+       "previous_held": 1296,
+       "final_bytes": 370,
+       "pub_line": 233
+      },
+      "959": {
+       "previous_bytes": 448,
+       "previous_held": 0,
+       "final_bytes": 1058,
+       "pub_line": 239
+      },
+      "975": {
+       "previous_bytes": 512,
+       "previous_held": 0,
+       "final_bytes": 962,
+       "pub_line": 241
+      }
+     }
+    },
+    "protected": true,
+    "timeline": {
+     "ready": -2.4037,
+     "d3": 7.1442,
+     "e9": [
+      [
+       111,
+       12.7287
+      ],
+      [
+       11,
+       17.3717
+      ]
+     ],
+     "long_requests": [
+      [
+       1,
+       12.8979,
+       14.6276
+      ]
+     ],
+     "seal": 28.7947,
+     "dma": [
+      [
+       1,
+       232,
+       234,
+       384
+      ],
+      [
+       1,
+       249,
+       250,
+       192
+      ],
+      [
+       2,
+       225,
+       225,
+       32
+      ],
+      [
+       2,
+       226,
+       226,
+       32
+      ],
+      [
+       2,
+       226,
+       227,
+       16
+      ],
+      [
+       2,
+       227,
+       228,
+       128
+      ],
+      [
+       2,
+       228,
+       229,
+       128
+      ],
+      [
+       2,
+       229,
+       230,
+       64
+      ],
+      [
+       2,
+       230,
+       237,
+       1152
+      ],
+      [
+       2,
+       238,
+       239,
+       64
+      ],
+      [
+       2,
+       239,
+       240,
+       64
+      ],
+      [
+       2,
+       240,
+       240,
+       64
+      ],
+      [
+       2,
+       241,
+       241,
+       64
+      ],
+      [
+       2,
+       243,
+       243,
+       2
+      ],
+      [
+       2,
+       244,
+       244,
+       112
+      ]
+     ],
+     "end": 33.6346,
+     "pub": 33.749,
+     "ack": 33.8808,
+     "interval": 2,
+     "line": 246,
+     "request": 12.8979,
+     "last_grant": 14.9567,
+     "first_vb_bytes": 576,
+     "returns": [
+      15.9452,
+      16.9954,
+      17.986,
+      18.8301
+     ],
+     "local_gain_ms": 15.0955,
+     "pub_line": 246,
+     "after_vb2": 0
+    },
+    "gain_vs_mask_ms": 32.4918,
+    "protected_frames": {
+     "921": 2,
+     "947": 2,
+     "948": 2,
+     "970": 2
+    },
+    "changes_vs_mask": {
+     "908": 1,
+     "949": -1,
+     "952": 1,
+     "966": -1,
+     "967": 1,
+     "971": -1,
+     "972": -1,
+     "975": -1
+    }
+   },
+   "late_stride": {
+    "vblanks": 176,
+    "last_ack": 77166198,
+    "rom_reads": 3610,
+    "ppu_hash": "64ea0f99a0c0c28629e7576a72781c582a5ee04d0a8c31af2e7bdfb60869c295",
+    "wire_bytes": 508168,
+    "stream_hash": "be157689ad2b2ebf8c0d4e37d47040a261aea53235fcab1dae89dd7d807baf02",
+    "fps": 23.215681,
+    "ack_gain_ms": 116.7013,
+    "latest": 246,
+    "late": [],
+    "ownership": {
+     "dma_count": {
+      "2": 12,
+      "5": 2,
+      "9": 9
+     },
+     "bytes_by_op": {
+      "2": 12256,
+      "5": 1920,
+      "9": 3792
+     },
+     "last_end_line": 260,
+     "targets": {
+      "924": {
+       "previous_bytes": 1296,
+       "previous_held": 1296,
+       "final_bytes": 370,
+       "pub_line": 233
+      },
+      "959": {
+       "previous_bytes": 448,
+       "previous_held": 0,
+       "final_bytes": 1058,
+       "pub_line": 239
+      },
+      "975": {
+       "previous_bytes": 512,
+       "previous_held": 0,
+       "final_bytes": 962,
+       "pub_line": 241
+      }
+     }
+    },
+    "protected": true,
+    "timeline": {
+     "ready": -2.4024,
+     "d3": 7.1413,
+     "e9": [
+      [
+       111,
+       12.7258
+      ],
+      [
+       11,
+       17.3688
+      ]
+     ],
+     "long_requests": [
+      [
+       1,
+       12.8949,
+       14.6292
+      ]
+     ],
+     "seal": 28.7929,
+     "dma": [
+      [
+       1,
+       232,
+       234,
+       384
+      ],
+      [
+       1,
+       249,
+       250,
+       192
+      ],
+      [
+       2,
+       225,
+       225,
+       32
+      ],
+      [
+       2,
+       226,
+       226,
+       32
+      ],
+      [
+       2,
+       227,
+       227,
+       16
+      ],
+      [
+       2,
+       227,
+       228,
+       128
+      ],
+      [
+       2,
+       229,
+       229,
+       128
+      ],
+      [
+       2,
+       230,
+       230,
+       64
+      ],
+      [
+       2,
+       230,
+       237,
+       1152
+      ],
+      [
+       2,
+       239,
+       239,
+       64
+      ],
+      [
+       2,
+       239,
+       240,
+       64
+      ],
+      [
+       2,
+       240,
+       241,
+       64
+      ],
+      [
+       2,
+       241,
+       241,
+       64
+      ],
+      [
+       2,
+       244,
+       244,
+       2
+      ],
+      [
+       2,
+       244,
+       245,
+       112
+      ]
+     ],
+     "end": 33.6578,
+     "pub": 33.775,
+     "ack": 33.9068,
+     "interval": 2,
+     "line": 246,
+     "request": 12.8949,
+     "last_grant": 14.9583,
+     "first_vb_bytes": 576,
+     "returns": [
+      15.9474,
+      16.9979,
+      17.9885,
+      18.8339
+     ],
+     "local_gain_ms": 15.0695,
+     "pub_line": 246,
+     "after_vb2": 0
+    },
+    "gain_vs_mask_ms": 49.1034,
+    "protected_frames": {
+     "921": 2,
+     "947": 2,
+     "948": 2,
+     "970": 2
+    },
+    "changes_vs_mask": {
+     "908": 1,
+     "966": -1,
+     "971": -1,
+     "972": -1,
+     "975": -1
+    },
+    "last_dma_line": 261
+   }
+  },
+  "debug-stage-6": {
+   "1286": {
+    "vblanks": 185,
+    "last_ack": 80382960,
+    "rom_reads": 3610,
+    "ppu_hash": "64ea0f99a0c0c28629e7576a72781c582a5ee04d0a8c31af2e7bdfb60869c295",
+    "wire_bytes": 524551,
+    "stream_hash": "ac14934429c820f8a7aedff92c50d3784caf95fdd8275c0df7967934b7e91be7",
+    "fps": 22.087208,
+    "ack_gain_ms": 0.0,
+    "latest": 244,
+    "late": [],
+    "ownership": {
+     "dma_count": {
+      "2": 16,
+      "9": 34,
+      "5": 3
+     },
+     "bytes_by_op": {
+      "2": 18240,
+      "9": 13168,
+      "5": 1728
+     },
+     "last_end_line": 260,
+     "targets": {
+      "924": {
+       "previous_bytes": 1296,
+       "previous_held": 1296,
+       "final_bytes": 370,
+       "pub_line": 233
+      },
+      "959": {
+       "previous_bytes": 896,
+       "previous_held": 896,
+       "final_bytes": 610,
+       "pub_line": 236
+      },
+      "975": {
+       "previous_bytes": 512,
+       "previous_held": 128,
+       "final_bytes": 962,
+       "pub_line": 242
+      }
+     }
+    },
+    "protected": false,
+    "timeline": {
+     "ready": -1.6131,
+     "d3": 7.8509,
+     "e9": [
+      [
+       18,
+       13.4456
+      ],
+      [
+       64,
+       16.6768
+      ],
+      [
+       48,
+       32.4605
+      ]
+     ],
+     "long_requests": [
+      [
+       1,
+       13.4765,
+       15.4171
+      ],
+      [
+       2,
+       16.7743,
+       32.0572
+      ]
+     ],
+     "seal": 36.7011,
+     "dma": [
+      [
+       1,
+       229,
+       230,
+       128
+      ],
+      [
+       1,
+       242,
+       243,
+       128
+      ],
+      [
+       1,
+       249,
+       249,
+       16
+      ],
+      [
+       2,
+       227,
+       237,
+       1536
+      ],
+      [
+       3,
+       225,
+       226,
+       64
+      ],
+      [
+       3,
+       226,
+       227,
+       192
+      ],
+      [
+       3,
+       228,
+       228,
+       32
+      ],
+      [
+       3,
+       229,
+       229,
+       32
+      ],
+      [
+       3,
+       231,
+       231,
+       64
+      ],
+      [
+       3,
+       232,
+       232,
+       64
+      ],
+      [
+       3,
+       233,
+       233,
+       64
+      ],
+      [
+       3,
+       234,
+       234,
+       64
+      ],
+      [
+       3,
+       235,
+       236,
+       2
+      ],
+      [
+       3,
+       236,
+       236,
+       112
+      ]
+     ],
+     "end": 49.4256,
+     "pub": 49.5427,
+     "ack": 49.6746,
+     "interval": 3,
+     "line": 238,
+     "request": 13.4765,
+     "last_grant": 32.6506,
+     "first_vb_bytes": 272,
+     "returns": [
+      16.2739,
+      33.8461,
+      34.9318,
+      35.8437
+     ],
+     "local_gain_ms": -0.6949,
+     "pub_line": 238,
+     "after_vb2": 690
+    },
+    "gain_vs_mask_ms": -132.8956,
+    "protected_frames": {
+     "921": 2,
+     "947": 2,
+     "948": 3,
+     "970": 2
+    },
+    "changes_vs_mask": {
+     "912": 1,
+     "925": 1,
+     "928": 1,
+     "936": 1,
+     "941": 1,
+     "944": 1,
+     "948": 1,
+     "965": 1,
+     "966": -1,
+     "967": 1,
+     "972": -1,
+     "973": 1
+    }
+   },
+   "1291": {
+    "vblanks": 177,
+    "last_ack": 77528724,
+    "rom_reads": 3610,
+    "ppu_hash": "64ea0f99a0c0c28629e7576a72781c582a5ee04d0a8c31af2e7bdfb60869c295",
+    "wire_bytes": 509548,
+    "stream_hash": "9d4205c29c5c736b78a43672e6d9aeae6f79fb20b5a97bdd7c8a26413619df50",
+    "fps": 23.083694,
+    "ack_gain_ms": 132.8956,
+    "latest": 245,
+    "late": [],
+    "ownership": {
+     "dma_count": {
+      "2": 13,
+      "5": 4,
+      "9": 11
+     },
+     "bytes_by_op": {
+      "2": 15696,
+      "5": 3712,
+      "9": 4240
+     },
+     "last_end_line": 260,
+     "targets": {
+      "924": {
+       "previous_bytes": 1296,
+       "previous_held": 1296,
+       "final_bytes": 370,
+       "pub_line": 234
+      },
+      "959": {
+       "previous_bytes": 448,
+       "previous_held": 0,
+       "final_bytes": 1058,
+       "pub_line": 241
+      },
+      "975": {
+       "previous_bytes": 128,
+       "previous_held": 0,
+       "final_bytes": 1346,
+       "pub_line": 245
+      }
+     }
+    },
+    "protected": true,
+    "timeline": {
+     "ready": -1.6675,
+     "d3": 7.7994,
+     "e9": [
+      [
+       111,
+       13.384
+      ],
+      [
+       11,
+       17.8981
+      ]
+     ],
+     "long_requests": [
+      [
+       1,
+       13.5531,
+       15.3634
+      ]
+     ],
+     "seal": 29.3634,
+     "dma": [
+      [
+       1,
+       227,
+       230,
+       384
+      ],
+      [
+       1,
+       248,
+       250,
+       192
+      ],
+      [
+       2,
+       225,
+       226,
+       32
+      ],
+      [
+       2,
+       226,
+       227,
+       32
+      ],
+      [
+       2,
+       227,
+       227,
+       16
+      ],
+      [
+       2,
+       228,
+       229,
+       128
+      ],
+      [
+       2,
+       230,
+       230,
+       128
+      ],
+      [
+       2,
+       231,
+       232,
+       64
+      ],
+      [
+       2,
+       232,
+       239,
+       1152
+      ],
+      [
+       2,
+       241,
+       241,
+       64
+      ],
+      [
+       2,
+       242,
+       242,
+       64
+      ],
+      [
+       2,
+       243,
+       243,
+       64
+      ],
+      [
+       2,
+       244,
+       244,
+       64
+      ],
+      [
+       3,
+       225,
+       225,
+       2
+      ],
+      [
+       3,
+       226,
+       226,
+       112
+      ]
+     ],
+     "end": 48.7305,
+     "pub": 48.8478,
+     "ack": 48.9797,
+     "interval": 3,
+     "line": 228,
+     "request": 13.5531,
+     "last_grant": 15.693,
+     "first_vb_bytes": 576,
+     "returns": [
+      16.5914,
+      17.4755,
+      18.3317,
+      19.2497
+     ],
+     "local_gain_ms": 0.0,
+     "pub_line": 228,
+     "after_vb2": 114
+    },
+    "gain_vs_mask_ms": 0.0,
+    "protected_frames": {
+     "921": 2,
+     "947": 2,
+     "948": 2,
+     "970": 2
+    },
+    "changes_vs_mask": {}
+   },
+   "original_stride": {
+    "vblanks": 178,
+    "last_ack": 77880562,
+    "rom_reads": 3610,
+    "ppu_hash": "64ea0f99a0c0c28629e7576a72781c582a5ee04d0a8c31af2e7bdfb60869c295",
+    "wire_bytes": 510400,
+    "stream_hash": "0e17505e66906e024c2379aebf3067e06d666980b5f3b6a9590606656fee8ef9",
+    "fps": 22.955411,
+    "ack_gain_ms": 116.5138,
+    "latest": 246,
+    "late": [],
+    "ownership": {
+     "dma_count": {
+      "2": 12,
+      "5": 6,
+      "9": 11
+     },
+     "bytes_by_op": {
+      "2": 15504,
+      "5": 2624,
+      "9": 4240
+     },
+     "last_end_line": 260,
+     "targets": {
+      "924": {
+       "previous_bytes": 1296,
+       "previous_held": 1296,
+       "final_bytes": 370,
+       "pub_line": 233
+      },
+      "959": {
+       "previous_bytes": 448,
+       "previous_held": 0,
+       "final_bytes": 1058,
+       "pub_line": 239
+      },
+      "975": {
+       "previous_bytes": 512,
+       "previous_held": 128,
+       "final_bytes": 962,
+       "pub_line": 241
+      }
+     }
+    },
+    "protected": true,
+    "timeline": {
+     "ready": -1.4716,
+     "d3": 8.0615,
+     "e9": [
+      [
+       111,
+       13.646
+      ],
+      [
+       11,
+       18.0576
+      ]
+     ],
+     "long_requests": [
+      [
+       1,
+       13.8152,
+       15.5597
+      ]
+     ],
+     "seal": 29.2641,
+     "dma": [
+      [
+       1,
+       228,
+       231,
+       384
+      ],
+      [
+       1,
+       248,
+       249,
+       192
+      ],
+      [
+       2,
+       225,
+       225,
+       32
+      ],
+      [
+       2,
+       226,
+       226,
+       32
+      ],
+      [
+       2,
+       227,
+       227,
+       16
+      ],
+      [
+       2,
+       227,
+       228,
+       128
+      ],
+      [
+       2,
+       228,
+       229,
+       128
+      ],
+      [
+       2,
+       230,
+       230,
+       64
+      ],
+      [
+       2,
+       230,
+       237,
+       1152
+      ],
+      [
+       2,
+       239,
+       239,
+       64
+      ],
+      [
+       2,
+       239,
+       240,
+       64
+      ],
+      [
+       2,
+       240,
+       241,
+       64
+      ],
+      [
+       2,
+       241,
+       241,
+       64
+      ],
+      [
+       2,
+       244,
+       244,
+       2
+      ],
+      [
+       2,
+       244,
+       245,
+       112
+      ]
+     ],
+     "end": 33.4399,
+     "pub": 33.557,
+     "ack": 33.6888,
+     "interval": 2,
+     "line": 246,
+     "request": 13.8152,
+     "last_grant": 15.8887,
+     "first_vb_bytes": 576,
+     "returns": [
+      16.7735,
+      17.6579,
+      18.5132,
+      19.3043
+     ],
+     "local_gain_ms": 15.2909,
+     "pub_line": 246,
+     "after_vb2": 0
+    },
+    "gain_vs_mask_ms": -16.3819,
+    "protected_frames": {
+     "921": 2,
+     "947": 2,
+     "948": 2,
+     "970": 2
+    },
+    "changes_vs_mask": {
+     "908": 1,
+     "965": 1,
+     "966": -1,
+     "967": 1,
+     "971": -1,
+     "972": -1,
+     "973": 1
+    }
+   },
+   "stride": {
+    "vblanks": 178,
+    "last_ack": 77880562,
+    "rom_reads": 3610,
+    "ppu_hash": "64ea0f99a0c0c28629e7576a72781c582a5ee04d0a8c31af2e7bdfb60869c295",
+    "wire_bytes": 510400,
+    "stream_hash": "0e17505e66906e024c2379aebf3067e06d666980b5f3b6a9590606656fee8ef9",
+    "fps": 22.955411,
+    "ack_gain_ms": 116.5138,
+    "latest": 246,
+    "late": [],
+    "ownership": {
+     "dma_count": {
+      "2": 12,
+      "5": 6,
+      "9": 11
+     },
+     "bytes_by_op": {
+      "2": 15504,
+      "5": 2624,
+      "9": 4240
+     },
+     "last_end_line": 260,
+     "targets": {
+      "924": {
+       "previous_bytes": 1296,
+       "previous_held": 1296,
+       "final_bytes": 370,
+       "pub_line": 233
+      },
+      "959": {
+       "previous_bytes": 448,
+       "previous_held": 0,
+       "final_bytes": 1058,
+       "pub_line": 239
+      },
+      "975": {
+       "previous_bytes": 512,
+       "previous_held": 128,
+       "final_bytes": 962,
+       "pub_line": 241
+      }
+     }
+    },
+    "protected": true,
+    "timeline": {
+     "ready": -1.4716,
+     "d3": 8.0615,
+     "e9": [
+      [
+       111,
+       13.646
+      ],
+      [
+       11,
+       18.0576
+      ]
+     ],
+     "long_requests": [
+      [
+       1,
+       13.8152,
+       15.5597
+      ]
+     ],
+     "seal": 29.2641,
+     "dma": [
+      [
+       1,
+       228,
+       231,
+       384
+      ],
+      [
+       1,
+       248,
+       249,
+       192
+      ],
+      [
+       2,
+       225,
+       225,
+       32
+      ],
+      [
+       2,
+       226,
+       226,
+       32
+      ],
+      [
+       2,
+       227,
+       227,
+       16
+      ],
+      [
+       2,
+       227,
+       228,
+       128
+      ],
+      [
+       2,
+       228,
+       229,
+       128
+      ],
+      [
+       2,
+       230,
+       230,
+       64
+      ],
+      [
+       2,
+       230,
+       237,
+       1152
+      ],
+      [
+       2,
+       239,
+       239,
+       64
+      ],
+      [
+       2,
+       239,
+       240,
+       64
+      ],
+      [
+       2,
+       240,
+       241,
+       64
+      ],
+      [
+       2,
+       241,
+       241,
+       64
+      ],
+      [
+       2,
+       244,
+       244,
+       2
+      ],
+      [
+       2,
+       244,
+       245,
+       112
+      ]
+     ],
+     "end": 33.4399,
+     "pub": 33.557,
+     "ack": 33.6888,
+     "interval": 2,
+     "line": 246,
+     "request": 13.8152,
+     "last_grant": 15.8887,
+     "first_vb_bytes": 576,
+     "returns": [
+      16.7735,
+      17.6579,
+      18.5132,
+      19.3043
+     ],
+     "local_gain_ms": 15.2909,
+     "pub_line": 246,
+     "after_vb2": 0
+    },
+    "gain_vs_mask_ms": -16.3819,
+    "protected_frames": {
+     "921": 2,
+     "947": 2,
+     "948": 2,
+     "970": 2
+    },
+    "changes_vs_mask": {
+     "908": 1,
+     "965": 1,
+     "966": -1,
+     "967": 1,
+     "971": -1,
+     "972": -1,
+     "973": 1
+    }
+   },
+   "late_strideppu": {
+    "vblanks": 177,
+    "last_ack": 77526742,
+    "rom_reads": 3610,
+    "ppu_hash": "64ea0f99a0c0c28629e7576a72781c582a5ee04d0a8c31af2e7bdfb60869c295",
+    "wire_bytes": 507752,
+    "stream_hash": "a55c73b1d1f83c8f36a05193c9bc0acd7c4c068fb23ac0569fc8f3ae95d6b531",
+    "fps": 23.083896,
+    "ack_gain_ms": 132.9879,
+    "latest": 246,
+    "late": [],
+    "ownership": {
+     "dma_count": {
+      "2": 12,
+      "5": 4,
+      "9": 10
+     },
+     "bytes_by_op": {
+      "2": 15888,
+      "5": 896,
+      "9": 3600
+     },
+     "last_end_line": 255,
+     "targets": {
+      "924": {
+       "previous_bytes": 1296,
+       "previous_held": 656,
+       "final_bytes": 370,
+       "pub_line": 233
+      },
+      "959": {
+       "previous_bytes": 448,
+       "previous_held": 0,
+       "final_bytes": 1058,
+       "pub_line": 239
+      },
+      "975": {
+       "previous_bytes": 128,
+       "previous_held": 0,
+       "final_bytes": 1346,
+       "pub_line": 244
+      }
+     }
+    },
+    "protected": true,
+    "timeline": {
+     "ready": -1.4796,
+     "d3": 7.9417,
+     "e9": [
+      [
+       111,
+       13.5263
+      ],
+      [
+       11,
+       18.0402
+      ]
+     ],
+     "long_requests": [
+      [
+       1,
+       13.6954,
+       15.552
+      ]
+     ],
+     "seal": 29.5026,
+     "dma": [
+      [
+       1,
+       227,
+       229,
+       384
+      ],
+      [
+       1,
+       248,
+       249,
+       192
+      ],
+      [
+       2,
+       225,
+       225,
+       32
+      ],
+      [
+       2,
+       226,
+       226,
+       32
+      ],
+      [
+       2,
+       226,
+       227,
+       16
+      ],
+      [
+       2,
+       227,
+       228,
+       128
+      ],
+      [
+       2,
+       228,
+       229,
+       128
+      ],
+      [
+       2,
+       229,
+       230,
+       64
+      ],
+      [
+       2,
+       230,
+       237,
+       1152
+      ],
+      [
+       2,
+       238,
+       239,
+       64
+      ],
+      [
+       2,
+       239,
+       240,
+       64
+      ],
+      [
+       2,
+       240,
+       240,
+       64
+      ],
+      [
+       2,
+       241,
+       241,
+       64
+      ],
+      [
+       2,
+       243,
+       243,
+       2
+      ],
+      [
+       2,
+       244,
+       244,
+       112
+      ]
+     ],
+     "end": 33.4196,
+     "pub": 33.5338,
+     "ack": 33.6656,
+     "interval": 2,
+     "line": 246,
+     "request": 13.6954,
+     "last_grant": 15.8811,
+     "first_vb_bytes": 576,
+     "returns": [
+      16.7344,
+      17.6189,
+      18.4741,
+      19.3938
+     ],
+     "local_gain_ms": 15.314,
+     "pub_line": 246,
+     "after_vb2": 0
+    },
+    "gain_vs_mask_ms": 0.0923,
+    "protected_frames": {
+     "921": 2,
+     "947": 2,
+     "948": 2,
+     "970": 2
+    },
+    "changes_vs_mask": {
+     "912": 1,
+     "952": -1,
+     "965": 1,
+     "966": -1,
+     "967": 1,
+     "971": -1,
+     "972": -1,
+     "973": 1
+    }
+   },
+   "late_stridebyte": {
+    "vblanks": 177,
+    "last_ack": 77526806,
+    "rom_reads": 3610,
+    "ppu_hash": "64ea0f99a0c0c28629e7576a72781c582a5ee04d0a8c31af2e7bdfb60869c295",
+    "wire_bytes": 507304,
+    "stream_hash": "0e17505e66906e024c2379aebf3067e06d666980b5f3b6a9590606656fee8ef9",
+    "fps": 23.083896,
+    "ack_gain_ms": 132.985,
+    "latest": 246,
+    "late": [],
+    "ownership": {
+     "dma_count": {
+      "2": 12,
+      "5": 5,
+      "9": 11
+     },
+     "bytes_by_op": {
+      "2": 15504,
+      "5": 2496,
+      "9": 4240
+     },
+     "last_end_line": 260,
+     "targets": {
+      "924": {
+       "previous_bytes": 1296,
+       "previous_held": 1296,
+       "final_bytes": 370,
+       "pub_line": 233
+      },
+      "959": {
+       "previous_bytes": 448,
+       "previous_held": 0,
+       "final_bytes": 1058,
+       "pub_line": 239
+      },
+      "975": {
+       "previous_bytes": 128,
+       "previous_held": 0,
+       "final_bytes": 1346,
+       "pub_line": 244
+      }
+     }
+    },
+    "protected": true,
+    "timeline": {
+     "ready": -1.4714,
+     "d3": 7.9632,
+     "e9": [
+      [
+       111,
+       13.5478
+      ],
+      [
+       11,
+       18.0617
+      ]
+     ],
+     "long_requests": [
+      [
+       1,
+       13.7169,
+       15.5602
+      ]
+     ],
+     "seal": 29.4057,
+     "dma": [
+      [
+       1,
+       227,
+       229,
+       384
+      ],
+      [
+       1,
+       248,
+       249,
+       192
+      ],
+      [
+       2,
+       225,
+       225,
+       32
+      ],
+      [
+       2,
+       226,
+       226,
+       32
+      ],
+      [
+       2,
+       227,
+       227,
+       16
+      ],
+      [
+       2,
+       227,
+       228,
+       128
+      ],
+      [
+       2,
+       228,
+       229,
+       128
+      ],
+      [
+       2,
+       230,
+       230,
+       64
+      ],
+      [
+       2,
+       230,
+       237,
+       1152
+      ],
+      [
+       2,
+       238,
+       239,
+       64
+      ],
+      [
+       2,
+       239,
+       240,
+       64
+      ],
+      [
+       2,
+       240,
+       240,
+       64
+      ],
+      [
+       2,
+       241,
+       241,
+       64
+      ],
+      [
+       2,
+       243,
+       243,
+       2
+      ],
+      [
+       2,
+       244,
+       244,
+       112
+      ]
+     ],
+     "end": 33.4353,
+     "pub": 33.5524,
+     "ack": 33.6843,
+     "interval": 2,
+     "line": 246,
+     "request": 13.7169,
+     "last_grant": 15.8893,
+     "first_vb_bytes": 576,
+     "returns": [
+      16.7612,
+      17.6453,
+      18.5001,
+      19.2912
+     ],
+     "local_gain_ms": 15.2954,
+     "pub_line": 246,
+     "after_vb2": 0
+    },
+    "gain_vs_mask_ms": 0.0893,
+    "protected_frames": {
+     "921": 2,
+     "947": 2,
+     "948": 2,
+     "970": 2
+    },
+    "changes_vs_mask": {
+     "908": 1,
+     "952": -1,
+     "965": 1,
+     "966": -1,
+     "967": 1,
+     "971": -1,
+     "972": -1,
+     "973": 1
+    }
+   },
+   "late_stridebyteppu": {
+    "vblanks": 176,
+    "last_ack": 77169888,
+    "rom_reads": 3610,
+    "ppu_hash": "64ea0f99a0c0c28629e7576a72781c582a5ee04d0a8c31af2e7bdfb60869c295",
+    "wire_bytes": 505996,
+    "stream_hash": "b78f4d09a42a2624fa631d697a0582dfcb12babb8e74331323db603a964182b5",
+    "fps": 23.21472,
+    "ack_gain_ms": 149.6034,
+    "latest": 246,
+    "late": [],
+    "ownership": {
+     "dma_count": {
+      "2": 11,
+      "9": 10,
+      "5": 4
+     },
+     "bytes_by_op": {
+      "2": 14352,
+      "9": 3600,
+      "5": 960
+     },
+     "last_end_line": 255,
+     "targets": {
+      "924": {
+       "previous_bytes": 1296,
+       "previous_held": 656,
+       "final_bytes": 370,
+       "pub_line": 233
+      },
+      "959": {
+       "previous_bytes": 448,
+       "previous_held": 0,
+       "final_bytes": 1058,
+       "pub_line": 239
+      },
+      "975": {
+       "previous_bytes": 128,
+       "previous_held": 0,
+       "final_bytes": 1346,
+       "pub_line": 244
+      }
+     }
+    },
+    "protected": true,
+    "timeline": {
+     "ready": -1.4849,
+     "d3": 7.9395,
+     "e9": [
+      [
+       111,
+       13.524
+      ],
+      [
+       11,
+       18.038
+      ]
+     ],
+     "long_requests": [
+      [
+       1,
+       13.6932,
+       15.546
+      ]
+     ],
+     "seal": 29.5095,
+     "dma": [
+      [
+       1,
+       227,
+       229,
+       384
+      ],
+      [
+       1,
+       248,
+       249,
+       192
+      ],
+      [
+       2,
+       225,
+       225,
+       32
+      ],
+      [
+       2,
+       226,
+       226,
+       32
+      ],
+      [
+       2,
+       227,
+       227,
+       16
+      ],
+      [
+       2,
+       227,
+       228,
+       128
+      ],
+      [
+       2,
+       228,
+       229,
+       128
+      ],
+      [
+       2,
+       230,
+       230,
+       64
+      ],
+      [
+       2,
+       230,
+       237,
+       1152
+      ],
+      [
+       2,
+       239,
+       239,
+       64
+      ],
+      [
+       2,
+       239,
+       240,
+       64
+      ],
+      [
+       2,
+       240,
+       241,
+       64
+      ],
+      [
+       2,
+       241,
+       241,
+       64
+      ],
+      [
+       2,
+       243,
+       244,
+       2
+      ],
+      [
+       2,
+       244,
+       244,
+       112
+      ]
+     ],
+     "end": 33.4251,
+     "pub": 33.5393,
+     "ack": 33.6711,
+     "interval": 2,
+     "line": 246,
+     "request": 13.6932,
+     "last_grant": 15.8756,
+     "first_vb_bytes": 576,
+     "returns": [
+      16.7356,
+      17.62,
+      18.4739,
+      19.3945
+     ],
+     "local_gain_ms": 15.3086,
+     "pub_line": 246,
+     "after_vb2": 0
+    },
+    "gain_vs_mask_ms": 16.7077,
+    "protected_frames": {
+     "921": 2,
+     "947": 2,
+     "948": 2,
+     "970": 2
+    },
+    "changes_vs_mask": {
+     "952": -1,
+     "965": 1,
+     "966": -1,
+     "967": 1,
+     "971": -1,
+     "972": -1,
+     "973": 1
+    }
+   },
+   "late_stride": {
+    "vblanks": 178,
+    "last_ack": 77880562,
+    "rom_reads": 3610,
+    "ppu_hash": "64ea0f99a0c0c28629e7576a72781c582a5ee04d0a8c31af2e7bdfb60869c295",
+    "wire_bytes": 510400,
+    "stream_hash": "0e17505e66906e024c2379aebf3067e06d666980b5f3b6a9590606656fee8ef9",
+    "fps": 22.955411,
+    "ack_gain_ms": 116.5138,
+    "latest": 246,
+    "late": [],
+    "ownership": {
+     "dma_count": {
+      "2": 12,
+      "5": 6,
+      "9": 11
+     },
+     "bytes_by_op": {
+      "2": 15504,
+      "5": 2624,
+      "9": 4240
+     },
+     "last_end_line": 260,
+     "targets": {
+      "924": {
+       "previous_bytes": 1296,
+       "previous_held": 1296,
+       "final_bytes": 370,
+       "pub_line": 233
+      },
+      "959": {
+       "previous_bytes": 448,
+       "previous_held": 0,
+       "final_bytes": 1058,
+       "pub_line": 239
+      },
+      "975": {
+       "previous_bytes": 512,
+       "previous_held": 128,
+       "final_bytes": 962,
+       "pub_line": 241
+      }
+     }
+    },
+    "protected": true,
+    "timeline": {
+     "ready": -1.4716,
+     "d3": 8.0615,
+     "e9": [
+      [
+       111,
+       13.646
+      ],
+      [
+       11,
+       18.0574
+      ]
+     ],
+     "long_requests": [
+      [
+       1,
+       13.8152,
+       15.5597
+      ]
+     ],
+     "seal": 29.2641,
+     "dma": [
+      [
+       1,
+       228,
+       231,
+       384
+      ],
+      [
+       1,
+       248,
+       249,
+       192
+      ],
+      [
+       2,
+       225,
+       225,
+       32
+      ],
+      [
+       2,
+       226,
+       226,
+       32
+      ],
+      [
+       2,
+       227,
+       227,
+       16
+      ],
+      [
+       2,
+       227,
+       228,
+       128
+      ],
+      [
+       2,
+       228,
+       229,
+       128
+      ],
+      [
+       2,
+       230,
+       230,
+       64
+      ],
+      [
+       2,
+       230,
+       237,
+       1152
+      ],
+      [
+       2,
+       239,
+       239,
+       64
+      ],
+      [
+       2,
+       239,
+       240,
+       64
+      ],
+      [
+       2,
+       240,
+       241,
+       64
+      ],
+      [
+       2,
+       241,
+       241,
+       64
+      ],
+      [
+       2,
+       244,
+       244,
+       2
+      ],
+      [
+       2,
+       244,
+       245,
+       112
+      ]
+     ],
+     "end": 33.4399,
+     "pub": 33.557,
+     "ack": 33.6888,
+     "interval": 2,
+     "line": 246,
+     "request": 13.8152,
+     "last_grant": 15.8887,
+     "first_vb_bytes": 576,
+     "returns": [
+      16.7735,
+      17.6579,
+      18.5132,
+      19.3043
+     ],
+     "local_gain_ms": 15.2909,
+     "pub_line": 246,
+     "after_vb2": 0
+    },
+    "gain_vs_mask_ms": -16.3819,
+    "protected_frames": {
+     "921": 2,
+     "947": 2,
+     "948": 2,
+     "970": 2
+    },
+    "changes_vs_mask": {
+     "908": 1,
+     "965": 1,
+     "966": -1,
+     "967": 1,
+     "971": -1,
+     "972": -1,
+     "973": 1
+    },
+    "last_dma_line": 260
+   }
+  },
+  "debug-title-24": {
+   "1286": {
+    "vblanks": 112,
+    "last_ack": 47852826,
+    "rom_reads": 6496,
+    "ppu_hash": "c71c396922886ffecea30c446a12314fc127f9fa57b48afccbae143a0fb21b41",
+    "wire_bytes": 342031,
+    "stream_hash": "97c32c95822d06f92a451a2a87ec99876f734b87e8556d7002c5a317573904c1",
+    "fps": 10.734361,
+    "ack_gain_ms": 0.0,
+    "latest": 243,
+    "late": [],
+    "ownership": {
+     "dma_count": {
+      "2": 1
+     },
+     "bytes_by_op": {
+      "2": 64
+     },
+     "last_end_line": 228,
+     "targets": {}
+    },
+    "gain_vs_mask_ms": -83.1783
+   },
+   "1291": {
+    "vblanks": 107,
+    "last_ack": 46066384,
+    "rom_reads": 6496,
+    "ppu_hash": "c71c396922886ffecea30c446a12314fc127f9fa57b48afccbae143a0fb21b41",
+    "wire_bytes": 332607,
+    "stream_hash": "6ce5b30e87c4a311f207dbf15fc8723194d45d2adcf765b8e52292b0cdedee66",
+    "fps": 11.235799,
+    "ack_gain_ms": 83.1783,
+    "latest": 245,
+    "late": [],
+    "ownership": {
+     "dma_count": {},
+     "bytes_by_op": {},
+     "last_end_line": null,
+     "targets": {}
+    },
+    "gain_vs_mask_ms": 0.0
+   },
+   "late_stride": {
+    "vblanks": 110,
+    "last_ack": 47137280,
+    "rom_reads": 6496,
+    "ppu_hash": "c71c396922886ffecea30c446a12314fc127f9fa57b48afccbae143a0fb21b41",
+    "wire_bytes": 338811,
+    "stream_hash": "3bd58591c84a4d75c53a735a1376fbeb1300ce959ce6b1c478ee5132b31ba881",
+    "fps": 10.929384,
+    "ack_gain_ms": 33.3164,
+    "latest": 245,
+    "late": [],
+    "ownership": {
+     "dma_count": {},
+     "bytes_by_op": {},
+     "last_end_line": null,
+     "targets": {}
+    },
+    "gain_vs_mask_ms": -49.8618
+   }
+  },
+  "debug-title-6": {
+   "1286": {
+    "vblanks": 111,
+    "last_ack": 47495672,
+    "rom_reads": 6496,
+    "ppu_hash": "c71c396922886ffecea30c446a12314fc127f9fa57b48afccbae143a0fb21b41",
+    "wire_bytes": 341175,
+    "stream_hash": "e2f9d04606050f59b87c543f689fc4523dd0175b9ed095d01d146c90af2a3f94",
+    "fps": 10.830809,
+    "ack_gain_ms": 0.0,
+    "latest": 246,
+    "late": [],
+    "ownership": {
+     "dma_count": {
+      "2": 1
+     },
+     "bytes_by_op": {
+      "2": 896
+     },
+     "last_end_line": 240,
+     "targets": {}
+    },
+    "gain_vs_mask_ms": 33.2742
+   },
+   "1291": {
+    "vblanks": 113,
+    "last_ack": 48210310,
+    "rom_reads": 6496,
+    "ppu_hash": "c71c396922886ffecea30c446a12314fc127f9fa57b48afccbae143a0fb21b41",
+    "wire_bytes": 341719,
+    "stream_hash": "74accf38bd47187db009893bddeaa892a5598b45ad31909adb21e9c52db31170",
+    "fps": 10.638266,
+    "ack_gain_ms": -33.2742,
+    "latest": 244,
+    "late": [],
+    "ownership": {
+     "dma_count": {
+      "2": 2
+     },
+     "bytes_by_op": {
+      "2": 960
+     },
+     "last_end_line": 241,
+     "targets": {}
+    },
+    "gain_vs_mask_ms": 0.0
+   },
+   "late_stride": {
+    "vblanks": 110,
+    "last_ack": 47136932,
+    "rom_reads": 6496,
+    "ppu_hash": "c71c396922886ffecea30c446a12314fc127f9fa57b48afccbae143a0fb21b41",
+    "wire_bytes": 338347,
+    "stream_hash": "7744b3b313caa0d0d36ba2f29db353f61c357bacfb883e814fd7a987e4ea9a1a",
+    "fps": 10.928868,
+    "ack_gain_ms": 16.7032,
+    "latest": 246,
+    "late": [],
+    "ownership": {
+     "dma_count": {
+      "2": 1
+     },
+     "bytes_by_op": {
+      "2": 1472
+     },
+     "last_end_line": 256,
+     "targets": {}
+    },
+    "gain_vs_mask_ms": 49.9774
+   }
+  }
+ }
+}
