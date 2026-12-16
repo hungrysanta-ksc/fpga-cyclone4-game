@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Verify the compact journal, conditional DMA permit and 40 fps test screen."""
+"""Verify the compact journal, conditional DMA permit and current FPS criterion."""
 import json
 import sys
 import tempfile

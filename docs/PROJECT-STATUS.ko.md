@@ -1,6 +1,8 @@
 # 프로젝트 현황
 
-목표는 sd2snes Cyclone IV 멀티 코어 확장이다. NES 실기 성능 기준은 모험도 4 무입력 MMC925의 오프닝 22.14 FPS·데모 22.23 FPS다. MMC927은 계측판이며, 952 보드의 개선은 재생·RTL 단계다. [실기 결과](nes-hardware925-results.ko.md) · [PR174 회고와 다음 실기 조건](progress/pr-174.md)
+목표는 sd2snes Cyclone IV 멀티 코어 확장이다. NES는 1160의 실기 호환성을 유지하고 **30 → 40 → 60 FPS** 순으로 개선한다. 첫 시험 후보의 속도 기준은 슈퍼마리오 3 첫 스테이지 69장에서 두 위상 각각 136 VBlank 이하다. [PR 188·189의 결과와 다음 작업](progress/pr-188.md)
+
+이전 모험도 4 무입력 MMC925 실기 기록은 오프닝 22.14 FPS·데모 22.23 FPS다. [실기 결과](nes-hardware925-results.ko.md) · [PR174 회고와 다음 실기 조건](progress/pr-174.md)
 
 시작 실패는 성능 집계에서 제외하고 자연 재발 시 두 실행의 로그 서명을 비교한다.
 
