@@ -6,11 +6,12 @@ import stage_nes_joint1287 as base
 from stage_nes_joint1278 import once
 ROOT=base.ROOT.with_name('nes-window1288')
 
-def make(trial,mode):
+def make(trial,mode,*,dest=None):
+    dest=dest or trial
     assert trial in ('row','twice','fifo','left','compact','lead','project','ahead','span','rescue','oam','bound','tail','beam')
-    with patch.object(base.parent,'ROOT',ROOT/trial):
+    with patch.object(base.parent,'ROOT',ROOT/dest):
         base.parent.make('front',mode)
-    src=ROOT/trial/'front/row/literal/paced/merge/B03'/mode/'link/src'
+    src=ROOT/dest/'front/row/literal/paced/merge/B03'/mode/'link/src'
     base.transform(src,'prefix')
     f=src/'nes_planner211.c'
     s=f.read_text()

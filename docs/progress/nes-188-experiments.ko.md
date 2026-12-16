@@ -3738,3 +3738,37 @@ pairtable은 스테이지 188·193→186·188회로 줄었으나 24선에서 915
 ### 재현
 
 tools/receiver_nes_joint1288.py를 인자 없이 한 번, beam1288로 한 번 실행한다. tools/stage_nes_joint1288.py oam release, tools/build_nes_hybrid1275.ps1 -Edition 1288 -Trial oam/front/row/literal/paced/merge/B03 -Mode release, tools/run_nes_joint1288.py oam release stagedwt 순으로 실행한다. oam·tail·beam은 release·debug와 stagedwt·titledwt를 조합하고 나머지는 배포 스테이지를 비교한다. 세 후보의 보호 시험은 guard guarddwt, held held02, early earlydwt, queued queueddwt(beam은 queued queued24dwt), mismatch mismatchdwt, fault faultdwt, duplicate duplicate03이다. tools/report_nes_joint1288.py analysis/nes-window1288.json으로 집계한다.
+
+
+## 1289 첫 map과 잔여 DMA
+
+**결정** 1286 yieldmap을 유지한다. 배포·디버그 두 링크에서 971을 두 번째 VBlank에 공개한 후보가 없었다. [상세 시각과 검사 결과](../../analysis/nes-window1289.json)에 위상 1·2를 각각 24·6으로 표기했다. 시각의 기준은 970 공개다. 971의 ACK와 975까지의 마지막 ACK는 따로 계산한다.
+
+### 971에서 앞당긴 전송
+
+- 1288 oam에서 보류하던 map 중 슬롯 확정이 끝난 앞부분을 먼저 발행했다. 후보 선택에는 화면 번호를 쓰지 않는다. 긴 E9 묶음을 유지하고 스크롤 직전 최대 다섯 번 credit을 확인해 준비된 타일을 우선했다. 192B raw 앞부분은 한 패킷으로 보낸다. 24행 수신기를 쓰는 split·pair 계열에서는 23행 op10 특수 경로를 빼고 해당 조건에서 전체 map 경로를 사용한다. 다른 보드의 호환성은 이번 비교에 포함되지 않았다.
+- 배포 budget은 offset 512의 128B를 11.368 / 12.340ms에 발행했다. 첫 VBlank의 232 / 229선에 이 map을 보내고 양쪽 250선에 첫 타일 192B도 보냈다. 첫 VBlank 전송량이 1288의 192B에서 320B로 늘었다. 남은 왼쪽 map은 offset 896의 128B와 1600의 64B다.
+- 마지막 ROM 허가는 1286의 31.560 / 32.776ms에서 14.797 / 15.690ms가 됐다. 1288 대비 첫 타일 뱅크 반환은 16.270 / 16.864 → 15.778 / 16.687ms, 마지막 반환은 19.189 / 19.864 → 18.813 / 19.536ms, SEAL은 31.415 / 33.291 → 30.621 / 31.253ms였다.
+- 같은 ARM 실행 코드에서 split과 quick을 비교했다. 65816은 op9의 두 WRAM 대조 중 STOP과 VBlank를 확인하고 필요할 때 패드와 선행 DMA를 처리했다. op9 시작부터 반환까지 2.850 / 2.850 → 2.443 / 2.450ms로 줄었다. 팔레트·OAM 길이는 X·Y에 보관하고 이전 채널 설정 사본을 없앴다. CGRAM 시작부터 OAM 완료까지는 1,346 / 1,342 → 1,372 / 1,372클록으로 오히려 늘었다.
+- budget은 각 DMA 길이와 설정 비용 96B를 뺀 유효 잔량을 Y에 두고 주사선 재검사를 앞당겼다. 두 번째 VBlank에 위상 1은 짧은 다섯 건 272B 뒤 241–250선에 오른쪽 1,536B를 보냈다. 64B 여섯 건과 팔레트 2B·OAM 112B가 남았다. 위상 2는 241선에 시작해 272B만 보냈고 2,034B가 남았다. 양쪽 모두 총 2,626B를 확인했다. 971 ACK는 49.762 / 65.621ms였다.
+- 두 번째 확정 범위도 먼저 발행한 twin의 위상 1은 첫 VBlank에 map 256B를 보내면서 첫 타일이 밀렸다. 두 번째 225선부터 전송해도 1,536B를 마친 시각이 241선, 64B 여섯 건이 끝난 시각은 248선이었다. 마지막 114B는 세 번째로 넘어갔다. 위상 2 최대 공개는 248선이었다. 왼쪽 map 선행만으로는 부족하다.
+
+### 연속 실행과 보호 조건
+
+배포 스테이지에서 준비 두 장 뒤 69장의 68간격을 측정했다. ACK 차이는 1286보다 늦으면 양수다.
+
+| 구성 | 971 간격 | 최대 공개선 | 간격 합 | 표시 FPS | 975 ACK 차이(ms) |
+|---|---|---|---|---|---|
+| 1286 | 3 / 3 | 245 / 244 | 184 / 184 | 22.206 / 22.207 | 0 / 0 |
+| 1288 | 3 / 3 | 245 / 244 | 183 / 183 | 22.327 / 22.329 | −16.624 / −16.660 |
+| quick | 3 / 3 | 246 / 247 | 187 / 184 | 21.849 / 22.208 | +49.933 / +0.003 |
+| budget | 3 / 4 | 245 / 245 | 187 / 185 | 21.849 / 22.090 | +49.915 / +16.343 |
+
+- budget의 배포 위상 1은 908·931·957·973에서 한 번씩 늘고 949에서 한 번 줄었다. 위상 2는 931·937·939·971·974에서 늘고 923·938·952·973에서 줄었다. 디버그는 182 / 185회로 971은 3 / 4회였다. 두 링크 모두 921·947·948·970은 각각 2회다. 별도 배포 타이틀은 113 / 113 → 114 / 112회, 최대 241 / 246선이다. 디버그 타이틀은 112 / 111회, 최대 245 / 245선이다.
+- quick·budget의 ARM Flash 여유는 배포 432B, 디버그 256B다. 수신기 ROM 여유는 각각 1B·2B다. 대조군 drain·gap은 Flash를 12B·24B 초과해 제외했다.
+- 두 후보 모두 화면 지문, 토큰·범위·CRC·슬롯 중복, 첫 읽기 전과 op2·5·9 DMA 전후, SEAL 대기 중 STOP을 검사했다. 오류 뒤 공개되지 않았고 910 STOP 뒤 두 뱅크에 각각 4,096B를 다시 보냈다. 메뉴 load·resume·turbo·exit와 SD 반환 검사도 통과했다.
+- ARM 링크를 명령당 3클록과 DWT·SPI 비용으로 실행하고 기록된 ROM 허가 일정과 Mesen 65816을 결합했다. 기기의 표시 FPS와 실제 SD 목록은 미확인이다. 공개 간격과 40 FPS 조건을 충족하지 못해 실기판은 만들지 않았다.
+
+### 재현
+
+tools/receiver_nes_joint1289.py로 두 ROM을 만든다. tools/stage_nes_joint1289.py quick release, tools/build_nes_hybrid1275.ps1 -Edition 1289 -Trial quick/front/row/literal/paced/merge/B03 -Mode release, tools/run_nes_joint1289.py quick release stagedwt 순으로 실행한다. quick·budget은 release·debug와 stagedwt·titledwt를 조합한다. first·warm·raw·drain·gap·split·pair·twin은 배포 스테이지, twin은 배포 타이틀도 실행한다. 두 후보의 보호 시험 인자는 guard guarddwt, held held02, head8 head8dwt, queued queueddwt, mismatch mismatchdwt, fault faultdwt, duplicate duplicate03이다. tools/report_nes_joint1289.py analysis/nes-window1289.json으로 집계한다.
