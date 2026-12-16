@@ -3632,3 +3632,44 @@ pairtable은 스테이지 188·193→186·188회로 줄었으나 24선에서 915
 - Quartus Lite 25.1 전체 FIT·STA 통과. 15,253/15,408 LE, 최소 setup +0.386ns, hold +0.145ns. SPI 입력 15ns·출력 25ns 가정에서 MOSI/MISO/SCK/SS 여유는 각각 +7.211/+4.512/+11.021/+3.749ns다. 실제 핀의 전기적 여유는 별도 검증 대상이다. ARM Flash 여유 배포 2,032B·디버그 1,848B, 압축 본체 여유 4B.
 - 1284 row 자료에서 `tools/receiver_nes_joint1285.py scan01 shortlimit shortlimitdirect shortlimitdirectsample shortlimitdirectsamplecost shortlimitdirectsamplegatefixed2` 순으로 준비한다. 최종 수신기는 sample의 압축 토큰 구성을 유지하고 전체 복호화 일치를 검사한다. 같은 도구의 `fit fit01 shortlimitdirectsamplegatefixed2`로 보드를 확인한다.
 - `tools/run_nes_joint1285.py row+shortlimitdirectsamplegatefixed2 release stagedwtgroup` 및 stagedwtprobe·titledwt, debug는 stagedwt·titledwt로 실행한다. 대조군은 보고서의 suffix를 사용한다. 보호 시험의 모드와 폴더는 guard gateguarddwt, held gateheld02, queued gatequeueddwt, idle gateidledwt, mismatch gatemismatchdwt, fault gatefaultdwt, duplicate gateduplicate02다. `tools/report_nes_joint1285.py analysis/nes-window1285.json`으로 재검사한다.
+
+## 1286 두 페이지의 발행 순서와 다음 입력
+
+[검증 결과](../../analysis/nes-window1286.json)에서 `yieldmap`만 1286 후보로 삼았다. 1285의 65816 프로그램 해시를 확인하고 같은 보드를 사용했다. FPGA·65816 변경과 새 FIT·STA 실행은 없다. ARM은 실제 디버그·배포 링크를 명령당 3클록으로 실행했다. SPI 드라이버와 기록한 ROM 허가 일정, Mesen 65816을 함께 실행했고 타이틀과 첫 스테이지는 분리했다.
+
+### 변경과 대조군
+
+- 현재 수집에서 검사하고 배정한 BG 슬롯만 같은 화면에서 재사용한다. 예외 행과 첫 적중 전에는 기존 검사·할당을 거친다. 두 번째 cold 뱅크의 짧은 BG 레코드는 12개까지 묶는다.
+- 양쪽 페이지에 미발행 행이 남고 오른쪽 24행 전부가 필요한 경우, BG 확정 뒤 왼쪽 커서를 보관해 오른쪽 15행을 먼저 보낸다. 타일 묶음은 ROM을 읽지 않는 0번 슬롯을 뒤로 보내고 CRC를 다시 계산한다. OBJ 계획 뒤 나머지 9행을 보내고 왼쪽 잔여 행이 있으면 반환을 확인한다. SEAL에서 원래 수신 범위 검사를 유지한다. 세대 번호나 ROM 주소로 발행 순서를 선택하지 않는다.
+- `pair`는 6선 스테이지에서 949·952를 각각 4·5회로 회복했으나 24선 타이틀 16번째가 247선이었다. `yieldmap`은 큰 타일 묶음 직후 SEAL에 앞서 기존 반환 조회를 최대 8회 사용한다. 타이틀 전체는 246선 안에 들어왔지만 배포 24선 타이틀 10번째는 10→11회가 됐다. 최종 배포 6선 스테이지의 949·952는 4·6회다. 두 대조군의 최선값을 합치지 않았다.
+
+### 배포 링크
+
+| 장면과 시작선 | 1285 → 1286 간격 합 | 표시 FPS | 마지막 ACK 단축 | 최종 후보 가장 늦은 공개 |
+|---|---:|---:|---:|---:|
+| 첫 스테이지 24 | 187 → 184 | 21.8502 → 22.2059 | 33.279ms | 245선 |
+| 첫 스테이지 6 | 188 → 184 | 21.7355 → 22.2071 | 49.897ms | 244선 |
+| 타이틀 24 | 113 → 113 | 10.6392 → 10.6393 | 0.013ms | 243선 |
+| 타이틀 6 | 115 → 113 | 10.4541 → 10.6387 | 33.217ms | 245선 |
+
+스테이지 간격은 907–975의 69장, 최종 ACK는 cold 2장을 포함한 71장 실행의 끝이다. 타이틀은 21장이다. 배포 양쪽에서 921·947·948은 2회다. 디버그도 스테이지 188→183·189→185회, 마지막 ACK 83.18·66.77ms 단축을 확인했다. 디버그 6선 948은 여전히 3회다. 타이틀 24선의 배포 결과는 사실상 동률이다.
+
+### 970과 971의 연속 실행
+
+| 화면과 위상 | 직전 공개 → SEAL 수락 | 직전 공개 → 마지막 DMA 종료 | 표시 간격 | 공개선 |
+|---|---:|---:|---:|---:|
+| 970 위상 1 | 37.120 → 28.614ms | 49.887 → 33.561ms | 3 → 2 | 244 |
+| 970 위상 2 | 37.300 → 28.557ms | 49.976 → 33.765ms | 3 → 2 | 244 |
+| 971 위상 1 | 36.231 → 36.058ms | 49.770 → 49.452ms | 3 → 3 | 238 |
+| 971 위상 2 | 37.088 → 36.615ms | 49.872 → 49.391ms | 3 → 3 | 237 |
+
+970의 1,536B는 첫 VBlank 245·241선에 시작한다. 970을 앞당기면 971의 입력 준비부터 직전 공개까지 여유가 19.05·17.81ms에서 2.73·1.59ms로 줄어든다. D3 시작은 공개 후 0.55·0.54ms에서 7.19·8.16ms로 밀린다. 두 번째 E9 후 첫 ROM 요청은 15.44·16.89ms에서 30.94·32.08ms까지 대기한다. 1,536B는 두 번째 VBlank에서 전송되고 세 번째에 잔여 DMA가 끝난다.
+
+짧은 왼쪽 패킷 뒤 타일을 한 번에 먼저 보낸 `front`도 971이 3회다. 첫 요청 16.261·17.482ms는 104건을 연속으로 허가할 수 있는 마지막 시작 14.782·15.927ms를 지난다. 최소 1.479·1.555ms가 더 필요하다. 이 하한은 해당 묶음의 ROM 허가만 센 값이다. 다음에는 971 입력의 복원과 첫 BG 준비를 겹치고 뱅크 반환·map 전송까지 다시 측정한다.
+
+### 검증과 재현
+
+- 두 링크의 Flash 여유는 배포 1,272B, 디버그 1,084B다. 화면 지문, 변경 열·오프셋과 ROM 읽기 수를 대조했다. 타일 묶음 길이가 바뀌어 944B 고정 주입이 실행되지 않은 것을 확인했다. 같은 87번 슬롯의 실제 범위 688+720B에 중복 비트를 넣어 첫 읽기 전 E007 거부를 확인했다.
+- 세대·토큰·CRC·이력·수신 범위 오류, op2·5·9 선행 DMA 전후, SEAL 대기 중과 첫 읽기 전 STOP을 확인했다. 910의 STOP 후 두 뱅크 각각 4,096B 전체 갱신과 메뉴 동작·SD 반환 검사를 통과했다. 실기에서 연속으로 메뉴 목록을 확인한 결과는 아니다. 40 FPS 미만이라 실기판은 만들지 않았다.
+- `tools/stage_nes_joint1286.py yieldmap release`와 `debug`를 각각 생성하고 `tools/build_nes_hybrid1275.ps1 -Edition 1286 -Trial yieldmap/row/literal/paced/merge/B03 -Mode release`와 `debug`로 빌드한다. `tools/run_nes_joint1286.py yieldmap release stagedwt`의 모드와 시험을 바꿔 두 링크의 stagedwt·titledwt를 실행한다. 대조군 pair는 배포 두 장면, front는 배포 stagedwt를 쓴다.
+- 보호 시험 모드와 인자는 `guard guarddwt`, `held held02`, `queued queueddwt`, `idle idledwt`, `mismatch mismatchdwt`, `fault faultdwt`, `duplicate duplicate03`이다. `tools/report_nes_joint1286.py analysis/nes-window1286.json`으로 집계한다.
