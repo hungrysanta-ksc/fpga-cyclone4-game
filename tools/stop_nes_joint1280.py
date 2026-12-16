@@ -6,11 +6,11 @@ from pathlib import Path
 from unittest.mock import patch
 from run_nes_joint1280 import ROOT,PREV,test,CHECK
 
-def main(out,client,oam_gen=5):
+def main(out,client,oam_gen=5,extra=(),fill_gen=2):
     out.mkdir()
     read=Path.read_text
     result={}
-    for kind,g in ((5,2),(9,oam_gen)):
+    for kind,g in ((5,fill_gen),(9,oam_gen))+extra:
         for after in (0,1):
             folder=out/f'op{kind}-{after}'
             def inject(file,*args,**kwargs):
@@ -38,8 +38,11 @@ def main(out,client,oam_gen=5):
                     ack=info[2]
                 else:raise AssertionError('STOP ignored')
             events=[row for row in csv.reader((folder/'cpu.csv').read_text().splitlines()) if int(row[0])==g]
-            first=next(i for i,r in enumerate(events) if r[4:] == ['prefix','enter'])
             hit=next(i for i,r in enumerate(events) if r[4]=='stop')
+            # A different packet may have borrowed DMA earlier in this generation.
+            head=max(i for i,r in enumerate(events[:hit]) if r[4]=='head')
+            assert events[head][5]==str(kind)
+            first=next(i for i,r in enumerate(events[:hit]) if i>head and r[4:]==['prefix','enter'])
             assert first<=hit and events[-1][4:]==['ack',ack]
             assert not any(r[4] in ('dma','ppu') or r[4:]==['brightness','15'] for r in events[hit:])
             assert sum(r[4]=='heldDMA' for r in events[first:hit])==after

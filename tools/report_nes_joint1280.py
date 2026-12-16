@@ -8,7 +8,7 @@ from stage_nes_joint1280 import ROOT,PREV
 from report_nes_joint1276 import stats,MASTER,ARM_HZ
 import report_nes_joint1278 as fit
 
-def audit(folder,rows,part,require_dma=True):
+def audit(folder,rows,part,require_dma=True,extra=()):
     events=list(csv.reader((folder/'cpu.csv').read_text().splitlines()))
     sizes=Counter()
     counts=Counter()
@@ -25,7 +25,7 @@ def audit(folder,rows,part,require_dma=True):
             head=(gen,arg) if op=='head' else None
         if op=='prefix':
             if arg=='enter':
-                assert owner is None and head in ((gen,'5'),(gen,'9'))
+                assert owner is None and head in tuple((gen,k) for k in extra)+((gen,'5'),(gen,'9'))
                 owner=head
             else:
                 assert arg=='leave' and owner==head and owner

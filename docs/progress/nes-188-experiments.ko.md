@@ -3565,3 +3565,32 @@ DEBUG1272는 ROM CRC32 5a04eed7, DISPLAY_NEXT 184700 → DISPLAY_STOPPED 185900 
 - 별도 시험에서 910 SEAL STOP 후 두 뱅크 4,096B씩 전체 복구와 지문 일치, 메뉴 재개·연사·로드·종료와 SD 메뉴 해제를 확인했다. 모든 오류에서 SD 재선택까지 연속 실행한 범위는 아니다. literal Flash 여유는 배포 2,068B, 디버그 1,884B다. 보드와 65816은 동일한 page02의 기존 FIT·STA와 해시를 대조했다.
 - 1281·1282 자료를 보존하고 `tools/stage_nes_joint1283.py literal release debug`, `tools/build_nes_hybrid1275.ps1 -Edition 1283 -Trial literal/paced/merge/B03 -Mode release`와 debug로 준비한다. `tools/run_nes_joint1283.py literal+page02 release stagedwt`와 titledwt를 실행한다. 배포는 TRIALS 전부, 디버그와 보호 시험은 room·literal 대상이다.
 - 보호 시험의 mode와 part는 `guard literalguarddwt`, `fault literalfaultdwt`, `mismatch literalmismatchdwt`, `idle literalidle02`, `held literalheld02`, `queued literalqueued02`로 주고 room도 같은 방식으로 실행한다. `tools/report_nes_joint1283.py analysis/nes-window1283.json`으로 집계한다.
+
+## 1284 타일 검사와 테이블 수신 중 선행 DMA
+
+1280의 DWT 활성 기준과 1283 literal을 같은 SPI 비용·ROM 허가 일정에서 대조했다. ARM 링크를 3 CPI로 실행하고 Mesen에서 65816의 실제 DMA와 밝기 공개, 최종 ACK를 기록했다. 타이틀은 7장씩 3회 이어 붙인 20간격, 스테이지는 905·906 초기화 뒤 907–975의 68간격이다. 두 장면은 따로 시작했다. 실기 FPS나 타이틀부터 스테이지까지의 연속 측정은 남아 있다.
+
+- **pairtable**은 1283 literal ARM을 그대로 사용한다. 65816이 section 5의 op2를 WRAM에 다 옮긴 뒤 동일한 패킷의 ACK 전에 비활성 뱅크의 등록된 DMA를 처리한다. 기존 op5·9와 같은 STOP·소유권 검사를 거친다. 최종 두 명령은 항상 팔레트와 OAM이므로 동적 종류 분기를 없애고 기존 주소·길이로 순서대로 전송한다.
+- **row**는 첫 map 발행 전 준비된 BG를 최대 3행 또는 기존 15개 한도까지 모은다. 65816에서 정렬된 수신 범위는 8단위씩 중복을 검사한다. 처음과 끝의 일부 비트는 이전 처리 그대로다. 이전 뱅크의 raw 두 행에서 재사용 마스크가 5일 때 바뀐 네 조각을 직접 전송하고 각 DMA 사이의 STOP 검사를 유지했다. 그 외에는 기존 경로를 쓴다. 장면 번호나 ROM 식별자를 조건으로 쓰지 않았다.
+- 배포 타이틀 10번째에서 row는 E9를 7→5회로 줄였다. 첫 발행은 늦어졌지만 마지막 발행은 99.087→82.591ms, 83.710→83.617ms였다. 944B 명령이 큐 맨 앞에 온 뒤 뱅크 반환까지 2.045→0.997ms, 2.065→0.958ms였다. 직전 공개부터 944B DMA 시작까지 117.087→116.356ms, 116.298→116.196ms로 줄었다. SEAL은 101.163·102.174ms에 도착해 여전히 7번째 VBlank에 공개했다. 1280은 7·6회였다.
+- 915에서 row의 첫 64B는 239→237선, 228→226선이었다. 937은 첫 VBlank 전송량이 256·0→640·640B로 늘었다. 938은 두 위상에서 첫 VBlank 384B와 두 번째의 640B·1,536B까지 SEAL 전에 전송했다. 6선은 1283의 첫 VBlank 1,536B가 두 번째로 밀려 937에서 줄인 한 번을 다시 썼다. 937과 938의 합은 각각 5회로 같다.
+- 두 후보 모두 배포 921·947·948은 2·2·2회다. 947은 두 번째 묶음의 ROM 허가 16회가 map 전달과 겹치고 1,536B가 한 번에 첫 VBlank에서 끝났다. 디버그에서는 24선 947, 6선 948이 각각 3회였다.
+
+| 배포 구간 | 위상 | 1280 FPS | pairtable FPS / 마지막 ACK 단축 | row FPS / 마지막 ACK 단축 | row 246선 초과 |
+|---|---:|---:|---:|---:|---|
+| 타이틀 | 24 | 10.102 | 10.639 / 99.89ms | 10.639 / 99.95ms | 2번 254선 |
+| 타이틀 | 6 | 9.934 | 10.545 / 116.59ms | 10.639 / 133.36ms | 20번 250선 |
+| 스테이지 | 24 | 21.7345 | 21.9681 / 33.32ms | 21.7334 / 0.034ms | 970·971·972 각 249·249·248선 |
+| 스테이지 | 6 | 21.1714 | 21.7358 / 83.44ms | 21.9689 / 116.69ms | 없음 |
+
+pairtable은 스테이지 188·193→186·188회로 줄었으나 24선에서 915·927·971·972가 늦었다. 타이틀 10번째도 248·235선이다. row는 915·937·938을 246·244·236선과 239·244·235선에 공개했다. 다만 24선 스테이지 188회가 그대로였고 첫 공개도 앞당겨져 FPS는 소폭 낮아졌다. 두 후보의 수치를 합쳐 채택하지 않는다. 1280 기준과 1283 대조군을 보존하고 40 FPS 실기판은 보류한다.
+
+970·971에서는 64B 뒤 1,536B가 마지막 VBlank로 넘어갔다. 끝에서 두 번째까지 찾아보는 behind 대조군은 24선의 970·971을 238·239선까지 당겼지만 row와 조합하면 947이 3회였다. 매번 남은 주사선을 다시 확인하는 beam 대조군은 마감 초과가 없어도 921이 3회로 늘었다. 다음은 등록된 큰 map이 작은 전송 뒤에 남는 경우에 한해 이미 소유한 패킷에서 처리할 수 있는 시간과 다음 E9 발행 시각을 함께 확인한다.
+
+### 보호와 재현
+
+- 모든 비교의 표시 지문, 변경 열·오프셋과 ROM 읽기 수가 일치했다. 두 후보에서 토큰 변경, 누락·다른 범위·이력 손상, 첫 읽기 전 STOP과 op2·5·9 선행 DMA 전후 STOP, SEAL이 뒤에 있는 op9 중 STOP을 확인했다. STOP 판정은 해당 패킷의 head부터 센다. 기존의 세대 단위 검사는 같은 세대의 앞선 op2까지 합산해 row의 첫 op5 검사에서 실패했다. row는 실제 919의 op5 구간에서 다시 검증했다.
+- row의 944B 타일 중 마지막 슬롯 87을 중복 처리한 것으로 표시했다. 첫 시험의 정상 전용 모니터는 타일 소비 전 오류 ACK를 허용하지 않았다. 주입 대상에 한해 읽기 0회·미반환·E007을 요구하고 미공개를 확인했다.
+- 910 SEAL STOP 후 두 뱅크의 map을 4,096B씩 다시 채워 지문을 대조했고 메뉴 재개·연사·로드·종료와 SD 메뉴 해제를 별도 시험했다. 각 오류에서 SD 목록 재선택까지 이어서 실행한 범위는 아니다. row의 ARM Flash 여유는 배포 2,032B·디버그 1,848B, 압축 수신기 여유는 9B다. 이번 후보의 Quartus 재배치와 실기는 진행하지 않았다.
+- 기존 1280·1281·1283 자료에서 `tools/stage_nes_joint1284.py row release`와 debug를 준비한다. `tools/build_nes_hybrid1275.ps1 -Edition 1284 -Trial row/literal/paced/merge/B03 -Mode release` 및 debug로 링크한다. `tools/receiver_nes_joint1284.py pairtable bitspairtablerows`로 수신기를 만든다.
+- `tools/run_nes_joint1284.py row+bitspairtablerows release stagedwt`와 titledwt를 두 링크에서 실행한다. literal+pairtable도 동일하며 release의 두 장면을 stagedwtprobe·titledwtprobe로 다시 실행해 계측 결과를 비교한다. guard·fault·idle·mismatch·queued·held 모드는 각 이름 뒤에 dwt를 붙이고 앞에 row 또는 pairtable을 붙인 폴더를 쓴다. row의 held는 rowheld02, duplicate는 rowduplicate02다. 추가 배포 대조군은 `tools/report_nes_joint1284.py`의 CONTROLS에서 s는 스테이지, t는 타이틀이다. `tools/report_nes_joint1284.py analysis/nes-window1284.json`이 결과를 재검사한다.

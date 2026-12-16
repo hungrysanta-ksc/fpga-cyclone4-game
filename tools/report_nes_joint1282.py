@@ -131,9 +131,9 @@ def compare(mode,part,lead,trials):
                 z['f947']=timeline(folder,rows,lead)
     return result
 
-def safety(trial,held_name='stopdwt',idle_name='preclaimdwt'):
+def safety(trial,held_name='stopdwt',idle_name='preclaimdwt',client='page02'):
     g=read(ROOT/f'{trial}guarddwt/guards.json')
-    assert g['client']=='page02' and g['sd']['menu_released']
+    assert g['client']==client and g['sd']['menu_released']
     assert set(g['menu'])=={'load','turbo','exit','resume'}
     for m in ('release','debug'):
         assert g[m]['firmware']['free']>=0 and g[m]['bad_identity']
