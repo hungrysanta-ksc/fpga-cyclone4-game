@@ -3594,3 +3594,41 @@ pairtable은 스테이지 188·193→186·188회로 줄었으나 24선에서 915
 - 910 SEAL STOP 후 두 뱅크의 map을 4,096B씩 다시 채워 지문을 대조했고 메뉴 재개·연사·로드·종료와 SD 메뉴 해제를 별도 시험했다. 각 오류에서 SD 목록 재선택까지 이어서 실행한 범위는 아니다. row의 ARM Flash 여유는 배포 2,032B·디버그 1,848B, 압축 수신기 여유는 9B다. 이번 후보의 Quartus 재배치와 실기는 진행하지 않았다.
 - 기존 1280·1281·1283 자료에서 `tools/stage_nes_joint1284.py row release`와 debug를 준비한다. `tools/build_nes_hybrid1275.ps1 -Edition 1284 -Trial row/literal/paced/merge/B03 -Mode release` 및 debug로 링크한다. `tools/receiver_nes_joint1284.py pairtable bitspairtablerows`로 수신기를 만든다.
 - `tools/run_nes_joint1284.py row+bitspairtablerows release stagedwt`와 titledwt를 두 링크에서 실행한다. literal+pairtable도 동일하며 release의 두 장면을 stagedwtprobe·titledwtprobe로 다시 실행해 계측 결과를 비교한다. guard·fault·idle·mismatch·queued·held 모드는 각 이름 뒤에 dwt를 붙이고 앞에 row 또는 pairtable을 붙인 폴더를 쓴다. row의 held는 rowheld02, duplicate는 rowduplicate02다. 추가 배포 대조군은 `tools/report_nes_joint1284.py`의 CONTROLS에서 s는 스테이지, t는 타이틀이다. `tools/report_nes_joint1284.py analysis/nes-window1284.json`이 결과를 재검사한다.
+
+## 1285 작은 전송 뒤의 완성된 map 우선 처리
+
+1284 row의 ARM 배포·디버그 링크를 유지했다. 65816 수신기 한 종류로 DWT 활성 1280 및 1284 row와 비교했다. ARM 3 CPI, SPI 드라이버 비용과 기록된 ROM 허가 일정을 포함하고 Mesen에서 65816의 DMA·공개·ACK를 기록했다. 타이틀은 7장씩 3회 반복한 20간격, 첫 스테이지는 905·906 초기화 뒤 907–975의 68간격이다. 장면은 따로 시작했다. [검증 결과](../../analysis/nes-window1285.json)에 원본과 대조군을 함께 남겼다.
+
+### 선행 전송과 공개
+
+24선에서 970·971의 대기열은 $5640의 64B, $5800의 1,536B, $0930의 192B였다. 기존 끝 항목 확인만으로는 가운데 페이지를 선택하지 못했다. 6선에서는 192B가 아직 없어서 이미 두 번째 VBlank에 1,536B 전송이 가능했다. 1285는 짧은 타일 또는 map이 앞에 있을 때 등록된 범위를 8B 단위로 거슬러 올라가 길이와 뱅크 내 주소가 맞는 페이지를 찾는다. 선택 후 주사선과 STOP을 확인하고 전송을 마친 항목만 제거한다. 두 계측 실행에서 공개 기록은 같았고 실제 반환 주소도 $5800이었다.
+
+| 배포 시작선 | 화면 | 이전 공개부터 DMA 시작까지 1284 → 1285 | 1285 선행 DMA 시작–끝 | 1285 공개 |
+|---|---:|---:|---:|---:|
+| 24 | 970 | 49.2111 → 33.4981ms | 2회차 241–250선 | 3회차 239선 |
+| 24 | 971 | 48.4486 → 33.3381ms | 2회차 240–249선 | 3회차 238선 |
+| 6 | 970 | 32.8172 → 32.7816ms | 2회차 227–236선 | 3회차 237선 |
+| 6 | 971 | 32.6012 → 32.5911ms | 2회차 226–236선 | 3회차 238선 |
+
+네 전송 모두 비활성 뱅크에 SEAL 전에 끝났다. 246선 기준은 화면 공개에 적용한다. 970·971의 표시 간격은 여전히 3회다. 24선 972도 248→241선으로 회복했다. 배포 915·937·938은 243·244·235선과 241·244·234선, 921·947·948은 모두 2회에 각각 241·243·239선이다. 947은 map 수신 중 ROM 허가 16건과 첫 VBlank 247–256선의 1,536B 전송을 유지했다.
+
+- 역순 검색만 적용하면 937이 248·247선이었다. 팔레트와 OAM의 고정 전송에서 불필요한 카운터 설정을 제거하고 남은 시간 확인을 강화했다. 새 VBlank 대기 전에 $4212부터 읽어 첫 패드 처리 중 경계를 놓치지 않도록 했다. STOP 검사와 타임아웃은 남겼다.
+- 6선에서 sample 대조군의 948은 226선에 첫 묶음을 판단하고 235선에 864B가 남아서 3회였다. 모든 묶음의 여유를 줄인 cost는 24선의 합이 189회로 늘었다. 최종 수신기는 230선 전 승인된 열의 첫 항목만 별도로 처리한다. 전송 직전 $9a43에서 인덱스·주소·길이를 다시 확인한다. 6선의 932에서 225선에 해당 분기를 관측했다. 948은 앞선 일정 변화로 221선에 도달해 새 VBlank를 기다렸다. 948 자체에서 이 분기를 탄 결과로 해석할 수 없다.
+
+### 같은 배포 링크의 결과
+
+| 장면 | 시작선 | 1280 → 1285 간격 합 | 표시 FPS | 마지막 ACK 단축 | 가장 늦은 공개 |
+|---|---:|---:|---:|---:|---:|
+| 타이틀 | 24 | 119 → 113 | 10.1020 → 10.6392 | 99.97ms | 244선 |
+| 타이틀 | 6 | 121 → 115 | 9.9345 → 10.4541 | 100.09ms | 244선 |
+| 스테이지 | 24 | 188 → 187 | 21.7345 → 21.8502 | 16.70ms | 245선 |
+| 스테이지 | 6 | 193 → 188 | 21.1714 → 21.7355 | 83.46ms | 245선 |
+
+배포에서 두 위상 모두 1280 대비 동시 개선을 통과했다. 1284 row와 비교하면 6선 스테이지와 타이틀은 각각 186→188회, 113→115회로 늘었다. 디버그도 두 장면 모두 1280 대비 FPS와 ACK가 개선되고 246선 이내였으나 1284와 동일하게 24선 947과 6선 948이 3회였다. 디버그 24선 970의 기존 1,152B와 384B 분할 전송은 1,536B 한 번으로 바뀌었다. 40 FPS 실기판 기준은 충족하지 못했다.
+
+### 보호와 재현
+
+- 화면 지문, 변경 열·오프셋, ROM 읽기 수, 패킷 소유권과 DMA 종료를 확인했다. 토큰·세대·CRC·범위·이력 손상과 타일 슬롯 87 중복을 거부했다. op2·5·9의 선행 DMA 전후, SEAL 대기 중, 첫 읽기 전 STOP을 시험했다. 910 SEAL STOP 후 미공개와 두 뱅크 각 4,096B 전체 복구를 확인했다. 메뉴 재개·연사·로드·종료 및 SD 메뉴 해제는 별도 경로에서 확인했다. 실제 기기의 SD 목록 재선택과 연속 실행은 확인하지 않았다.
+- Quartus Lite 25.1 전체 FIT·STA 통과. 15,253/15,408 LE, 최소 setup +0.386ns, hold +0.145ns. SPI 입력 15ns·출력 25ns 가정에서 MOSI/MISO/SCK/SS 여유는 각각 +7.211/+4.512/+11.021/+3.749ns다. 실제 핀의 전기적 여유는 별도 검증 대상이다. ARM Flash 여유 배포 2,032B·디버그 1,848B, 압축 본체 여유 4B.
+- 1284 row 자료에서 `tools/receiver_nes_joint1285.py scan01 shortlimit shortlimitdirect shortlimitdirectsample shortlimitdirectsamplecost shortlimitdirectsamplegatefixed2` 순으로 준비한다. 최종 수신기는 sample의 압축 토큰 구성을 유지하고 전체 복호화 일치를 검사한다. 같은 도구의 `fit fit01 shortlimitdirectsamplegatefixed2`로 보드를 확인한다.
+- `tools/run_nes_joint1285.py row+shortlimitdirectsamplegatefixed2 release stagedwtgroup` 및 stagedwtprobe·titledwt, debug는 stagedwt·titledwt로 실행한다. 대조군은 보고서의 suffix를 사용한다. 보호 시험의 모드와 폴더는 guard gateguarddwt, held gateheld02, queued gatequeueddwt, idle gateidledwt, mismatch gatemismatchdwt, fault gatefaultdwt, duplicate gateduplicate02다. `tools/report_nes_joint1285.py analysis/nes-window1285.json`으로 재검사한다.
