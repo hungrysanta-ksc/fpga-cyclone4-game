@@ -339,7 +339,7 @@ def run(folder,root,mode,lead,count,free=False,title=False,driver=profile,versio
     phase=-(lead+15)*LINE
     peer=Bus(folder,phase,rom('smb3').read_bytes()[0x40010:])
     peer.free=free
-    peer.progress_enabled=version==1277
+    peer.progress_enabled=version in (1277,1278)
     frames=[]
     try:
         arm.monitor(peer,costs,stream,phase)

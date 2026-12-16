@@ -20,12 +20,12 @@ foreach p {SPI_SCK SPI_MOSI SPI_SS} {
 report_timing -setup -from [all_registers] -to [get_ports SPI_MISO] -npaths 24 -detail full_path -file SPI_MISO.rpt
 project_close
 """
-def main(dest):
+def main(dest,board=BOARD):
     if not dest.exists():
         dest.mkdir()
         wd=Path(tempfile.mkdtemp(prefix='nes-spi1277-'))/'board'
         (dest/'work.txt').write_text(str(wd))
-        shutil.copytree(BOARD,wd)
+        shutil.copytree(board,wd)
         with (dest/'compile.log').open('w') as log:
             subprocess.run([QUARTUS/'quartus_sh.exe','--flow','compile','board'],cwd=wd,
                            stdout=log,stderr=subprocess.STDOUT,check=True)

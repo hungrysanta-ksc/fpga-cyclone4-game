@@ -3392,3 +3392,23 @@ DEBUG1272는 ROM CRC32 5a04eed7, DISPLAY_NEXT 184700 → DISPLAY_STOPPED 185900 
 - ARM ELF의 Thumb 실행은 명령당 3클록, 드라이버는 유휴 주변장치 모델과 실제 SPI 분주, ROM 허가는 주기 재생, 65816은 Mesen이다. 화면별 CPU·DMC 경쟁, 실제 ARM IRQ, SD 목록 재표시 및 핀 파형은 실측하지 않았다. STOP을 910의 SEAL에 주입하면 공개 없이 E403으로 종료되고 재시작 시 두 뱅크 4096B씩 다시 채워 첫 두 장 지문이 일치한다. CRC·coverage·세대·토큰 오류, 메뉴 exit·resume·load·turbo와 SD 메뉴 해제를 따로 확인했다. Flash 잔여는 디버그 3284B, 배포 3468B다.
 - 변경 없는 M4B를 Quartus Lite 25.1로 다시 전체 컴파일했다. 15253/15408 LE, setup +0.386ns, hold +0.145ns다. 별도 slow 모델 내부 입력 15ns·출력 25ns 예산에서 각각 최소 +3.749·+4.512ns다. Questa에서 두 속도에 각각 8위상으로 D0~D3, E1 최대 길이, E0 반환, E9·E8·EA, CRC 오류 차단을 확인했다. I/O 예산은 보드 전기적 검증을 대신하지 않는다.
 - 1275와 같은 비공개 입력을 쓴다. `tools/stage_nes_joint1277.py F F02 release debug`로 준비하고 `tools/build_nes_hybrid1275.ps1 release F02 1277`와 debug를 순차 실행한다. A01·B01은 release, C01·D01·E02·F02는 두 판본을 쓴다. `tools/run_nes_joint1277.py F02 release progress`가 두 위상을 실행한다. progress는 old·base와 A~F, title은 base·C01·F02, 반복 확인 polls는 배포판 base·C01·F02와 디버그판 F02에 실행한다. old는 1160, base는 1275다. `tools/test_nes_spi1277.ps1 spi04`, `tools/time_nes_spi1277.py time01`, `tools/run_nes_joint1277.py F02 guards guard04` 후 `tools/report_nes_joint1277.py analysis/nes-window1277.json`으로 집계한다. 기존 폴더를 덮어쓰지 않는다. 40 FPS와 공개 마감 미달로 실기판을 만들지 않았다.
+
+## 1278 24행 열 전송과 세로 DMA
+
+- 1277 F02의 첫 스테이지 910·974에서 오른쪽 1536B 중 직전 대상 뱅크와 다른 단어가 각각 30개이고 인접한 두 열에 있었다. 1160의 23행 형식으로는 이 화면을 처리할 수 없었다. M4B에서만 송신기와 수신기를 함께 교체했다. 다른 보드는 기존 23행 형식을 사용한다. ROM이나 세대 번호에 따른 분기는 없다.
+- ARM은 map 단어를 갱신할 때 24행의 변경 열을 32비트로 누적한다. 최종 공개 ACK와 resident commit을 거친 직전 차이와 이번 차이의 합집합으로 대상 뱅크와 다를 수 있는 모든 열을 구한다. 이력이 없으면 전체 경로를 사용한다. 오른쪽 24행 전부가 대상이고 1~3개 연속 열일 때만 op10을 보낸다. 본문은 8B와 열마다 48B다. A02는 2열까지, B01은 3열까지 처리하며 첫 스크롤 전에 열 패킷만을 위한 대기를 생략한다.
+- 65816은 세대·양쪽 이력·열 범위와 수신 길이를 검사하고 생략한 모든 단어를 두 WRAM 사본에서 대조한다. 수신 단어는 대상 map과 DMA용 열 버퍼에 각각 쓰고 다시 읽는다. BEGIN에서 표식을 지우고 모든 열 검사가 끝나면 DMA 목록 위치를 기록한다. stripe05·06은 해당 위치에서 미소비 1536B 단일 범위를 만날 때만 VMAIN $81로 열마다 48B를 쓰고 모드와 뱅크를 복원한다. 이미 앞서 보냈거나 합쳐진 항목에는 적용하지 않는다. 06은 추가로 OAM 재사용의 16B 비교에서 DBR을 임시로 바꾼다. 모든 비교와 STOP 확인은 남겼다.
+- [결과](../../analysis/nes-window1278.json)는 같은 ARM 3 CPI·드라이버·5.25MHz 전송 모델과 Mesen 65816을 사용했다. 타이틀 21장과 스테이지 71장을 별도로 재생했다. 모든 비교에서 VRAM·OAM·CGRAM 지문이 일치한다. 스테이지의 첫 두 장은 cold이며 FPS와 68개 간격은 907~975 공개 시각 기준이다. 실제 카트리지 연속 실행이나 전기적 타이밍 측정은 남아 있다.
+
+| 판본·시작 여유 | F02 → 06 VBlank 합 | FPS 추정 | 246선 초과 장수 | 마지막 ACK 변화 |
+|---|---|---|---|---|
+| 배포 24선 | 195 → 192 | 20.95 → 21.28 | 25 → 6 | 49.81ms 단축 |
+| 배포 6선 | 192 → 193 | 21.28 → 21.17 | 28 → 8 | 33.36ms 지연 |
+| 디버그 24선 | 193 → 191 | 21.17 → 21.39 | 17 → 7 | 16.56ms 단축 |
+| 디버그 6선 | 192 → 193 | 21.28 → 21.17 | 26 → 8 | 33.35ms 지연 |
+
+- 30장에 적용됐다. 1·2·3열 각각 12·10·8장이다. 68개 간격의 E1이 197129→149987B로 23.9% 줄었다. 전송만 줄인 A02는 배포 195·197 VBlank였다. 05는 192·194였다. 06은 배포 10·11장에서 전체 DMA 크기를 유지했고, 전체 DMA량은 147192→118296·119544B였다. 910은 두 위상에서 241선, 974는 242·238선이다. 974 두 번째 위상은 2306B를 그대로 보냈으며 앞선 DMA가 공개 시각을 바꿨다. 타이틀에 열 패킷은 없고 배포판 간격 합은 120·121로 동일했다. 디버그 첫 위상은 117→119로 늘었다.
+- 배포판 두 번째 위상에서 E0가 5881→6935회였다. 열 패킷의 65816 선택부터 반환까지 총 220.306ms 동안 1089회, 그 외 SEAL 선택 전 2899→2619회, 선택 후 최종 ACK까지 2914→3159회, ACK 뒤 68회였다. 1089회는 검사 시간과 겹쳐 별도 절감 시간으로 더할 수 없다. 두 위상 공통으로 970의 최종 2162B DMA 뒤 251선에 공개됐다. 40 FPS와 246선 기준 미달로 실기 ZIP을 만들지 않는다.
+- 910에서 수신기 앞에 오래된 세대·끝 열 초과·생략 열 WRAM 손상을 각각 주입해 E00A, 열 처리 STOP은 E40A로 거부하고 공개가 없음을 확인했다. 양쪽 링크의 두 위상에서 SEAL 중 STOP은 E403, 재시작 후 두 뱅크를 각각 4096B 채워 첫 두 화면이 일치했다. 최종 identity 실패 후 재시작, CRC·coverage·토큰 오류, 메뉴 exit·resume·load·turbo와 SD 메뉴 해제를 별도로 확인했다. ARM Flash 잔여는 배포 3132B, 디버그 2948B, 06의 압축된 65816 본체 여유는 6B다.
+- Quartus Lite 25.1의 06 전체 FIT는 15253/15408 LE, setup +0.386ns, hold +0.145ns였다. 내부 SPI 입력 15ns·출력 25ns 가정의 최소 여유는 +3.749·+4.512ns다.
+- 재현은 1277의 로컬 입력을 사용한다. `tools/stage_nes_joint1278.py B01 release debug`로 준비하고 `tools/build_nes_hybrid1275.ps1 release B01 1278`와 debug를 순차 실행한다. A02도 같다. `tools/stage_nes_joint1278.py receiver stripe06`으로 수신기를 만들고 stripe05와 receiver도 준비한다. `tools/run_nes_joint1278.py B01 release dma06 stripe06`에서 판본별로 dma06·title06, 05도 같은 방식으로 재생한다. A02는 stage·title과 receiver를 사용한다. `tools/check_nes_joint1278.py guard01 stripe06`, `tools/fault_nes_joint1278.py fault01 stripe06`, `tools/stage_nes_joint1278.py fit fit01 stripe05`와 fit02 stripe06을 실행하고 `tools/report_nes_joint1278.py analysis/nes-window1278.json`으로 집계한다.
