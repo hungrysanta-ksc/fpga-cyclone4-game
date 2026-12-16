@@ -28,9 +28,8 @@ def identity(src,mode):
     assert m.trace==cold
     return len(cold)
 
-def main(work,client):
+def main(work,client,src=ROOT/'B01'):
     work.mkdir()
-    src=ROOT/'B01'
     result={'client':client.name}
     with patch.object(test,'BOARD',client):
         for mode in ('release','debug'):
@@ -39,7 +38,7 @@ def main(work,client):
             checks=check(src,mode,test.OUT/'game02')
             result[mode]=dict(restarts=rows,guards=sorted(checks['guards']),
                               bad_identity=identity(src,mode),firmware=linked(src,mode))
-    logs=ROOT.parent/(ROOT.name+'-'+work.name)
+    logs=work.parent.parent/(work.parent.name+'-'+work.name)
     logs.mkdir()
     menu(logs,{client:0})
     for k in ('exit','resume','load','turbo'):

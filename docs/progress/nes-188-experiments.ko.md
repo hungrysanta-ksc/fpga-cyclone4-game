@@ -3412,3 +3412,21 @@ DEBUG1272는 ROM CRC32 5a04eed7, DISPLAY_NEXT 184700 → DISPLAY_STOPPED 185900 
 - 910에서 수신기 앞에 오래된 세대·끝 열 초과·생략 열 WRAM 손상을 각각 주입해 E00A, 열 처리 STOP은 E40A로 거부하고 공개가 없음을 확인했다. 양쪽 링크의 두 위상에서 SEAL 중 STOP은 E403, 재시작 후 두 뱅크를 각각 4096B 채워 첫 두 화면이 일치했다. 최종 identity 실패 후 재시작, CRC·coverage·토큰 오류, 메뉴 exit·resume·load·turbo와 SD 메뉴 해제를 별도로 확인했다. ARM Flash 잔여는 배포 3132B, 디버그 2948B, 06의 압축된 65816 본체 여유는 6B다.
 - Quartus Lite 25.1의 06 전체 FIT는 15253/15408 LE, setup +0.386ns, hold +0.145ns였다. 내부 SPI 입력 15ns·출력 25ns 가정의 최소 여유는 +3.749·+4.512ns다.
 - 재현은 1277의 로컬 입력을 사용한다. `tools/stage_nes_joint1278.py B01 release debug`로 준비하고 `tools/build_nes_hybrid1275.ps1 release B01 1278`와 debug를 순차 실행한다. A02도 같다. `tools/stage_nes_joint1278.py receiver stripe06`으로 수신기를 만들고 stripe05와 receiver도 준비한다. `tools/run_nes_joint1278.py B01 release dma06 stripe06`에서 판본별로 dma06·title06, 05도 같은 방식으로 재생한다. A02는 stage·title과 receiver를 사용한다. `tools/check_nes_joint1278.py guard01 stripe06`, `tools/fault_nes_joint1278.py fault01 stripe06`, `tools/stage_nes_joint1278.py fit fit01 stripe05`와 fit02 stripe06을 실행하고 `tools/report_nes_joint1278.py analysis/nes-window1278.json`으로 집계한다.
+
+## 1279 열 검사와 SPI 완료 대기
+
+- [비교 기록](../../analysis/nes-window1279.json)의 B01은 1278 stripe06이다. Mesen에서 열 처리 진입·분기·생략 열 비교·변경 열 쓰기 및 재대조·STOP과 패드 처리·완료까지 각 구간의 실제 master clock을 기록했다. 계측 전후 71장씩 두 위상에서 공개와 DMA, ACK를 포함한 기존 기록이 모두 일치했다.
+- B01 배포판의 열 패킷 30장 평균은 두 WRAM 비교 4.439·4.446ms, 쓰기와 재대조 0.949·0.950ms, 열별 STOP·패드 처리와 루프 1.074·1.073ms, 나머지 약 0.87ms다. 1276과 같은 수집 모델은 마지막 D2 이후 다음 프레임 240선에 입력을 연다. 다음 입력의 가장 이른 준비도 열 패킷 반환보다 2.885·3.201ms 늦었다. 두 위상 60건에 입력을 당겨 읽을 기회가 없어 해당 구간에 D0를 추가하지 않았다. 행 단위로 더 일찍 여는 수집기는 별도 검증이 필요하다.
+- B02는 M4B의 5.25MHz 대상 명령과 기본 타이머 함수에 한해 거래마다 네 번 호출하는 2µs 대기의 64비트 가변 계산을 없앴다. TIM2 168클록, 3틱·100168회 제한, 타이머 오류 처리와 소유권 검사는 유지했다. B03은 DMA 두 스트림 완료와 잔량 0 확인 뒤 새로 읽은 SPI 상태에서 TXE와 BSY를 함께 검사한다. 같은 표본에서 전송 버퍼가 비었고 BUSY가 해제돼야 하며, 512회 안에 만족하지 않으면 실패한다. 기존 두 번의 개별 512회 대기보다 보수적이다. 기존 2.625MHz 주변 경로는 그대로다.
+- 정상 상태 E1 드라이버 고정 비용은 ARM 3 CPI 가정에서 배포 6282→5118→4734클록, 디버그 5718→4554→4206클록이다. B02 배포의 간격 합은 189·193회였다. B03은 열 처리 도중 E0가 1084·1089회에서 1347·1338회로 늘었다. 수신기가 준비되는 시각을 유지한 채로 더 빨리 재조회했기 때문에 드라이버 절감이 모두 표시 시간 단축으로 이어지지는 않았다.
+
+| 판본과 시작 여유 | 첫 스테이지 68간격 합 | 표시 FPS 추정 | 최종 ACK 단축 | 246선 초과 장수 |
+|---|---|---|---|---|
+| 배포 24선 | 192→189 | 21.28→21.62 | 49.92ms | 6→5 |
+| 배포 6선 | 193→192 | 21.17→21.28 | 16.63ms | 8→5 |
+| 디버그 24선 | 191→189 | 21.39→21.62 | 33.27ms | 7→8 |
+| 디버그 6선 | 193→191 | 21.17→21.39 | 33.28ms | 8→5 |
+
+- 첫 두 cold 화면을 제외한 907~975 공개 기준이다. 910·974는 배포 두 위상에서 241·241선과 241·244선이다. 924·959·975는 SEAL을 12~32선에 선택하고 마지막 VBlank에 각각 1666·1506·1474B를 전송한 뒤 248·249·247선에 공개했다. 모두 마지막 DMA는 OAM 112B였다. 별도 타이틀 21장에서는 배포 120·121→119·120, 디버그 119·121→120·119로 디버그 첫 위상이 1회 늘었다.
+- 두 링크에서 실제 ARM 코드로 정상·일시 BUSY·DMA 오류·OVR·계속 BUSY·TXE 미설정·네 위치의 타이머 만료를 주입했다. 정상과 일시 BUSY만 성공했다. 양쪽 링크의 CRC·세대·토큰·coverage와 재시작 검증, SEAL STOP 뒤 4096B씩 두 번 전체 갱신, 별도 메뉴 복귀 검사와 배포판 열 패킷 오류 4종을 통과했다. Flash 잔여는 배포 2956B, 디버그 2772B다. FPGA와 65816은 1278 fit02 입력과 같은 프로그램을 사용해 해당 Quartus Lite 보고서를 재사용했다. 전체 FIT를 새로 돌리지는 않았다. 40 FPS와 246선 조건을 충족하지 않아 실기 ZIP은 없다.
+- 1278 로컬 입력과 같은 환경에서 `tools/stage_nes_joint1279.py B03 release debug`로 준비하고 `tools/build_nes_hybrid1275.ps1 release B03 1279`와 debug를 순서대로 실행한다. B02도 같다. `tools/run_nes_joint1279.py B01 release stage`로 계측 대조군을 만들고 B02·B03은 양쪽 링크에서 stage·title을 실행한다. `tools/run_nes_joint1279.py B03 guard guard01`, `tools/run_nes_joint1279.py B03 fault fault01`, `tools/verify_nes_joint1279.py driver01 B03` 후 `tools/report_nes_joint1279.py analysis/nes-window1279.json`으로 비교한다.

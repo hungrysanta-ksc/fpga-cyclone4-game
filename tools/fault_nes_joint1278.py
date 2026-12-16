@@ -7,7 +7,7 @@ from stage_nes_joint1278 import ROOT
 from run_nes_joint1277 import profile77
 import run_nes_joint1276 as test
 
-def main(work,client):
+def main(work,client,src=ROOT/'B01'):
     work.mkdir()
     read=Path.read_text
     result={}
@@ -28,7 +28,7 @@ def main(work,client):
         folder=work/name
         with patch.object(Path,'read_text',inject),patch.object(test,'BOARD',client):
             try:
-                test.run(folder,ROOT/'B01','release',24,6,driver=profile77,version=1278)
+                test.run(folder,src,'release',24,6,driver=profile77,version=1278)
             except AssertionError as ex:
                 # The normal bus expects a success ACK. Require the real
                 # receiver's failure ACK on exactly the damaged packet.
