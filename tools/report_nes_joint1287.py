@@ -15,13 +15,13 @@ import report_nes_joint1282 as old
 
 
 
-def safety(name):
+def safety(name, *, preclaim=None, receiver=PREV/GATE, program_hash=None, queued="queueddwt"):
     with patch.object(old,'ROOT',ROOT):
-        x=old.safety(name,'held02','idle6dwt' if name=='joined' else 'head5dwt',GATE)
+        x=old.safety(name,'held02',preclaim or ('idle6dwt' if name=='joined' else 'head5dwt'),receiver.name)
     for mode in ('release','debug'):
         obj=ROOT/name/'front/row/literal/paced/merge/B03'/mode/'link/src/obj-nes-100'
         assert digest(obj/'firmware.stm')==x['guard'][mode]['firmware']['firmware_sha256']
-    q=read(ROOT/(name+'queueddwt')/'stop.json')
+    q=read(ROOT/(name+queued)/'stop.json')
     assert q['queued'] and q['ack'].startswith('e409') and not q['published']
     x['queued_stop']=q
     for op in (2,5,9):
@@ -41,8 +41,10 @@ def safety(name):
     assert off<=87*16<off+size and dup[-1][5].startswith('e007')
     assert not any(e[4] in ('consume','ppu','dma') for e in dup[cut:])
     x['duplicate_slot87']=[off,size,dup[-1][5]]
-    x['program_hash']=digest(PREV/GATE/'sink-program.hex')
-    assert x['program_hash']==read(Path(__file__).resolve().parents[1]/'analysis/nes-window1285.json')['board']['program']
+    x['program_hash']=digest(receiver/'sink-program.hex')
+    if program_hash is None:
+        program_hash=read(Path(__file__).resolve().parents[1]/'analysis/nes-window1285.json')['board']['program']
+    assert x['program_hash']==program_hash
     return x
 
 

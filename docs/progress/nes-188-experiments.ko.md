@@ -3705,3 +3705,36 @@ pairtable은 스테이지 188·193→186·188회로 줄었으나 24선에서 915
 - 두 링크에서 화면 지문·변경 열·오프셋·ROM 읽기 수를 대조했다. 유효 CRC로 소비한 토큰을 다시 제시하는 경우와 슬롯 87 중복을 거부했다. op2·5·9 DMA 전후, SEAL 대기와 첫 읽기 전 STOP을 검사했다. 첫 읽기 전 주입은 prefix 24선 세대 5와 joined 6선 세대 6에서 확인했다. 세대 6에서 이미 읽기가 시작된 사례는 별개로 처리했다. 910 STOP 뒤 양쪽 뱅크 각 4,096B 전체 갱신과 메뉴 동작·SD 반환 검사를 통과했다. 실제 기기의 메뉴 목록은 미확인이다.
 - tools/stage_nes_joint1287.py prefix release로 생성하고 tools/build_nes_hybrid1275.ps1 -Edition 1287 -Trial prefix/front/row/literal/paced/merge/B03 -Mode release로 링크한다. tools/run_nes_joint1287.py prefix release stagedwt의 후보를 window·joined·paired·prefix, 모드를 release·debug, 장면을 stagedwt·titledwt로 바꾸어 실행한다.
 - joined와 prefix의 보호 시험은 guard guarddwt, held held02, queued queueddwt, mismatch mismatchdwt, fault faultdwt, duplicate duplicate03을 실행한다. 첫 읽기 전 시험은 각각 idle6 idle6dwt와 head5 head5dwt다. tools/report_nes_joint1287.py analysis/nes-window1287.json으로 집계한다.
+
+## 1288 타일 큐 삽입과 뱅크 반환
+
+[비교 기록](../../analysis/nes-window1288.json)에서 1286 yieldmap과 1287 prefix를 대조했다. 1288 oam은 1287의 111B E9를 유지하고, 미뤄 둔 map 행을 기록하는 중에 시작점에서 3·13행 뒤 타일 생성기를 다시 확인한다. E9를 보낸 경우에만 기존 credit·STOP 검사를 거쳐 준비된 타일을 넣는다. 이때 미완성 map은 보내지 않는다. 짧은 앞부분을 보류했고 OAM 재사용이 확인되면 section 5 두 패킷보다 op9를 먼저 보낸다. 게임·세대 번호로 경로를 선택하지 않는다.
+
+### 970 공개부터 971까지
+
+배포 링크 기준 단위는 ms다. 위상 1은 24선, 위상 2는 6선이다. E8은 첫 유효 응답을 ARM이 관측한 시각이다. 토큰별 E8·E1·65816 선두 확인·반환을 대응시켰다.
+
+| 측정 | 1286 위상 1 / 2 | 1287 위상 1 / 2 | 1288 oam 위상 1 / 2 |
+|---|---|---|---|
+| ROM 104건 중 마지막 허가 | 31.560 / 32.776 | 14.850 / 15.988 | 14.947 / 15.801 |
+| 첫 E8 | 14.424 / 15.635 | 14.850 / 24.811 | 15.371 / 15.915 |
+| 첫 타일 E1 완료 | 14.580 / 15.790 | 15.005 / 26.158 | 15.526 / 16.070 |
+| 첫 반환 | 15.074 / 16.432 | 15.827 / 27.006 | 16.270 / 16.864 |
+| 마지막 반환 | 35.201 / 35.825 | 18.866 / 29.696 | 19.189 / 19.864 |
+| SEAL 수락 | 36.058 / 36.615 | 33.121 / 35.837 | 31.415 / 33.291 |
+| 971 최종 ACK | 49.701 / 49.640 | 49.977 / 49.894 | 50.092 / 49.805 |
+
+- 1286의 첫 타일은 16B, 나머지 두 후보는 192B다. 위상 2에서 1287은 너무 이른 조회 두 번 뒤 map 11개와 스크롤 2개가 먼저 나갔다. oam은 첫 반환이 10.142ms 빨라졌고 위상 1은 0.444ms 늦었다. 1286 대비 마지막 ROM 허가는 16.613 / 16.975ms 앞섰다.
+- 971 첫 VBlank 전송은 양쪽 모두 192B다. 두 번째에 위상 1은 짧은 DMA 다섯 번으로 336B만 보내 1,536B map을 포함한 1,970B가 남았다. 위상 2는 233–242선에 1,536B map만 보내 770B가 남았다. 두 위상 모두 세 번째에 공개했다. 971의 ACK와 975까지 누적된 마지막 ACK는 따로 판단했다.
+
+### 연속 실행과 보호 조건
+
+- 배포 69장 68간격은 184 / 184에서 183 / 183 VBlank, 22.206 / 22.207에서 22.327 / 22.329 FPS가 됐다. 위상 1은 949, 위상 2는 952에서 한 번씩 줄어 975 ACK가 16.624 / 16.660ms 앞섰다. 최대 공개는 245 / 244선이다. 별도 타이틀 21장은 113 / 113에서 115 / 115회로 늘고 마지막 ACK가 33.276 / 33.262ms 늦었다.
+- oam 두 링크 모두 921·947·948·970 각 2회, 971 각 3회다. 디버그 스테이지는 183 / 185에서 183 / 183회가 됐고 위상 1의 906은 249선에 공개됐다. Flash 여유는 배포 204B, 디버그 24B다.
+- 11개 ARM 대조와 oam·tail·beam을 비교했다. tail은 두 번째 조회를 마지막 행으로 옮기고 잔량 재검사 기준을 높였지만 디버그 906은 250선이었다. beam은 oam과 STM 헤더 4바이트를 제외한 실행 코드가 같고 65816의 잔량·주사선 재검사 기준을 조였다. 246선은 지켰지만 배포 203 / 195회로 늘고 보호 화면도 늦었다. 971은 첫 1,664B와 다음 720B를 보내도 마지막 114B가 남았다. 1286을 유지한다.
+- 세 후보의 독립 검사에서 화면 지문과 변경 범위, ROM 읽기 수, 토큰·범위·CRC·슬롯 87 중복 거부를 확인했다. 첫 읽기 전, op2·5·9 DMA 전후, SEAL 대기 중 STOP을 검사했다. beam 세대 44의 6선은 op9 뒤에 타일 둘이 끼므로 SEAL 대기 시험은 실제 대기 중인 24선에서 실행했다. E409 이후 공개되지 않았다. 910 STOP 뒤 두 뱅크 각각 4,096B 복구, 메뉴 load·resume·turbo·exit 및 SD 반환 검사를 통과했다.
+- 실제 ARM 링크를 명령당 3클록과 DWT·SPI 비용으로 실행하고 기록된 ROM 허가 일정과 Mesen 65816을 결합한 결과다. 실제 기기 FPS·SD 목록 표시는 미확인이다. 971과 40 FPS 조건을 충족하지 못해 실기판은 만들지 않았다.
+
+### 재현
+
+tools/receiver_nes_joint1288.py를 인자 없이 한 번, beam1288로 한 번 실행한다. tools/stage_nes_joint1288.py oam release, tools/build_nes_hybrid1275.ps1 -Edition 1288 -Trial oam/front/row/literal/paced/merge/B03 -Mode release, tools/run_nes_joint1288.py oam release stagedwt 순으로 실행한다. oam·tail·beam은 release·debug와 stagedwt·titledwt를 조합하고 나머지는 배포 스테이지를 비교한다. 세 후보의 보호 시험은 guard guarddwt, held held02, early earlydwt, queued queueddwt(beam은 queued queued24dwt), mismatch mismatchdwt, fault faultdwt, duplicate duplicate03이다. tools/report_nes_joint1288.py analysis/nes-window1288.json으로 집계한다.
