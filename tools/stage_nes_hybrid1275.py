@@ -12,7 +12,7 @@ FW=Path(__file__).resolve().parents[1]/'src/nes/firmware'
 def stage(root,mode):
     dest=root/mode/'link'
     if dest.exists():raise FileExistsError(dest)
-    shutil.copytree(OLD/mode/'link',dest,ignore=shutil.ignore_patterns("build*.log","size.log"))
+    shutil.copytree(OLD/mode/'link',dest,ignore=shutil.ignore_patterns("build*.log","size.log","*.lst"))
     src=dest/'src'
     f=src/'nes_planner211.c'
     s=once(f.read_text(),' unsigned next_offer=3;',""" extern bool nes_project1275(const struct nes_native165 *,struct nes_native_video165 *,struct nes_resident211 *);

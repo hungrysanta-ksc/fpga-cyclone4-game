@@ -3847,3 +3847,25 @@ tools/stage_nes_joint1290.py parallel release → tools/build_nes_hybrid1275.ps1
 - 독립 CRC·세대·범위·토큰·중복 슬롯, op2·5·9 DMA 전후 STOP, 대기 SEAL 취소, 두 뱅크 4,096B씩 재전송과 메뉴 복귀를 검사했다. 기존 head12 STOP은 이미 읽은 뒤 E40A였다. 상태 포트에서도 PUSH를 관측하는 early5로 읽기 전 STOP을 분리하고 owned9로 읽은 뒤 취소를 확인했다. 971의 두 번째 map 수신 중과 선행 DMA 완료 직후에는 각각 12,242 / 168클록 뒤 STOP을 감지하고 두 주기 동안 추가 공개·DMA가 없었다. 배포·디버그 Flash 여유 276 / 100B, 압축 ROM 여유 2B다. 물리 보드 및 임의 지연에서의 보장은 없다.
 
 재현은 1290 runs·1291 mask를 보존한 채 tools/stage_nes_joint1292.py의 runs·late 두 모드와 split 배포를 build_nes_hybrid1275.ps1의 Edition 1292로 링크한다. receiver_nes_joint1292.py로 stride, cursor, strideppu, stridebyte, stridebyteppu를 만든다. run_nes_joint1292.py의 후보·모드·작업별 표준 출력을 같은 루트의 후보-모드-작업.log에 남긴다. report_nes_joint1292.py의 names와 original_mask, late_stride에 stagedwt를 실행하고 late_stride에 양쪽 titledwt와 배포 stagedwttrace를 추가한다. 안전 검사는 guard guarddwt, fault faultdwt, held held02, queued queueddwt, duplicate duplicate03, mismatch mismatchdwt, early5 early5, owned9 owned9, stop map, stop progress다. 마지막으로 tools/report_nes_joint1292.py analysis/nes-window1292.json을 실행한다.
+
+### 1293 타일 준비와 큐 삽입
+
+1292 stride 수신기 바이너리를 그대로 쓰고 ARM을 다시 링크했다. [집계 및 대조군](../../analysis/nes-window1293.json)은 CPI 3, SPI 드라이버 비용, 기록한 ROM 허가 일정, Mesen 65816의 결합 실행이다. 위상 1·2는 각각 lead 24·6이다. 타이틀은 21장, 스테이지는 905–975 중 처음 두 cold 화면을 제외한 69장의 공개 간격을 센다. 마지막 ACK는 각 실행 시작부터 측정하므로 cold 구간도 포함한다.
+
+- credit 후보는 보류한 map을 이어서 계산할 때 +16행에서 E8을 먼저 읽고, 첫 준비 응답이 유효하면 12B를 기존 버퍼에 잡아 둔다. 이때 큐 슬롯과 뱅크를 반환하지 않는다. +17행에서 CRC를 검사한 응답 전체가 같아야 op7을 발행한다. 처음에 비어 있으면 보통의 조회로 진행한다. reason 0의 대기 상한을 128→64µs로 줄였다. 게임·세대에 따른 분기는 없다.
+- 970 공개 기준 배포 위상 1의 첫 E8은 15.0621→14.8866ms, 첫 op7 전송 완료는 15.2175→15.1899ms다. 뱅크 반환 네 건은 순서대로 26.5 / 24.7 / 27.3 / 24.3µs 빨라졌다. 위상 2의 준비→첫 유효 E8은 4,301→1,119클록, 첫 유효 E8은 16.0855→15.9364ms다. 재확인 뒤 전송 완료는 16.2409→16.2397ms로 차이가 작고 65816의 첫 반환은 17.0007→17.1273ms로 늦어졌다. 디버그 위상 2는 첫 E8이 오히려 223클록 늦었다.
+- 네 조건 모두 921·947·948·970·971이 2회다. 971 첫 VBlank의 map 384B와 BG 192B, 두 번째의 잔여 map 1,152B·raw 64B 네 건·팔레트 2B·OAM 112B를 유지했다. 공개는 246선이고 ACK는 248선이다. 배포판 DMA 주소 추적을 켜도 SPI·응답·ROM 허가·CPU 이벤트가 일치했다.
+
+| 구간 | 위상 | 1292 → credit 간격 합 | 표시 FPS | 마지막 ACK 단축 ms |
+|---|---|---|---|---|
+| 배포 타이틀 | 1 / 2 | 114→111 / 112→110 | 10.546→10.831 / 10.734→10.929 | 49.848 / 33.272 |
+| 디버그 타이틀 | 1 / 2 | 110→106 / 110→109 | 10.929→11.341 / 10.929→11.029 | 66.575 / 16.628 |
+| 배포 스테이지 | 1 / 2 | 179→177 / 176→179 | 22.827→23.083 / 23.216→22.828 | 33.088 / −33.287 |
+| 디버그 스테이지 | 1 / 2 | 176→176 / 178→175 | 23.216→23.213 / 22.955→23.348 | 16.336 / 49.751 |
+
+배포 위상 2는 906에서 한 번 줄었지만 923·949·952에서 각 한 번 늘었다. 923 두 번째 E9가 직전 공개 후 16.4716→16.9861ms로 밀려 17.0562ms에 낸 요청은 15.7232ms를 더 기다렸다. 949·952에서 추가된 긴 대기는 15.8422 / 15.6478ms다. 디버그 위상 1은 906 단축분이 최종 ACK에 반영됐지만 949에서 줄인 한 번을 967에서 다시 썼다. 디버그 위상 2는 908·952·965·967이 줄고 966이 늘었다.
+
+- 마지막 E9를 직전 뱅크 반환 확인과 겹친 tail은 배포 위상 2의 971이 3회로 돌아갔다. 준비 즉시 재확인한 ready는 배포 양쪽 ACK가 빨라졌지만 디버그 위상 1의 971이 247선이다. 보류된 map에서 첫 E9 직후 조회를 생략한 suffix는 246선을 지켰으나 배포 위상 2가 177회다. 서로 다른 후보의 이득은 합산하지 않았다.
+- credit은 1286 대비 모든 조건에서 FPS와 최종 ACK가 개선됐지만 1292 대비 동시 개선은 실패했다. 40 FPS 미만으로 실기판 승격을 보류한다. 1292 대비 화면별 PPU 지문·변경 범위·열 선택과 ROM 읽기 수는 동일하다. 971의 재확인 토큰만 바꾸고 CRC를 다시 계산한 경우 ARM이 사유 6으로 거절하고 op7·공개를 막았다. 중복 슬롯·세대·범위·CRC 오류, 보유 전후 STOP, 미공개 취소, 두 뱅크 각각 4,096B 전체 복구, 메뉴 해제와 SD 명령을 확인했다. 두 번째 map 수신 중과 선행 DMA 직후의 STOP 감지는 12,254 / 168클록이며 이후 두 주기 동안 추가 DMA·공개가 없었다. 배포·디버그 Flash 여유는 220 / 44B, 65816 압축 ROM 여유는 2B다. 물리 기기와 Quartus 재검증은 포함하지 않는다.
+
+재현은 tools/stage_nes_joint1293.py 후보 모드로 준비한 뒤 build_nes_hybrid1275.ps1의 Edition 1293, Trial 후보/front/row/literal/paced/merge/B03으로 링크한다. run_nes_joint1293.py 후보 모드 작업의 표준 출력을 probes/nes-window1293/후보-모드-작업.log에 남긴다. observe·fast·lead·credit·ready·suffix 양쪽 링크와 pair·tail 배포에 stagedwt 및 titledwt를 실행한다. credit 배포는 stagedwttrace와 1292의 안전 검사 작업에 pin6 pin6을 더한다. tools/report_nes_joint1293.py analysis/nes-window1293.json으로 집계한다.
