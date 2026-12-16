@@ -6,8 +6,8 @@ import stage_nes_joint1288 as prev
 from stage_nes_joint1278 import once
 ROOT=prev.ROOT.with_name('nes-window1289')
 
-def make(name,mode):
-    trial=name
+def make(name,mode,*,dest=None):
+    trial=dest or name
     name={'budget':'split','quick':'split','twin':'pair'}.get(name,name)
     assert name in ('first','warm','raw','drain','gap','split','pair')
     with patch.object(prev,'ROOT',ROOT):

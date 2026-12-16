@@ -3772,3 +3772,38 @@ tools/receiver_nes_joint1288.py를 인자 없이 한 번, beam1288로 한 번 �
 ### 재현
 
 tools/receiver_nes_joint1289.py로 두 ROM을 만든다. tools/stage_nes_joint1289.py quick release, tools/build_nes_hybrid1275.ps1 -Edition 1289 -Trial quick/front/row/literal/paced/merge/B03 -Mode release, tools/run_nes_joint1289.py quick release stagedwt 순으로 실행한다. quick·budget은 release·debug와 stagedwt·titledwt를 조합한다. first·warm·raw·drain·gap·split·pair·twin은 배포 스테이지, twin은 배포 타이틀도 실행한다. 두 후보의 보호 시험 인자는 guard guarddwt, held held02, head8 head8dwt, queued queueddwt, mismatch mismatchdwt, fault faultdwt, duplicate duplicate03이다. tools/report_nes_joint1289.py analysis/nes-window1289.json으로 집계한다.
+
+
+## 1290 오른쪽 map 분산
+
+**결정** 1286 yieldmap을 유지한다. [위상별 비교와 보호 시험](../../analysis/nes-window1290.json)에서 13개 배포 후보 중 971을 2회에 공개한 경우가 없었다. 위상 1·2는 시작선 24·6이다. 971 개별 시각은 970 공개 기준이고, 구간 마지막 ACK는 975의 절대 시각으로 비교했다.
+
+### 확정 시각과 실제 전송
+
+- 1289 split ARM과 budget 수신기를 출발점으로 삼았다. 게임·세대 번호는 계측에만 쓴다. 왼쪽의 짧은 범위를 보류하고 첫 여섯 행의 전송이 필요한 경우, 확정된 오른쪽 행을 별도 발행한다. 직전 두 뱅크의 차이가 좁은 열 묶음에 들어갈 수 있으면 이 경로를 피한다. 첫 192B부터 각 패킷이 성공한 뒤에만 이번 세대의 남은 map에서 해당 행을 뺀다. 다음 BEGIN에서는 상태를 초기화한다.
+- 배포 parallel 링크에서 ARM의 map_word185 마지막 비교 시각과 발행 결정 시각을 대조했다. 양쪽 모두 0–10행이 확정된 뒤 11.137 / 11.891ms에 결정을 내렸다. 10행 마지막 비교는 11.012 / 11.767ms, 11행은 14.387 / 15.141ms였다. 오른쪽 24행 전체와 분리해 처음 6행만 예약했다.
+- 긴 E9를 먼저 보내고 ROM을 기다리며 offset 2,048·2,240의 192B씩을 보냈다. E1 종료는 13.869·14.321 / 14.623·15.075ms였다. 65816의 DMA 레지스터에서 첫 VBlank의 $5800 384B를 233–236 / 249–251선에 확인했다. $5980의 1,152B는 두 번째 232–239선 / 세 번째 225–232선이었다. 추적 유무에 따른 SPI·응답·ROM 허가·실행 결과 파일은 동일하고 추가 기록을 뺀 CPU 이벤트도 일치한다.
+- 1288 배포 대비 타일 뱅크 반환 네 번은 각각 0.386·0.436·0.421·0.427 / 0.248·0.153·0.487·0.460ms 앞섰다. 1286은 첫 반환이 더 이르지만 마지막 반환은 35.201 / 35.825ms로 parallel의 18.762 / 19.403ms보다 늦다. 디버그 위상 1의 세 번째와 네 번째 반환은 1288보다 0.100·0.112ms 늦었다.
+- 위상 1은 첫 타일 192B까지 선행했지만 두 번째 VBlank에서 64B raw 여섯 건이 247선에 끝났다. 팔레트·OAM 114B가 남았다. 위상 2는 첫 타일이 두 번째로 넘어가고 오른쪽 1,152B·raw 384B·팔레트·OAM 114B가 세 번째로 밀렸다. 246선 조건은 실제 공개선으로 검사했다. 비활성 뱅크 DMA 종료선은 별도로 보고한다.
+
+### 연속 결과
+
+| 스테이지 69장 | 971 간격 | 68간격 합 | 표시 FPS | 975 ACK 변화(ms, 양수는 단축) | 최대 공개선 |
+|---|---|---|---|---|---|
+| 1286 배포 | 3 / 3 | 184 / 184 | 22.206 / 22.207 | 0 / 0 | 245 / 244 |
+| 1290 parallel 배포 | 3 / 3 | 188 / 185 | 21.733 / 22.088 | −66.559 / −16.650 | 245 / 245 |
+| 1286 디버그 | 3 / 3 | 183 / 185 | 22.328 / 22.087 | 0 / 0 | 245 / 244 |
+| 1290 parallel 디버그 | 3 / 3 | 182 / 183 | 22.451 / 22.329 | +0.009 / +33.254 | 246 / 245 |
+
+- 배포 971 자체의 ACK는 49.701 / 49.640 → 49.212 / 50.003ms였다. 구간에서는 위상 1의 908·931·952·957이 한 번씩 늘고 위상 2의 923이 한 번 줄고 931·949가 늘었다. 타이틀 간격 합은 배포 114 / 111, 디버그 115 / 110회다. 두 링크의 921·947·948·970 모두 2회다.
+- 576B를 발행한 wide에서는 대기 중 세 건으로 ARM이 E8을 건너뛰었다. credit은 E0로 재확인해 첫 반환을 24.051 / 24.943 → 16.366 / 17.531ms로 회복해도 1288보다 늦었다. prefix·two는 957의 세 열 최적화가 풀려 제외했다. 1289에서 이어받은 192B raw 단일 패킷은 971에서 1286보다 DMA가 128B 늘었다. runs에서 기존 반복 전송을 살려도 SEAL이 30.095 / 30.653 → 31.016 / 31.892ms로 늦어져 3 / 4회였다.
+- parallel의 Flash 여유는 배포 232B·디버그 56B다. 1289의 24행 수신기 전용 시험으로 23행 op10 최적화는 빠져 있다. 다른 보드는 미검증이다. 실제 링크를 ARM 명령당 3클록·DWT·SPI 비용과 기록된 ROM 허가 일정, Mesen 65816으로 실행했다. 실기 FPS와 SD 목록은 확인하지 않았다. 실기판으로 채택하지 않았다.
+
+### 오류와 복구
+
+- parallel에서 PPU 지문·범위·열·104개 ROM 읽기·토큰·CRC, 슬롯 87 중복 거부, 첫 읽기 전과 op2·5·9 DMA 전후, 대기 SEAL에서 STOP을 확인했다. 910 STOP 뒤 두 뱅크에 각각 4,096B 전체 갱신, 메뉴 load·resume·turbo·exit와 SD 반환을 확인했다.
+- 971 배포 위상 1에서 두 번째 192B를 읽는 동안에만 STOP을 주면 해당 패킷 안에 $6001 조회가 없어 감지하지 못했다. 같은 요청을 유지한 시험에서는 208선 요청 후 두 번째 패킷 ACK가 나가고 217선에 STOP을 감지했다. 12,620클록 지연, 이후 715,168클록 동안 DMA·공개가 없었다. 이 시험은 유지된 신호에 대한 정지 검사다. 짧은 펄스 보존과 실제 기기 재시작까지 증명하지 않는다.
+
+### 재현
+
+tools/stage_nes_joint1290.py parallel release → tools/build_nes_hybrid1275.ps1 -Edition 1290 -Trial parallel/front/row/literal/paced/merge/B03 -Mode release → tools/run_nes_joint1290.py parallel release stagedwt 순이다. ROWS의 모든 후보는 배포 stagedwt를, parallel은 두 링크에서 stagedwt·titledwt를 실행한다. parallel의 보호 시험 인자는 guard guarddwt, fault faultdwt, held held02, queued queueddwt, duplicate duplicate03, mismatch mismatchdwt, head8 head8dwt다. tools/trace_nes_joint1290.py parallel release의 표준 출력을 probes/nes-window1290/trace.log에 기록하고 tools/stop_nes_joint1290.py를 실행한다. tools/report_nes_joint1290.py analysis/nes-window1290.json으로 집계한다.
