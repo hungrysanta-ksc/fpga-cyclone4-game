@@ -3206,3 +3206,16 @@ python tools/report_nes_menu1265.py W
 3. mask_nes_launch1266.py로 배경 시작을 확인한다. 임시 FLOAT 래퍼로 test_nes_power1266.py W/power05 QUESTA W/fit03/inputs ROM을 실행한다. power04는 fit02의 거부 대조다.
 4. launch_nes_arm1266.py 1265 W/fit03/inputs W/verified03 P W/obj/live03-M.json M으로 진행 중 입력의 재기동을 확인한다. first_nes_launch1266.py W 6 M obj-M 및 W 6 release bad-obj로 타이틀과 OBJ 오류를 대조한다. play_nes_launch1266.py W MESEN obj-release screen01로 65816을 실행한다.
 5. report_nes_launch1266.py W analysis/nes-window1266.json으로 대조하고 package_nes_launch1266.py W로 두 ZIP을 만든다. 각 ZIP은 파일 단위로 다시 읽어 비교한다.
+
+## 1267 슈퍼 마리오 3 일본판의 세대 2 이후 종료
+
+- 실기 1266의 ID 95, 파일 CRC32 5a04eed7, DISPLAY_NEXT 184520ms, DISPLAY_STOPPED 185720ms, STOP_DONE 185740ms, BASE_DONE 186290ms, MENU_PREPARED 188130ms를 확인했다. STOP 기록에는 첫 오류 4, ROM 오류 0, STOP 오류 0, 65816 관측 03/A9가 남았다. 7616B 화면 로그는 헤더 여섯 바이트 뒤가 모두 0이다. 실기 FPS는 계산할 수 없다.
+- frames=2, gen=2는 두 번째 전체 갱신과 enter1248의 인계가 끝났다는 의미다. 이 값은 직접 표시 횟수를 세지 않는다. rt=4, rx=21은 상태 검사 실패다. 전송 함수 자체의 실패는 먼저 기록된 IO 오류를 유지한다. 1266은 실패 응답을 저장하지 않아 마커·예약 비트·FPGA 오류·CRC 및 재사용 여부를 구분할 수 없다. 03/A9는 화면 관측값이고 D0 응답이 아니다.
+- 직접 표시 65816 ROM은 이전·현재 객체 수의 최댓값이 0이면 $A413으로 이동해 $606B에 취소를 쓴다. nes_port1207의 oam_owned도 extent!=0을 요구한다. 첫 타이틀이 객체 0개인 사실은 확인했지만 실기 세대 3의 데이터나 취소 기록은 없다. 이 조건을 종료 원인으로 확정하지 않는다.
+- 1267은 디버그용이다. 최초 상태 검사를 통과하지 못했을 때만 원본 8B, 수신 세대·토큰·항목별 위치, 재조회 D0와 E0의 유효 바이트를 nes-frame-debug1267.bin의 마지막 60B에 기록한다. 재조회는 D2와 재시작 표식을 보내지 않는다. 실패한 입력을 수락하지 않고 종료한다. 보드와 65816은 그대로다.
+- 첫 타이틀 기록을 두 번 공급하고 두 번째 SEAL 뒤 스크롤까지 81개를 처리한 직후 오류를 주입했다. FPGA 오류 비트와 CRC 불일치 각각에서 두 ARM 모두 gen=2, rt=4, rx=21을 기록했다. 1267은 두 오류를 구별했으며 실패 뒤 SPI가 28B 증가했다. 첫 대조에서 이 28B까지 동일하다고 가정한 검사를 수정했다. 이 시험은 실기 세 번째 화면의 재현이 아니다.
+- ARM 211588B, Flash 여유 1404B. 별도 기록 재생에서 393216B 재적재·대조, 두 위상의 STOP·재구성·메뉴 65536B 쓰기와 읽기, 관측 스택 여유 1028B를 확인했다. 게임 파일이나 세이브를 패키지에 포함하지 않았다.
+
+### 재현 방법
+
+W를 1267 출력 위치, P를 기존 1266 위치로 둔다. link_nes_reject1267.py W/obj/debug, test_nes_reject1267.py W를 실행한다. 1266의 check_nes_launch1266.py를 W/obj debug로 두 위상 실행하고 launch_nes_arm1266.py에서 기존 P/fit03/inputs, P/verified03 및 출력 W/obj/live-debug.json을 사용한다. package_nes_reject1267.py W로 진단 ZIP을 만들고, 동일 도구에 실기 nes-frame-debug1267.bin 경로를 주면 진단 정보를 읽는다.
