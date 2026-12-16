@@ -3673,3 +3673,35 @@ pairtable은 스테이지 188·193→186·188회로 줄었으나 24선에서 915
 - 세대·토큰·CRC·이력·수신 범위 오류, op2·5·9 선행 DMA 전후, SEAL 대기 중과 첫 읽기 전 STOP을 확인했다. 910의 STOP 후 두 뱅크 각각 4,096B 전체 갱신과 메뉴 동작·SD 반환 검사를 통과했다. 실기에서 연속으로 메뉴 목록을 확인한 결과는 아니다. 40 FPS 미만이라 실기판은 만들지 않았다.
 - `tools/stage_nes_joint1286.py yieldmap release`와 `debug`를 각각 생성하고 `tools/build_nes_hybrid1275.ps1 -Edition 1286 -Trial yieldmap/row/literal/paced/merge/B03 -Mode release`와 `debug`로 빌드한다. `tools/run_nes_joint1286.py yieldmap release stagedwt`의 모드와 시험을 바꿔 두 링크의 stagedwt·titledwt를 실행한다. 대조군 pair는 배포 두 장면, front는 배포 stagedwt를 쓴다.
 - 보호 시험 모드와 인자는 `guard guarddwt`, `held held02`, `queued queueddwt`, `idle idledwt`, `mismatch mismatchdwt`, `fault faultdwt`, `duplicate duplicate03`이다. `tools/report_nes_joint1286.py analysis/nes-window1286.json`으로 집계한다.
+
+## 1287 입력 복원과 BG 슬롯 준비
+
+1286 yieldmap을 유지한다. 1287은 입력 복원과 BG 준비를 겹쳐 971의 ROM 공급을 앞당겼지만 두 위상 모두 표시 간격은 3 VBlank였다. [비교 기록](../../analysis/nes-window1287.json)은 링크한 ARM의 명령당 3클록과 SPI 비용, 기록된 ROM 허가 일정, Mesen의 65816 실행과 DMA를 사용했다. 스테이지 71장 중 초기 2장 이후 69장과 별도 타이틀 21장을 측정했다.
+
+### 970 공개 기준 971의 경과 시간
+
+각 쌍은 24선·6선 시작 순서이고 시간 단위는 ms다. 첫 요청 목표 1.48·1.56ms는 같은 104건을 한꺼번에 요청하는 1286 front에 해당한다.
+
+| 항목 | 1286 yieldmap | 1287 prefix |
+|---|---:|---:|
+| 첫 E9 길이 | 18B | 111B |
+| 첫 ROM 요청 | 12.983 / 13.953 | 14.634 / 15.758 |
+| 마지막 ROM 허가 | 31.560 / 32.776 | 14.850 / 15.988 |
+| 첫 타일 뱅크 반환 | 15.074 / 16.432 | 15.827 / 27.006 |
+| 마지막 타일 뱅크 반환 | 35.201 / 35.825 | 18.866 / 29.696 |
+| 첫 VBlank DMA | 272 / 272B | 224 / 128B |
+| SEAL 수락 | 36.058 / 36.615 | 33.121 / 35.837 |
+| 공개선 | 238 / 237 | 240 / 238 |
+| 최종 ACK | 49.701 / 49.640 | 49.977 / 49.894 |
+
+- 압축 map의 CRC 확인이 끝난 블록부터 14비트 BG 태그를 순서대로 등록했다. 입력 확정 전 타일 요청을 막고, 짧은 왼쪽 map과 밀집한 오른쪽 map이 함께 있고 예외 행이 없을 때 나머지 map 쓰기 전에 타일 묶음을 발행했다. 세대나 게임에 따른 분기는 없다.
+- front의 첫 요청은 16.261 / 17.482ms였다. prefix는 이보다 1.627 / 1.724ms 빠르고, yieldmap의 작은 첫 요청보다는 1.651 / 1.806ms 늦다. 마지막 허가는 yieldmap보다 16.710 / 16.788ms 빨랐다. window는 두 번째 요청이 다음 허가로 넘어갔고 joined는 첫 VBlank DMA가 없었다. paired는 24선에서 SEAL이 32.013ms까지 당겨져도 971이 4회 걸렸다.
+- prefix의 24선은 첫 VBlank에 192+32B를 보냈다. 6선은 map과 스크롤이 앞서 첫 타일 반환이 27.006ms까지 밀렸다. 두 위상에서 1,536B map은 두 번째 VBlank 237선에 끝났지만 남은 타일·팔레트·OAM은 세 번째로 넘어갔다. 마지막 뱅크 반환부터 SEAL까지 14.256 / 6.141ms가 남았다.
+
+### 판정과 재현
+
+- 921·947·948·970은 두 링크와 두 위상 모두 2회다. 배포 스테이지는 184 / 184 VBlank로 동일하고 약 22.206 / 22.208 FPS다. 마지막 ACK는 24선에서 240클록 앞서고 6선에서 34클록 늦었다. 공개는 최대 244 / 244선, 타이틀은 최대 244 / 245선이나 간격 합이 113 / 113에서 115 / 113으로 늘었다.
+- 디버그는 183 / 185에서 183 / 184회로 바뀌었고 971은 4 / 3회다. 24선의 초기 906 공개가 249선이었다. 배포·디버그 Flash 여유는 각각 264B·84B다. 공개 마감과 40 FPS 조건을 통과하지 못해 실기판은 만들지 않았다.
+- 두 링크에서 화면 지문·변경 열·오프셋·ROM 읽기 수를 대조했다. 유효 CRC로 소비한 토큰을 다시 제시하는 경우와 슬롯 87 중복을 거부했다. op2·5·9 DMA 전후, SEAL 대기와 첫 읽기 전 STOP을 검사했다. 첫 읽기 전 주입은 prefix 24선 세대 5와 joined 6선 세대 6에서 확인했다. 세대 6에서 이미 읽기가 시작된 사례는 별개로 처리했다. 910 STOP 뒤 양쪽 뱅크 각 4,096B 전체 갱신과 메뉴 동작·SD 반환 검사를 통과했다. 실제 기기의 메뉴 목록은 미확인이다.
+- tools/stage_nes_joint1287.py prefix release로 생성하고 tools/build_nes_hybrid1275.ps1 -Edition 1287 -Trial prefix/front/row/literal/paced/merge/B03 -Mode release로 링크한다. tools/run_nes_joint1287.py prefix release stagedwt의 후보를 window·joined·paired·prefix, 모드를 release·debug, 장면을 stagedwt·titledwt로 바꾸어 실행한다.
+- joined와 prefix의 보호 시험은 guard guarddwt, held held02, queued queueddwt, mismatch mismatchdwt, fault faultdwt, duplicate duplicate03을 실행한다. 첫 읽기 전 시험은 각각 idle6 idle6dwt와 head5 head5dwt다. tools/report_nes_joint1287.py analysis/nes-window1287.json으로 집계한다.
