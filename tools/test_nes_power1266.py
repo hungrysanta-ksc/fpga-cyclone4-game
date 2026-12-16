@@ -41,7 +41,11 @@ def bench(b):
    $fdisplay(logfd,"R %d %h",cycles,src_data);
 endmodule
 """
-    if "cycle!=257 || (!hold_core&&!pending_export1192&&(!cold1246||native_display_mask[3]))" in (b/"nes_live_joint.sv").read_text():
+    # Cold reset to the first END never owns a previous display.
+    # Retain the mask check when board admission also checks waiting1273.
+    joint=(b/"nes_live_joint.sv").read_text()
+    if "native_display_mask[3]" in joint:
+        assert "cycle!=257 || (!hold_core&&!pending_export1192&&(!cold1246||native_display_mask[3]))" in joint.replace("&&!waiting1273","")
         assert s.count(".ppu_ce(tap_ce && playing)")==1
         s=s.replace(".ppu_ce(tap_ce && playing)",".ppu_ce(tap_ce && playing && (scanline!=7 || cycle!=257 || native_display_mask[3]))")
     s=s.replace('if(frame.cart.journal.rejected)', '''if(frame.cart.journal.rejected)
