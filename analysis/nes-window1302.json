@@ -1,0 +1,163 @@
+{
+  "edition": 1302,
+  "baseline": 1301,
+  "archives": {
+    "debug": {
+      "zip": "NES-1302-DEBUG-SD-ROOT.zip",
+      "sha256": "620e5b89165c9594c445ff27f978c1449c99b79618aa16642785a15a8647423b",
+      "flash": 212992,
+      "edition": 1302,
+      "profile": "debug",
+      "files_changed": {
+        "nes-m4b.bi3": "c7b62d3bbe03c4a479e5ca92a7bd5371fcc100a2dab9051fba6104bc10b95f24",
+        "firmware.stm": "ce7714f941db1a2112672504a17127aa64d15242c311169ae8b2486d4de44f45"
+      }
+    },
+    "release": {
+      "zip": "NES-1302-RELEASE-SD-ROOT.zip",
+      "sha256": "8b865599bc21c6df1d2964530b480df24f10794d94a4f2e3e037443990a1087a",
+      "flash": 212848,
+      "edition": 1302,
+      "profile": "release",
+      "files_changed": {
+        "nes-m4b.bi3": "c7b62d3bbe03c4a479e5ca92a7bd5371fcc100a2dab9051fba6104bc10b95f24",
+        "firmware.stm": "8bf6eee6e195dc5268b0ffa848a066426105820568a1324b0b8337ed0288122e"
+      }
+    }
+  },
+  "links": {
+    "release": {
+      "sha256": "8bf6eee6e195dc5268b0ffa848a066426105820568a1324b0b8337ed0288122e",
+      "flash": 212848,
+      "payload_changes": 0
+    },
+    "debug": {
+      "sha256": "ce7714f941db1a2112672504a17127aa64d15242c311169ae8b2486d4de44f45",
+      "flash": 212992,
+      "payload_changes": 8
+    }
+  },
+  "gameplay_roundtrips": [
+    {
+      "game": "galaga",
+      "rom_crc32": "0602f982",
+      "scene": "Stage 1 NMI 985",
+      "saved_bytes": 21264,
+      "saved_sha256": "fa71ac889f03145597f9f51a3c9c8f99000cf49ef12d69d51832a495bbd55cda",
+      "firmware": {
+        "release": "8bf6eee6e195dc5268b0ffa848a066426105820568a1324b0b8337ed0288122e",
+        "debug": "ce7714f941db1a2112672504a17127aa64d15242c311169ae8b2486d4de44f45"
+      },
+      "reloaded": {
+        "release": "fa71ac889f03145597f9f51a3c9c8f99000cf49ef12d69d51832a495bbd55cda",
+        "debug": "fa71ac889f03145597f9f51a3c9c8f99000cf49ef12d69d51832a495bbd55cda"
+      },
+      "trace": [
+        "SCENE first instruction=01c0c848",
+        "Game restored=0 visible pixels=61440 distinct_colors=7",
+        "SAVE gameplay words=2658",
+        "Game restored=0 visible pixels=61440 distinct_colors=7",
+        "Game restored=1 visible pixels=61440 distinct_colors=7",
+        "PASS SAVE STOP cold LOAD 64 fetches 61440 pixels PRG=135688 CHR=60692"
+      ],
+      "cold_load": true,
+      "continued": true,
+      "compared_pixels": 61440,
+      "cpu_fetches": 64
+    }
+  ],
+  "arm": {
+    "galaga": {
+      "release": 21264,
+      "debug": 21264,
+      "menu": {
+        "commands": [
+          96,
+          98,
+          99,
+          100,
+          99,
+          100
+        ],
+        "stage_blocks": 80,
+        "base": "/sd2snes/fpga_base.bi3",
+        "sd_writes": 0,
+        "menu_released": true
+      }
+    }
+  },
+  "replay": [
+    "PASS replay normal=0 blank=0 raw=0 clip=0 valid=0"
+  ],
+  "collector_rejection": "CAPTURE pins=77151 owned=1 valid=0 errors=0002000 patcherr=00 rows=224 groups=28 objects=128 palettes=1 raw=0",
+  "isolated_oam": [
+    "PASS fixed OAM replay frames=3600 overflow=1012"
+  ],
+  "board_sha256": "965e5aab67f1a3cebc387963bd391a1dfd04fbed6c2a1b313502f9b7f84f2cde",
+  "spi_hz": {
+    "release-a7": 2625000,
+    "release-95": 5250000,
+    "debug-a7": 2625000,
+    "debug-95": 5250000
+  },
+  "hardware_1301": {
+    "edition": 1301,
+    "board": "a7",
+    "rom_crc32": "0602f982",
+    "run_ms": 60000,
+    "display_transition_span_ms": 60310,
+    "frames": 999,
+    "frames_1_30": 502,
+    "frames_30_60": 481,
+    "fps": [
+      16.65,
+      17.3103,
+      16.0333
+    ],
+    "generation": 1663,
+    "rt": 1,
+    "rx": 24,
+    "stop": true,
+    "menu_prepared": true,
+    "detail": null
+  },
+  "reference_3600": {
+    "samples": 3600,
+    "overflow": 1012,
+    "longest_overflow_run": 29,
+    "all": {
+      "pairs": 3599,
+      "estimated_over_128": 1012,
+      "estimated_peak": 211,
+      "screen_changed": 3596,
+      "mean_changed_pixels": 432.58,
+      "nametable_changed": 424,
+      "oam_changed": 3592,
+      "palette_changed": 72,
+      "screen_and_oam_changed_nt_palette_equal": 3102
+    },
+    "first": {
+      "pairs": 1799,
+      "estimated_over_128": 560,
+      "estimated_peak": 211,
+      "screen_changed": 1797,
+      "mean_changed_pixels": 488.07,
+      "nametable_changed": 137,
+      "oam_changed": 1793,
+      "palette_changed": 69,
+      "screen_and_oam_changed_nt_palette_equal": 1592
+    },
+    "second": {
+      "pairs": 1800,
+      "estimated_over_128": 452,
+      "estimated_peak": 189,
+      "screen_changed": 1799,
+      "mean_changed_pixels": 377.12,
+      "nametable_changed": 287,
+      "oam_changed": 1799,
+      "palette_changed": 3,
+      "screen_and_oam_changed_nt_palette_equal": 1510
+    }
+  },
+  "scope": "No-input Mesen video changes, separate RTL Stage 1 checkpoint, ARM FAT and menu. No hardware measurement of 1302."
+}
