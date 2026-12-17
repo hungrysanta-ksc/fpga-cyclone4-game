@@ -5,7 +5,7 @@ from pathlib import Path
 from unittest.mock import patch
 from run_nes_joint1290 import ROOT,PREV,base
 
-def main(*,root=ROOT,board=PREV/'budget1289',arm=ROOT/'parallel',after_map=False):
+def main(*,root=ROOT,board=PREV/'budget1289',arm=ROOT/'parallel',after_map=False,expected_dma=384):
     old=base.old.prev.old
     test=old.test
     read=Path.read_text
@@ -53,7 +53,7 @@ def main(*,root=ROOT,board=PREV/'budget1289',arm=ROOT/'parallel',after_map=False
     at=next(i for i,x in enumerate(events) if x[4]=='stop')
     if after_map:
         progress=next(i for i,x in enumerate(events) if x[4]=='progress')
-        assert progress<at and [int(x[5])&65535 for x in events[:at] if x[4]=='dma']==[384]
+        assert progress<at and [int(x[5])&65535 for x in events[:at] if x[4]=='dma']==[expected_dma]
     else:assert not any(x[4] in ('dma','ppu') for x in events)
     assert not any(x[4] in ('dma','ppu','consume') for x in events[at:])
     assert len((folder/'records.jsonl').read_text().splitlines())==66
