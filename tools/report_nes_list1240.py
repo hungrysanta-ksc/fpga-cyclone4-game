@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Check the runtime list, emitted HDMA bytes and the 40 FPS candidate criterion."""
+"""Check the runtime list, emitted HDMA bytes and the current FPS criterion."""
 from collections import defaultdict
 from pathlib import Path
 import json

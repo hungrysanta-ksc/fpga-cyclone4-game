@@ -1,0 +1,161 @@
+{
+  "diagnostic": {
+    "first": {
+      "raw": "d683002100cb94",
+      "marker_ok": true,
+      "crc_ok": true,
+      "flags": 131,
+      "fault": true,
+      "token": 33,
+      "reserved": 0
+    },
+    "generation": 3,
+    "next_token": 33,
+    "state": 1,
+    "patches": 0,
+    "records": 160,
+    "at": [
+      0,
+      160,
+      0,
+      0,
+      0,
+      0
+    ],
+    "second": {
+      "raw": "d683002100cb94",
+      "marker_ok": true,
+      "crc_ok": true,
+      "flags": 131,
+      "fault": true,
+      "token": 33,
+      "reserved": 0
+    },
+    "output": {
+      "raw": "f710000000000000000000000000000000001e",
+      "marker_ok": true,
+      "crc_ok": true,
+      "flags": 16,
+      "fault": false,
+      "restart": 1
+    }
+  },
+  "rtl_cases": [
+    "old_abort",
+    "held_fault_before",
+    "held_once",
+    "extra_read",
+    "second_ack"
+  ],
+  "cpu": [
+    "1266-0-0-0 2736 2 abort",
+    "1266-1-0-0 4004 2 dma 16 / 307396 225 dma 16 / 307524 225 status 20 / 308050 225 ack",
+    "1266-0-1-0 4026 2 dma 16 / 307424 225 dma 16 / 307560 225 status 20 / 308086 225 ack",
+    "1266-32-32-0 4026 2 dma 16 / 307424 225 dma 16 / 308552 226 status 144 / 309118 226 ack",
+    "1266-33-0-0 2386 1 abort",
+    "1266-0-0-1 2340 1 abort",
+    "1266-0-0-2 2736 2 abort",
+    "1269-0-0-0 3978 2 dma 16 / 307330 225 status 16 / 307896 225 ack",
+    "1269-1-0-0 4004 2 dma 16 / 307412 225 dma 16 / 307540 225 status 20 / 308066 225 ack",
+    "1269-0-1-0 4026 2 dma 16 / 307480 225 dma 16 / 307576 225 status 20 / 308102 225 ack",
+    "1269-32-32-0 4026 2 dma 16 / 307480 225 dma 16 / 308568 226 status 144 / 309134 226 ack",
+    "1269-33-0-0 2386 1 abort",
+    "1269-0-0-1 2340 1 abort",
+    "1269-0-0-2 3978 2 dma 16 / 307330 225 status 16 / 307480 225 abort"
+  ],
+  "reset": [
+    "7474104 21 239 status 3",
+    "7477238 21 241 ack 40 1",
+    "7477238 21 241 display 40 1 1562",
+    "8168952 22 225 visible 61184 3"
+  ],
+  "phases": {
+    "6": {
+      "intervals": 68,
+      "max_line": 242,
+      "first_ack": 312810,
+      "last_ack": 24610894,
+      "last_ack_delta": 70,
+      "max_ack_delta": 146
+    },
+    "24": {
+      "intervals": 68,
+      "max_line": 234,
+      "first_ack": 311936,
+      "last_ack": 24610862,
+      "last_ack_delta": 16,
+      "max_ack_delta": 110
+    }
+  },
+  "board": {
+    "sha256": "f57549973a42eee774e5f4a7158435e2ff5c86f7978e2db4e443fd00b1880f9e",
+    "old": "9848f2b6e4f22a20e544c18149ab690ec6b6733719342bd0f4259e187398c9c9",
+    "inputs": 123,
+    "rtl": {
+      "nes_port1207.sv": "31b9fd45b5742b149c5955257ab0b834ccef437a4f0e1c446886b9f25457fdb2",
+      "sink-program.hex": "39507feb34d4d619574ad23f5ec73c8638aace9829e93d283374ccfb845f5938",
+      "fxpak_nes_screen137_top.sv": "e570aea1e9baa234a3367007f2a69705e2a5686e616f66077591f2e7488f07a4",
+      "board.sdc": "a40668221dbd4803a0a85fd51783ae86f90f74d2a58f7e56867a7d9169f5afa4",
+      "cdc576.sdc": "f4f05014fa8c3d1700dfb01560337c09eef537df41e7714941ed5ec508f627cb"
+    },
+    "le": 15312,
+    "comb": 14948,
+    "registers": 6859,
+    "m9k": 56,
+    "unconstrained_ports_setup_hold": {
+      "Input": [
+        62,
+        62
+      ],
+      "Output": [
+        80,
+        81
+      ]
+    },
+    "slack_ns": {
+      "Setup": 0.586,
+      "Hold": 0.133,
+      "Recovery": 1.36,
+      "Removal": 0.365,
+      "Minimum Pulse Width": 2.622
+    },
+    "scope": "Constrained paths only. Console / SRAM pins not fully constrained."
+  },
+  "scope": "Generation 3 is a reconstructed post-map fixture. Bus RTL and Mesen CPU checked separately. Recorded 69-frame replay, no physical FPS or end-to-end gameplay claim.",
+  "packages": [
+    {
+      "archive": "NES-1269-SMB3-J-DEBUG-SD-ROOT.zip",
+      "sha256": "dafbd92824cfa53cd7b864e470cd6ec7ae8bb4437750fefafd279c40f7df8bce",
+      "flash": 211588,
+      "mode": "debug",
+      "version": 1269,
+      "rom_crc32": "5a04eed7",
+      "stm3_version": "d86f4426",
+      "files": {
+        "sd2snes/firmware.stm": "7941f4e8a6bf935795c2ebf9d4a8596ea2f631d6c3894a069d18f2e406c34a36",
+        "sd2snes/fpga_base.bi3": "eff3f675c93a0209caf4987d72e0f277492c3dddc2b4c2aff334a667b4dbfbc7",
+        "sd2snes/m3nu.bin": "f53b777a0bbe37668cd88cf8c80c5e5a0a60f861f58d1d4d3d9b082e9d1b4325",
+        "sd2snes/fpga_egbc.bi3": "cd98e5b6a0db18d931dcc9ba72f1d39f513842f5eb3405dc8539a3bb8542a69c",
+        "sd2snes/gbc_snes.bin": "22da9b41780ec96736b786e2bdfff4ea9903f7e3334c7b27518b0554e9366750",
+        "sd2snes/nes-m4b.bi3": "f936f942da90a2cdfebec35a22bbd42961a8c129e93adf7e7a57ec906d64cea2"
+      }
+    },
+    {
+      "archive": "NES-1269-SMB3-J-RELEASE-SD-ROOT.zip",
+      "sha256": "fdd168873fb8891b922ea60d4c8a0d60f5943c53ec4d197ba6eae381af4d601c",
+      "flash": 210812,
+      "mode": "release",
+      "version": 1269,
+      "rom_crc32": "5a04eed7",
+      "stm3_version": "2b09419d",
+      "files": {
+        "sd2snes/firmware.stm": "4b2d8abc0097e4cdfc6f07a1424a92315e4e1de6366f58178dd056a7b4e6991b",
+        "sd2snes/fpga_base.bi3": "eff3f675c93a0209caf4987d72e0f277492c3dddc2b4c2aff334a667b4dbfbc7",
+        "sd2snes/m3nu.bin": "f53b777a0bbe37668cd88cf8c80c5e5a0a60f861f58d1d4d3d9b082e9d1b4325",
+        "sd2snes/fpga_egbc.bi3": "cd98e5b6a0db18d931dcc9ba72f1d39f513842f5eb3405dc8539a3bb8542a69c",
+        "sd2snes/gbc_snes.bin": "22da9b41780ec96736b786e2bdfff4ea9903f7e3334c7b27518b0554e9366750",
+        "sd2snes/nes-m4b.bi3": "f936f942da90a2cdfebec35a22bbd42961a8c129e93adf7e7a57ec906d64cea2"
+      }
+    }
+  ]
+}
