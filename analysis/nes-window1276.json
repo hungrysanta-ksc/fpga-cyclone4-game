@@ -1,0 +1,2468 @@
+{
+  "guards": {
+    "debug": {
+      "restarts": [
+        {
+          "stop_ack": "e403",
+          "stop_frame": 910,
+          "no_publish": true,
+          "cold_map_bytes": [
+            4096,
+            4096
+          ],
+          "cold_ppu": [
+            "ea1acc96309ec138aefd244f",
+            "7e2dcfbbc437cf5caefd244f"
+          ]
+        },
+        {
+          "stop_ack": "e403",
+          "stop_frame": 910,
+          "no_publish": true,
+          "cold_map_bytes": [
+            4096,
+            4096
+          ],
+          "cold_ppu": [
+            "ea1acc96309ec138aefd244f",
+            "7e2dcfbbc437cf5caefd244f"
+          ]
+        }
+      ],
+      "guards": [
+        "ack",
+        "coverage",
+        "crc",
+        "ineligible",
+        "missing_target",
+        "stop",
+        "token"
+      ],
+      "stop": 275,
+      "bad_identity": 275,
+      "firmware": {
+        "firmware_sha256": "28e545340e2d21f718466b4666fcce6a2b5d1c312046f0f182f3c8649cc94a3a",
+        "flash_bytes": 209508,
+        "free": 3484
+      }
+    },
+    "release": {
+      "restarts": [
+        {
+          "stop_ack": "e403",
+          "stop_frame": 910,
+          "no_publish": true,
+          "cold_map_bytes": [
+            4096,
+            4096
+          ],
+          "cold_ppu": [
+            "ea1acc96309ec138aefd244f",
+            "7e2dcfbbc437cf5caefd244f"
+          ]
+        },
+        {
+          "stop_ack": "e403",
+          "stop_frame": 910,
+          "no_publish": true,
+          "cold_map_bytes": [
+            4096,
+            4096
+          ],
+          "cold_ppu": [
+            "ea1acc96309ec138aefd244f",
+            "7e2dcfbbc437cf5caefd244f"
+          ]
+        }
+      ],
+      "guards": [
+        "ack",
+        "coverage",
+        "crc",
+        "ineligible",
+        "missing_target",
+        "stop",
+        "token"
+      ],
+      "stop": 275,
+      "bad_identity": 275,
+      "firmware": {
+        "firmware_sha256": "8a8fa7470582bad7b75a19d30b7a7ec4f6a6669540c2acfdfbbf128c8c0d0ed5",
+        "flash_bytes": 209324,
+        "free": 3668
+      }
+    },
+    "menu": [
+      "exit",
+      "resume",
+      "load",
+      "turbo"
+    ],
+    "sd": {
+      "commands": [
+        96,
+        98,
+        99,
+        100,
+        99,
+        100
+      ],
+      "stage_blocks": 768,
+      "base": "/sd2snes/fpga_base.bi3",
+      "sd_writes": 0,
+      "menu_released": true
+    }
+  },
+  "versions": {
+    "1160": {
+      "debug": "001d6af47309ad2c21b744fc66d4a4f5da9c042458d6f7a5dc1bde6f17b2a91c",
+      "release": "6370a0e94fb43ddb0376a482f8f0a910a7c0d698396cd330099f3a9c0a200b01"
+    },
+    "1275": {
+      "debug": "301b63d82399e4ea95c41b6c1bf3e10077a5e4dd5b86510ef180ff83012a521a",
+      "release": "c5ebd1198f921236a1f45d8c456b1f7b1b34aaf591bceb44a87b3e05ade76804"
+    }
+  },
+  "sink": "48f80699a30697716e313225916ac32a6a930444d90c70254fa6045fc0da5b96",
+  "d1": "23ba14ff5e83e2c3050690f7b15561d189b600410e4f115ff5da9c7e5a6177b0",
+  "assumptions": {
+    "master": 21477272,
+    "cpi": 3,
+    "arm": 84000000,
+    "spi": 2625000,
+    "rom": "periodic 509, paired short rows or minimum 7 clocks",
+    "input": "1191 recorded blocks available after 240 lines, next capture gated by last D2",
+    "title": "1275 snapshots repeated three times each. Not contiguous gameplay.",
+    "limitations": "No live FPGA, IRQ, SD or physical FPS. Separate menu and cold restart tests."
+  },
+  "cases": {
+    "debug76-24": {
+      "before": {
+        "misses": [
+          {
+            "frame": 910,
+            "seal_head_line": 97,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 246,
+            "last_port": 4,
+            "pub_line": 248,
+            "publish_dma": 1922
+          },
+          {
+            "frame": 916,
+            "seal_head_line": 88,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 246,
+            "last_port": 4,
+            "pub_line": 248,
+            "publish_dma": 1922
+          },
+          {
+            "frame": 926,
+            "seal_head_line": 87,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 246,
+            "last_port": 4,
+            "pub_line": 248,
+            "publish_dma": 1922
+          },
+          {
+            "frame": 932,
+            "seal_head_line": 197,
+            "vb_since_head": 1,
+            "first_line": 227,
+            "last_line": 245,
+            "last_port": 4,
+            "pub_line": 247,
+            "publish_dma": 1730
+          },
+          {
+            "frame": 972,
+            "seal_head_line": 127,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 247,
+            "last_port": 4,
+            "pub_line": 249,
+            "publish_dma": 1602
+          }
+        ],
+        "instructions": 32448959,
+        "wire_bytes": 524457,
+        "transfers": 15344,
+        "byte_by_op": {
+          "D3": 544,
+          "D0": 13848,
+          "D1": 107689,
+          "D2": 9120,
+          "E1": 197129,
+          "E0": 111220,
+          "E8": 80380,
+          "E9": 4051,
+          "EA": 476
+        },
+        "poll_bytes": 205448,
+        "arm_driver_wire_ms": [
+          1158.891,
+          1037.107,
+          1598.345
+        ],
+        "dma_bytes": 147192,
+        "vblanks": 228,
+        "intervals": {
+          "2": 16,
+          "5": 5,
+          "3": 20,
+          "4": 26,
+          "7": 1
+        },
+        "last_ack": 96111144,
+        "max_line": 249,
+        "late": [
+          910,
+          916,
+          926,
+          932,
+          972
+        ],
+        "fast": 0,
+        "ppu_hash": "64ea0f99a0c0c28629e7576a72781c582a5ee04d0a8c31af2e7bdfb60869c295",
+        "first_two_lines": [
+          235,
+          245
+        ],
+        "driver": {
+          "225": [
+            1710,
+            942,
+            2031,
+            993
+          ],
+          "224": [
+            1710,
+            942,
+            2031,
+            993
+          ],
+          "208": [
+            1710,
+            942,
+            2031,
+            999
+          ]
+        },
+        "free": false,
+        "title": false,
+        "mode": "debug",
+        "lead": 24,
+        "version": 1160,
+        "stream_hash": "186b2db1ce5b512d6e4228ba1ae3ef8b0f980f7800e90be60e0c21fe43c02308",
+        "rom_reads": 3610,
+        "packets": 1587,
+        "fps": 17.9218
+      },
+      "after": {
+        "misses": [
+          {
+            "frame": 916,
+            "seal_head_line": 74,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 246,
+            "last_port": 4,
+            "pub_line": 248,
+            "publish_dma": 1922
+          },
+          {
+            "frame": 926,
+            "seal_head_line": 72,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 246,
+            "last_port": 4,
+            "pub_line": 248,
+            "publish_dma": 1922
+          },
+          {
+            "frame": 937,
+            "seal_head_line": 126,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 247,
+            "last_port": 4,
+            "pub_line": 249,
+            "publish_dma": 1922
+          },
+          {
+            "frame": 948,
+            "seal_head_line": 84,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 248,
+            "last_port": 4,
+            "pub_line": 250,
+            "publish_dma": 2178
+          },
+          {
+            "frame": 966,
+            "seal_head_line": 100,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 246,
+            "last_port": 4,
+            "pub_line": 248,
+            "publish_dma": 1634
+          },
+          {
+            "frame": 972,
+            "seal_head_line": 101,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 248,
+            "last_port": 4,
+            "pub_line": 250,
+            "publish_dma": 1730
+          }
+        ],
+        "instructions": 29732959,
+        "wire_bytes": 524985,
+        "transfers": 15524,
+        "byte_by_op": {
+          "D3": 544,
+          "D0": 15896,
+          "D1": 107689,
+          "D2": 9120,
+          "E1": 197129,
+          "E0": 114980,
+          "E8": 75100,
+          "E9": 4051,
+          "EA": 476
+        },
+        "poll_bytes": 205976,
+        "arm_driver_wire_ms": [
+          1061.891,
+          1049.289,
+          1599.954
+        ],
+        "dma_bytes": 147192,
+        "vblanks": 223,
+        "intervals": {
+          "2": 18,
+          "5": 4,
+          "3": 22,
+          "4": 22,
+          "6": 1,
+          "7": 1
+        },
+        "last_ack": 94326026,
+        "max_line": 250,
+        "late": [
+          916,
+          926,
+          937,
+          948,
+          966,
+          972
+        ],
+        "fast": 37,
+        "ppu_hash": "64ea0f99a0c0c28629e7576a72781c582a5ee04d0a8c31af2e7bdfb60869c295",
+        "first_two_lines": [
+          235,
+          245
+        ],
+        "driver": {
+          "225": [
+            1710,
+            942,
+            2031,
+            993
+          ],
+          "224": [
+            1710,
+            942,
+            2031,
+            993
+          ],
+          "208": [
+            1710,
+            942,
+            2031,
+            999
+          ]
+        },
+        "free": false,
+        "title": false,
+        "mode": "debug",
+        "lead": 24,
+        "version": 1275,
+        "stream_hash": "fe58e437be3abcfd69bcf5be727d834e54fa4b866a385319b079d93c3a496a5e",
+        "rom_reads": 3610,
+        "packets": 1587,
+        "fps": 18.3232
+      },
+      "ppu_mismatch": [],
+      "interval_changes": {
+        "0": 59,
+        "-1": 7,
+        "1": 2
+      },
+      "saved_vblanks": 5,
+      "saved_ack_ticks": 1785118,
+      "saved_ack_ms": 83.1166,
+      "gate": false
+    },
+    "debug76-6": {
+      "before": {
+        "misses": [
+          {
+            "frame": 916,
+            "seal_head_line": 90,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 246,
+            "last_port": 4,
+            "pub_line": 248,
+            "publish_dma": 1922
+          },
+          {
+            "frame": 924,
+            "seal_head_line": 83,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 245,
+            "last_port": 4,
+            "pub_line": 247,
+            "publish_dma": 1666
+          },
+          {
+            "frame": 926,
+            "seal_head_line": 87,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 246,
+            "last_port": 4,
+            "pub_line": 248,
+            "publish_dma": 1922
+          },
+          {
+            "frame": 972,
+            "seal_head_line": 137,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 247,
+            "last_port": 4,
+            "pub_line": 249,
+            "publish_dma": 1602
+          }
+        ],
+        "instructions": 32513950,
+        "wire_bytes": 526349,
+        "transfers": 15468,
+        "byte_by_op": {
+          "D3": 544,
+          "D0": 14240,
+          "D1": 107689,
+          "D2": 9120,
+          "E1": 197129,
+          "E0": 108400,
+          "E8": 84700,
+          "E9": 4051,
+          "EA": 476
+        },
+        "poll_bytes": 207340,
+        "arm_driver_wire_ms": [
+          1161.213,
+          1045.49,
+          1604.111
+        ],
+        "dma_bytes": 147192,
+        "vblanks": 229,
+        "intervals": {
+          "2": 15,
+          "5": 5,
+          "3": 21,
+          "4": 26,
+          "7": 1
+        },
+        "last_ack": 96468404,
+        "max_line": 249,
+        "late": [
+          916,
+          924,
+          926,
+          972
+        ],
+        "fast": 0,
+        "ppu_hash": "64ea0f99a0c0c28629e7576a72781c582a5ee04d0a8c31af2e7bdfb60869c295",
+        "first_two_lines": [
+          235,
+          245
+        ],
+        "driver": {
+          "225": [
+            1710,
+            942,
+            2031,
+            993
+          ],
+          "224": [
+            1710,
+            942,
+            2031,
+            993
+          ],
+          "208": [
+            1710,
+            942,
+            2031,
+            999
+          ]
+        },
+        "free": false,
+        "title": false,
+        "mode": "debug",
+        "lead": 6,
+        "version": 1160,
+        "stream_hash": "7cb6547f2b27c62866ec51f2dbec66610fd8a75c7f5dc9aed3df61d308757093",
+        "rom_reads": 3610,
+        "packets": 1587,
+        "fps": 17.8442
+      },
+      "after": {
+        "misses": [
+          {
+            "frame": 916,
+            "seal_head_line": 77,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 246,
+            "last_port": 4,
+            "pub_line": 248,
+            "publish_dma": 1922
+          },
+          {
+            "frame": 920,
+            "seal_head_line": 7,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 244,
+            "last_port": 4,
+            "pub_line": 247,
+            "publish_dma": 1906
+          },
+          {
+            "frame": 926,
+            "seal_head_line": 74,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 246,
+            "last_port": 4,
+            "pub_line": 248,
+            "publish_dma": 1922
+          },
+          {
+            "frame": 966,
+            "seal_head_line": 104,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 246,
+            "last_port": 4,
+            "pub_line": 248,
+            "publish_dma": 1634
+          },
+          {
+            "frame": 972,
+            "seal_head_line": 117,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 247,
+            "last_port": 4,
+            "pub_line": 249,
+            "publish_dma": 1602
+          }
+        ],
+        "instructions": 29874082,
+        "wire_bytes": 529057,
+        "transfers": 15757,
+        "byte_by_op": {
+          "D3": 544,
+          "D0": 16288,
+          "D1": 107689,
+          "D2": 9120,
+          "E1": 197129,
+          "E0": 112240,
+          "E8": 81520,
+          "E9": 4051,
+          "EA": 476
+        },
+        "poll_bytes": 210048,
+        "arm_driver_wire_ms": [
+          1066.931,
+          1065.036,
+          1612.364
+        ],
+        "dma_bytes": 147192,
+        "vblanks": 225,
+        "intervals": {
+          "2": 17,
+          "5": 5,
+          "3": 23,
+          "4": 21,
+          "6": 1,
+          "7": 1
+        },
+        "last_ack": 95038932,
+        "max_line": 249,
+        "late": [
+          916,
+          920,
+          926,
+          966,
+          972
+        ],
+        "fast": 37,
+        "ppu_hash": "64ea0f99a0c0c28629e7576a72781c582a5ee04d0a8c31af2e7bdfb60869c295",
+        "first_two_lines": [
+          235,
+          245
+        ],
+        "driver": {
+          "225": [
+            1710,
+            942,
+            2031,
+            993
+          ],
+          "224": [
+            1710,
+            942,
+            2031,
+            993
+          ],
+          "208": [
+            1710,
+            942,
+            2031,
+            999
+          ]
+        },
+        "free": false,
+        "title": false,
+        "mode": "debug",
+        "lead": 6,
+        "version": 1275,
+        "stream_hash": "2bd5482d0ad0b6149ad91e80461f4a745a81506403e08b5ed36812b51f5a12b5",
+        "rom_reads": 3610,
+        "packets": 1587,
+        "fps": 18.1611
+      },
+      "ppu_mismatch": [],
+      "interval_changes": {
+        "0": 58,
+        "-1": 7,
+        "1": 3
+      },
+      "saved_vblanks": 4,
+      "saved_ack_ticks": 1429472,
+      "saved_ack_ms": 66.5574,
+      "gate": false
+    },
+    "release76-24": {
+      "before": {
+        "misses": [
+          {
+            "frame": 914,
+            "seal_head_line": 39,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 248,
+            "last_port": 4,
+            "pub_line": 250,
+            "publish_dma": 1938
+          },
+          {
+            "frame": 916,
+            "seal_head_line": 88,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 246,
+            "last_port": 4,
+            "pub_line": 248,
+            "publish_dma": 1922
+          },
+          {
+            "frame": 926,
+            "seal_head_line": 90,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 246,
+            "last_port": 4,
+            "pub_line": 248,
+            "publish_dma": 1922
+          },
+          {
+            "frame": 932,
+            "seal_head_line": 214,
+            "vb_since_head": 2,
+            "first_line": 225,
+            "last_line": 246,
+            "last_port": 4,
+            "pub_line": 248,
+            "publish_dma": 1922
+          },
+          {
+            "frame": 935,
+            "seal_head_line": 89,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 246,
+            "last_port": 4,
+            "pub_line": 248,
+            "publish_dma": 1922
+          },
+          {
+            "frame": 937,
+            "seal_head_line": 132,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 247,
+            "last_port": 4,
+            "pub_line": 249,
+            "publish_dma": 1922
+          },
+          {
+            "frame": 972,
+            "seal_head_line": 128,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 247,
+            "last_port": 4,
+            "pub_line": 249,
+            "publish_dma": 1602
+          }
+        ],
+        "instructions": 32667199,
+        "wire_bytes": 513589,
+        "transfers": 14743,
+        "byte_by_op": {
+          "D3": 544,
+          "D0": 13080,
+          "D1": 107689,
+          "D2": 9120,
+          "E1": 197129,
+          "E0": 103660,
+          "E8": 77840,
+          "E9": 4051,
+          "EA": 476
+        },
+        "poll_bytes": 194580,
+        "arm_driver_wire_ms": [
+          1166.686,
+          1095.479,
+          1565.224
+        ],
+        "dma_bytes": 147192,
+        "vblanks": 230,
+        "intervals": {
+          "2": 15,
+          "5": 7,
+          "3": 22,
+          "4": 23,
+          "7": 1
+        },
+        "last_ack": 97179334,
+        "max_line": 250,
+        "late": [
+          914,
+          916,
+          926,
+          932,
+          935,
+          937,
+          972
+        ],
+        "fast": 0,
+        "ppu_hash": "64ea0f99a0c0c28629e7576a72781c582a5ee04d0a8c31af2e7bdfb60869c295",
+        "first_two_lines": [
+          235,
+          245
+        ],
+        "driver": {
+          "225": [
+            1851,
+            1047,
+            2244,
+            1098
+          ],
+          "224": [
+            1851,
+            1047,
+            2244,
+            1098
+          ],
+          "208": [
+            1851,
+            1047,
+            2244,
+            1104
+          ]
+        },
+        "free": false,
+        "title": false,
+        "mode": "release",
+        "lead": 24,
+        "version": 1160,
+        "stream_hash": "bf899076ee516e255846cc45007f5930928ee683fb7aeb7aeed0050171f8f079",
+        "rom_reads": 3610,
+        "packets": 1587,
+        "fps": 17.7672
+      },
+      "after": {
+        "misses": [
+          {
+            "frame": 916,
+            "seal_head_line": 76,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 246,
+            "last_port": 4,
+            "pub_line": 248,
+            "publish_dma": 1922
+          },
+          {
+            "frame": 926,
+            "seal_head_line": 74,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 246,
+            "last_port": 4,
+            "pub_line": 248,
+            "publish_dma": 1922
+          },
+          {
+            "frame": 935,
+            "seal_head_line": 79,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 246,
+            "last_port": 4,
+            "pub_line": 248,
+            "publish_dma": 1922
+          },
+          {
+            "frame": 945,
+            "seal_head_line": 73,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 246,
+            "last_port": 4,
+            "pub_line": 248,
+            "publish_dma": 1922
+          },
+          {
+            "frame": 948,
+            "seal_head_line": 88,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 248,
+            "last_port": 4,
+            "pub_line": 250,
+            "publish_dma": 2178
+          },
+          {
+            "frame": 959,
+            "seal_head_line": 80,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 245,
+            "last_port": 4,
+            "pub_line": 247,
+            "publish_dma": 1506
+          },
+          {
+            "frame": 966,
+            "seal_head_line": 102,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 246,
+            "last_port": 4,
+            "pub_line": 248,
+            "publish_dma": 1634
+          },
+          {
+            "frame": 972,
+            "seal_head_line": 120,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 247,
+            "last_port": 4,
+            "pub_line": 249,
+            "publish_dma": 1602
+          }
+        ],
+        "instructions": 30054540,
+        "wire_bytes": 523081,
+        "transfers": 15388,
+        "byte_by_op": {
+          "D3": 544,
+          "D0": 15352,
+          "D1": 107689,
+          "D2": 9120,
+          "E1": 197129,
+          "E0": 109920,
+          "E8": 78800,
+          "E9": 4051,
+          "EA": 476
+        },
+        "poll_bytes": 204072,
+        "arm_driver_wire_ms": [
+          1073.376,
+          1143.413,
+          1594.152
+        ],
+        "dma_bytes": 147192,
+        "vblanks": 229,
+        "intervals": {
+          "2": 17,
+          "5": 5,
+          "3": 19,
+          "4": 25,
+          "6": 1,
+          "7": 1
+        },
+        "last_ack": 96825864,
+        "max_line": 250,
+        "late": [
+          916,
+          926,
+          935,
+          945,
+          948,
+          959,
+          966,
+          972
+        ],
+        "fast": 37,
+        "ppu_hash": "64ea0f99a0c0c28629e7576a72781c582a5ee04d0a8c31af2e7bdfb60869c295",
+        "first_two_lines": [
+          235,
+          245
+        ],
+        "driver": {
+          "225": [
+            1851,
+            1047,
+            2244,
+            1098
+          ],
+          "224": [
+            1851,
+            1047,
+            2244,
+            1098
+          ],
+          "208": [
+            1851,
+            1047,
+            2244,
+            1104
+          ]
+        },
+        "free": false,
+        "title": false,
+        "mode": "release",
+        "lead": 24,
+        "version": 1275,
+        "stream_hash": "94e67050a08288adbaaae4f66808fa995b4d39efeb60d3e98dd2b4fbd1c40f0a",
+        "rom_reads": 3610,
+        "packets": 1587,
+        "fps": 17.8435
+      },
+      "ppu_mismatch": [],
+      "interval_changes": {
+        "0": 63,
+        "-1": 3,
+        "1": 2
+      },
+      "saved_vblanks": 1,
+      "saved_ack_ticks": 353470,
+      "saved_ack_ms": 16.4579,
+      "gate": false
+    },
+    "release76-6": {
+      "before": {
+        "misses": [
+          {
+            "frame": 914,
+            "seal_head_line": 56,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 249,
+            "last_port": 4,
+            "pub_line": 251,
+            "publish_dma": 2066
+          },
+          {
+            "frame": 932,
+            "seal_head_line": 215,
+            "vb_since_head": 2,
+            "first_line": 225,
+            "last_line": 246,
+            "last_port": 4,
+            "pub_line": 248,
+            "publish_dma": 1922
+          },
+          {
+            "frame": 935,
+            "seal_head_line": 89,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 246,
+            "last_port": 4,
+            "pub_line": 248,
+            "publish_dma": 1922
+          },
+          {
+            "frame": 945,
+            "seal_head_line": 94,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 246,
+            "last_port": 4,
+            "pub_line": 248,
+            "publish_dma": 1922
+          },
+          {
+            "frame": 947,
+            "seal_head_line": 12,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 245,
+            "last_port": 4,
+            "pub_line": 247,
+            "publish_dma": 1906
+          },
+          {
+            "frame": 972,
+            "seal_head_line": 149,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 246,
+            "last_port": 4,
+            "pub_line": 248,
+            "publish_dma": 1474
+          }
+        ],
+        "instructions": 32851317,
+        "wire_bytes": 519009,
+        "transfers": 15098,
+        "byte_by_op": {
+          "D3": 544,
+          "D0": 14200,
+          "D1": 107689,
+          "D2": 9120,
+          "E1": 197129,
+          "E0": 103180,
+          "E8": 82620,
+          "E9": 4051,
+          "EA": 476
+        },
+        "poll_bytes": 200000,
+        "arm_driver_wire_ms": [
+          1173.261,
+          1121.86,
+          1581.742
+        ],
+        "dma_bytes": 147192,
+        "vblanks": 233,
+        "intervals": {
+          "2": 15,
+          "5": 8,
+          "3": 20,
+          "4": 24,
+          "7": 1
+        },
+        "last_ack": 98244976,
+        "max_line": 251,
+        "late": [
+          914,
+          932,
+          935,
+          945,
+          947,
+          972
+        ],
+        "fast": 0,
+        "ppu_hash": "64ea0f99a0c0c28629e7576a72781c582a5ee04d0a8c31af2e7bdfb60869c295",
+        "first_two_lines": [
+          235,
+          245
+        ],
+        "driver": {
+          "225": [
+            1851,
+            1047,
+            2244,
+            1098
+          ],
+          "224": [
+            1851,
+            1047,
+            2244,
+            1098
+          ],
+          "208": [
+            1851,
+            1047,
+            2244,
+            1104
+          ]
+        },
+        "free": false,
+        "title": false,
+        "mode": "release",
+        "lead": 6,
+        "version": 1160,
+        "stream_hash": "0b6256b85b6445a788e0a15fb0bf2d19c26108ea3d3c9d078e20950e3a4de62b",
+        "rom_reads": 3610,
+        "packets": 1587,
+        "fps": 17.5398
+      },
+      "after": {
+        "misses": [
+          {
+            "frame": 914,
+            "seal_head_line": 58,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 249,
+            "last_port": 4,
+            "pub_line": 251,
+            "publish_dma": 2066
+          },
+          {
+            "frame": 926,
+            "seal_head_line": 77,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 246,
+            "last_port": 4,
+            "pub_line": 248,
+            "publish_dma": 1922
+          },
+          {
+            "frame": 935,
+            "seal_head_line": 77,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 246,
+            "last_port": 4,
+            "pub_line": 248,
+            "publish_dma": 1922
+          },
+          {
+            "frame": 937,
+            "seal_head_line": 114,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 247,
+            "last_port": 4,
+            "pub_line": 249,
+            "publish_dma": 1922
+          },
+          {
+            "frame": 938,
+            "seal_head_line": 123,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 246,
+            "last_port": 4,
+            "pub_line": 248,
+            "publish_dma": 1938
+          },
+          {
+            "frame": 959,
+            "seal_head_line": 84,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 245,
+            "last_port": 4,
+            "pub_line": 247,
+            "publish_dma": 1506
+          },
+          {
+            "frame": 966,
+            "seal_head_line": 100,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 246,
+            "last_port": 4,
+            "pub_line": 248,
+            "publish_dma": 1634
+          },
+          {
+            "frame": 972,
+            "seal_head_line": 138,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 247,
+            "last_port": 4,
+            "pub_line": 249,
+            "publish_dma": 1602
+          }
+        ],
+        "instructions": 30032857,
+        "wire_bytes": 522617,
+        "transfers": 15417,
+        "byte_by_op": {
+          "D3": 544,
+          "D0": 16048,
+          "D1": 107689,
+          "D2": 9120,
+          "E1": 197129,
+          "E0": 108040,
+          "E8": 79520,
+          "E9": 4051,
+          "EA": 476
+        },
+        "poll_bytes": 203608,
+        "arm_driver_wire_ms": [
+          1072.602,
+          1145.574,
+          1592.738
+        ],
+        "dma_bytes": 147192,
+        "vblanks": 229,
+        "intervals": {
+          "2": 17,
+          "5": 4,
+          "3": 18,
+          "4": 27,
+          "6": 1,
+          "7": 1
+        },
+        "last_ack": 96825632,
+        "max_line": 251,
+        "late": [
+          914,
+          926,
+          935,
+          937,
+          938,
+          959,
+          966,
+          972
+        ],
+        "fast": 37,
+        "ppu_hash": "64ea0f99a0c0c28629e7576a72781c582a5ee04d0a8c31af2e7bdfb60869c295",
+        "first_two_lines": [
+          235,
+          245
+        ],
+        "driver": {
+          "225": [
+            1851,
+            1047,
+            2244,
+            1098
+          ],
+          "224": [
+            1851,
+            1047,
+            2244,
+            1098
+          ],
+          "208": [
+            1851,
+            1047,
+            2244,
+            1104
+          ]
+        },
+        "free": false,
+        "title": false,
+        "mode": "release",
+        "lead": 6,
+        "version": 1275,
+        "stream_hash": "5789ff8b8431085ae6bc1baea5167d0ba12ba63a0c5ffecd921be3a83d4cda6a",
+        "rom_reads": 3610,
+        "packets": 1587,
+        "fps": 17.8439
+      },
+      "ppu_mismatch": [],
+      "interval_changes": {
+        "0": 60,
+        "-1": 6,
+        "1": 2
+      },
+      "saved_vblanks": 4,
+      "saved_ack_ticks": 1419344,
+      "saved_ack_ms": 66.0859,
+      "gate": false
+    },
+    "free76-24": {
+      "before": {
+        "misses": [
+          {
+            "frame": 914,
+            "seal_head_line": 179,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 248,
+            "last_port": 4,
+            "pub_line": 250,
+            "publish_dma": 1762
+          },
+          {
+            "frame": 916,
+            "seal_head_line": 86,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 246,
+            "last_port": 4,
+            "pub_line": 248,
+            "publish_dma": 1922
+          },
+          {
+            "frame": 926,
+            "seal_head_line": 87,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 246,
+            "last_port": 4,
+            "pub_line": 248,
+            "publish_dma": 1922
+          },
+          {
+            "frame": 937,
+            "seal_head_line": 183,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 249,
+            "last_port": 4,
+            "pub_line": 251,
+            "publish_dma": 2178
+          },
+          {
+            "frame": 939,
+            "seal_head_line": 124,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 249,
+            "last_port": 4,
+            "pub_line": 251,
+            "publish_dma": 2194
+          },
+          {
+            "frame": 948,
+            "seal_head_line": 227,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 247,
+            "last_port": 4,
+            "pub_line": 249,
+            "publish_dma": 1986
+          },
+          {
+            "frame": 951,
+            "seal_head_line": 135,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 248,
+            "last_port": 4,
+            "pub_line": 250,
+            "publish_dma": 2306
+          },
+          {
+            "frame": 956,
+            "seal_head_line": 144,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 246,
+            "last_port": 4,
+            "pub_line": 248,
+            "publish_dma": 1458
+          },
+          {
+            "frame": 962,
+            "seal_head_line": 64,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 247,
+            "last_port": 4,
+            "pub_line": 249,
+            "publish_dma": 1650
+          },
+          {
+            "frame": 964,
+            "seal_head_line": 122,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 248,
+            "last_port": 4,
+            "pub_line": 250,
+            "publish_dma": 2050
+          },
+          {
+            "frame": 967,
+            "seal_head_line": 78,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 249,
+            "last_port": 4,
+            "pub_line": 251,
+            "publish_dma": 2274
+          },
+          {
+            "frame": 969,
+            "seal_head_line": 127,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 246,
+            "last_port": 4,
+            "pub_line": 248,
+            "publish_dma": 1538
+          },
+          {
+            "frame": 972,
+            "seal_head_line": 119,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 247,
+            "last_port": 4,
+            "pub_line": 249,
+            "publish_dma": 1602
+          }
+        ],
+        "instructions": 30130805,
+        "wire_bytes": 457049,
+        "transfers": 12066,
+        "byte_by_op": {
+          "D3": 544,
+          "D0": 15104,
+          "D1": 107689,
+          "D2": 9120,
+          "E1": 197129,
+          "E0": 110720,
+          "E8": 12240,
+          "E9": 4027,
+          "EA": 476
+        },
+        "poll_bytes": 138064,
+        "arm_driver_wire_ms": [
+          1076.1,
+          815.619,
+          1392.911
+        ],
+        "dma_bytes": 147192,
+        "vblanks": 198,
+        "intervals": {
+          "3": 28,
+          "2": 23,
+          "4": 17
+        },
+        "last_ack": 81812472,
+        "max_line": 251,
+        "late": [
+          914,
+          916,
+          926,
+          937,
+          939,
+          948,
+          951,
+          956,
+          962,
+          964,
+          967,
+          969,
+          972
+        ],
+        "fast": 0,
+        "ppu_hash": "64ea0f99a0c0c28629e7576a72781c582a5ee04d0a8c31af2e7bdfb60869c295",
+        "first_two_lines": [
+          245,
+          235
+        ],
+        "driver": {
+          "225": [
+            1710,
+            942,
+            2031,
+            993
+          ],
+          "224": [
+            1710,
+            942,
+            2031,
+            993
+          ],
+          "208": [
+            1710,
+            942,
+            2031,
+            999
+          ]
+        },
+        "free": true,
+        "title": false,
+        "mode": "debug",
+        "lead": 24,
+        "version": 1160,
+        "stream_hash": "4dd671933c506b5a3ae4acd50ec5cf733bdd3aabc5d2b995a80a5abc22c64577",
+        "rom_reads": 3610,
+        "packets": 1587,
+        "fps": 20.6405
+      },
+      "after": {
+        "misses": [
+          {
+            "frame": 916,
+            "seal_head_line": 166,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 246,
+            "last_port": 4,
+            "pub_line": 248,
+            "publish_dma": 1922
+          },
+          {
+            "frame": 926,
+            "seal_head_line": 75,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 246,
+            "last_port": 4,
+            "pub_line": 248,
+            "publish_dma": 1922
+          },
+          {
+            "frame": 937,
+            "seal_head_line": 122,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 249,
+            "last_port": 4,
+            "pub_line": 251,
+            "publish_dma": 2178
+          },
+          {
+            "frame": 939,
+            "seal_head_line": 122,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 249,
+            "last_port": 4,
+            "pub_line": 251,
+            "publish_dma": 2194
+          },
+          {
+            "frame": 945,
+            "seal_head_line": 75,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 246,
+            "last_port": 4,
+            "pub_line": 248,
+            "publish_dma": 1922
+          },
+          {
+            "frame": 948,
+            "seal_head_line": 199,
+            "vb_since_head": 1,
+            "first_line": 229,
+            "last_line": 246,
+            "last_port": 4,
+            "pub_line": 248,
+            "publish_dma": 1410
+          },
+          {
+            "frame": 950,
+            "seal_head_line": 127,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 248,
+            "last_port": 4,
+            "pub_line": 250,
+            "publish_dma": 1874
+          },
+          {
+            "frame": 956,
+            "seal_head_line": 144,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 246,
+            "last_port": 4,
+            "pub_line": 249,
+            "publish_dma": 1458
+          },
+          {
+            "frame": 958,
+            "seal_head_line": 162,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 249,
+            "last_port": 4,
+            "pub_line": 251,
+            "publish_dma": 2242
+          },
+          {
+            "frame": 964,
+            "seal_head_line": 9,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 248,
+            "last_port": 4,
+            "pub_line": 250,
+            "publish_dma": 2050
+          },
+          {
+            "frame": 966,
+            "seal_head_line": 13,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 248,
+            "last_port": 4,
+            "pub_line": 250,
+            "publish_dma": 1826
+          },
+          {
+            "frame": 969,
+            "seal_head_line": 124,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 246,
+            "last_port": 4,
+            "pub_line": 248,
+            "publish_dma": 1538
+          },
+          {
+            "frame": 972,
+            "seal_head_line": 103,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 247,
+            "last_port": 4,
+            "pub_line": 249,
+            "publish_dma": 1602
+          }
+        ],
+        "instructions": 27798557,
+        "wire_bytes": 468701,
+        "transfers": 12780,
+        "byte_by_op": {
+          "D3": 544,
+          "D0": 16856,
+          "D1": 107689,
+          "D2": 9120,
+          "E1": 197129,
+          "E0": 120620,
+          "E8": 12240,
+          "E9": 4027,
+          "EA": 476
+        },
+        "poll_bytes": 149716,
+        "arm_driver_wire_ms": [
+          992.806,
+          863.881,
+          1428.422
+        ],
+        "dma_bytes": 147192,
+        "vblanks": 198,
+        "intervals": {
+          "3": 30,
+          "2": 22,
+          "4": 16
+        },
+        "last_ack": 81459358,
+        "max_line": 251,
+        "late": [
+          916,
+          926,
+          937,
+          939,
+          945,
+          948,
+          950,
+          956,
+          958,
+          964,
+          966,
+          969,
+          972
+        ],
+        "fast": 37,
+        "ppu_hash": "64ea0f99a0c0c28629e7576a72781c582a5ee04d0a8c31af2e7bdfb60869c295",
+        "first_two_lines": [
+          245,
+          253
+        ],
+        "driver": {
+          "225": [
+            1710,
+            942,
+            2031,
+            993
+          ],
+          "224": [
+            1710,
+            942,
+            2031,
+            993
+          ],
+          "208": [
+            1710,
+            942,
+            2031,
+            999
+          ]
+        },
+        "free": true,
+        "title": false,
+        "mode": "debug",
+        "lead": 24,
+        "version": 1275,
+        "stream_hash": "4dd671933c506b5a3ae4acd50ec5cf733bdd3aabc5d2b995a80a5abc22c64577",
+        "rom_reads": 3610,
+        "packets": 1587,
+        "fps": 20.6392
+      },
+      "ppu_mismatch": [],
+      "interval_changes": {
+        "0": 50,
+        "1": 9,
+        "-1": 9
+      },
+      "saved_vblanks": 0,
+      "saved_ack_ticks": 353114,
+      "saved_ack_ms": 16.4413,
+      "gate": false
+    },
+    "free76-6": {
+      "before": {
+        "misses": [
+          {
+            "frame": 914,
+            "seal_head_line": 182,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 248,
+            "last_port": 4,
+            "pub_line": 250,
+            "publish_dma": 1762
+          },
+          {
+            "frame": 926,
+            "seal_head_line": 88,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 246,
+            "last_port": 4,
+            "pub_line": 248,
+            "publish_dma": 1922
+          },
+          {
+            "frame": 939,
+            "seal_head_line": 124,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 249,
+            "last_port": 4,
+            "pub_line": 251,
+            "publish_dma": 2194
+          },
+          {
+            "frame": 946,
+            "seal_head_line": 47,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 248,
+            "last_port": 4,
+            "pub_line": 250,
+            "publish_dma": 1842
+          },
+          {
+            "frame": 948,
+            "seal_head_line": 218,
+            "vb_since_head": 2,
+            "first_line": 225,
+            "last_line": 247,
+            "last_port": 4,
+            "pub_line": 249,
+            "publish_dma": 1986
+          },
+          {
+            "frame": 950,
+            "seal_head_line": 54,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 246,
+            "last_port": 4,
+            "pub_line": 248,
+            "publish_dma": 1618
+          },
+          {
+            "frame": 951,
+            "seal_head_line": 139,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 249,
+            "last_port": 4,
+            "pub_line": 251,
+            "publish_dma": 2306
+          },
+          {
+            "frame": 956,
+            "seal_head_line": 142,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 248,
+            "last_port": 4,
+            "pub_line": 250,
+            "publish_dma": 1586
+          },
+          {
+            "frame": 962,
+            "seal_head_line": 81,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 248,
+            "last_port": 4,
+            "pub_line": 250,
+            "publish_dma": 1906
+          },
+          {
+            "frame": 964,
+            "seal_head_line": 125,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 248,
+            "last_port": 4,
+            "pub_line": 250,
+            "publish_dma": 2050
+          }
+        ],
+        "instructions": 30246591,
+        "wire_bytes": 460581,
+        "transfers": 12320,
+        "byte_by_op": {
+          "D3": 544,
+          "D0": 16136,
+          "D1": 107689,
+          "D2": 9120,
+          "E1": 197129,
+          "E0": 113220,
+          "E8": 12240,
+          "E9": 4027,
+          "EA": 476
+        },
+        "poll_bytes": 141596,
+        "arm_driver_wire_ms": [
+          1080.235,
+          832.792,
+          1403.675
+        ],
+        "dma_bytes": 147192,
+        "vblanks": 200,
+        "intervals": {
+          "3": 33,
+          "2": 20,
+          "4": 14,
+          "5": 1
+        },
+        "last_ack": 82169280,
+        "max_line": 251,
+        "late": [
+          914,
+          926,
+          939,
+          946,
+          948,
+          950,
+          951,
+          956,
+          962,
+          964
+        ],
+        "fast": 0,
+        "ppu_hash": "64ea0f99a0c0c28629e7576a72781c582a5ee04d0a8c31af2e7bdfb60869c295",
+        "first_two_lines": [
+          245,
+          252
+        ],
+        "driver": {
+          "225": [
+            1710,
+            942,
+            2031,
+            993
+          ],
+          "224": [
+            1710,
+            942,
+            2031,
+            993
+          ],
+          "208": [
+            1710,
+            942,
+            2031,
+            999
+          ]
+        },
+        "free": true,
+        "title": false,
+        "mode": "debug",
+        "lead": 6,
+        "version": 1160,
+        "stream_hash": "4dd671933c506b5a3ae4acd50ec5cf733bdd3aabc5d2b995a80a5abc22c64577",
+        "rom_reads": 3610,
+        "packets": 1587,
+        "fps": 20.4341
+      },
+      "after": {
+        "misses": [
+          {
+            "frame": 916,
+            "seal_head_line": 166,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 246,
+            "last_port": 4,
+            "pub_line": 248,
+            "publish_dma": 1922
+          },
+          {
+            "frame": 926,
+            "seal_head_line": 74,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 246,
+            "last_port": 4,
+            "pub_line": 248,
+            "publish_dma": 1922
+          },
+          {
+            "frame": 937,
+            "seal_head_line": 124,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 247,
+            "last_port": 4,
+            "pub_line": 249,
+            "publish_dma": 1922
+          },
+          {
+            "frame": 945,
+            "seal_head_line": 75,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 246,
+            "last_port": 4,
+            "pub_line": 248,
+            "publish_dma": 1922
+          },
+          {
+            "frame": 946,
+            "seal_head_line": 47,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 248,
+            "last_port": 4,
+            "pub_line": 250,
+            "publish_dma": 1842
+          },
+          {
+            "frame": 950,
+            "seal_head_line": 58,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 246,
+            "last_port": 4,
+            "pub_line": 248,
+            "publish_dma": 1618
+          },
+          {
+            "frame": 956,
+            "seal_head_line": 145,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 246,
+            "last_port": 4,
+            "pub_line": 248,
+            "publish_dma": 1458
+          },
+          {
+            "frame": 959,
+            "seal_head_line": 8,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 245,
+            "last_port": 4,
+            "pub_line": 247,
+            "publish_dma": 1506
+          },
+          {
+            "frame": 965,
+            "seal_head_line": 102,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 245,
+            "last_port": 4,
+            "pub_line": 247,
+            "publish_dma": 1442
+          }
+        ],
+        "instructions": 27846408,
+        "wire_bytes": 470173,
+        "transfers": 12916,
+        "byte_by_op": {
+          "D3": 544,
+          "D0": 17688,
+          "D1": 107689,
+          "D2": 9120,
+          "E1": 197129,
+          "E0": 121260,
+          "E8": 12240,
+          "E9": 4027,
+          "EA": 476
+        },
+        "poll_bytes": 151188,
+        "arm_driver_wire_ms": [
+          994.515,
+          873.078,
+          1432.908
+        ],
+        "dma_bytes": 147192,
+        "vblanks": 199,
+        "intervals": {
+          "3": 32,
+          "2": 21,
+          "4": 14,
+          "5": 1
+        },
+        "last_ack": 82173756,
+        "max_line": 250,
+        "late": [
+          916,
+          926,
+          937,
+          945,
+          946,
+          950,
+          956,
+          959,
+          965
+        ],
+        "fast": 37,
+        "ppu_hash": "64ea0f99a0c0c28629e7576a72781c582a5ee04d0a8c31af2e7bdfb60869c295",
+        "first_two_lines": [
+          245,
+          235
+        ],
+        "driver": {
+          "225": [
+            1710,
+            942,
+            2031,
+            993
+          ],
+          "224": [
+            1710,
+            942,
+            2031,
+            993
+          ],
+          "208": [
+            1710,
+            942,
+            2031,
+            999
+          ]
+        },
+        "free": true,
+        "title": false,
+        "mode": "debug",
+        "lead": 6,
+        "version": 1275,
+        "stream_hash": "4dd671933c506b5a3ae4acd50ec5cf733bdd3aabc5d2b995a80a5abc22c64577",
+        "rom_reads": 3610,
+        "packets": 1587,
+        "fps": 20.5356
+      },
+      "ppu_mismatch": [],
+      "interval_changes": {
+        "0": 49,
+        "1": 9,
+        "-1": 10
+      },
+      "saved_vblanks": 1,
+      "saved_ack_ticks": -4476,
+      "saved_ack_ms": -0.2084,
+      "gate": false
+    },
+    "title76-24": {
+      "before": {
+        "misses": [
+          {
+            "frame": 13,
+            "seal_head_line": 251,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 247,
+            "last_port": 4,
+            "pub_line": 249,
+            "publish_dma": 2850
+          },
+          {
+            "frame": 14,
+            "seal_head_line": 252,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 247,
+            "last_port": 4,
+            "pub_line": 249,
+            "publish_dma": 2850
+          }
+        ],
+        "instructions": 18336142,
+        "wire_bytes": 374187,
+        "transfers": 9372,
+        "byte_by_op": {
+          "D1": 180834,
+          "D2": 5872,
+          "D0": 8416,
+          "D3": 160,
+          "E0": 18140,
+          "E1": 45119,
+          "E8": 108860,
+          "E9": 6583,
+          "EA": 140,
+          "EB": 63
+        },
+        "poll_bytes": 135416,
+        "arm_driver_wire_ms": [
+          654.862,
+          633.461,
+          1140.379
+        ],
+        "dma_bytes": 49250,
+        "vblanks": 146,
+        "intervals": {
+          "5": 2,
+          "4": 5,
+          "7": 3,
+          "6": 3,
+          "9": 2,
+          "16": 1,
+          "15": 1,
+          "13": 1,
+          "12": 1,
+          "3": 1
+        },
+        "last_ack": 60007174,
+        "max_line": 249,
+        "late": [
+          13,
+          14
+        ],
+        "fast": 0,
+        "ppu_hash": "c71c396922886ffecea30c446a12314fc127f9fa57b48afccbae143a0fb21b41",
+        "first_two_lines": [
+          246,
+          239
+        ],
+        "driver": {
+          "225": [
+            1710,
+            942,
+            2031,
+            993
+          ],
+          "224": [
+            1710,
+            942,
+            2031,
+            993
+          ],
+          "208": [
+            1710,
+            942,
+            2031,
+            999
+          ]
+        },
+        "free": false,
+        "title": true,
+        "mode": "debug",
+        "lead": 24,
+        "version": 1160,
+        "stream_hash": "a33a6b4d20c174319f2395659c26150f30d25f28a64cc2cc66a1620a1df625f5",
+        "rom_reads": 6496,
+        "packets": 390
+      },
+      "after": {
+        "misses": [
+          {
+            "frame": 13,
+            "seal_head_line": 251,
+            "vb_since_head": 1,
+            "first_line": 225,
+            "last_line": 247,
+            "last_port": 4,
+            "pub_line": 248,
+            "publish_dma": 2850
+          }
+        ],
+        "instructions": 18221273,
+        "wire_bytes": 374703,
+        "transfers": 9408,
+        "byte_by_op": {
+          "D1": 180834,
+          "D2": 5872,
+          "D0": 8552,
+          "D3": 160,
+          "E0": 18600,
+          "E1": 45119,
+          "E8": 108780,
+          "E9": 6583,
+          "EA": 140,
+          "EB": 63
+        },
+        "poll_bytes": 135932,
+        "arm_driver_wire_ms": [
+          650.76,
+          635.895,
+          1141.952
+        ],
+        "dma_bytes": 49250,
+        "vblanks": 146,
+        "intervals": {
+          "5": 2,
+          "4": 5,
+          "7": 3,
+          "6": 3,
+          "9": 2,
+          "16": 1,
+          "15": 1,
+          "13": 1,
+          "12": 1,
+          "3": 1
+        },
+        "last_ack": 60007174,
+        "max_line": 248,
+        "late": [
+          13
+        ],
+        "fast": 2,
+        "ppu_hash": "c71c396922886ffecea30c446a12314fc127f9fa57b48afccbae143a0fb21b41",
+        "first_two_lines": [
+          246,
+          237
+        ],
+        "driver": {
+          "225": [
+            1710,
+            942,
+            2031,
+            993
+          ],
+          "224": [
+            1710,
+            942,
+            2031,
+            993
+          ],
+          "208": [
+            1710,
+            942,
+            2031,
+            999
+          ]
+        },
+        "free": false,
+        "title": true,
+        "mode": "debug",
+        "lead": 24,
+        "version": 1275,
+        "stream_hash": "a33a6b4d20c174319f2395659c26150f30d25f28a64cc2cc66a1620a1df625f5",
+        "rom_reads": 6496,
+        "packets": 390
+      },
+      "ppu_mismatch": [],
+      "interval_changes": {
+        "0": 20
+      },
+      "saved_vblanks": 0,
+      "saved_ack_ticks": 0,
+      "saved_ack_ms": 0.0,
+      "gate": false
+    },
+    "title76-6": {
+      "before": {
+        "misses": [],
+        "instructions": 18334145,
+        "wire_bytes": 374227,
+        "transfers": 9374,
+        "byte_by_op": {
+          "D1": 180834,
+          "D2": 5872,
+          "D0": 8416,
+          "D3": 160,
+          "E0": 19020,
+          "E1": 45119,
+          "E8": 108020,
+          "E9": 6583,
+          "EA": 140,
+          "EB": 63
+        },
+        "poll_bytes": 135456,
+        "arm_driver_wire_ms": [
+          654.791,
+          633.596,
+          1140.501
+        ],
+        "dma_bytes": 49250,
+        "vblanks": 146,
+        "intervals": {
+          "5": 2,
+          "4": 5,
+          "7": 3,
+          "6": 3,
+          "9": 2,
+          "17": 1,
+          "14": 1,
+          "13": 1,
+          "12": 1,
+          "3": 1
+        },
+        "last_ack": 60007062,
+        "max_line": 246,
+        "late": [],
+        "fast": 0,
+        "ppu_hash": "c71c396922886ffecea30c446a12314fc127f9fa57b48afccbae143a0fb21b41",
+        "first_two_lines": [
+          245,
+          239
+        ],
+        "driver": {
+          "225": [
+            1710,
+            942,
+            2031,
+            993
+          ],
+          "224": [
+            1710,
+            942,
+            2031,
+            993
+          ],
+          "208": [
+            1710,
+            942,
+            2031,
+            999
+          ]
+        },
+        "free": false,
+        "title": true,
+        "mode": "debug",
+        "lead": 6,
+        "version": 1160,
+        "stream_hash": "9fe3900762c7718cef24f38f1c55e470834e78d5cd2ba6c79051773dced733a0",
+        "rom_reads": 6496,
+        "packets": 390
+      },
+      "after": {
+        "misses": [],
+        "instructions": 18153472,
+        "wire_bytes": 372851,
+        "transfers": 9286,
+        "byte_by_op": {
+          "D1": 180834,
+          "D2": 5872,
+          "D0": 8160,
+          "D3": 160,
+          "E0": 19460,
+          "E1": 45119,
+          "E8": 106460,
+          "E9": 6583,
+          "EA": 140,
+          "EB": 63
+        },
+        "poll_bytes": 134080,
+        "arm_driver_wire_ms": [
+          648.338,
+          627.647,
+          1136.308
+        ],
+        "dma_bytes": 49250,
+        "vblanks": 145,
+        "intervals": {
+          "5": 2,
+          "4": 5,
+          "7": 3,
+          "6": 3,
+          "9": 1,
+          "8": 1,
+          "17": 1,
+          "15": 1,
+          "12": 2,
+          "3": 1
+        },
+        "last_ack": 59649574,
+        "max_line": 245,
+        "late": [],
+        "fast": 2,
+        "ppu_hash": "c71c396922886ffecea30c446a12314fc127f9fa57b48afccbae143a0fb21b41",
+        "first_two_lines": [
+          245,
+          238
+        ],
+        "driver": {
+          "225": [
+            1710,
+            942,
+            2031,
+            993
+          ],
+          "224": [
+            1710,
+            942,
+            2031,
+            993
+          ],
+          "208": [
+            1710,
+            942,
+            2031,
+            999
+          ]
+        },
+        "free": false,
+        "title": true,
+        "mode": "debug",
+        "lead": 6,
+        "version": 1275,
+        "stream_hash": "3f9bba1f14a3467ab2a22f0b6a1909c5ae4f21105c0e1abf6f39428eb252ef9c",
+        "rom_reads": 6496,
+        "packets": 390
+      },
+      "ppu_mismatch": [],
+      "interval_changes": {
+        "0": 17,
+        "-1": 2,
+        "1": 1
+      },
+      "saved_vblanks": 1,
+      "saved_ack_ticks": 357488,
+      "saved_ack_ms": 16.6449,
+      "gate": false
+    }
+  },
+  "ready": false
+}

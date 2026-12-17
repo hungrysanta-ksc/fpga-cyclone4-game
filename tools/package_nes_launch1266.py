@@ -22,7 +22,24 @@ iNES 파일 CRC32 5a04eed7, 헤더 제외 CRC32 52e2b5e0입니다.
 
 def sha(b):return hashlib.sha256(b).hexdigest()
 
-def firmware(root,mode):
+def check_debug_image(image,edition,previous=None):
+    """Check the update identity separately from the application checksum."""
+    label=f"DEBUG{edition}".encode("ascii")
+    body=image[512:]
+    if image[:4]!=b"STM3" or not body or len(image)>212992:
+        raise ValueError("invalid STM3 image")
+    if previous is not None and image[4:8]==previous[4:8] and body!=previous[512:]:
+        raise ValueError("changed payload reuses the installed version")
+    crc=zlib.crc32(body)
+    words=tuple(int.from_bytes(image[i:i+4],"little") for i in range(4,20,4))
+    if words!=(zlib.crc32(label),len(body),crc,crc^0xffffffff):
+        raise ValueError("wrong STM3 identity, length or checksum")
+    paths=[b"/sd2snes/nes-"+k+b"-"+label.lower()+ext+b"\0" for k,ext in
+           ((b"progress",b".txt"),(b"game-last",b".txt"),(b"frame",b".bin"),(b"stop",b".bin"))]
+    if any(body.count(p)!=1 for p in paths) or body.count(label+b" seq=")!=1:
+        raise ValueError("firmware and diagnostic names disagree")
+
+def firmware(root,mode,*,edition=1266):
     d=root/"obj"/mode/"candidate"
     b=(d/"firmware.stm").read_bytes()
     payload=(d/"image.bin").read_bytes()
@@ -32,11 +49,13 @@ def firmware(root,mode):
     if mode=="release":
         assert b"debug1160" not in payload
         return b
-    # Same size labels only. Recreate the STM3 checksum with the linker tool.
+    # One edition drives both the bootloader version and the diagnostic names.
+    label=f"DEBUG{edition}"
+    assert len(label)==len("DEBUG1160") and str(edition).isdigit()
     exe=(root.parent/"nes-cart1160/debug/link/src/utils/genhdr.exe").resolve()
     def header(wd,p):
         (wd/"fw.bin").write_bytes(p)
-        subprocess.run([exe,"-s","STM3","-h","0x200","-v","DEBUG1266","-o","hdr.bin","fw.bin"],cwd=wd,check=True)
+        subprocess.run([exe,"-s","STM3","-h","0x200","-v",label,"-o","hdr.bin","fw.bin"],cwd=wd,check=True)
         return (wd/"hdr.bin").read_bytes()
     with tempfile.TemporaryDirectory() as tmp:
         wd=Path(tmp)
@@ -44,12 +63,14 @@ def firmware(root,mode):
         # genhdr defaults bytes 4..7 to a hash of the current time.
         assert original[:4]+original[8:]==b[:4]+b[8:512]
         assert payload.count(b"debug1160")==4 and payload.count(b"DEBUG1160")==1
-        labels=payload.replace(b"debug1160",b"debug1266").replace(b"DEBUG1160",b"DEBUG1266")
-        assert labels.replace(b"debug1266",b"debug1160").replace(b"DEBUG1266",b"DEBUG1160")==payload
+        marker=label.encode("ascii")
+        labels=payload.replace(b"debug1160",marker.lower()).replace(b"DEBUG1160",marker)
+        assert labels.replace(marker.lower(),b"debug1160").replace(marker,b"DEBUG1160")==payload
         final=header(wd,labels)
         assert len(final)==512 and final!=b[:512]
         assert int.from_bytes(final[12:16],"little")==zlib.crc32(labels)
         assert int.from_bytes(final[16:20],"little")==0xffffffff^zlib.crc32(labels)
+        check_debug_image(final+labels,edition)
         return final+labels
 
 def archives(root,report):

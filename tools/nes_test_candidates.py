@@ -4,22 +4,25 @@ import argparse
 import json
 from pathlib import Path
 
-MIN_FPS = 40
-TARGET_FPS = 60
+NOMINAL_HZ = 60
+FPS_GOALS = (30, 40, 60)
+MIN_FPS, TARGET_FPS = FPS_GOALS[0], FPS_GOALS[-1]
 
 
-def screen(samples):
+def screen(samples, *, goal=MIN_FPS):
     """Each sample is (publication intervals, VBlanks), at nominal 60 Hz."""
+    if type(goal) is not int or goal not in FPS_GOALS:
+        raise ValueError(f"expected one of {FPS_GOALS} FPS")
     data = {}
     if not samples:
         raise ValueError("no complete display runs")
     for label, (intervals, blanks) in samples.items():
         if any(type(n) is not int for n in (intervals, blanks)) or not 0 < intervals <= blanks:
             raise ValueError(f"invalid display interval count in {label}")
-        scaled = TARGET_FPS * intervals
+        scaled = NOMINAL_HZ * intervals
         data[label] = dict(intervals=intervals, vblanks=blanks,
                            nominal_fps=round(scaled / blanks, 3),
-                           passes=scaled >= MIN_FPS * blanks)
+                           passes=scaled >= goal * blanks)
     return dict(runs=data,
                 test_candidate=all(x["passes"] for x in data.values()),
                 every_blank=all(x["intervals"] == x["vblanks"] for x in data.values()))
@@ -43,11 +46,14 @@ def publication_sample(events, *, screens=69, period=357368):
 
 
 def check():
-    assert screen({"a": (68, 102), "b": (68, 68)})["test_candidate"]
-    assert not screen({"a": (68, 68), "b": (68, 103)})["test_candidate"]
+    assert screen({"a": (68, 136)})["test_candidate"]
+    for goal, limit in ((30, 136), (40, 102), (60, 68)):
+        assert screen({"a": (68, limit), "b": (68, 68)}, goal=goal)["test_candidate"]
+        assert not screen({"a": (68, 68), "b": (68, limit+1)}, goal=goal)["test_candidate"]
     assert not screen({"a": (68, 69)})["every_blank"]
-    # Displayed rate rounds up to 40.000. Admission uses exact integers.
-    assert not screen({"a": (100001, 150002)})["test_candidate"]
+    # Displayed rates round up to the goal. Admission uses exact integers.
+    assert not screen({"a": (100001, 200003)})["test_candidate"]
+    assert not screen({"a": (100001, 150002)}, goal=40)["test_candidate"]
     events = [[i, i%2, 0, 0, 0, 0, t, t+128, 226]
               for i in range(69) for t in [(i + i//2)*357368]]
     assert publication_sample(events) == (68, 102)
@@ -71,6 +77,8 @@ if __name__ == "__main__":
     parser.add_argument("blanks", type=int, nargs="*", help="sum per phase or run")
     parser.add_argument("--events", type=Path, nargs="+", help="raw Mesen event files")
     parser.add_argument("--screens", type=int, default=69)
+    parser.add_argument("--goal", type=int, choices=FPS_GOALS, default=MIN_FPS,
+                        help="required nominal FPS for every run (default %(default)s)")
     args = parser.parse_args()
     check()
     if bool(args.blanks) == bool(args.events):
@@ -79,4 +87,4 @@ if __name__ == "__main__":
     for i, path in enumerate(args.events or [], 1):
         events = [list(map(int, row.split())) for row in path.read_text().splitlines()]
         samples[i] = publication_sample(events, screens=args.screens)
-    print(json.dumps(screen(samples)))
+    print(json.dumps(dict(goal_fps=args.goal, **screen(samples, goal=args.goal))))
