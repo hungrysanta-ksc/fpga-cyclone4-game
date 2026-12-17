@@ -1,10 +1,10 @@
-"""Decode the last m5z RUN. Operation times overlap phases, never add the two."""
+"""Decode m5z and M4B last-RUN data. Operation times overlap phases, never add the two."""
 import json,struct,sys
 from pathlib import Path
 def decode(data):
     magic,edition,frames,last,clock,failures,partial,gen=struct.unpack_from('<8I',data)
-    if len(data)!=7616 or magic!=0x3531425a or edition not in (1155,1156,1157,1158,1159):
-        raise ValueError('not a completed m5z debug1155-1159 RUN')
+    if len(data)!=7616 or magic!=0x3531425a or edition not in (1155,1156,1157,1158,1159,1300,1301):
+        raise ValueError('invalid or unsupported RUN data')
     def ms(cycles):return round(cycles/84000,4) if clock else None
     def counters(base,names,wait=False):
         out={}
@@ -24,10 +24,23 @@ def decode(data):
             e9_bytes=v[7],e0_bytes=v[8],e1_bytes=v[9],plans=v[11],tile_bytes=v[12],
             hits=v[13],bg=v[16],obj=v[17],map_dirty=v[18]))
     if sum(b['frames'] for b in bins)!=frames:raise ValueError('frame totals')
+    extra={}
+    if edition==1301:
+        # ARM EABI layout of the 1301 post-run snapshot. Do not report
+        # pointers, cached payloads or other fields not needed for triage.
+        r=memoryview(data)[1568:2988]
+        if struct.unpack_from('<I',r,1400)[0]!=frames or struct.unpack_from('<H',r,1412)[0]!=gen:
+            raise ValueError('runtime snapshot identity')
+        sent,retired=struct.unpack_from('<HH',r,48)
+        batches,pending,plan_gen=struct.unpack_from('<HHH',r,1088)
+        extra['runtime']=dict(result=r[1414],receiver_error=r[1415],video_error=r[1416],
+            sent=sent,retired=retired,last=r[52:62].hex(),window_error=r[62],ack_status=r[66],
+            sink_error=r[99],map_next=r[101],plan_error=r[1095],plan_generation=plan_gen,
+            batches=batches,plan_bytes=pending,records=r[1094],ending=bool(r[1100]))
     return dict(frames=frames,last_ack_ms=last*10,generation=gen,failed=failures,
         partial=bool(partial),phases=counters(32,'receive plan seal'),
         transfers=counters(104,'D0 D1 D2 D3 E0 E1 E8 E9 EA op70 op73 other'),
         waits=counters(392,'credit drain final_ack',True),bins=bins,
-        scope='Last RUN only. Frame start bins, last bin includes all starts after 55s. Counters can include an incomplete frame and menu time.')
+        scope='Last RUN only. Frame start bins, last bin includes all starts after 55s. Counters can include an incomplete frame and menu time.',**extra)
 if __name__=='__main__':
     print(json.dumps(decode(Path(sys.argv[1]).read_bytes()),indent=2))

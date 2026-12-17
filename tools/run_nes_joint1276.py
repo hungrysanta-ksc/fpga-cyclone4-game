@@ -146,8 +146,10 @@ class Bus(Peer):
         body=tx[4:-4]
         assert len(body)==u16(tx,1) and crc_hqx(body,65535)==int.from_bytes(tx[-4:-2],'big')
         assert tx[-1]==165 and tx[-2]==crc(tx[:-2],8) and not self.end
-        for _ in range(tx[3]):
+        for record in range(tx[3]):
             code=body[0]
+            # nes_plan_batch206.shape_ok rejects END unless remaining == 1.
+            assert code!=131 or record+1==tx[3],('nonfinal END', self.generation, tx.hex())
             kind=code&3
             assert code in (0,1,128,129,130,131)
             at=1 if code>=128 else 2
