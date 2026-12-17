@@ -49,7 +49,7 @@ def traffic(label):
                 max_latency=max(y-x for x,y,_ in b))
 
 
-def profile(folder):
+def profile(folder, watch=(921,947,948,970,971)):
     s,rows=stats(folder)
     tx=list(csv.reader((folder/'spi.csv').open()))
     cpu=list(csv.reader((folder/'cpu.csv').open()))
@@ -66,7 +66,7 @@ def profile(folder):
             g=str(i+1)
             a,b=rows[i-1:i+1]
             v=b['vb']-a['vb']
-            if v<=2 and b['frame'] not in (921,947,948,970,971):
+            if v<=2 and b['frame'] not in watch:
                 continue
             wait=max((e-t for gen,_,t,e in grants if gen==i+1),default=0)
             first=next((int(x[1]) for x in tx if x[0]==g and x[3]=='233'),None)

@@ -13,11 +13,12 @@ def cut(s,a,b,text=''):
     return s[:i]+text+s[s.index(b,i):]
 
 
-def make(name,mode):
+def make(name,mode,*,destination=None):
     assert name in ('n18','z18','g18','o18','pair')
-    with patch.object(prev,'ROOT',ROOT/name):
+    dest=destination or ROOT/name
+    with patch.object(prev,'ROOT',dest):
         prev.make('credit',mode)
-    dest=ROOT/name
+
     src=dest/SUB/mode/'link/src'
     f=src/'nes_planner211.c'
     s=cut(f.read_text(),' unsigned defer1287=','  if(direct1275){',''' unsigned next_offer=3;
