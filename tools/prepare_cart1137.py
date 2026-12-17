@@ -6,6 +6,10 @@ def board():
     copytree(BASE/'m4sv',OUT/'m4sv',dirs_exist_ok=True)
     b=OUT/'paired'
     copytree(BASE/'m4sv',b,dirs_exist_ok=True)
+    primary_oam(b)
+    registered_cache(b)
+
+def primary_oam(b):
     for file in ('rtl/ppu.sv','rtl/nes.v','nes_probe.sv','nes_live_joint.sv'):
         edit(b/file,('output wire [7:0] native_obj_attribute,native_obj_x','output wire [10:0] native_obj_attribute,output wire [7:0] native_obj_x'))
     edit(b/'rtl/ppu.sv',
@@ -54,6 +58,8 @@ OAMEval spriteeval (
          (s[s.index('      // Stable evaluation'):s.index('      if(same_object)objects')],''),
          ('objects[rank_slot[rank]]','objects[read_slot]'),('rank_slot[rank]', 'rank_slot[owner]'),
          (s[s.index('      if(rank==next_rank)'):s.index('       rank_valid[rank]<=1;')],''))
+
+def registered_cache(b):
     # Reuse the registered cache implementation, retaining all 16 tag bits.
     edit(b/'nes_rom_service.sv',
          ('reg [15:0] cpu_line_tag[0:7];reg [7:0] cpu_line_byte[0:7];integer cache_index141;', '''
