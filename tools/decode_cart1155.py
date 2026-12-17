@@ -3,7 +3,7 @@ import json,struct,sys
 from pathlib import Path
 def decode(data):
     magic,edition,frames,last,clock,failures,partial,gen=struct.unpack_from('<8I',data)
-    if len(data)!=7616 or magic!=0x3531425a or edition not in (1155,1156,1157,1158,1159,1300,1301,1302,1303,1304,1305,1306):
+    if len(data)!=7616 or magic!=0x3531425a or edition not in (1155,1156,1157,1158,1159,1300,1301,1302,1303,1304,1305,1306,1307,1308):
         raise ValueError('invalid or unsupported RUN data')
     def ms(cycles):return round(cycles/84000,4) if clock else None
     def counters(base,names,wait=False):
@@ -25,8 +25,8 @@ def decode(data):
             hits=v[13],bg=v[16],obj=v[17],map_dirty=v[18],d0_calls=v[20]//8))
     if sum(b['frames'] for b in bins)!=frames:raise ValueError('frame totals')
     extra={}
-    if edition in (1301,1302,1303,1304,1305,1306):
-        # ARM EABI layout of the 1301-1306 post-run snapshot. Do not report
+    if edition in (1301,1302,1303,1304,1305,1306,1307,1308):
+        # ARM EABI layout of the 1301-1308 post-run snapshot. Do not report
         # pointers, cached payloads or other fields not needed for triage.
         r=memoryview(data)[1568:2988]
         if struct.unpack_from('<I',r,1400)[0]!=frames or struct.unpack_from('<H',r,1412)[0]!=gen:
@@ -37,7 +37,7 @@ def decode(data):
             sent=sent,retired=retired,last=r[52:62].hex(),window_error=r[62],ack_status=r[66],
             sink_error=r[99],map_next=r[101],plan_error=r[1095],plan_generation=plan_gen,
             batches=batches,plan_bytes=pending,records=r[1094],ending=bool(r[1100]))
-    if edition==1306:
+    if edition>=1306:
         count=struct.unpack_from('<I',data,464+92*3)[0]
         extra['switch']=switch1306(data,min(192,count),ms)
         extra['switch_truncated']=count>192
