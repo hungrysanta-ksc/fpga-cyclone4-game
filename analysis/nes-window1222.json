@@ -1,0 +1,530 @@
+{
+  "scope": "Immutable MMC3 image. Concurrent real NES diagnostic with DMC. Separate trace replay and 65816 execution, not measured hardware FPS.",
+  "area": {
+    "board": {
+      "inclusive_entities": {
+        "nes_port1207:cart": {
+          "comb": 1249,
+          "ff": 498
+        },
+        "nes_stream1206:slots": {
+          "comb": 523,
+          "ff": 183
+        },
+        "nes_window1207:journal": {
+          "comb": 619,
+          "ff": 291
+        },
+        "nes_native_export203:native_export": {
+          "comb": 691,
+          "ff": 189
+        },
+        "nes_native_queue1191:native_records": {
+          "comb": 271,
+          "ff": 324
+        },
+        "nes_native_spi165:native_spi": {
+          "comb": 430,
+          "ff": 195
+        },
+        "nes_sink_bridge165:sink": {
+          "comb": 505,
+          "ff": 267
+        }
+      },
+      "cart_memories": {
+        "storage_rtl_0": {
+          "type": "M9K",
+          "blocks": 1
+        },
+        "fifo_rtl_0": {
+          "type": "M9K",
+          "blocks": 1
+        },
+        "packed_lookup.entries_rtl_0": {
+          "type": "M9K",
+          "blocks": 2
+        },
+        "records_rtl_0": {
+          "type": "M9K",
+          "blocks": 2
+        },
+        "scratch_rtl_0": {
+          "type": "M9K",
+          "blocks": 1
+        },
+        "journal_rtl_0": {
+          "type": "M9K",
+          "blocks": 1
+        }
+      },
+      "logic_elements": 15031,
+      "comb": 14340,
+      "registers": 6766,
+      "memory_bits": 316256,
+      "m9k": 55,
+      "fit": true,
+      "sta_report": true
+    },
+    "labs": 955,
+    "comb_free": 1068,
+    "comb_delta": 1,
+    "worst_ns": {
+      "setup": 0.617,
+      "hold": 0.152,
+      "recovery": 1.172,
+      "removal": 0.493,
+      "minimum pulse width": 2.624
+    },
+    "unconstrained_setup_hold": {
+      "Clocks": [
+        0,
+        0
+      ],
+      "Input Ports": [
+        62,
+        62
+      ],
+      "Output Ports": [
+        80,
+        81
+      ]
+    },
+    "changed_inputs": {
+      "board.sdc": "8f764c074017eb2a83bf648bd615e8a5d087f04454307101c9ca56d02f3c4278",
+      "fxpak_nes_screen137_top.sv": "3e32df662b9947886c4f6e17c6e2b4a94e186d58f37e4897139ef56b40fc1794",
+      "nes_direct206.sv": "ad5fe2f6cab9a8f7941c467ae98c167b94006f29a83984c3fc4f3e44e3f5bd22",
+      "nes_screen_status151.sv": "41f8823a0956b0a4345331d8fb37aaec5b5ffa159b5a7e5691a4d50a53fb9b74",
+      "nes_sink_bridge165.sv": "62fed5935c7d332d86abbebf787f3f081d2ed39ab359f7d6cced2e0bea5d77d9",
+      "nes_source_tile192.sv": "58b5091e21ab18e82c42ff601d3ccae66edb8ae5d18f508fb9b497c6ce43deb4",
+      "rtl\\nes.v": "6990d5f3ef54a5049139ea53706e6be88dbe97b9634a7e740b775e7d4d0d3276"
+    }
+  },
+  "collector_1220": {
+    "nonzero_slot_requests": 527,
+    "prior_first_uses": 7241,
+    "including_cold": true,
+    "peak_release": 6707,
+    "margin": 28395,
+    "guards": [
+      "STOP write, corrupt history, two reseeds",
+      "stall 401",
+      "late 20 cold 42",
+      "pending CHR STOP, blank restart, wrong aperture address"
+    ],
+    "collector_sha256": "7f87673a93703fbc961f6c43f4184d63736033193fc8bf3d1789a6e91f4b513c"
+  },
+  "trace_columns": [
+    "ppu_pairs",
+    "prg_reads_including_dmc",
+    "dmc",
+    "physical_prg",
+    "safe_slots",
+    "cached_pairs",
+    "additional_chr_reads"
+  ],
+  "phases": {
+    "6": {
+      "trace_totals": [
+        57253,
+        93124,
+        123,
+        30430,
+        28345,
+        3610,
+        0
+      ],
+      "baseline970": {
+        "first": 322379,
+        "ready": 323642,
+        "normal_ready": 307145,
+        "paid": 1,
+        "dmc": 8
+      },
+      "deferred242": {
+        "holes": [
+          [
+            "305885",
+            "16",
+            "190c0"
+          ]
+        ],
+        "grants": [
+          [
+            "322379",
+            "272",
+            "2190c0"
+          ]
+        ],
+        "patches": [
+          [
+            "322385",
+            "16",
+            "272"
+          ],
+          [
+            "322386",
+            "17",
+            "272"
+          ]
+        ],
+        "hits": 103,
+        "ready": 322388,
+        "delay": 15243
+      },
+      "deferred240": {
+        "holes": [
+          [
+            "305885",
+            "16",
+            "190c0"
+          ]
+        ],
+        "grants": [
+          [
+            "316787",
+            "272",
+            "2190c0"
+          ]
+        ],
+        "patches": [
+          [
+            "316793",
+            "16",
+            "272"
+          ],
+          [
+            "316794",
+            "17",
+            "272"
+          ]
+        ],
+        "hits": 103,
+        "ready": 316796,
+        "delay": 9651,
+        "poll_slack": 1271,
+        "dma_slack": 1939
+      },
+      "double240": {
+        "holes": [
+          [
+            "305885",
+            "16",
+            "190c0"
+          ],
+          [
+            "316795",
+            "18",
+            "190c1"
+          ]
+        ],
+        "grants": [
+          [
+            "316787",
+            "18",
+            "2190c0"
+          ],
+          [
+            "316823",
+            "26",
+            "2190c1"
+          ]
+        ],
+        "patches": [
+          [
+            "316793",
+            "16",
+            "18"
+          ],
+          [
+            "316794",
+            "17",
+            "18"
+          ],
+          [
+            "316829",
+            "18",
+            "28"
+          ],
+          [
+            "316830",
+            "19",
+            "28"
+          ]
+        ],
+        "hits": 102,
+        "ready": 318047,
+        "delay": 10902,
+        "poll_slack": 20,
+        "dma_slack": 688
+      },
+      "normal_min_dma": 6716,
+      "stressed_min_dma": 688,
+      "tile_bursts": 187,
+      "ack_delta_1220": -32,
+      "ack_delta_1217": -270,
+      "ack_delta_1221": 0,
+      "stressed_65816": {
+        "map_bus": 14812,
+        "tile_bus": 9744,
+        "palette": 0,
+        "oam": 3816,
+        "frames": 69,
+        "intervals": 68,
+        "gap_histogram": {
+          "1": 68
+        },
+        "first_display_from_start_ms": 1.5788,
+        "latest_display_line": 244,
+        "final_ack": 24610702,
+        "slowest_map_check_ms": 1.2372,
+        "slowest_map_generation": 907,
+        "median_map_check_ms": 0.0521,
+        "missed_after": [],
+        "events_sha256": "25bc36c750d202786af1cf102f4953a85844d999788dcecfe781f8bd50a7ce29",
+        "dma_sha256": "4349241c5726df884d2c4d1ea1fe35a6058f79c2b10fef53fbc3bfba2c6c7f7a",
+        "consume_vs_1210": {
+          "min_clocks": -96,
+          "max_clocks": 100,
+          "earlier": 29,
+          "later": 40
+        },
+        "show_vs_1210": {
+          "min_clocks": -1112,
+          "max_clocks": -314,
+          "earlier": 69,
+          "later": 0
+        },
+        "ack_vs_1210": {
+          "min_clocks": -1220,
+          "max_clocks": -436,
+          "earlier": 69,
+          "later": 0
+        },
+        "accesses": 256334,
+        "trace_sha256": "8b8e6336767a15d68de458abcf21ef10b958f831c0769f47240ce31fa572c6d3",
+        "tile_sha256": "12bd58c51afa9bbc963358fc7d316726500b9a71ea91ce47bb7ef1374d28f1f6",
+        "ack_delta_1210": -1112,
+        "min_ack_to_capture": 17451
+      }
+    },
+    "24": {
+      "trace_totals": [
+        57253,
+        93124,
+        123,
+        30430,
+        28345,
+        3610,
+        0
+      ],
+      "baseline970": {
+        "first": 322379,
+        "ready": 323642,
+        "normal_ready": 307145,
+        "paid": 1,
+        "dmc": 8
+      },
+      "deferred242": {
+        "holes": [
+          [
+            "305885",
+            "16",
+            "190c0"
+          ]
+        ],
+        "grants": [
+          [
+            "322379",
+            "272",
+            "2190c0"
+          ]
+        ],
+        "patches": [
+          [
+            "322385",
+            "16",
+            "272"
+          ],
+          [
+            "322386",
+            "17",
+            "272"
+          ]
+        ],
+        "hits": 103,
+        "ready": 322388,
+        "delay": 15243
+      },
+      "deferred240": {
+        "holes": [
+          [
+            "305885",
+            "16",
+            "190c0"
+          ]
+        ],
+        "grants": [
+          [
+            "316787",
+            "272",
+            "2190c0"
+          ]
+        ],
+        "patches": [
+          [
+            "316793",
+            "16",
+            "272"
+          ],
+          [
+            "316794",
+            "17",
+            "272"
+          ]
+        ],
+        "hits": 103,
+        "ready": 316796,
+        "delay": 9651,
+        "poll_slack": 25731,
+        "dma_slack": 26399
+      },
+      "double240": {
+        "holes": [
+          [
+            "305885",
+            "16",
+            "190c0"
+          ],
+          [
+            "316795",
+            "18",
+            "190c1"
+          ]
+        ],
+        "grants": [
+          [
+            "316787",
+            "18",
+            "2190c0"
+          ],
+          [
+            "316823",
+            "26",
+            "2190c1"
+          ]
+        ],
+        "patches": [
+          [
+            "316793",
+            "16",
+            "18"
+          ],
+          [
+            "316794",
+            "17",
+            "18"
+          ],
+          [
+            "316829",
+            "18",
+            "28"
+          ],
+          [
+            "316830",
+            "19",
+            "28"
+          ]
+        ],
+        "hits": 102,
+        "ready": 318047,
+        "delay": 10902,
+        "poll_slack": 24480,
+        "dma_slack": 25148
+      },
+      "normal_min_dma": 31302,
+      "stressed_min_dma": 25148,
+      "tile_bursts": 187,
+      "ack_delta_1220": -52,
+      "ack_delta_1217": -192,
+      "ack_delta_1221": 0,
+      "stressed_65816": {
+        "map_bus": 14812,
+        "tile_bus": 9744,
+        "palette": 0,
+        "oam": 3816,
+        "frames": 69,
+        "intervals": 68,
+        "gap_histogram": {
+          "1": 68
+        },
+        "first_display_from_start_ms": 1.7544,
+        "latest_display_line": 234,
+        "final_ack": 24610692,
+        "slowest_map_check_ms": 1.234,
+        "slowest_map_generation": 907,
+        "median_map_check_ms": 0.0519,
+        "missed_after": [],
+        "events_sha256": "c40194c0ae743608c9e74c0edc48b65735c19bd7be18aeb13c0c6fed42b537ac",
+        "dma_sha256": "40dd1f31db32770f69ec3e5bfe2b609763e9abf0122dedc67aa9eddaff6b905a",
+        "consume_vs_1210": {
+          "min_clocks": -74,
+          "max_clocks": 96,
+          "earlier": 40,
+          "later": 28
+        },
+        "show_vs_1210": {
+          "min_clocks": -1052,
+          "max_clocks": -366,
+          "earlier": 69,
+          "later": 0
+        },
+        "ack_vs_1210": {
+          "min_clocks": -1160,
+          "max_clocks": -474,
+          "earlier": 69,
+          "later": 0
+        },
+        "accesses": 256426,
+        "trace_sha256": "b72cecf4ad6ef41cf514034cc05983fef1aa06259549dea993ef8ab34d32ba6a",
+        "tile_sha256": "12bd58c51afa9bbc963358fc7d316726500b9a71ea91ce47bb7ef1374d28f1f6",
+        "ack_delta_1210": -978,
+        "min_ack_to_capture": 6185
+      }
+    }
+  },
+  "concurrent": {
+    "6": {
+      "cpu_samples": 163478,
+      "dma_samples": 398,
+      "ppu_pairs": 7618,
+      "hits": 120,
+      "contention_ticks": 365,
+      "grant": 316783,
+      "ready": 316792,
+      "bytes": 288,
+      "beam": [
+        240,
+        0
+      ],
+      "cursor_at_grant": 288,
+      "stream_end": 306903
+    },
+    "24": {
+      "cpu_samples": 163478,
+      "dma_samples": 398,
+      "ppu_pairs": 7618,
+      "hits": 120,
+      "contention_ticks": 365,
+      "grant": 316783,
+      "ready": 316792,
+      "bytes": 288,
+      "beam": [
+        240,
+        0
+      ],
+      "cursor_at_grant": 288,
+      "stream_end": 306903
+    }
+  }
+}

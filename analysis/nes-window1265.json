@@ -1,0 +1,895 @@
+{
+  "scope": "Recorded recovery and separate 69-frame replay. Linked ARM at function and main case boundaries, CPI3. SRAM snapshot and mocked SDHC, reset, SPI, done and log writes. Default CFG. Mesen menu with pad input and ARM directory replies. Reselection to CRC and board serial stream, not the next physical game frame. Prior 1252 input pressure and 1262 RTL/fit.",
+  "elf": "82cee8ace78d553d7f884564bf1a063cbd1f9183996cb352782cfd8f759c3163",
+  "flash": {
+    "bytes": 212748,
+    "free": 244,
+    "sha": "ba1c3a4e3ee9350345abbeafbdc696e0575d8852ae740a7410db7c5fdb957b4a"
+  },
+  "board": {
+    "sha256": "9848f2b6e4f22a20e544c18149ab690ec6b6733719342bd0f4259e187398c9c9",
+    "old": "aa6d94bc532b8d8463ae49e3adc5b3c7022b25aa41c2e78dc468386b6a76f88e",
+    "idle_bytes": 49,
+    "inputs": 123,
+    "rtl": {
+      "nes_sink_bus165.sv": "a2c481fd370f1e6fa3d0d5bc52f0abb2419bc2a1c33e79f2270b2f4b01c79335",
+      "nes_sink_bridge165.sv": "c2e0d435e6ec45a0a64913a54cf675df7b2f91ce9a9ef6c1b289e141c96da922",
+      "nes_sink_spi165.sv": "0fc467d29bee76c2b13fae57e9880f68d83c1fdef38d50d6a6faa5f5c54c22c5"
+    },
+    "le": 15311,
+    "comb": 14936,
+    "registers": 6855,
+    "m9k": 56,
+    "unconstrained_ports_setup_hold": {
+      "Input": [
+        62,
+        62
+      ],
+      "Output": [
+        80,
+        81
+      ]
+    },
+    "slack_ns": {
+      "Setup": 0.046,
+      "Hold": 0.144,
+      "Recovery": 1.016,
+      "Removal": 0.384,
+      "Minimum Pulse Width": 2.675
+    },
+    "scope": "Constrained paths only. Console / SRAM pins not fully constrained.",
+    "poll": "a85fcf4a7d016fcd1ce8e7f904521f00aaa0fb771eb1492326fb9992fc55e87d"
+  },
+  "sof": "ea7c83b7a9f75b72b8c23dc17c4ab2cbf5f4c91dbaca22d6d90357619317e316",
+  "bi3": "d446b08d02652f59c900a9b99cf717468231bdfbe6dac9134eb6d8f1c24e74bb",
+  "speed": {
+    "runs": {
+      "6": {
+        "intervals": 68,
+        "vblanks": 68,
+        "nominal_fps": 60.0,
+        "passes": true
+      },
+      "24": {
+        "intervals": 68,
+        "vblanks": 68,
+        "nominal_fps": 60.0,
+        "passes": true
+      }
+    },
+    "test_candidate": true,
+    "every_blank": true
+  },
+  "phases": {
+    "6": {
+      "arm": {
+        "packets": 199,
+        "receipts": 198,
+        "after_stop_insns": 1216984,
+        "sector_calls": {
+          "0": 778,
+          "50": 10,
+          "100": 32,
+          "149": 10,
+          "199": 597
+        },
+        "menu_crc32": "0xc014b571",
+        "mail": [
+          "7a00ff",
+          "7a07f801fe"
+        ],
+        "warning": 0,
+        "low_sp": "0x20007d48",
+        "pin_insns": 0,
+        "delay_us": 0,
+        "offset": 210000,
+        "irq": 411,
+        "irq_in_payload": 70,
+        "service": 5738,
+        "samples": 1484080,
+        "margin": 1036,
+        "menu": [
+          "nes_menu_classify076",
+          "nes_return_copy_menu",
+          {
+            "base_sectors": 333,
+            "base_bytes": 214981,
+            "sha256": "9c35d1b8bd081dd2c3b22763b68ead2b8340f4062b2a0792f8d8c76b7071e547",
+            "token": 165,
+            "menu_sectors": 264,
+            "write": 65536,
+            "read": 65536
+          }
+        ],
+        "by_stage": {
+          "native_frames222": 106,
+          "nes_diag_fpga_pgm": 97,
+          "load_rom": 208
+        },
+        "irq_max_lateness_cycles": 65206,
+        "irq_during_run_sd": 37
+      },
+      "cuts": {
+        "0": 2888,
+        "1": 2406,
+        "7": 2406,
+        "8": 2128
+      },
+      "direct": {
+        "intervals": 68,
+        "max_line": 242,
+        "first_ack": 312794,
+        "last_ack": 24610824,
+        "last_ack_delta": 0,
+        "handoff_before_origin": 8627114,
+        "pressure1252": {
+          "input_ticks": 447930,
+          "release": 6614,
+          "source_free": 662,
+          "peak": 72,
+          "retries": 87,
+          "clashes": 2,
+          "bytes": 4685
+        }
+      },
+      "recovery": [
+        {
+          "hold": 0,
+          "before": {
+            "pad": [
+              0,
+              1,
+              9
+            ],
+            "begin_wait": 787,
+            "map_dma": [
+              [
+                76,
+                237,
+                244,
+                1152
+              ],
+              [
+                77,
+                232,
+                239,
+                1152
+              ],
+              [
+                77,
+                252,
+                259,
+                1152
+              ],
+              [
+                78,
+                225,
+                229,
+                640
+              ]
+            ],
+            "pre_seal": false,
+            "seal_line": 193,
+            "beam": 237,
+            "fields": [
+              70,
+              79,
+              94,
+              102
+            ],
+            "lines": [
+              242,
+              234,
+              242,
+              242
+            ],
+            "ack973": 29325174
+          },
+          "after": {
+            "pad": [
+              0,
+              3,
+              8
+            ],
+            "begin_wait": 343,
+            "map_dma": [
+              [
+                75,
+                247,
+                252,
+                768
+              ],
+              [
+                76,
+                245,
+                252,
+                1152
+              ],
+              [
+                77,
+                227,
+                234,
+                1152
+              ],
+              [
+                77,
+                247,
+                253,
+                1024
+              ]
+            ],
+            "pre_seal": true,
+            "seal_line": 181,
+            "beam": 232,
+            "fields": [
+              70,
+              78,
+              93,
+              101
+            ],
+            "lines": [
+              242,
+              242,
+              242,
+              242
+            ],
+            "ack973": 28967074
+          },
+          "gain": 358100,
+          "delta1263": -16,
+          "delta1264": 0
+        },
+        {
+          "hold": 12,
+          "before": {
+            "pad": [
+              12,
+              20,
+              9
+            ],
+            "begin_wait": 273,
+            "map_dma": [
+              [
+                76,
+                236,
+                243,
+                1152
+              ],
+              [
+                77,
+                231,
+                238,
+                1152
+              ],
+              [
+                77,
+                251,
+                258,
+                1152
+              ],
+              [
+                78,
+                225,
+                229,
+                640
+              ]
+            ],
+            "pre_seal": false,
+            "seal_line": 193,
+            "beam": 236,
+            "fields": [
+              70,
+              79,
+              94,
+              102
+            ],
+            "lines": [
+              242,
+              234,
+              242,
+              242
+            ],
+            "ack973": 29324990
+          },
+          "after": {
+            "pad": [
+              12,
+              13,
+              8
+            ],
+            "begin_wait": 33,
+            "map_dma": [
+              [
+                75,
+                247,
+                251,
+                768
+              ],
+              [
+                76,
+                245,
+                252,
+                1152
+              ],
+              [
+                77,
+                227,
+                234,
+                1152
+              ],
+              [
+                77,
+                247,
+                253,
+                1024
+              ]
+            ],
+            "pre_seal": true,
+            "seal_line": 181,
+            "beam": 232,
+            "fields": [
+              70,
+              78,
+              93,
+              101
+            ],
+            "lines": [
+              242,
+              242,
+              241,
+              242
+            ],
+            "ack973": 28967226
+          },
+          "gain": 357764,
+          "delta1263": 272,
+          "delta1264": 368
+        }
+      ],
+      "sd_fault": {
+        "sector": 66,
+        "e1": 0
+      },
+      "first_e1": 15451715,
+      "reselect": {
+        "tick": {
+          "offset": 210000,
+          "next_tick": 793850,
+          "elapsed": 344656150
+        },
+        "menu": {
+          "profile": {
+            "nes_board_id": 149,
+            "nes_cart_battery": 2,
+            "nes_cart_bytes": 393216,
+            "nes_prg_bytes": 262144,
+            "nes_trainer": 0,
+            "nes_nr_vertical": 0,
+            "selected_rom": "/SELECTED.NES",
+            "nes_board_file": "/sd2snes/nes-m4b.bi3"
+          },
+          "cmd": [
+            [
+              18,
+              33
+            ],
+            [
+              12,
+              0
+            ],
+            [
+              18,
+              66
+            ],
+            [
+              12,
+              0
+            ]
+          ],
+          "reads": 2048,
+          "checks": 512,
+          "calls": [
+            [
+              "main_8026884",
+              "0x802691e",
+              880000
+            ],
+            [
+              "main_8026ac8",
+              "0x8026b16",
+              832371
+            ],
+            [
+              "main_8026b62",
+              "0x8026b16",
+              26321
+            ],
+            [
+              "main_8026b62",
+              "0x8026c38",
+              23261
+            ],
+            [
+              "main_8021280",
+              "0x80213a6",
+              6608
+            ]
+          ],
+          "spi": {
+            "0": 528,
+            "152": 10,
+            "136": 518,
+            "208": 7,
+            "210": 2,
+            "209": 21
+          },
+          "interrupts": 6,
+          "delay": [
+            20190,
+            22911
+          ]
+        },
+        "display": {
+          "38": "03d5e7a7bb1e693f238522fce582a6d3d9ed537dba9e6bc8271ae9b7572f9b27",
+          "60": "12f7e611d5896fbc04f40bd40dd46546e0fa49011437dc0556d8d7d65a32165c"
+        },
+        "glyph": "f4b7b21cc3ea9e9d24ffc891167cf3e4d2cc95b3430e1385acc6d5d5b3725081",
+        "program": {
+          "crc32": "0x5a04eed7",
+          "programmed": 4086848,
+          "extra": 3,
+          "irq": 362,
+          "validation_sectors": 776,
+          "program_sectors": 767,
+          "rbf": "baf1ff2ba869849a77172bb4a42dd6baf965c02b81464b989ef4a973a79e5ff2",
+          "selected": {
+            "nes_board_id": 149,
+            "nes_cart_battery": 2,
+            "nes_cart_bytes": 393216,
+            "nes_prg_bytes": 262144,
+            "nes_trainer": 0,
+            "nes_nr_vertical": 0,
+            "selected_rom": "/SELECTED.NES",
+            "nes_board_file": "/sd2snes/nes-m4b.bi3"
+          }
+        },
+        "failed_close": {
+          "commands": [
+            [
+              18,
+              33
+            ],
+            [
+              12,
+              0
+            ],
+            [
+              18,
+              66
+            ],
+            [
+              12,
+              0
+            ]
+          ],
+          "pc": "0x8021394"
+        }
+      }
+    },
+    "24": {
+      "arm": {
+        "packets": 199,
+        "receipts": 198,
+        "after_stop_insns": 1216984,
+        "sector_calls": {
+          "0": 778,
+          "50": 10,
+          "100": 32,
+          "149": 10,
+          "199": 597
+        },
+        "menu_crc32": "0xc014b571",
+        "mail": [
+          "7a00ff",
+          "7a07f801fe"
+        ],
+        "warning": 0,
+        "low_sp": "0x20007d48",
+        "pin_insns": 0,
+        "delay_us": 0,
+        "offset": 630000,
+        "irq": 410,
+        "irq_in_payload": 77,
+        "service": 5738,
+        "samples": 1484080,
+        "margin": 1036,
+        "menu": [
+          "nes_menu_classify076",
+          "nes_return_copy_menu",
+          {
+            "base_sectors": 333,
+            "base_bytes": 214981,
+            "sha256": "9c35d1b8bd081dd2c3b22763b68ead2b8340f4062b2a0792f8d8c76b7071e547",
+            "token": 165,
+            "menu_sectors": 264,
+            "write": 65536,
+            "read": 65536
+          }
+        ],
+        "by_stage": {
+          "native_frames222": 106,
+          "nes_diag_fpga_pgm": 97,
+          "load_rom": 207
+        },
+        "irq_max_lateness_cycles": 60628,
+        "irq_during_run_sd": 45
+      },
+      "cuts": {
+        "0": 2880,
+        "1": 2406,
+        "7": 2406,
+        "8": 2128
+      },
+      "direct": {
+        "intervals": 68,
+        "max_line": 234,
+        "first_ack": 311920,
+        "last_ack": 24610846,
+        "last_ack_delta": 0,
+        "handoff_before_origin": 8627114,
+        "pressure1252": {
+          "input_ticks": 447930,
+          "release": 6614,
+          "source_free": 662,
+          "peak": 72,
+          "retries": 87,
+          "clashes": 2,
+          "bytes": 4685
+        }
+      },
+      "recovery": [
+        {
+          "hold": 0,
+          "before": {
+            "pad": [
+              0,
+              4,
+              8
+            ],
+            "begin_wait": 817,
+            "map_dma": [
+              [
+                76,
+                236,
+                243,
+                1152
+              ],
+              [
+                76,
+                248,
+                255,
+                1152
+              ],
+              [
+                77,
+                227,
+                234,
+                1152
+              ],
+              [
+                77,
+                244,
+                248,
+                640
+              ]
+            ],
+            "pre_seal": true,
+            "seal_line": 199,
+            "beam": 235,
+            "fields": [
+              70,
+              78,
+              93,
+              101
+            ],
+            "lines": [
+              242,
+              245,
+              242,
+              242
+            ],
+            "ack973": 28967858
+          },
+          "after": {
+            "pad": [
+              0,
+              1,
+              8
+            ],
+            "begin_wait": 363,
+            "map_dma": [
+              [
+                75,
+                247,
+                252,
+                768
+              ],
+              [
+                76,
+                243,
+                250,
+                1152
+              ],
+              [
+                77,
+                226,
+                233,
+                1152
+              ],
+              [
+                77,
+                243,
+                250,
+                1024
+              ]
+            ],
+            "pre_seal": true,
+            "seal_line": 178,
+            "beam": 232,
+            "fields": [
+              70,
+              78,
+              93,
+              101
+            ],
+            "lines": [
+              242,
+              242,
+              242,
+              241
+            ],
+            "ack973": 28966850
+          },
+          "gain": 1008,
+          "delta1263": -120,
+          "delta1264": 0
+        },
+        {
+          "hold": 12,
+          "before": {
+            "pad": [
+              12,
+              20,
+              8
+            ],
+            "begin_wait": 387,
+            "map_dma": [
+              [
+                76,
+                236,
+                243,
+                1152
+              ],
+              [
+                76,
+                247,
+                254,
+                1152
+              ],
+              [
+                77,
+                226,
+                233,
+                1152
+              ],
+              [
+                77,
+                243,
+                247,
+                640
+              ]
+            ],
+            "pre_seal": true,
+            "seal_line": 198,
+            "beam": 234,
+            "fields": [
+              70,
+              78,
+              93,
+              101
+            ],
+            "lines": [
+              242,
+              244,
+              242,
+              242
+            ],
+            "ack973": 28967546
+          },
+          "after": {
+            "pad": [
+              12,
+              21,
+              8
+            ],
+            "begin_wait": 67,
+            "map_dma": [
+              [
+                75,
+                247,
+                251,
+                768
+              ],
+              [
+                76,
+                243,
+                250,
+                1152
+              ],
+              [
+                77,
+                228,
+                235,
+                1152
+              ],
+              [
+                77,
+                245,
+                251,
+                1024
+              ]
+            ],
+            "pre_seal": true,
+            "seal_line": 179,
+            "beam": 232,
+            "fields": [
+              70,
+              78,
+              93,
+              101
+            ],
+            "lines": [
+              242,
+              242,
+              242,
+              242
+            ],
+            "ack973": 28967090
+          },
+          "gain": 456,
+          "delta1263": 0,
+          "delta1264": 0
+        }
+      ],
+      "sd_fault": {
+        "sector": 66,
+        "e1": 0
+      },
+      "first_e1": 15451715,
+      "reselect": {
+        "tick": {
+          "offset": 630000,
+          "next_tick": 374096,
+          "elapsed": 344655904
+        },
+        "menu": {
+          "profile": {
+            "nes_board_id": 149,
+            "nes_cart_battery": 2,
+            "nes_cart_bytes": 393216,
+            "nes_prg_bytes": 262144,
+            "nes_trainer": 0,
+            "nes_nr_vertical": 0,
+            "selected_rom": "/SELECTED.NES",
+            "nes_board_file": "/sd2snes/nes-m4b.bi3"
+          },
+          "cmd": [
+            [
+              18,
+              33
+            ],
+            [
+              12,
+              0
+            ],
+            [
+              18,
+              66
+            ],
+            [
+              12,
+              0
+            ]
+          ],
+          "reads": 2048,
+          "checks": 512,
+          "calls": [
+            [
+              "main_8026884",
+              "0x802691e",
+              880000
+            ],
+            [
+              "main_8026ac8",
+              "0x8026b16",
+              832371
+            ],
+            [
+              "main_8026b62",
+              "0x8026b16",
+              26321
+            ],
+            [
+              "main_8026b62",
+              "0x8026c38",
+              23261
+            ],
+            [
+              "main_8021280",
+              "0x80213a6",
+              6608
+            ]
+          ],
+          "spi": {
+            "0": 528,
+            "152": 10,
+            "136": 518,
+            "208": 7,
+            "210": 2,
+            "209": 21
+          },
+          "interrupts": 6,
+          "delay": [
+            20190,
+            22911
+          ]
+        },
+        "display": {
+          "38": "03d5e7a7bb1e693f238522fce582a6d3d9ed537dba9e6bc8271ae9b7572f9b27",
+          "60": "12f7e611d5896fbc04f40bd40dd46546e0fa49011437dc0556d8d7d65a32165c"
+        },
+        "glyph": "f4b7b21cc3ea9e9d24ffc891167cf3e4d2cc95b3430e1385acc6d5d5b3725081",
+        "program": {
+          "crc32": "0x5a04eed7",
+          "programmed": 4086848,
+          "extra": 3,
+          "irq": 363,
+          "validation_sectors": 776,
+          "program_sectors": 767,
+          "rbf": "baf1ff2ba869849a77172bb4a42dd6baf965c02b81464b989ef4a973a79e5ff2",
+          "selected": {
+            "nes_board_id": 149,
+            "nes_cart_battery": 2,
+            "nes_cart_bytes": 393216,
+            "nes_prg_bytes": 262144,
+            "nes_trainer": 0,
+            "nes_nr_vertical": 0,
+            "selected_rom": "/SELECTED.NES",
+            "nes_board_file": "/sd2snes/nes-m4b.bi3"
+          }
+        },
+        "failed_close": {
+          "commands": [
+            [
+              18,
+              33
+            ],
+            [
+              12,
+              0
+            ],
+            [
+              18,
+              66
+            ],
+            [
+              12,
+              0
+            ]
+          ],
+          "pc": "0x8021394"
+        }
+      }
+    }
+  }
+}

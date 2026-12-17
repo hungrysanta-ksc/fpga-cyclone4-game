@@ -1,0 +1,493 @@
+{
+  "scope": "One native game frame from a warm checkpoint. Ideal history port. Separate 69-frame trace with previous collector and measured 65816 polling bounds. No pin timing or hardware FPS claim.",
+  "area": {
+    "board": {
+      "inclusive_entities": {
+        "nes_port1207:cart": {
+          "comb": 1250,
+          "ff": 498
+        },
+        "nes_stream1206:slots": {
+          "comb": 523,
+          "ff": 183
+        },
+        "nes_window1207:journal": {
+          "comb": 620,
+          "ff": 291
+        },
+        "nes_native_export203:native_export": {
+          "comb": 691,
+          "ff": 189
+        },
+        "nes_native_queue1191:native_records": {
+          "comb": 271,
+          "ff": 324
+        },
+        "nes_native_spi165:native_spi": {
+          "comb": 429,
+          "ff": 195
+        },
+        "nes_sink_bridge165:sink": {
+          "comb": 505,
+          "ff": 267
+        }
+      },
+      "cart_memories": {
+        "storage_rtl_0": {
+          "type": "M9K",
+          "blocks": 1
+        },
+        "fifo_rtl_0": {
+          "type": "M9K",
+          "blocks": 1
+        },
+        "packed_lookup.entries_rtl_0": {
+          "type": "M9K",
+          "blocks": 2
+        },
+        "records_rtl_0": {
+          "type": "M9K",
+          "blocks": 2
+        },
+        "scratch_rtl_0": {
+          "type": "M9K",
+          "blocks": 1
+        },
+        "journal_rtl_0": {
+          "type": "M9K",
+          "blocks": 1
+        }
+      },
+      "logic_elements": 15105,
+      "comb": 14360,
+      "registers": 6765,
+      "memory_bits": 316256,
+      "m9k": 55,
+      "fit": true,
+      "sta_report": true
+    },
+    "labs": 961,
+    "comb_free": 1048,
+    "comb_delta": 20,
+    "worst_ns": {
+      "setup": 0.362,
+      "hold": 0.139,
+      "recovery": 2.124,
+      "removal": 0.477,
+      "minimum pulse width": 2.675
+    },
+    "unconstrained_setup_hold": {
+      "Clocks": [
+        0,
+        0
+      ],
+      "Input Ports": [
+        62,
+        62
+      ],
+      "Output Ports": [
+        80,
+        81
+      ]
+    },
+    "changed_inputs": {
+      "nes_source_tile192.sv": "d2d47a659a2e00a64e33522e462e0201fc15e619300d795c21c00e118274a7de",
+      "rtl/ppu.sv": "d61cefee318cb1d95d1b8d57789eabd4ff2f1f004b89cf8b79e15e99dcfea975"
+    }
+  },
+  "collector_1220": {
+    "nonzero_slot_requests": 527,
+    "prior_first_uses": 7241,
+    "including_cold": true,
+    "peak_release": 6707,
+    "margin": 28395,
+    "guards": [
+      "STOP write, corrupt history, two reseeds",
+      "stall 401",
+      "late 20 cold 42",
+      "pending CHR STOP, blank restart, wrong aperture address"
+    ],
+    "collector_sha256": "7f87673a93703fbc961f6c43f4184d63736033193fc8bf3d1789a6e91f4b513c"
+  },
+  "trace_columns": [
+    "ppu_pairs",
+    "prg_reads_including_dmc",
+    "dmc",
+    "physical_prg",
+    "safe_slots",
+    "cached_pairs",
+    "additional_chr_reads"
+  ],
+  "phases": {
+    "6": {
+      "native970": {
+        "ready": 317945,
+        "last": 317943,
+        "grants": [
+          [
+            240,
+            1,
+            316787,
+            18
+          ],
+          [
+            240,
+            4,
+            316799,
+            20
+          ]
+        ],
+        "hits": 102,
+        "words": 15,
+        "bytes": 272,
+        "map_writes": 957,
+        "release_from_ownership": 1083,
+        "prg_samples": 55880,
+        "dma_rom_samples": 160,
+        "apu_reads": 80,
+        "oam_ram_samples": 512,
+        "dmc_tail": [
+          [
+            234,
+            294
+          ],
+          [
+            238,
+            226
+          ],
+          [
+            242,
+            158
+          ],
+          [
+            246,
+            90
+          ],
+          [
+            250,
+            22
+          ],
+          [
+            253,
+            295
+          ],
+          [
+            257,
+            227
+          ]
+        ],
+        "reference": {
+          "bg": {
+            "total": 7360,
+            "different": [
+              [
+                192,
+                326
+              ],
+              [
+                194,
+                6
+              ],
+              [
+                194,
+                14
+              ],
+              [
+                194,
+                158
+              ],
+              [
+                194,
+                166
+              ],
+              [
+                194,
+                174
+              ],
+              [
+                194,
+                190
+              ],
+              [
+                194,
+                198
+              ],
+              [
+                194,
+                214
+              ],
+              [
+                194,
+                222
+              ],
+              [
+                194,
+                238
+              ],
+              [
+                194,
+                246
+              ]
+            ]
+          },
+          "obj": {
+            "total": 144,
+            "different": []
+          }
+        },
+        "first_poll": 318067,
+        "first_dma": 318735,
+        "poll_margin": 122,
+        "dma_margin": 790,
+        "ready_gain_vs_1222": 102,
+        "zero_missing": 307041,
+        "one_missing": 316796,
+        "recorded_grant_times": [
+          316787,
+          316823
+        ]
+      },
+      "trace_totals": [
+        57253,
+        93124,
+        123,
+        30430,
+        28345,
+        3610,
+        0
+      ],
+      "improved_ready_frames": 16,
+      "min_dma_margin": 790,
+      "ack_delta_1220": -32,
+      "ack_delta_1222": 0,
+      "checked_65816": {
+        "map_bus": 14812,
+        "tile_bus": 9744,
+        "palette": 0,
+        "oam": 3816,
+        "frames": 69,
+        "intervals": 68,
+        "gap_histogram": {
+          "1": 68
+        },
+        "first_display_from_start_ms": 1.5788,
+        "latest_display_line": 244,
+        "final_ack": 24610702,
+        "slowest_map_check_ms": 1.2372,
+        "slowest_map_generation": 907,
+        "median_map_check_ms": 0.0521,
+        "missed_after": [],
+        "events_sha256": "25bc36c750d202786af1cf102f4953a85844d999788dcecfe781f8bd50a7ce29",
+        "dma_sha256": "4349241c5726df884d2c4d1ea1fe35a6058f79c2b10fef53fbc3bfba2c6c7f7a",
+        "consume_vs_1210": {
+          "min_clocks": -96,
+          "max_clocks": 100,
+          "earlier": 29,
+          "later": 40
+        },
+        "show_vs_1210": {
+          "min_clocks": -1112,
+          "max_clocks": -314,
+          "earlier": 69,
+          "later": 0
+        },
+        "ack_vs_1210": {
+          "min_clocks": -1220,
+          "max_clocks": -436,
+          "earlier": 69,
+          "later": 0
+        },
+        "accesses": 256334,
+        "trace_sha256": "8b8e6336767a15d68de458abcf21ef10b958f831c0769f47240ce31fa572c6d3",
+        "tile_sha256": "12bd58c51afa9bbc963358fc7d316726500b9a71ea91ce47bb7ef1374d28f1f6",
+        "ack_delta_1210": -1112,
+        "min_ack_to_capture": 17451
+      }
+    },
+    "24": {
+      "native970": {
+        "ready": 317945,
+        "last": 317943,
+        "grants": [
+          [
+            240,
+            1,
+            316787,
+            18
+          ],
+          [
+            240,
+            4,
+            316799,
+            20
+          ]
+        ],
+        "hits": 102,
+        "words": 15,
+        "bytes": 272,
+        "map_writes": 957,
+        "release_from_ownership": 1083,
+        "prg_samples": 55880,
+        "dma_rom_samples": 160,
+        "apu_reads": 80,
+        "oam_ram_samples": 512,
+        "dmc_tail": [
+          [
+            234,
+            294
+          ],
+          [
+            238,
+            226
+          ],
+          [
+            242,
+            158
+          ],
+          [
+            246,
+            90
+          ],
+          [
+            250,
+            22
+          ],
+          [
+            253,
+            295
+          ],
+          [
+            257,
+            227
+          ]
+        ],
+        "reference": {
+          "bg": {
+            "total": 7360,
+            "different": [
+              [
+                192,
+                326
+              ],
+              [
+                194,
+                6
+              ],
+              [
+                194,
+                14
+              ],
+              [
+                194,
+                158
+              ],
+              [
+                194,
+                166
+              ],
+              [
+                194,
+                174
+              ],
+              [
+                194,
+                190
+              ],
+              [
+                194,
+                198
+              ],
+              [
+                194,
+                214
+              ],
+              [
+                194,
+                222
+              ],
+              [
+                194,
+                238
+              ],
+              [
+                194,
+                246
+              ]
+            ]
+          },
+          "obj": {
+            "total": 144,
+            "different": []
+          }
+        },
+        "first_poll": 342527,
+        "first_dma": 343195,
+        "poll_margin": 24582,
+        "dma_margin": 25250,
+        "ready_gain_vs_1222": 102,
+        "zero_missing": 307041,
+        "one_missing": 316796,
+        "recorded_grant_times": [
+          316787,
+          316823
+        ]
+      },
+      "trace_totals": [
+        57253,
+        93124,
+        123,
+        30430,
+        28345,
+        3610,
+        0
+      ],
+      "improved_ready_frames": 16,
+      "min_dma_margin": 25250,
+      "ack_delta_1220": -52,
+      "ack_delta_1222": 0,
+      "checked_65816": {
+        "map_bus": 14812,
+        "tile_bus": 9744,
+        "palette": 0,
+        "oam": 3816,
+        "frames": 69,
+        "intervals": 68,
+        "gap_histogram": {
+          "1": 68
+        },
+        "first_display_from_start_ms": 1.7544,
+        "latest_display_line": 234,
+        "final_ack": 24610692,
+        "slowest_map_check_ms": 1.234,
+        "slowest_map_generation": 907,
+        "median_map_check_ms": 0.0519,
+        "missed_after": [],
+        "events_sha256": "c40194c0ae743608c9e74c0edc48b65735c19bd7be18aeb13c0c6fed42b537ac",
+        "dma_sha256": "40dd1f31db32770f69ec3e5bfe2b609763e9abf0122dedc67aa9eddaff6b905a",
+        "consume_vs_1210": {
+          "min_clocks": -74,
+          "max_clocks": 96,
+          "earlier": 40,
+          "later": 28
+        },
+        "show_vs_1210": {
+          "min_clocks": -1052,
+          "max_clocks": -366,
+          "earlier": 69,
+          "later": 0
+        },
+        "ack_vs_1210": {
+          "min_clocks": -1160,
+          "max_clocks": -474,
+          "earlier": 69,
+          "later": 0
+        },
+        "accesses": 256426,
+        "trace_sha256": "b72cecf4ad6ef41cf514034cc05983fef1aa06259549dea993ef8ab34d32ba6a",
+        "tile_sha256": "12bd58c51afa9bbc963358fc7d316726500b9a71ea91ce47bb7ef1374d28f1f6",
+        "ack_delta_1210": -978,
+        "min_ack_to_capture": 6185
+      }
+    }
+  }
+}

@@ -1,0 +1,759 @@
+{
+  "scope": "Mesen receiver with fixed 1258 ARM timing and nominal E1 lead. Separate Questa SPI. Reused input trace and menu command. No physical SD, BASE scanout or FPS.",
+  "board": {
+    "sha256": "aa6d94bc532b8d8463ae49e3adc5b3c7022b25aa41c2e78dc468386b6a76f88e",
+    "old": "4fe9316125e6b1adbbbd4d4af2ee4911db58e37eb47ea83d314abc6424887d5b",
+    "idle_bytes": 37,
+    "inputs": 123,
+    "rtl": {
+      "nes_sink_bus165.sv": "a2c481fd370f1e6fa3d0d5bc52f0abb2419bc2a1c33e79f2270b2f4b01c79335",
+      "nes_sink_bridge165.sv": "c2e0d435e6ec45a0a64913a54cf675df7b2f91ce9a9ef6c1b289e141c96da922",
+      "nes_sink_spi165.sv": "0fc467d29bee76c2b13fae57e9880f68d83c1fdef38d50d6a6faa5f5c54c22c5"
+    },
+    "le": 15311,
+    "comb": 14936,
+    "registers": 6855,
+    "m9k": 56,
+    "unconstrained_ports_setup_hold": {
+      "Input": [
+        62,
+        62
+      ],
+      "Output": [
+        80,
+        81
+      ]
+    },
+    "slack_ns": {
+      "Setup": 0.046,
+      "Hold": 0.144,
+      "Recovery": 1.016,
+      "Removal": 0.384,
+      "Minimum Pulse Width": 2.675
+    },
+    "scope": "Constrained paths only. Console / SRAM pins not fully constrained."
+  },
+  "bus": {
+    "checks": [
+      "ROM1245 reads=32768",
+      "REJOIN1249 grants=2 proofs=16384 polls=801 packets=195",
+      "PASS1248 proof=8192 direct=907 records=20",
+      "PASS1261 hints=197 pad=1 stop_ready=1 bad_crc=1",
+      "PASS1244 packets=98 bytes=6816 ack=2 exit=7 crc=1",
+      "Errors: 0,"
+    ],
+    "transactions": 1206,
+    "feedback": "145ba6a44756151dcfdf698a374cc29d9fe1060c15311051b7e1fabf31be5c8d"
+  },
+  "mail": [
+    "7a00ff",
+    "7a07f801fe"
+  ],
+  "menu_crc32": "0xc014b571",
+  "phases": {
+    "6": {
+      "input1252": {
+        "input_ticks": 447930,
+        "release": 6614,
+        "source_free": 662,
+        "peak": 72,
+        "retries": 87,
+        "clashes": 2,
+        "bytes": 4685
+      },
+      "direct": {
+        "intervals": 68,
+        "max_line": 242,
+        "first_ack": 312730,
+        "last_ack": 24610824,
+        "last_ack_delta": 0,
+        "first_delta_1260": -64,
+        "handoff_before_origin": 8627138
+      },
+      "delay_us": {
+        "0": {
+          "before": {
+            "lines": [
+              242,
+              234,
+              242,
+              242
+            ],
+            "first_payload_ms": 717.8301,
+            "retry_payload_ms": 96.2572,
+            "retry_to_resume_ms": 386.1528,
+            "first_to_ack973_ms": 1365.3975,
+            "retry_ready_ms": 76.0733,
+            "retry_wait_ms": 20.1838,
+            "retry_wait_parts_ms": {
+              "compare": 10.0928,
+              "entry_spc": 4.971,
+              "ppu_setup": 1.5656,
+              "vram_init": 3.4496,
+              "to_poll": 0.0825,
+              "poll_to_payload": 0.0223
+            },
+            "retry_full_parts_ms": {
+              "compare": 86.1662,
+              "entry_spc": 4.971,
+              "ppu_setup": 1.5656,
+              "vram_init": 3.4496,
+              "to_poll": 0.0825,
+              "poll_to_payload": 0.0223
+            },
+            "fields": [
+              70,
+              79,
+              94,
+              102
+            ],
+            "reads": {
+              "permit": 2853,
+              "poll": 2853,
+              "status": 5704,
+              "max_probe_gap": 5780,
+              "gaps_over_hint": 2852,
+              "empty_6000": 2852,
+              "empty_ready_samples": 2852,
+              "control_without_permit": 8557,
+              "all_control": 11410,
+              "ready_port": "poll",
+              "accepted_to_first_clocks": 5952
+            }
+          },
+          "after": {
+            "lines": [
+              242,
+              234,
+              242,
+              242
+            ],
+            "first_payload_ms": 717.5804,
+            "retry_payload_ms": 96.2565,
+            "retry_to_resume_ms": 386.1528,
+            "first_to_ack973_ms": 1365.3975,
+            "retry_ready_ms": 76.0733,
+            "retry_wait_ms": 20.1831,
+            "retry_wait_parts_ms": {
+              "compare": 10.0928,
+              "entry_spc": 4.971,
+              "ppu_setup": 1.5656,
+              "vram_init": 3.4496,
+              "to_poll": 0.0825,
+              "poll_to_payload": 0.0216
+            },
+            "retry_full_parts_ms": {
+              "compare": 86.1662,
+              "entry_spc": 4.971,
+              "ppu_setup": 1.5656,
+              "vram_init": 3.4496,
+              "to_poll": 0.0825,
+              "poll_to_payload": 0.0216
+            },
+            "fields": [
+              70,
+              79,
+              94,
+              102
+            ],
+            "reads": {
+              "permit": 248,
+              "poll": 248,
+              "joint": 7914,
+              "status": 247,
+              "max_probe_gap": 3618,
+              "gaps_over_hint": 247,
+              "empty_6000": 248,
+              "empty_ready_samples": 8161,
+              "control_without_permit": 8409,
+              "all_control": 8657,
+              "ready_port": "joint",
+              "accepted_to_first_clocks": 590
+            },
+            "beam_to_upload": [
+              [
+                232,
+                233
+              ],
+              [
+                236,
+                225
+              ],
+              [
+                232,
+                233
+              ],
+              [
+                232,
+                233
+              ]
+            ]
+          },
+          "delta_ms": {
+            "first_payload_ms": -0.2497,
+            "first_to_ack973_ms": 0.0,
+            "retry_wait_ms": -0.0007
+          }
+        },
+        "1000": {
+          "before": {
+            "lines": [
+              242,
+              242,
+              242,
+              242
+            ],
+            "first_payload_ms": 1495.7286,
+            "retry_payload_ms": 108.2956,
+            "retry_to_resume_ms": 418.902,
+            "first_to_ack973_ms": 2180.7104,
+            "retry_ready_ms": 108.0734,
+            "retry_wait_ms": 0.2222,
+            "retry_wait_parts_ms": {
+              "compare": 0.0,
+              "entry_spc": 0.0,
+              "ppu_setup": 0.0,
+              "vram_init": 0.0,
+              "to_poll": 0.0,
+              "poll_to_payload": 0.2222
+            },
+            "retry_full_parts_ms": {
+              "compare": 86.1662,
+              "entry_spc": 4.9661,
+              "ppu_setup": 1.5656,
+              "vram_init": 3.4492,
+              "to_poll": 0.0825,
+              "poll_to_payload": 12.0661
+            },
+            "fields": [
+              117,
+              126,
+              142,
+              151
+            ],
+            "reads": {
+              "permit": 6409,
+              "poll": 6409,
+              "status": 12816,
+              "max_probe_gap": 5780,
+              "gaps_over_hint": 6408,
+              "empty_6000": 6408,
+              "empty_ready_samples": 6408,
+              "control_without_permit": 19225,
+              "all_control": 25634,
+              "ready_port": "poll",
+              "accepted_to_first_clocks": 3773
+            }
+          },
+          "after": {
+            "lines": [
+              242,
+              242,
+              242,
+              242
+            ],
+            "first_payload_ms": 1495.5819,
+            "retry_payload_ms": 108.1029,
+            "retry_to_resume_ms": 418.9091,
+            "first_to_ack973_ms": 2180.7264,
+            "retry_ready_ms": 108.0734,
+            "retry_wait_ms": 0.0296,
+            "retry_wait_parts_ms": {
+              "compare": 0.0,
+              "entry_spc": 0.0,
+              "ppu_setup": 0.0,
+              "vram_init": 0.0,
+              "to_poll": 0.0,
+              "poll_to_payload": 0.0296
+            },
+            "retry_full_parts_ms": {
+              "compare": 86.1662,
+              "entry_spc": 4.9307,
+              "ppu_setup": 1.5637,
+              "vram_init": 3.4492,
+              "to_poll": 0.0844,
+              "poll_to_payload": 11.9088
+            },
+            "fields": [
+              117,
+              126,
+              142,
+              151
+            ],
+            "reads": {
+              "permit": 556,
+              "poll": 556,
+              "joint": 17788,
+              "status": 555,
+              "max_probe_gap": 3618,
+              "gaps_over_hint": 555,
+              "empty_6000": 556,
+              "empty_ready_samples": 18343,
+              "control_without_permit": 18899,
+              "all_control": 19455,
+              "ready_port": "joint",
+              "accepted_to_first_clocks": 623
+            },
+            "beam_to_upload": [
+              [
+                232,
+                233
+              ],
+              [
+                232,
+                233
+              ],
+              [
+                232,
+                233
+              ],
+              [
+                232,
+                233
+              ]
+            ]
+          },
+          "delta_ms": {
+            "first_payload_ms": -0.1467,
+            "first_to_ack973_ms": 0.016,
+            "retry_wait_ms": -0.1926
+          }
+        }
+      },
+      "stop": {
+        "idle": [
+          {
+            "latched": 1750,
+            "halted": 2378
+          },
+          {
+            "latched": 246,
+            "halted": 874
+          }
+        ],
+        "busy": {
+          "latched": 3302,
+          "halted": 3946
+        },
+        "0": 2872,
+        "1": 2342,
+        "7": 2382,
+        "8": 2466
+      },
+      "damage": {
+        "fault": {
+          "offsets": [
+            8192,
+            15027
+          ],
+          "recovery": [
+            [
+              242,
+              234,
+              242,
+              242
+            ],
+            669.0127
+          ]
+        },
+        "match": {
+          "offsets": [
+            15019,
+            14043
+          ],
+          "recovery": [
+            [
+              242,
+              234,
+              242,
+              242
+            ],
+            652.3741
+          ]
+        },
+        "literal": {
+          "offsets": [
+            8193,
+            12290
+          ],
+          "recovery": [
+            [
+              242,
+              234,
+              242,
+              242
+            ],
+            635.736
+          ]
+        },
+        "short": {
+          "offsets": [
+            8212,
+            8285
+          ],
+          "recovery": [
+            [
+              242,
+              234,
+              242,
+              242
+            ],
+            585.8183
+          ]
+        }
+      }
+    },
+    "24": {
+      "input1252": {
+        "input_ticks": 447930,
+        "release": 6614,
+        "source_free": 662,
+        "peak": 72,
+        "retries": 87,
+        "clashes": 2,
+        "bytes": 4685
+      },
+      "direct": {
+        "intervals": 68,
+        "max_line": 234,
+        "first_ack": 311922,
+        "last_ack": 24610846,
+        "last_ack_delta": 0,
+        "first_delta_1260": 2,
+        "handoff_before_origin": 8627138
+      },
+      "delay_us": {
+        "0": {
+          "before": {
+            "lines": [
+              242,
+              242,
+              242,
+              242
+            ],
+            "first_payload_ms": 717.5918,
+            "retry_payload_ms": 96.2455,
+            "retry_to_resume_ms": 385.6389,
+            "first_to_ack973_ms": 1365.3869,
+            "retry_ready_ms": 76.0733,
+            "retry_wait_ms": 20.1721,
+            "retry_wait_parts_ms": {
+              "compare": 10.0928,
+              "entry_spc": 4.9612,
+              "ppu_setup": 1.5637,
+              "vram_init": 3.4515,
+              "to_poll": 0.0825,
+              "poll_to_payload": 0.0205
+            },
+            "retry_full_parts_ms": {
+              "compare": 86.1662,
+              "entry_spc": 4.9612,
+              "ppu_setup": 1.5637,
+              "vram_init": 3.4515,
+              "to_poll": 0.0825,
+              "poll_to_payload": 0.0205
+            },
+            "fields": [
+              70,
+              79,
+              94,
+              102
+            ],
+            "reads": {
+              "permit": 2852,
+              "poll": 2852,
+              "status": 5702,
+              "max_probe_gap": 5780,
+              "gaps_over_hint": 2851,
+              "empty_6000": 2851,
+              "empty_ready_samples": 2851,
+              "control_without_permit": 8554,
+              "all_control": 11406,
+              "ready_port": "poll",
+              "accepted_to_first_clocks": 834
+            }
+          },
+          "after": {
+            "lines": [
+              242,
+              234,
+              242,
+              242
+            ],
+            "first_payload_ms": 717.5822,
+            "retry_payload_ms": 96.2443,
+            "retry_to_resume_ms": 386.1472,
+            "first_to_ack973_ms": 1365.3981,
+            "retry_ready_ms": 76.0733,
+            "retry_wait_ms": 20.1709,
+            "retry_wait_parts_ms": {
+              "compare": 10.0928,
+              "entry_spc": 4.9611,
+              "ppu_setup": 1.5656,
+              "vram_init": 3.4492,
+              "to_poll": 0.0825,
+              "poll_to_payload": 0.0197
+            },
+            "retry_full_parts_ms": {
+              "compare": 86.1662,
+              "entry_spc": 4.9611,
+              "ppu_setup": 1.5656,
+              "vram_init": 3.4492,
+              "to_poll": 0.0825,
+              "poll_to_payload": 0.0197
+            },
+            "fields": [
+              70,
+              79,
+              94,
+              102
+            ],
+            "reads": {
+              "permit": 248,
+              "poll": 248,
+              "joint": 7913,
+              "status": 247,
+              "max_probe_gap": 3618,
+              "gaps_over_hint": 247,
+              "empty_6000": 248,
+              "empty_ready_samples": 8160,
+              "control_without_permit": 8408,
+              "all_control": 8656,
+              "ready_port": "joint",
+              "accepted_to_first_clocks": 628
+            },
+            "beam_to_upload": [
+              [
+                232,
+                233
+              ],
+              [
+                237,
+                225
+              ],
+              [
+                232,
+                233
+              ],
+              [
+                232,
+                233
+              ]
+            ]
+          },
+          "delta_ms": {
+            "first_payload_ms": -0.0096,
+            "first_to_ack973_ms": 0.0112,
+            "retry_wait_ms": -0.0012
+          }
+        },
+        "1000": {
+          "before": {
+            "lines": [
+              242,
+              242,
+              242,
+              242
+            ],
+            "first_payload_ms": 1495.7554,
+            "retry_payload_ms": 108.2959,
+            "retry_to_resume_ms": 418.9012,
+            "first_to_ack973_ms": 2180.7102,
+            "retry_ready_ms": 108.0734,
+            "retry_wait_ms": 0.2225,
+            "retry_wait_parts_ms": {
+              "compare": 0.0,
+              "entry_spc": 0.0,
+              "ppu_setup": 0.0,
+              "vram_init": 0.0,
+              "to_poll": 0.0,
+              "poll_to_payload": 0.2225
+            },
+            "retry_full_parts_ms": {
+              "compare": 86.1662,
+              "entry_spc": 4.966,
+              "ppu_setup": 1.5656,
+              "vram_init": 3.4496,
+              "to_poll": 0.0825,
+              "poll_to_payload": 12.0661
+            },
+            "fields": [
+              117,
+              126,
+              142,
+              151
+            ],
+            "reads": {
+              "permit": 6409,
+              "poll": 6409,
+              "status": 12816,
+              "max_probe_gap": 5780,
+              "gaps_over_hint": 6408,
+              "empty_6000": 6408,
+              "empty_ready_samples": 6408,
+              "control_without_permit": 19225,
+              "all_control": 25634,
+              "ready_port": "poll",
+              "accepted_to_first_clocks": 4349
+            }
+          },
+          "after": {
+            "lines": [
+              242,
+              242,
+              242,
+              242
+            ],
+            "first_payload_ms": 1495.5806,
+            "retry_payload_ms": 108.112,
+            "retry_to_resume_ms": 418.9035,
+            "first_to_ack973_ms": 2180.7318,
+            "retry_ready_ms": 108.0734,
+            "retry_wait_ms": 0.0386,
+            "retry_wait_parts_ms": {
+              "compare": 0.0,
+              "entry_spc": 0.0,
+              "ppu_setup": 0.0,
+              "vram_init": 0.0,
+              "to_poll": 0.0,
+              "poll_to_payload": 0.0386
+            },
+            "retry_full_parts_ms": {
+              "compare": 86.1662,
+              "entry_spc": 4.966,
+              "ppu_setup": 1.5656,
+              "vram_init": 3.4496,
+              "to_poll": 0.0825,
+              "poll_to_payload": 11.8821
+            },
+            "fields": [
+              117,
+              126,
+              142,
+              151
+            ],
+            "reads": {
+              "permit": 556,
+              "poll": 556,
+              "joint": 17774,
+              "status": 555,
+              "max_probe_gap": 3618,
+              "gaps_over_hint": 555,
+              "empty_6000": 556,
+              "empty_ready_samples": 18329,
+              "control_without_permit": 18885,
+              "all_control": 19441,
+              "ready_port": "joint",
+              "accepted_to_first_clocks": 595
+            },
+            "beam_to_upload": [
+              [
+                232,
+                233
+              ],
+              [
+                232,
+                233
+              ],
+              [
+                232,
+                233
+              ],
+              [
+                232,
+                233
+              ]
+            ]
+          },
+          "delta_ms": {
+            "first_payload_ms": -0.1748,
+            "first_to_ack973_ms": 0.0216,
+            "retry_wait_ms": -0.1839
+          }
+        }
+      },
+      "stop": {
+        "idle": [
+          {
+            "latched": 1750,
+            "halted": 2418
+          },
+          {
+            "latched": 246,
+            "halted": 914
+          }
+        ],
+        "busy": {
+          "latched": 3342,
+          "halted": 3946
+        },
+        "0": 2832,
+        "1": 2382,
+        "7": 2382,
+        "8": 2466
+      },
+      "damage": {
+        "fault": {
+          "offsets": [
+            8192,
+            15027
+          ],
+          "recovery": [
+            [
+              242,
+              234,
+              242,
+              242
+            ],
+            669.019
+          ]
+        },
+        "match": {
+          "offsets": [
+            15019,
+            14043
+          ],
+          "recovery": [
+            [
+              242,
+              234,
+              242,
+              242
+            ],
+            652.3741
+          ]
+        },
+        "literal": {
+          "offsets": [
+            8193,
+            12290
+          ],
+          "recovery": [
+            [
+              242,
+              234,
+              242,
+              242
+            ],
+            635.7416
+          ]
+        },
+        "short": {
+          "offsets": [
+            8212,
+            8285
+          ],
+          "recovery": [
+            [
+              242,
+              234,
+              242,
+              242
+            ],
+            585.8165
+          ]
+        }
+      }
+    }
+  }
+}
