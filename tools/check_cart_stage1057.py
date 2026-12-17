@@ -44,7 +44,7 @@ def long_run():
     assert m.call("guard",s)==0
 
 
-def reset_exit():
+def reset_exit(*, direct_gpio=False):
     m=Machine(OUT/"release/link/src",fat16())
     u=m.u
     u.mem_map(0xe000e000,4096)  # USB IRQ disabled
@@ -52,6 +52,12 @@ def reset_exit():
     u.mem_write(0x42408220,struct.pack("<I",1))
     u.mem_write(m.sym["phase094"],b"\x04")
     u.mem_write(m.sym["nes_allow_cart_reset1057"],b"\x01")
+    if direct_gpio:
+        # ARM 1299 samples RESET (PA0, active low) and DONE (PA15)
+        # directly through the GPIO bit-band alias.
+        u.mem_map(0x42400000,4096)
+        u.mem_write(0x42400200,struct.pack("<I",1))
+        u.mem_write(0x4240023c,struct.pack("<I",1))
     pressed=False
     asserted=False
     def pins(cpu,pc,size,name):
@@ -69,6 +75,7 @@ def reset_exit():
         u.hook_add(UC_HOOK_CODE,pins,name,pc,pc)
     assert m.call("nes_cf86_check094")==1 and not asserted
     pressed=True
+    if direct_gpio:u.mem_write(0x42400200,struct.pack("<I",0))
     assert m.call("native_service165",0)==0 and asserted
     pressed=False
     assert m.call("nes_cf86_check094")==1 and m.call("nes_display_leave146")==1

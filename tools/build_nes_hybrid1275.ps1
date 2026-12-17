@@ -1,4 +1,4 @@
-param([ValidateSet('debug','release')][string]$Mode,[string]$Trial='arm02',[ValidateSet(1275,1277,1278,1279,1281,1282,1283,1284,1286,1287,1288,1289,1290,1292,1293,1295,1296,1297,1299)][int]$Edition=1275)
+param([ValidateSet('debug','release')][string]$Mode,[string]$Trial='arm02',[ValidateSet(1275,1277,1278,1279,1281,1282,1283,1284,1286,1287,1288,1289,1290,1292,1293,1295,1296,1297,1299,1300)][int]$Edition=1275)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 $link = Join-Path $root "probes/nes-window$Edition/$Trial/$Mode/link"
