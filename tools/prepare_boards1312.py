@@ -13,6 +13,10 @@ def board(dst):
     b = dst/'m4v'
     shutil.copytree(PROBES/'nes-cart1138/fit-m4lv/inputs',b)
     bind_geometry(b,'m4','bb','98','97')
+    prg_geometry(b)
+
+
+def prg_geometry(b):
     edit(b/'nes_source_epoch207.sv',
          ('module nes_source_epoch207(', 'module nes_source_epoch207(input wire m4_small,'),
          ("loaded_bytes!=20'h80000","loaded_bytes!=(m4_small ? 20'h60000 : 20'h80000)"))

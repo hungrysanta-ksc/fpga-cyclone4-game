@@ -18,8 +18,8 @@ def routes(arm,mode,installed):
     return compare_routes(arm,mode,installed,baseline=BASE,replacements=names)
 
 
-def check(arm):
-    retained(arm,1319)
+def check(arm,edition=1319):
+    retained(arm,edition)
     report=json.loads((arm/'checks.json').read_bytes())
     for mode in ('debug','release'):
         pair=[Machine(p/mode/'link/src',fat16()) for p in (BASE,arm)]
@@ -38,9 +38,10 @@ def check(arm):
         board=CARTS[name][0]
         assert crc32(raw)==crc
         for mode in ('debug','release'):
-            select(BASE,mode,raw,board,'/sd2snes/nes-'+name+'.bi3')
+            old='m4t' if edition==1320 and name!='m4sc' else name
+            select(BASE,mode,raw,board,'/sd2snes/nes-'+old+'.bi3')
             select(arm,mode,raw,board,IMAGE)
-        args=dict(raw=raw,image=IMAGE,mt_v1=True)
+        args=dict(raw=raw,image=IMAGE,mt_v1=edition==1319)
         d=run(board,arm,1,**args,slot_replies=[bytes([board,0x82,0])+(len(raw)-16).to_bytes(3,'big')])
         for stage in ('initial','bound'):
             d[stage]=run(board,arm,1,**args,wrong_mt_id=stage)

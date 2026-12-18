@@ -6,8 +6,9 @@ from check_nes_pair1054 import Machine, WORK, drive, UC_HOOK_CODE, UC_ARM_REG_R0
 from check_ff3_sd1043 import crc8
 
 def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image=None, reject_crc=False, expected_prg_bytes=None, slot_replies=(), *, fcg_v1=False, wrong_fcg_id=None, installed=None, m4_v1=False, wrong_m4_id=None, mx_v1=False, wrong_mx_id=None, mt_v1=False, wrong_mt_id=None):
-    assert sum((m4_v1,fcg_v1,mx_v1,mt_v1))<=1
-    if wrong_mt_id:assert mt_v1
+    mh=image=='/sd2snes/nes-m4h.bi3'
+    assert sum((m4_v1,fcg_v1,mx_v1,mt_v1,mh))<=1
+    if wrong_mt_id:assert mt_v1 or mh
     if wrong_mx_id:assert mx_v1
     if wrong_m4_id:assert m4_v1
     if wrong_fcg_id:assert fcg_v1
@@ -94,6 +95,10 @@ def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image
                 if op==0x60:
                     short=(board,prg) in ((0x90,0x80000),(0x92,0x20000))
                     begin=7 if short else 3
+                    if mh:
+                        assert (board,total) in ((0x97,393216),(0x98,524288),(0x9e,524288))
+                        assert board==0x9e or not raw[6]&1
+                        begin={0x97:75,0x98:67,0x9e:71}[board]
                     if mt_v1:
                         assert total==524288 and (board==0x9e or (board==0x98 and not raw[6]&1))
                         begin=71 if board==0x9e else 67
@@ -141,11 +146,14 @@ def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image
                     else:
                         flags=2
                 else:assert op==0x65
-                rx[1]=board if sequence else 0xbd if mt_v1 else 0xbc if mx_v1 else 0xbb if m4_v1 else 0xba if fcg_v1 else board
+                rx[1]=board if sequence else 0xbe if mh else 0xbd if mt_v1 else 0xbc if mx_v1 else 0xbb if m4_v1 else 0xba if fcg_v1 else board
                 if wrong_id=='initial' and not sequence:
                     rx[1]=board
                 if wrong_id=='bound' and sequence==[0x60]:
-                    rx[1]=board^6 if mt_v1 else {0x97:0x98,0x98:0x97,0xab:0xac,0xac:0xab,0x9f:0xa0,0xa0:0x9f}[board]
+                    if mh or mt_v1:
+                        rx[1]={0x97:0x98,0x98:0x9e,0x9e:0x98}[board]
+                    else:
+                        rx[1]={0x97:0x98,0x98:0x97,0xab:0xac,0xac:0xab,0x9f:0xa0,0xa0:0x9f}[board]
                 rx[2]=flags
                 if retry_delays is not None and op==0x65 and not count:
                     probes+=1

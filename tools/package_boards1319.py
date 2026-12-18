@@ -24,7 +24,9 @@ NAME=IMAGE.rsplit('/',1)[1]
 OLD={'m4lc':BASE.parent,'txs':PROBES/'nes-cart1116/fit-txs'}
 
 
-def gameplay(arm,core,key):
+def gameplay(arm,core,key,*,edition=1319,previous=None,old_inputs=None,old_edition=None,
+             CAP=CAP,FRAMES=FRAMES,CARTS=CARTS,GAMES=GAMES,rom=rom,saves=saves,scene=scene,
+             picture=picture):
     name,crc=GAMES[key]
     frame=FRAMES[key]
     for path,n in ((CAP,frame),(CAP/'following',frame+1)):
@@ -32,9 +34,9 @@ def gameplay(arm,core,key):
     (core/'following').mkdir(exist_ok=True)
     shutil.copyfile(CAP/'following'/(key+'.png'),core/'following'/(key+'.png'))
     reference=picture(core,key)
-    replay=passed(core,'replay-1319-'+key,'replay normal=')
+    replay=passed(core,f'replay-{edition}-'+key,'replay normal=')
     assert replay.endswith('valid=1')
-    parts=fields(key,OUT=core,edition=1319)
+    parts=fields(key,OUT=core,edition=edition)
     samples=(s.split() for s in (core/(key+'-pins.txt')).read_bytes().splitlines())
     pixels=bytes(int(c,16) for _,_,y,x,c in samples if 8<=int(y,16)<232 and 2<=int(x,16)<258)
     assert len(pixels)==reference==57344
@@ -50,10 +52,19 @@ def gameplay(arm,core,key):
     assert plans['debug']==plans['release']
     state=(core/(key+'-gameplay.bin')).read_bytes()
     assert len(state)==21264 and state!=scene(key)
-    previous=core/'legacy'
-    for f in (OLD[name]/'inputs').rglob('*'):
+    if previous is None:
+        previous=core/'legacy'
+        old_inputs=(OLD[name]/'inputs',previous/name)
+    if old_edition is not None:
+        assert parts==fields(key,OUT=previous,edition=old_edition)
+    original,baseline=old_inputs
+    for f in original.rglob('*'):
         if f.is_file():
-            assert f.read_bytes()==(previous/name/f.relative_to(OLD[name]/'inputs')).read_bytes()
+            other=(baseline/f.relative_to(original)).read_bytes()
+            if old_edition==1319 and f.name=='board.sdc':
+                assert f.read_bytes().startswith(other)
+            else:
+                assert f.read_bytes()==other
     assert (previous/(key+'-gameplay.bin')).read_bytes()==state
     pins=(core/(key+'-pins.txt')).read_bytes()
     assert pins==(previous/(key+'-pins.txt')).read_bytes()

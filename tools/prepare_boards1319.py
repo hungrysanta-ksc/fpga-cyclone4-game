@@ -10,8 +10,8 @@ BASE=PROBES/'nes-cart1106/fit-m4lc/inputs'
 TREE='m4t'
 
 
-def board(dst):
-    b=dst/TREE
+def board(dst,tree=TREE):
+    b=dst/tree
     shutil.copytree(BASE,b)
     # Here BEGIN bit 2 selects wiring only. Both ROM masks stay constant.
     bind_geometry(b,'mt','bd','98','9e',selector_only=True)

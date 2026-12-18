@@ -43,7 +43,9 @@ def debug_first_data(root,raw,board,expected):
     assert m.call('nes_menu_select_rom.constprop.0',ptr)==1
     u.mem_write(m.sym['__stack'],struct.pack('<III',0x21001000,0x21001001,0x21001002))
     mx=board in (0x9f,0xa0)
-    if expected=='/sd2snes/nes-m4t.bi3':
+    if expected=='/sd2snes/nes-m4h.bi3':
+        family,begin=0xbe,{0x97:74,0x98:66,0x9e:70}[board]
+    elif expected=='/sd2snes/nes-m4t.bi3':
         family,begin=0xbd,{0x98:66,0x9e:70}[board]
     else:
         family=0xbc if mx else 0xbb if raw[6]&1 else board
@@ -105,7 +107,8 @@ def check(root,edition=1312):
         assert crc32(raw)==crc
         board=CARTS[name][0]
         horiz='/sd2snes/nes-'+name[:3]+'c.bi3'
-        mt=edition>=1319 and board==0x98
+        mt=edition==1319 and board==0x98
+        if edition>=1320:horiz='/sd2snes/nes-m4h.bi3'
         if mt:horiz='/sd2snes/nes-m4t.bi3'
         horizontal=raw[:6]+bytes([raw[6]&~1])+bytes(9)+raw[16:]
         for mode in ('debug','release'):
