@@ -17,6 +17,10 @@ class Driver(Receiver):
     io=0x20018800
     uc.mem_write(io,struct.pack("<6I",0,self.symbols["load_select"],0,0,0,self.symbols["wait_us"]))
     v.write(self,self.symbols["native_io165"],io)
+    # GCC may qualify the private phase flag when linking with LTO.
+    if "phase094" not in self.symbols:
+        phase, = [v for k,v in self.symbols.items() if k.startswith("phase094.lto_priv.")]
+        self.symbols["phase094"]=phase
     for name,num in (("gpio_owned",1),("phase094",4)):
         uc.mem_write(self.symbols[name],bytes([num]))
     # Literal-pool load in this link. Confirm both flag and owner below.

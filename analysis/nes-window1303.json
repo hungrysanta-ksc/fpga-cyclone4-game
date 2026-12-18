@@ -1,0 +1,1456 @@
+{
+  "edition": 1303,
+  "baseline": 1302,
+  "archives": {
+    "debug": {
+      "zip": "NES-1303-DEBUG-SD-ROOT.zip",
+      "sha256": "029dadf5879a879073db58c39c62e8f86574075151f0ce1e723461b2fe091106",
+      "flash": 212992,
+      "edition": 1303,
+      "profile": "debug",
+      "changes": [
+        "firmware.stm",
+        "nes-nr0.bi3"
+      ]
+    },
+    "release": {
+      "zip": "NES-1303-RELEASE-SD-ROOT.zip",
+      "sha256": "fc8369dbeefa931fb45a38044887ba73fc904f94b8e0f561b571ba2529cdf38e",
+      "flash": 212848,
+      "edition": 1303,
+      "profile": "release",
+      "changes": [
+        "firmware.stm",
+        "nes-nr0.bi3"
+      ]
+    }
+  },
+  "links": {
+    "release": {
+      "sha256": "3e5600bb6916637e17bc82e42e391bc382d66afc86314b4948b4382d540a2d06",
+      "flash": 212848,
+      "payload_changes": 0
+    },
+    "debug": {
+      "sha256": "b39ac6b15845a5961a16447c11aa8ad7e066063a28694bb8f9dc285738630572",
+      "flash": 212992,
+      "payload_changes": 7
+    }
+  },
+  "gameplay_roundtrips": [
+    {
+      "game": "galaga",
+      "rom_crc32": "0602f982",
+      "scene": "Stage 1 NMI 985",
+      "saved_bytes": 21264,
+      "saved_sha256": "fa71ac889f03145597f9f51a3c9c8f99000cf49ef12d69d51832a495bbd55cda",
+      "firmware": {
+        "release": "3e5600bb6916637e17bc82e42e391bc382d66afc86314b4948b4382d540a2d06",
+        "debug": "b39ac6b15845a5961a16447c11aa8ad7e066063a28694bb8f9dc285738630572"
+      },
+      "reloaded": {
+        "release": "fa71ac889f03145597f9f51a3c9c8f99000cf49ef12d69d51832a495bbd55cda",
+        "debug": "fa71ac889f03145597f9f51a3c9c8f99000cf49ef12d69d51832a495bbd55cda"
+      },
+      "trace": [
+        "SCENE first instruction=01c0c848",
+        "Game restored=0 visible pixels=61440 distinct_colors=7",
+        "SAVE gameplay words=2658",
+        "Game restored=0 visible pixels=61440 distinct_colors=7",
+        "Game restored=1 visible pixels=61440 distinct_colors=7",
+        "PASS SAVE STOP cold LOAD 64 fetches 61440 pixels PRG=135688 CHR=60692"
+      ],
+      "cold_load": true,
+      "continued": true,
+      "compared_pixels": 61440,
+      "cpu_fetches": 64
+    }
+  ],
+  "arm": {
+    "galaga": {
+      "release": 21264,
+      "debug": 21264,
+      "menu": {
+        "commands": [
+          96,
+          98,
+          99,
+          100,
+          99,
+          100
+        ],
+        "stage_blocks": 80,
+        "base": "/sd2snes/fpga_base.bi3",
+        "sd_writes": 0,
+        "menu_released": true
+      }
+    }
+  },
+  "collector": "CAPTURE pins=77151 owned=1 valid=1 errors=0000000 patcherr=00 rows=224 groups=28 objects=79 palettes=1 raw=0",
+  "isolated_oam": [
+    "PASS fixed OAM replay frames=3600 overflow=0 checked records"
+  ],
+  "stage_plans": {
+    "debug": {
+      "valid": 1,
+      "error": 0,
+      "mask": 30,
+      "groups": 28,
+      "plans": 43,
+      "reconstructed_pixels": 57344,
+      "reconstructed_mismatches": 0,
+      "rejected": [
+        "duplicate owner",
+        "ninth sprite"
+      ]
+    },
+    "release": {
+      "valid": 1,
+      "error": 0,
+      "mask": 30,
+      "groups": 28,
+      "plans": 43,
+      "reconstructed_pixels": 57344,
+      "reconstructed_mismatches": 0,
+      "rejected": [
+        "duplicate owner",
+        "ninth sprite"
+      ]
+    }
+  },
+  "board_sha256": "21fbc1a9ba7794fef81def95fd98afc1180ad44c4d9056dbada4cadca0479517",
+  "rbf_sha256": "d945bbfaff6683557b9b20183a45c1c9fc02682c9758b227d4efa3467b551cf5",
+  "fit": {
+    "LE": 14807,
+    "LAB": 943,
+    "M9K": 50,
+    "STA_checks": 57,
+    "min_slack_ns": 0.156,
+    "io": {
+      "8_slow_1200mv_85c": {
+        "address": 16.123,
+        "upper": 11.355,
+        "active": 9.76,
+        "capture": 7.445,
+        "address_margin_ns": 3.616,
+        "upper_margin_ns": 8.384,
+        "active_margin_ns": 4.027
+      },
+      "8_slow_1200mv_0c": {
+        "address": 14.534,
+        "upper": 10.496,
+        "active": 8.511,
+        "capture": 6.769,
+        "address_margin_ns": 5.881,
+        "upper_margin_ns": 9.919,
+        "active_margin_ns": 5.952
+      },
+      "MIN_fast_1200mv_0c": {
+        "address": 8.29,
+        "upper": 5.32,
+        "active": 5.524,
+        "capture": 4.008,
+        "address_margin_ns": 14.886,
+        "upper_margin_ns": 17.856,
+        "active_margin_ns": 11.7
+      }
+    }
+  },
+  "spi_hz": {
+    "release-a7": 2625000,
+    "release-95": 5250000,
+    "debug-a7": 2625000,
+    "debug-95": 5250000
+  },
+  "hardware_1302": {
+    "edition": 1302,
+    "board": "a7",
+    "rom_crc32": "0602f982",
+    "run_ms": 60000,
+    "display_transition_span_ms": 60310,
+    "frames": 1003,
+    "frames_1_30": 493,
+    "frames_30_60": 494,
+    "fps": [
+      16.7167,
+      17.0,
+      16.4667
+    ],
+    "generation": 1632,
+    "rt": 1,
+    "rx": 23,
+    "stop": true,
+    "menu_prepared": true,
+    "detail": {
+      "frames": 1003,
+      "last_ack_ms": 59980,
+      "generation": 1632,
+      "failed": 0,
+      "partial": true,
+      "phases": {
+        "receive": {
+          "calls": 130020,
+          "total_ms": 16465.4399,
+          "bytes": 0,
+          "max_ms": 1.6236
+        },
+        "plan": {
+          "calls": 1003,
+          "total_ms": 6877.1988,
+          "bytes": 0,
+          "max_ms": 89.0314
+        },
+        "seal": {
+          "calls": 1003,
+          "total_ms": 35579.3326,
+          "bytes": 0,
+          "max_ms": 109.8943
+        }
+      },
+      "transfers": {
+        "D0": {
+          "calls": 165075,
+          "total_ms": 11817.6096,
+          "bytes": 1320600,
+          "max_ms": 0.0767
+        },
+        "D1": {
+          "calls": 19745,
+          "total_ms": 6666.3644,
+          "bytes": 1887880,
+          "max_ms": 0.8364
+        },
+        "D2": {
+          "calls": 19744,
+          "total_ms": 1413.7953,
+          "bytes": 157952,
+          "max_ms": 0.0766
+        },
+        "D3": {
+          "calls": 1003,
+          "total_ms": 71.7793,
+          "bytes": 8024,
+          "max_ms": 0.0763
+        },
+        "E0": {
+          "calls": 50874,
+          "total_ms": 5403.1355,
+          "bytes": 1017480,
+          "max_ms": 0.1111
+        },
+        "E1": {
+          "calls": 17311,
+          "total_ms": 4775.1594,
+          "bytes": 1303254,
+          "max_ms": 0.841
+        },
+        "E8": {
+          "calls": 125002,
+          "total_ms": 13280.5287,
+          "bytes": 2500040,
+          "max_ms": 0.1113
+        },
+        "E9": {
+          "calls": 1584,
+          "total_ms": 399.7444,
+          "bytes": 106978,
+          "max_ms": 0.4415
+        },
+        "EA": {
+          "calls": 1003,
+          "total_ms": 66.9129,
+          "bytes": 7021,
+          "max_ms": 0.0713
+        },
+        "op70": {
+          "calls": 1200,
+          "total_ms": 113.7682,
+          "bytes": 9600,
+          "max_ms": 0.0948
+        },
+        "op73": {
+          "calls": 1200,
+          "total_ms": 113.745,
+          "bytes": 9600,
+          "max_ms": 0.0948
+        },
+        "other": {
+          "calls": 1380,
+          "total_ms": 75.0925,
+          "bytes": 4176,
+          "max_ms": 0.0665
+        }
+      },
+      "waits": {
+        "credit": {
+          "calls": 115201,
+          "total_ms": 1452.1526,
+          "progress": 2063,
+          "quiet": 113138,
+          "max_ms": 0.2589
+        },
+        "drain": {
+          "calls": 18367,
+          "total_ms": 468.309,
+          "progress": 8902,
+          "quiet": 9465,
+          "max_ms": 0.2774
+        },
+        "final_ack": {
+          "calls": 26117,
+          "total_ms": 185.9977,
+          "progress": 1481,
+          "quiet": 24636,
+          "max_ms": 0.3122
+        }
+      },
+      "bins": [
+        {
+          "start_s": 0,
+          "frames": 111,
+          "receive_ms": 1670,
+          "plan_ms": 650,
+          "seal_ms": 2620,
+          "max_gap_ms": 230,
+          "ingress_bytes": 339721,
+          "e8_bytes": 80300,
+          "e9_bytes": 4562,
+          "e0_bytes": 107760,
+          "e1_bytes": 207966,
+          "plans": 457,
+          "tile_bytes": 10928,
+          "hits": 8217,
+          "bg": 5294,
+          "obj": 9257,
+          "map_dirty": 714
+        },
+        {
+          "start_s": 5,
+          "frames": 119,
+          "receive_ms": 2390,
+          "plan_ms": 420,
+          "seal_ms": 2080,
+          "max_gap_ms": 300,
+          "ingress_bytes": 397340,
+          "e8_bytes": 34120,
+          "e9_bytes": 2346,
+          "e0_bytes": 132300,
+          "e1_bytes": 109667,
+          "plans": 204,
+          "tile_bytes": 4624,
+          "hits": 10726,
+          "bg": 7259,
+          "obj": 10450,
+          "map_dirty": 0
+        },
+        {
+          "start_s": 10,
+          "frames": 117,
+          "receive_ms": 2240,
+          "plan_ms": 430,
+          "seal_ms": 2250,
+          "max_gap_ms": 220,
+          "ingress_bytes": 384939,
+          "e8_bytes": 59100,
+          "e9_bytes": 2646,
+          "e0_bytes": 126460,
+          "e1_bytes": 109072,
+          "plans": 243,
+          "tile_bytes": 5904,
+          "hits": 10536,
+          "bg": 7137,
+          "obj": 9798,
+          "map_dirty": 0
+        },
+        {
+          "start_s": 15,
+          "frames": 65,
+          "receive_ms": 1550,
+          "plan_ms": 620,
+          "seal_ms": 2790,
+          "max_gap_ms": 280,
+          "ingress_bytes": 260270,
+          "e8_bytes": 237820,
+          "e9_bytes": 9294,
+          "e0_bytes": 83200,
+          "e1_bytes": 76382,
+          "plans": 1055,
+          "tile_bytes": 32080,
+          "hits": 4062,
+          "bg": 4229,
+          "obj": 5154,
+          "map_dirty": 68
+        },
+        {
+          "start_s": 20,
+          "frames": 53,
+          "receive_ms": 1000,
+          "plan_ms": 1340,
+          "seal_ms": 2540,
+          "max_gap_ms": 270,
+          "ingress_bytes": 208805,
+          "e8_bytes": 304780,
+          "e9_bytes": 16990,
+          "e0_bytes": 62060,
+          "e1_bytes": 78601,
+          "plans": 1969,
+          "tile_bytes": 61776,
+          "hits": 2748,
+          "bg": 4605,
+          "obj": 4955,
+          "map_dirty": 116
+        },
+        {
+          "start_s": 25,
+          "frames": 45,
+          "receive_ms": 1470,
+          "plan_ms": 760,
+          "seal_ms": 2660,
+          "max_gap_ms": 570,
+          "ingress_bytes": 232273,
+          "e8_bytes": 277100,
+          "e9_bytes": 10798,
+          "e0_bytes": 57860,
+          "e1_bytes": 71084,
+          "plans": 1247,
+          "tile_bytes": 39184,
+          "hits": 2602,
+          "bg": 4139,
+          "obj": 4277,
+          "map_dirty": 138
+        },
+        {
+          "start_s": 30,
+          "frames": 70,
+          "receive_ms": 1210,
+          "plan_ms": 710,
+          "seal_ms": 3030,
+          "max_gap_ms": 330,
+          "ingress_bytes": 246114,
+          "e8_bytes": 265360,
+          "e9_bytes": 10636,
+          "e0_bytes": 72080,
+          "e1_bytes": 92827,
+          "plans": 1223,
+          "tile_bytes": 38016,
+          "hits": 4081,
+          "bg": 6444,
+          "obj": 6445,
+          "map_dirty": 144
+        },
+        {
+          "start_s": 35,
+          "frames": 105,
+          "receive_ms": 480,
+          "plan_ms": 490,
+          "seal_ms": 3960,
+          "max_gap_ms": 120,
+          "ingress_bytes": 260644,
+          "e8_bytes": 266380,
+          "e9_bytes": 10814,
+          "e0_bytes": 86280,
+          "e1_bytes": 118368,
+          "plans": 1238,
+          "tile_bytes": 36528,
+          "hits": 6804,
+          "bg": 11779,
+          "obj": 9650,
+          "map_dirty": 104
+        },
+        {
+          "start_s": 40,
+          "frames": 57,
+          "receive_ms": 1460,
+          "plan_ms": 350,
+          "seal_ms": 3210,
+          "max_gap_ms": 280,
+          "ingress_bytes": 251710,
+          "e8_bytes": 275680,
+          "e9_bytes": 10974,
+          "e0_bytes": 59000,
+          "e1_bytes": 75881,
+          "plans": 1262,
+          "tile_bytes": 39472,
+          "hits": 3814,
+          "bg": 6931,
+          "obj": 5296,
+          "map_dirty": 114
+        },
+        {
+          "start_s": 45,
+          "frames": 82,
+          "receive_ms": 910,
+          "plan_ms": 360,
+          "seal_ms": 3640,
+          "max_gap_ms": 270,
+          "ingress_bytes": 251866,
+          "e8_bytes": 271160,
+          "e9_bytes": 10828,
+          "e0_bytes": 63660,
+          "e1_bytes": 97477,
+          "plans": 1235,
+          "tile_bytes": 38208,
+          "hits": 5391,
+          "bg": 9880,
+          "obj": 7556,
+          "map_dirty": 112
+        },
+        {
+          "start_s": 50,
+          "frames": 79,
+          "receive_ms": 980,
+          "plan_ms": 430,
+          "seal_ms": 3520,
+          "max_gap_ms": 250,
+          "ingress_bytes": 253113,
+          "e8_bytes": 272060,
+          "e9_bytes": 10090,
+          "e0_bytes": 73220,
+          "e1_bytes": 90553,
+          "plans": 1157,
+          "tile_bytes": 35760,
+          "hits": 5067,
+          "bg": 9815,
+          "obj": 7330,
+          "map_dirty": 74
+        },
+        {
+          "start_s": 55,
+          "frames": 100,
+          "receive_ms": 1200,
+          "plan_ms": 480,
+          "seal_ms": 3180,
+          "max_gap_ms": 250,
+          "ingress_bytes": 287661,
+          "e8_bytes": 156180,
+          "e9_bytes": 7000,
+          "e0_bytes": 93600,
+          "e1_bytes": 175376,
+          "plans": 783,
+          "tile_bytes": 23456,
+          "hits": 5814,
+          "bg": 5400,
+          "obj": 9277,
+          "map_dirty": 514
+        }
+      ],
+      "scope": "Last RUN only. Frame start bins, last bin includes all starts after 55s. Counters can include an incomplete frame and menu time.",
+      "runtime": {
+        "result": 1,
+        "receiver_error": 23,
+        "video_error": 0,
+        "sent": 17311,
+        "retired": 17311,
+        "last": "03000c00eb0300006006",
+        "window_error": 0,
+        "ack_status": 1,
+        "sink_error": 0,
+        "map_next": 0,
+        "plan_error": 0,
+        "plan_generation": 0,
+        "batches": 0,
+        "plan_bytes": 0,
+        "records": 0,
+        "ending": false
+      }
+    },
+    "host_bytes": 8309229,
+    "wire_ms_per_display_at_2625000": 25.2476
+  },
+  "mesen_20_30": {
+    "frames": 600,
+    "pixels": 34406400,
+    "errors": 0
+  },
+  "arm_cold_20_30": {
+    "before_common": {
+      "frames": 319,
+      "obj_requests": 8832,
+      "peak": 74,
+      "pixels": 18292736
+    },
+    "after_common": {
+      "frames": 319,
+      "obj_requests": 366,
+      "peak": 32,
+      "pixels": 18292736
+    },
+    "after_all_release": {
+      "frames": 600,
+      "obj_requests": 1496,
+      "peak": 24,
+      "pixels": 34406400
+    },
+    "after_all_debug": {
+      "frames": 600,
+      "obj_requests": 1496,
+      "peak": 24,
+      "pixels": 34406400
+    }
+  },
+  "model_from_boot": {
+    "all": {
+      "frames": 3600,
+      "rows_checked": 1771874,
+      "rejected": [
+        1012,
+        0
+      ],
+      "peak": [
+        211,
+        113
+      ],
+      "longest_rejected": [
+        29,
+        0
+      ],
+      "common": 2588,
+      "common_obj_plans": [
+        28827,
+        3228
+      ],
+      "all_new_obj_plans": 6317
+    },
+    "nominal_20_30": {
+      "frames": 600,
+      "rows_checked": 352651,
+      "rejected": [
+        281,
+        0
+      ],
+      "peak": [
+        211,
+        109
+      ],
+      "longest_rejected": [
+        29,
+        0
+      ],
+      "common": 319,
+      "common_obj_plans": [
+        9583,
+        843
+      ],
+      "all_new_obj_plans": 2384
+    },
+    "bins": [
+      {
+        "frames": 300,
+        "rows_checked": 127165,
+        "rejected": [
+          48,
+          0
+        ],
+        "peak": [
+          168,
+          81
+        ],
+        "longest_rejected": [
+          11,
+          0
+        ],
+        "common": 252,
+        "common_obj_plans": [
+          293,
+          50
+        ],
+        "all_new_obj_plans": 61
+      },
+      {
+        "frames": 300,
+        "rows_checked": 134509,
+        "rejected": [
+          70,
+          0
+        ],
+        "peak": [
+          164,
+          84
+        ],
+        "longest_rejected": [
+          16,
+          0
+        ],
+        "common": 230,
+        "common_obj_plans": [
+          354,
+          1
+        ],
+        "all_new_obj_plans": 14
+      },
+      {
+        "frames": 300,
+        "rows_checked": 132215,
+        "rejected": [
+          70,
+          0
+        ],
+        "peak": [
+          164,
+          86
+        ],
+        "longest_rejected": [
+          11,
+          0
+        ],
+        "common": 230,
+        "common_obj_plans": [
+          287,
+          6
+        ],
+        "all_new_obj_plans": 10
+      },
+      {
+        "frames": 300,
+        "rows_checked": 146775,
+        "rejected": [
+          91,
+          0
+        ],
+        "peak": [
+          158,
+          98
+        ],
+        "longest_rejected": [
+          16,
+          0
+        ],
+        "common": 209,
+        "common_obj_plans": [
+          3024,
+          233
+        ],
+        "all_new_obj_plans": 590
+      },
+      {
+        "frames": 300,
+        "rows_checked": 174118,
+        "rejected": [
+          129,
+          0
+        ],
+        "peak": [
+          198,
+          104
+        ],
+        "longest_rejected": [
+          16,
+          0
+        ],
+        "common": 171,
+        "common_obj_plans": [
+          5449,
+          663
+        ],
+        "all_new_obj_plans": 1787
+      },
+      {
+        "frames": 300,
+        "rows_checked": 178533,
+        "rejected": [
+          152,
+          0
+        ],
+        "peak": [
+          211,
+          109
+        ],
+        "longest_rejected": [
+          29,
+          0
+        ],
+        "common": 148,
+        "common_obj_plans": [
+          4134,
+          180
+        ],
+        "all_new_obj_plans": 597
+      },
+      {
+        "frames": 300,
+        "rows_checked": 160046,
+        "rejected": [
+          102,
+          0
+        ],
+        "peak": [
+          189,
+          113
+        ],
+        "longest_rejected": [
+          17,
+          0
+        ],
+        "common": 198,
+        "common_obj_plans": [
+          3758,
+          294
+        ],
+        "all_new_obj_plans": 505
+      },
+      {
+        "frames": 300,
+        "rows_checked": 127648,
+        "rejected": [
+          15,
+          0
+        ],
+        "peak": [
+          137,
+          95
+        ],
+        "longest_rejected": [
+          5,
+          0
+        ],
+        "common": 285,
+        "common_obj_plans": [
+          2564,
+          290
+        ],
+        "all_new_obj_plans": 203
+      },
+      {
+        "frames": 300,
+        "rows_checked": 161818,
+        "rejected": [
+          107,
+          0
+        ],
+        "peak": [
+          177,
+          110
+        ],
+        "longest_rejected": [
+          16,
+          0
+        ],
+        "common": 193,
+        "common_obj_plans": [
+          3111,
+          434
+        ],
+        "all_new_obj_plans": 801
+      },
+      {
+        "frames": 300,
+        "rows_checked": 149317,
+        "rejected": [
+          85,
+          0
+        ],
+        "peak": [
+          177,
+          109
+        ],
+        "longest_rejected": [
+          16,
+          0
+        ],
+        "common": 215,
+        "common_obj_plans": [
+          2299,
+          405
+        ],
+        "all_new_obj_plans": 742
+      },
+      {
+        "frames": 300,
+        "rows_checked": 144951,
+        "rejected": [
+          84,
+          0
+        ],
+        "peak": [
+          175,
+          106
+        ],
+        "longest_rejected": [
+          16,
+          0
+        ],
+        "common": 216,
+        "common_obj_plans": [
+          2267,
+          350
+        ],
+        "all_new_obj_plans": 583
+      },
+      {
+        "frames": 300,
+        "rows_checked": 134779,
+        "rejected": [
+          59,
+          0
+        ],
+        "peak": [
+          160,
+          92
+        ],
+        "longest_rejected": [
+          13,
+          0
+        ],
+        "common": 241,
+        "common_obj_plans": [
+          1287,
+          322
+        ],
+        "all_new_obj_plans": 424
+      }
+    ]
+  },
+  "baseline_boards": {
+    "chrram": {
+      "board": "122b721a662dd33c8e82bdd18fbcff9fa900d51b151e583378af1f1a4689ff85",
+      "owner": false,
+      "sink_sha256": "48f80699a30697716e313225916ac32a6a930444d90c70254fa6045fc0da5b96",
+      "inputs": "nes-cart1092/route-chrram/inputs",
+      "owner_1303": false,
+      "spi_hz": 2625000,
+      "release_board": "a9ed78be1abd7b2d92d4733578d3c889bba1789df656efed27e4484829d5e38d",
+      "release_inputs": "nes-cart1092/route-retail-chrram/inputs",
+      "release_sink_sha256": "48f80699a30697716e313225916ac32a6a930444d90c70254fa6045fc0da5b96"
+    },
+    "chrrom": {
+      "board": "0122b46fdc91bafeebc592703ad2ed6015cea9be8740a69b767722c1208eae72",
+      "owner": false,
+      "sink_sha256": "48f80699a30697716e313225916ac32a6a930444d90c70254fa6045fc0da5b96",
+      "inputs": "nes-cart1102/fit-chrrom-03/inputs",
+      "owner_1303": false,
+      "spi_hz": 2625000
+    },
+    "m3": {
+      "board": "02e3e5687dd4908ce24c779106740fa62ebbd1336d4dbe248e9acbcc0b3c6f08",
+      "owner": false,
+      "sink_sha256": "3e4bede8860e931f9e1d28a64a4cda1b71a45cff30826065a0a86eed1098a9ba",
+      "inputs": "nes-cart1127/fit-m3/inputs",
+      "owner_1303": false,
+      "spi_hz": 2625000
+    },
+    "m7": {
+      "board": "871e56da8ad4660ba7ff991e45a7d274fe850c228fc64fe24d7e5597fc2d0d7a",
+      "owner": false,
+      "sink_sha256": "48f80699a30697716e313225916ac32a6a930444d90c70254fa6045fc0da5b96",
+      "inputs": "nes-cart1092/route-m7/inputs",
+      "owner_1303": false,
+      "spi_hz": 2625000
+    },
+    "m21": {
+      "board": "2e4f253fc840366a4ae360fcc2fc76ebb656e5074fef05042cf5f6ad6964e11e",
+      "owner": false,
+      "sink_sha256": "48f80699a30697716e313225916ac32a6a930444d90c70254fa6045fc0da5b96",
+      "inputs": "nes-cart1092/route-m21/inputs",
+      "owner_1303": false,
+      "spi_hz": 2625000
+    },
+    "m5": {
+      "board": "3f405b2fd56c28209476ca02c17ef801b8af3cfbd43933f09fe59587bcb8bf99",
+      "owner": false,
+      "sink_sha256": "48f80699a30697716e313225916ac32a6a930444d90c70254fa6045fc0da5b96",
+      "inputs": "nes-cart1092/route-m5/inputs",
+      "owner_1303": false,
+      "spi_hz": 2625000,
+      "release_board": "c0e57049c8381b93516d266aa93841f8697d3be06bffcb2c05d474769af319dd",
+      "release_inputs": "nes-cart1092/route-retail-m5/inputs",
+      "release_sink_sha256": "48f80699a30697716e313225916ac32a6a930444d90c70254fa6045fc0da5b96"
+    },
+    "m1": {
+      "board": "e7b9705abd126ab1c947c6c29c8fb3d1f5b0deb33f01de1a25e9f5fe312bd748",
+      "owner": false,
+      "sink_sha256": "48f80699a30697716e313225916ac32a6a930444d90c70254fa6045fc0da5b96",
+      "inputs": "nes-cart1092/route-m1/inputs",
+      "owner_1303": false,
+      "spi_hz": 2625000
+    },
+    "sx": {
+      "board": "9326c21530b9089520dbf04c30fd594f0754b03918d61f5e192c804adb340ebf",
+      "owner": false,
+      "sink_sha256": "48f80699a30697716e313225916ac32a6a930444d90c70254fa6045fc0da5b96",
+      "inputs": "nes-cart1092/route-sx/inputs",
+      "owner_1303": false,
+      "spi_hz": 2625000
+    },
+    "191": {
+      "board": "b389c3ec95756d923196c073511e1f7601109a6e3f97f4df26e08ac872379526",
+      "owner": false,
+      "sink_sha256": "48f80699a30697716e313225916ac32a6a930444d90c70254fa6045fc0da5b96",
+      "inputs": "nes-cart1092/route-191/inputs",
+      "owner_1303": false,
+      "spi_hz": 2625000
+    },
+    "192": {
+      "board": "c1a279b635ecdec32fd1bd0d038e7800d746e54b52ecf85243ae3581509ee022",
+      "owner": false,
+      "sink_sha256": "48f80699a30697716e313225916ac32a6a930444d90c70254fa6045fc0da5b96",
+      "inputs": "nes-cart1092/route-192/inputs",
+      "owner_1303": false,
+      "spi_hz": 2625000
+    },
+    "tb": {
+      "board": "a1140d9954c43b0e0f11746bbc89b085822f5d312955e5a707344d7948706026",
+      "owner": false,
+      "sink_sha256": "b9630ef0057dd0722015c2eb9aaf131bf854362a96762f38aa25fa79564572b1",
+      "inputs": "nes-cart1092/route-tb/inputs",
+      "owner_1303": false,
+      "spi_hz": 2625000
+    },
+    "tf": {
+      "board": "17b37bab4e21f1600fb9a7d5dc9f954ff459ea6fa12ea9b2beffacad345870cd",
+      "owner": false,
+      "sink_sha256": "3e4bede8860e931f9e1d28a64a4cda1b71a45cff30826065a0a86eed1098a9ba",
+      "inputs": "nes-cart1132/fit-tf/inputs",
+      "owner_1303": false,
+      "spi_hz": 2625000
+    },
+    "m4-32": {
+      "board": "953bf96594b42f6e2b276c310d3373e7d560ff590df6760b2c2b7c89b501701a",
+      "owner": false,
+      "sink_sha256": "48f80699a30697716e313225916ac32a6a930444d90c70254fa6045fc0da5b96",
+      "inputs": "nes-cart1102/fit-m4-32-04/inputs",
+      "owner_1303": false,
+      "spi_hz": 2625000
+    },
+    "ex5": {
+      "board": "7457d2be614d8ef7caef22a12bac245cc495c124a170534267319c00a6298e76",
+      "owner": false,
+      "sink_sha256": "48f80699a30697716e313225916ac32a6a930444d90c70254fa6045fc0da5b96",
+      "inputs": "nes-cart1092/route-ex5/inputs",
+      "owner_1303": false,
+      "spi_hz": 2625000
+    },
+    "vrc6": {
+      "board": "7359a0fa9e4224f060c7171ad478aafdb0bb15f3a3cc94dd5966437a6608bbb5",
+      "owner": false,
+      "sink_sha256": "48f80699a30697716e313225916ac32a6a930444d90c70254fa6045fc0da5b96",
+      "inputs": "nes-cart1092/route-vrc6/inputs",
+      "owner_1303": false,
+      "spi_hz": 2625000
+    },
+    "m165": {
+      "board": "654cb7bafba507c29f2592bfd9fb94b5d4a7726d3a2feb7c7ba897d08cb8620c",
+      "owner": false,
+      "sink_sha256": "48f80699a30697716e313225916ac32a6a930444d90c70254fa6045fc0da5b96",
+      "inputs": "nes-cart1092/route-m165/inputs",
+      "owner_1303": false,
+      "spi_hz": 2625000
+    },
+    "su": {
+      "board": "ced9667034f7ed8c4f6b63401034fc3cfae176368f9ff4f00bfaf27aade60857",
+      "owner": false,
+      "sink_sha256": "3e4bede8860e931f9e1d28a64a4cda1b71a45cff30826065a0a86eed1098a9ba",
+      "inputs": "nes-cart1136/fit-su/inputs",
+      "owner_1303": false,
+      "spi_hz": 2625000
+    },
+    "m10": {
+      "board": "e65d4dd53e1735a0abfc15128cf2979b5cafb747532b2de47270263189ea8fcc",
+      "owner": false,
+      "sink_sha256": "48f80699a30697716e313225916ac32a6a930444d90c70254fa6045fc0da5b96",
+      "inputs": "nes-cart1092/route-m10/inputs",
+      "owner_1303": false,
+      "spi_hz": 2625000
+    },
+    "m190": {
+      "board": "3a48a6b98285b08ac8d94c9c0c1eb848c86fef3ee5c4f8cf63347cd1a13e25c7",
+      "owner": false,
+      "sink_sha256": "48f80699a30697716e313225916ac32a6a930444d90c70254fa6045fc0da5b96",
+      "inputs": "nes-cart1092/route-m190/inputs",
+      "owner_1303": false,
+      "spi_hz": 2625000
+    },
+    "m165x": {
+      "board": "7952367477724c3dda265cddc5052de6d0831a9ec94aa6cd4b90a8e01a3030fa",
+      "owner": false,
+      "sink_sha256": "48f80699a30697716e313225916ac32a6a930444d90c70254fa6045fc0da5b96",
+      "inputs": "nes-cart1092/route-m165x/inputs",
+      "owner_1303": false,
+      "spi_hz": 2625000
+    },
+    "sx16": {
+      "board": "ef625dffee33a9044124773a42a8578fb0a326b8a620f55925e1b12cb17e032f",
+      "owner": false,
+      "sink_sha256": "48f80699a30697716e313225916ac32a6a930444d90c70254fa6045fc0da5b96",
+      "inputs": "nes-cart1092/shared-sx16/inputs",
+      "owner_1303": false,
+      "spi_hz": 2625000
+    },
+    "ex5w": {
+      "board": "b924fc57ab751addcf341e42e26493fd08f29caf4128b67657a6f67063cb8339",
+      "owner": false,
+      "sink_sha256": "48f80699a30697716e313225916ac32a6a930444d90c70254fa6045fc0da5b96",
+      "inputs": "nes-cart1097/fit01/inputs",
+      "owner_1303": false,
+      "spi_hz": 2625000
+    },
+    "ex5r": {
+      "board": "f2a0c13aef84c235b5daca92113ac8fdcd7939070e8074a9dca714efc51b13af",
+      "owner": false,
+      "sink_sha256": "48f80699a30697716e313225916ac32a6a930444d90c70254fa6045fc0da5b96",
+      "inputs": "nes-cart1098/fit03/inputs",
+      "owner_1303": false,
+      "spi_hz": 2625000
+    },
+    "n163": {
+      "board": "52246cf5ec7517fd6881b483cc0ce8cb49df601e4b88824cb85a51b8e9bba099",
+      "owner": false,
+      "sink_sha256": "48f80699a30697716e313225916ac32a6a930444d90c70254fa6045fc0da5b96",
+      "inputs": "nes-cart1101/fit02/inputs",
+      "owner_1303": false,
+      "spi_hz": 2625000
+    },
+    "fme": {
+      "board": "ca1a747acdf1a639f3ba740b80786049fa5a8d5518871b6dece2efd13b297b8b",
+      "owner": false,
+      "sink_sha256": "48f80699a30697716e313225916ac32a6a930444d90c70254fa6045fc0da5b96",
+      "inputs": "nes-cart1103/fit01/inputs",
+      "owner_1303": false,
+      "spi_hz": 2625000
+    },
+    "s1rom": {
+      "board": "9a50d3df97dd76b1baa79e51313d2bb14cc235abda86629f3345880117a8f5a0",
+      "owner": false,
+      "sink_sha256": "3e4bede8860e931f9e1d28a64a4cda1b71a45cff30826065a0a86eed1098a9ba",
+      "inputs": "nes-cart1128/fit-s1rom/inputs",
+      "owner_1303": false,
+      "spi_hz": 2625000
+    },
+    "m4b": {
+      "board": "c7b62d3bbe03c4a479e5ca92a7bd5371fcc100a2dab9051fba6104bc10b95f24",
+      "owner": false,
+      "sink_sha256": "140fb4a9f48d0e888aa7cd98fd3061dfef394bafb87e4233a4a1a625239ae6d1",
+      "inputs": "nes-window1300/fit01/inputs",
+      "owner_1303": false,
+      "spi_hz": 5250000
+    },
+    "m4sc": {
+      "board": "6e51fe75dccc0b0c5d148fe27d5a4649ce8725847faa13b414e6523de326455f",
+      "owner": false,
+      "sink_sha256": "3e4bede8860e931f9e1d28a64a4cda1b71a45cff30826065a0a86eed1098a9ba",
+      "inputs": "nes-cart1106/fit-m4sc/inputs",
+      "owner_1303": false,
+      "spi_hz": 2625000
+    },
+    "m4lc": {
+      "board": "8ad764d97333b067ac0e0613e86097081b3f68d6de0cba841c753b0ab616e4f7",
+      "owner": false,
+      "sink_sha256": "3e4bede8860e931f9e1d28a64a4cda1b71a45cff30826065a0a86eed1098a9ba",
+      "inputs": "nes-cart1106/fit-m4lc/inputs",
+      "owner_1303": false,
+      "spi_hz": 2625000
+    },
+    "m4sh": {
+      "board": "f2c6f872f907a059bdf0fac668a418d629f1e0c89fb1ea83d0c87e63767de54c",
+      "owner": false,
+      "sink_sha256": "48f80699a30697716e313225916ac32a6a930444d90c70254fa6045fc0da5b96",
+      "inputs": "nes-cart1105/fit-m4sh/inputs",
+      "owner_1303": false,
+      "spi_hz": 2625000
+    },
+    "hkrom": {
+      "board": "aa41e14b4071165562d32a47df5d1286fdb1fcb93bc461dc18f5334dd0547d1a",
+      "owner": false,
+      "sink_sha256": "3e4bede8860e931f9e1d28a64a4cda1b71a45cff30826065a0a86eed1098a9ba",
+      "inputs": "nes-cart1108/fit-hkrom/inputs",
+      "owner_1303": false,
+      "spi_hz": 2625000
+    },
+    "uorom": {
+      "board": "26cb80cb648539d16cefcf31c90060b43315dca55a68012c2dba05b31a2854be",
+      "owner": false,
+      "sink_sha256": "48f80699a30697716e313225916ac32a6a930444d90c70254fa6045fc0da5b96",
+      "inputs": "nes-cart1110/route-uorom/inputs",
+      "owner_1303": false,
+      "spi_hz": 2625000
+    },
+    "cn128": {
+      "board": "fb3ecc1afac434dead7736f922e01a3f43e17d05c35a5fb734e094cd1d9dc0b7",
+      "owner": false,
+      "sink_sha256": "48f80699a30697716e313225916ac32a6a930444d90c70254fa6045fc0da5b96",
+      "inputs": "nes-cart1111/fit-cn128/inputs",
+      "owner_1303": false,
+      "spi_hz": 2625000
+    },
+    "ex5s": {
+      "board": "9851ffb1ecb4fb8a527df830970f86b1d48038d8dd08cdf208af31f1c2d57c7e",
+      "owner": false,
+      "sink_sha256": "48f80699a30697716e313225916ac32a6a930444d90c70254fa6045fc0da5b96",
+      "inputs": "nes-cart1114/fit-ex5s/inputs",
+      "owner_1303": false,
+      "spi_hz": 2625000
+    },
+    "m4sv": {
+      "board": "750715acd65b9bff2e9db2197a7d0d2eeee2d2e893eac9691f4b2c8a9d84b782",
+      "owner": true,
+      "sink_sha256": "3e4bede8860e931f9e1d28a64a4cda1b71a45cff30826065a0a86eed1098a9ba",
+      "inputs": "nes-cart1137/fit-c-m4sv/inputs",
+      "owner_1303": true,
+      "spi_hz": 2625000
+    },
+    "uorb": {
+      "board": "406a5ad4a8e148166f8b30b00f3c3cf292869a85700e9ca9319bdfd4b8b6c318",
+      "owner": false,
+      "sink_sha256": "48f80699a30697716e313225916ac32a6a930444d90c70254fa6045fc0da5b96",
+      "inputs": "nes-cart1129/guard-uorb/inputs",
+      "owner_1303": false,
+      "spi_hz": 2625000
+    },
+    "txs": {
+      "board": "d527830d8400287eb5b2394a2c72a4cc7312d8c356d0e36f4bafc6a92cb0bbf8",
+      "owner": false,
+      "sink_sha256": "3e4bede8860e931f9e1d28a64a4cda1b71a45cff30826065a0a86eed1098a9ba",
+      "inputs": "nes-cart1116/fit-txs/inputs",
+      "owner_1303": false,
+      "spi_hz": 2625000
+    },
+    "mx195": {
+      "board": "73d4e15e39a9b87625a6cc2a36b5ae98fd6939848e592602eaf6995ccffd7dbd",
+      "owner": false,
+      "sink_sha256": "48f80699a30697716e313225916ac32a6a930444d90c70254fa6045fc0da5b96",
+      "inputs": "nes-cart1117/fit-e-mx195/inputs",
+      "owner_1303": false,
+      "spi_hz": 2625000
+    },
+    "mx195s": {
+      "board": "7171e7a0bb9d6e8fb9119e9d32463318655d553d83a9b6a2c41b72d5b3254001",
+      "owner": false,
+      "sink_sha256": "48f80699a30697716e313225916ac32a6a930444d90c70254fa6045fc0da5b96",
+      "inputs": "nes-cart1117/fit-e-mx195s/inputs",
+      "owner_1303": false,
+      "spi_hz": 2625000
+    },
+    "vrc2a": {
+      "board": "85f7afa4cb747e59ffcc9c92b6a4e962e7ca2db0eef7919ecfe8aa3ec86c4b23",
+      "owner": false,
+      "sink_sha256": "48f80699a30697716e313225916ac32a6a930444d90c70254fa6045fc0da5b96",
+      "inputs": "nes-cart1118/fit-vrc2a/inputs",
+      "owner_1303": false,
+      "spi_hz": 2625000
+    },
+    "vrc4d": {
+      "board": "09df13676fc9486e0f99a014c3b831a5f24ea7dcd25997c3095318b21e401d01",
+      "owner": false,
+      "sink_sha256": "48f80699a30697716e313225916ac32a6a930444d90c70254fa6045fc0da5b96",
+      "inputs": "nes-cart1118/fit-vrc4d/inputs",
+      "owner_1303": false,
+      "spi_hz": 2625000
+    },
+    "m12": {
+      "board": "9ba854cf78531334052541ba3394a2c6cf1316219f520c4f6a5c341d23ad7c5e",
+      "owner": false,
+      "sink_sha256": "48f80699a30697716e313225916ac32a6a930444d90c70254fa6045fc0da5b96",
+      "inputs": "nes-cart1120/fit-m12/inputs",
+      "owner_1303": false,
+      "spi_hz": 2625000
+    },
+    "unh": {
+      "board": "3ad487af0a57525142b6ea2fcb11f56716c7311694939286fa0d79430faa098e",
+      "owner": false,
+      "sink_sha256": "3e4bede8860e931f9e1d28a64a4cda1b71a45cff30826065a0a86eed1098a9ba",
+      "inputs": "nes-cart1134/fit-unh/inputs",
+      "owner_1303": false,
+      "spi_hz": 2625000
+    },
+    "unv": {
+      "board": "29dea58a3d7098825b0264d9264a23dad3d1e7e53cbdd212e267abc5e942fa4c",
+      "owner": false,
+      "sink_sha256": "48f80699a30697716e313225916ac32a6a930444d90c70254fa6045fc0da5b96",
+      "inputs": "nes-cart1123/final-unv/inputs",
+      "owner_1303": false,
+      "spi_hz": 2625000
+    },
+    "fm1": {
+      "board": "6203d827b0c84eb4ba1933d484246cbdb0a52eb96551c4dee14a71ba774014ef",
+      "owner": false,
+      "sink_sha256": "3e4bede8860e931f9e1d28a64a4cda1b71a45cff30826065a0a86eed1098a9ba",
+      "inputs": "nes-cart1124/clip-fm1/inputs",
+      "owner_1303": false,
+      "spi_hz": 2625000
+    },
+    "nr0": {
+      "board": "965e5aab67f1a3cebc387963bd391a1dfd04fbed6c2a1b313502f9b7f84f2cde",
+      "owner": false,
+      "sink_sha256": "3e4bede8860e931f9e1d28a64a4cda1b71a45cff30826065a0a86eed1098a9ba",
+      "inputs": "nes-cart1126/config-nr0/inputs",
+      "owner_1303": true,
+      "spi_hz": 2625000
+    },
+    "t48": {
+      "board": "1de4c6fa9e9450964466c64a20989fca7721eeebed76e8223b6378231d18403e",
+      "owner": false,
+      "sink_sha256": "3e4bede8860e931f9e1d28a64a4cda1b71a45cff30826065a0a86eed1098a9ba",
+      "inputs": "nes-cart1133/fit-t48/inputs",
+      "owner_1303": false,
+      "spi_hz": 2625000
+    },
+    "b159": {
+      "board": "6a4181204e10e91b7a1172c9b0e44c603441f9df191ef0c554117355de79d9b7",
+      "owner": false,
+      "sink_sha256": "3e4bede8860e931f9e1d28a64a4cda1b71a45cff30826065a0a86eed1098a9ba",
+      "inputs": "nes-cart1135/ram-b159/inputs",
+      "owner_1303": false,
+      "spi_hz": 2625000
+    },
+    "m4lv": {
+      "board": "cbf2601cbda86e1fd32437ad6fc24beb89407225a45b15289e6b13e50ef96e64",
+      "owner": true,
+      "sink_sha256": "3e4bede8860e931f9e1d28a64a4cda1b71a45cff30826065a0a86eed1098a9ba",
+      "inputs": "nes-cart1138/fit-m4lv/inputs",
+      "owner_1303": true,
+      "spi_hz": 2625000
+    },
+    "m4tv": {
+      "board": "75e994d3df5710adb9e2d9c71087a8e4c97e814ef62b3bc31beaa5742568bbfc",
+      "owner": false,
+      "sink_sha256": "3e4bede8860e931f9e1d28a64a4cda1b71a45cff30826065a0a86eed1098a9ba",
+      "inputs": "nes-cart1139/fit-m4tv/inputs",
+      "owner_1303": false,
+      "spi_hz": 2625000
+    },
+    "t48x": {
+      "board": "73c05bf378f6b610f5dd997df496a9fef0d9ce7338a145e90535859820fcf0d4",
+      "owner": false,
+      "sink_sha256": "3e4bede8860e931f9e1d28a64a4cda1b71a45cff30826065a0a86eed1098a9ba",
+      "inputs": "nes-cart1141/fit-t48x/inputs",
+      "owner_1303": false,
+      "spi_hz": 2625000
+    },
+    "b159x": {
+      "board": "700cb36c2b28a5437f96367833aa0159f2c9f31878773d28198fd0a6b778e2e2",
+      "owner": false,
+      "sink_sha256": "3e4bede8860e931f9e1d28a64a4cda1b71a45cff30826065a0a86eed1098a9ba",
+      "inputs": "nes-cart1142/fit-b159x/inputs",
+      "owner_1303": false,
+      "spi_hz": 2625000
+    },
+    "b16e": {
+      "board": "9bf0dc6776fe941bb06c354a60b27440bf5f8ff92a84455f5d035b3f9553bf07",
+      "owner": false,
+      "sink_sha256": "3e4bede8860e931f9e1d28a64a4cda1b71a45cff30826065a0a86eed1098a9ba",
+      "inputs": "nes-cart1143/fit-b16e/inputs",
+      "owner_1303": false,
+      "spi_hz": 2625000
+    },
+    "fcgx": {
+      "board": "edef5eb48fa8d3c3abc0ac0f507576aba2199efec65369a8c37338ec6706810c",
+      "owner": false,
+      "sink_sha256": "3e4bede8860e931f9e1d28a64a4cda1b71a45cff30826065a0a86eed1098a9ba",
+      "inputs": "nes-cart1144/fit-fcgx/inputs",
+      "owner_1303": false,
+      "spi_hz": 2625000
+    },
+    "fcg": {
+      "board": "d7d637076e70faadc5fe7d33bf296ae1d326e926b92c782f0ca80e2cf85dd3d7",
+      "owner": false,
+      "sink_sha256": "3e4bede8860e931f9e1d28a64a4cda1b71a45cff30826065a0a86eed1098a9ba",
+      "inputs": "nes-cart1144/fit-fcg/inputs",
+      "owner_1303": false,
+      "spi_hz": 2625000
+    },
+    "ux512": {
+      "board": "f8f79ecf3c3cd469bcea10cefd27c2b635754fdf565209dc020f0313540673f6",
+      "owner": false,
+      "sink_sha256": "48f80699a30697716e313225916ac32a6a930444d90c70254fa6045fc0da5b96",
+      "inputs": "nes-cart1145/route-ux512/inputs",
+      "owner_1303": false,
+      "spi_hz": 2625000
+    },
+    "ser32": {
+      "board": "97228d5ef726d113de1b6ecf66589b9427987d0fe0ec17d0940de54101430a72",
+      "owner": false,
+      "sink_sha256": "3e4bede8860e931f9e1d28a64a4cda1b71a45cff30826065a0a86eed1098a9ba",
+      "inputs": "nes-cart1146/addr-ser32/inputs",
+      "owner_1303": false,
+      "spi_hz": 2625000
+    },
+    "cd11": {
+      "board": "e62dcd42ffd0824f8b080cef63fcb89865c24c07c1269f069d2d911a34dae84f",
+      "owner": false,
+      "sink_sha256": "3e4bede8860e931f9e1d28a64a4cda1b71a45cff30826065a0a86eed1098a9ba",
+      "inputs": "nes-cart1146/fit-cd11/inputs",
+      "owner_1303": false,
+      "spi_hz": 2625000
+    },
+    "ax256": {
+      "board": "a5c9e85c73b8c89ad5b2aeb5bf8a804230ccb2dab1468d653668ac88ca8c94a6",
+      "owner": false,
+      "sink_sha256": "48f80699a30697716e313225916ac32a6a930444d90c70254fa6045fc0da5b96",
+      "inputs": "nes-cart1147/fit-ax256/inputs",
+      "owner_1303": false,
+      "spi_hz": 2625000
+    },
+    "v23s": {
+      "board": "afd220ec819a0192d84e6c84dcbd4a7b15e5fb0ce7a15a17f0e5edc3dbe9034b",
+      "owner": false,
+      "sink_sha256": "3e4bede8860e931f9e1d28a64a4cda1b71a45cff30826065a0a86eed1098a9ba",
+      "inputs": "nes-cart1148/route-v23s/inputs",
+      "owner_1303": false,
+      "spi_hz": 2625000
+    },
+    "v23l": {
+      "board": "b71731cfa63e6b0e1b8c2d13ba08dca5b4ff852edc67d3e8eb1e30a2b4e43953",
+      "owner": false,
+      "sink_sha256": "3e4bede8860e931f9e1d28a64a4cda1b71a45cff30826065a0a86eed1098a9ba",
+      "inputs": "nes-cart1148/carry-v23l/inputs",
+      "owner_1303": false,
+      "spi_hz": 2625000
+    },
+    "vrc4b": {
+      "board": "74cb1c74348942a1d85b10c2feac3cbd8174ced6d76a6ffa692cad9ac16428b2",
+      "owner": false,
+      "sink_sha256": "3e4bede8860e931f9e1d28a64a4cda1b71a45cff30826065a0a86eed1098a9ba",
+      "inputs": "nes-cart1149/address-vrc4b/inputs",
+      "owner_1303": false,
+      "spi_hz": 2625000
+    },
+    "vrc7b": {
+      "board": "21d2a50806e296b021d1d32e5446dc0667539fb94a961d05658cf76b661c91be",
+      "owner": false,
+      "sink_sha256": "3e4bede8860e931f9e1d28a64a4cda1b71a45cff30826065a0a86eed1098a9ba",
+      "inputs": "nes-cart1150/fit-vrc7b/inputs",
+      "owner_1303": false,
+      "spi_hz": 2625000
+    },
+    "m5s": {
+      "board": "2345b0faec821b915714dfef7ec0785a769b5935c5a4361e1ea7bbc5990cf5c2",
+      "owner": false,
+      "sink_sha256": "48f80699a30697716e313225916ac32a6a930444d90c70254fa6045fc0da5b96",
+      "inputs": "nes-cart1152/fit-m5s/inputs",
+      "owner_1303": false,
+      "spi_hz": 2625000
+    },
+    "m5d": {
+      "board": "986ad488067830213fbb038d5256a3bab20910881cba89d6d95d3e39eb3cd863",
+      "owner": false,
+      "sink_sha256": "48f80699a30697716e313225916ac32a6a930444d90c70254fa6045fc0da5b96",
+      "inputs": "nes-cart1153/fit-m5d/inputs",
+      "owner_1303": false,
+      "spi_hz": 2625000
+    },
+    "m5z": {
+      "board": "dbde6fe55d7aefa148c7e9f8a27f90383dc0500d1570ee0eafebcc99f721b949",
+      "owner": false,
+      "sink_sha256": "48f80699a30697716e313225916ac32a6a930444d90c70254fa6045fc0da5b96",
+      "inputs": "nes-cart1157/fit-m5z-slim/inputs",
+      "owner_1303": false,
+      "spi_hz": 2625000
+    },
+    "m5g": {
+      "board": "3ee68f8627fa1c8922b20b47fba32d6626a0f49029f25dde8334ad41c301edb5",
+      "owner": false,
+      "sink_sha256": "48f80699a30697716e313225916ac32a6a930444d90c70254fa6045fc0da5b96",
+      "inputs": "nes-cart1160/fit-gaidenH/inputs",
+      "owner_1303": false,
+      "spi_hz": 2625000
+    },
+    "m5p": {
+      "board": "8f7a08970f5621b7712a45f06309d2fcb61b3f604e19c348ea40cdeb4a24b9a7",
+      "owner": false,
+      "sink_sha256": "48f80699a30697716e313225916ac32a6a930444d90c70254fa6045fc0da5b96",
+      "inputs": "nes-cart1160/fit-z2I/inputs",
+      "owner_1303": false,
+      "spi_hz": 2625000
+    }
+  },
+  "scope": "Fixed end-of-frame OAM replay. Live NROM stage save and restore. Matched ARM plans with immediate simulated commit, no timing or hardware FPS claim."
+}

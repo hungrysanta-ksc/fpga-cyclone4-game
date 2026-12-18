@@ -1,6 +1,8 @@
 # 프로젝트 현황
 
-목표는 sd2snes Cyclone IV 멀티 코어 확장이다. NES는 1160의 실기 호환성을 유지하고 **30 → 40 → 60 FPS** 순으로 개선한다. 첫 시험 후보의 속도 기준은 슈퍼마리오 3 첫 스테이지 69장에서 두 위상 각각 136 VBlank 이하다. [PR 188·189의 결과와 다음 작업](progress/pr-188.md)
+**NES 1310 · 30 FPS 도달** — 가라가 무입력 60초 실기에서 30.00 / 30.00 / 29.80 FPS를 기록했다. 세 번의 최장 표시 간격은 66.45 / 67.49 / 86.47ms였다. [PR #191 결과와 다음 단계](progress/pr-191.md) · [실기 집계](../analysis/nes-hardware1310.json)
+
+다음 PR은 디버그·배포판별 NES 보드 이미지 68개의 선택 조건과 저장 호환성을 정리하고 공통 구성을 통합한다. 정리가 끝난 뒤 40 FPS, 이후 60 FPS 순으로 진행한다. [이전 구조 개선](progress/pr-188.md)
 
 이전 모험도 4 무입력 MMC925 실기 기록은 오프닝 22.14 FPS·데모 22.23 FPS다. [실기 결과](nes-hardware925-results.ko.md) · [PR174 회고와 다음 실기 조건](progress/pr-174.md)
 
@@ -11,7 +13,7 @@
 | 코어 | 판정 | 근거·한계 |
 |---|---|---|
 | GB/GBC | 추가 성공·제품 공개 | G13C44/sd2snesHST0.9.0,[기준선](../cores/gbc/README.md)·[호환성](COMPATIBILITY.ko.md) |
-| NES | 개발 중·제품 미포함 | MMC925 모험도 4 데모 실기 22.23 FPS. SMB3 장시간·사용자 종료 확인. |
+| NES | 개발 중·제품 미포함 | 가라가 실기 30 FPS 도달. 다음은 NES 보드 이미지 통합. |
 | PC Engine | 조사 대기 | 구현·실기 성공 없음 |
 
 대상은FXPAK Pro/Mk.III,EP4CE15F17C8,STM32F401RCT6,PSRAM IS66WVE4M16EBLL-70BLI 두개다. 다른보드/전체IO승인을뜻하지않는다.
