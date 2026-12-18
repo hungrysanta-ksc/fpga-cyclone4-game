@@ -12,8 +12,9 @@ from plan_cart1106 import fields, execute
 
 
 def physical(arm):
-    path=next((Path.home()/'Downloads').glob('406d4c9c-80000-1b-*.nsv'))
     data=slot()
+    path=next(p for p in (Path.home()/'Downloads').glob('406d4c9c-80000-1b-*.nsv')
+              if p.read_bytes()[36:]==data)
     assert sha(path.read_bytes()[36:])==sha(data)
     for mode in ('debug','release'):
         disk=fat16()

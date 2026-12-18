@@ -16,12 +16,12 @@ from package_boards1311 import image, package_pair, passed, sha, timing
 from test_boards1312 import CARTS, GAMES, rom
 
 
-def controls(root,arm,*,edition=1313):
+def controls(root,arm,*,edition=1313,encode=None):
     results={}
     for key,(name,_) in GAMES.items():
         raw=rom(key).read_bytes()
         pins=(root/(key+'-pins.txt')).read_bytes()
-        assert (BASE/(key+'-pins.txt')).read_bytes()==pins
+        assert (b''.join(encode(key)) if encode else (BASE/(key+'-pins.txt')).read_bytes())==pins
         pixels=bytes(int(c,16) for _,_,y,x,c in map(bytes.split,pins.splitlines())
                      if 8<=int(y,16)<232 and 2<=int(x,16)<258)
         assert len(pixels)==57344

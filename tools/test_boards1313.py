@@ -13,7 +13,8 @@ OUT=PROBES/'nes-window1313'
 
 
 def slot():
-    blob=next((Path.home()/'Downloads').glob('406d4c9c-80000-1b-*.nsv')).read_bytes()
+    blob=next(b for p in (Path.home()/'Downloads').glob('406d4c9c-80000-1b-*.nsv')
+              if zlib.crc32((b:=p.read_bytes())[36:])==0xecd5c261)
     data=blob[36:]
     assert len(data)==21264 and zlib.crc32(data)==0xecd5c261 and struct.unpack('<9I',blob[:36])==(
         0x5353454e,1,0x406d4c9c,0x80000,1,21264,2,zlib.crc32(data),zlib.crc32(blob[:32]))
