@@ -25,7 +25,9 @@ def change(target,mode,scene,offsets):
         page=pages[(g-1)%2]
         touched=set()
         for q in a:
-            assert q[1] in (2,4)
+            assert q[1] in (2,4,5)
+            if q[1]==5:
+                assert len(q)==21 and int.from_bytes(q[15:17],'little')>=242
             at=int.from_bytes(q[11:13],'little')
             n=int.from_bytes(q[13:15] if q[1]==2 else q[15:17],'little')
             assert at+n<=4096 and touched.isdisjoint(range(at,at+n))
@@ -37,7 +39,28 @@ def change(target,mode,scene,offsets):
         timeline.append(dict(frame=i,packets=len(a),wire=sum(map(len,a)),payload=len(touched)))
     return timeline
 
-def main(trial):
+def expand_suffix(trace):
+    # The peer already validates sequence and CRC. Undo only the cold
+    # DATA5 -> DATA4 grouping to compare the other fields byte for byte.
+    result=[]
+    for q in trace:
+        if q[0]!=225:
+            result.append(q)
+            continue
+        if q[1:3]==bytes((5,2)):
+            at=int.from_bytes(q[11:13],'little')
+            length=int.from_bytes(q[15:17],'little')
+            assert len(q)==21 and at>=2048 and length>=256 and at+length==4096
+            while length:
+                n=min(192,length)
+                result.append(bytes((225,4,2))+q[5:11]+at.to_bytes(2,'little')+q[13:15]+n.to_bytes(2,'little')+q[17:-2])
+                length-=n
+                at+=n
+        else:
+            result.append(q[:3]+q[5:-2])
+    return result
+
+def main(trial,*,fold=False):
     offsets=layout()
     scenes=list(islice(pictures(),94,598))
     result={}
@@ -69,7 +92,7 @@ def main(trial):
                 assert t.trace==cold
                 faults[key]=g
             # Re-enter the original 33-column path with nonzero fine X or
-            # a changed guard. Both cold pages and the full wire trace must match.
+            # a changed guard. Both cold pages and the complete stream after undoing any cold suffix fold must match.
             for fine in (True,False):
                 data=copy.deepcopy(subset[0][1])
                 if fine:data[4][13]|=1<<30
@@ -79,7 +102,7 @@ def main(trial):
                     t=Trial(test,mode,offsets)
                     t.restart([blocks(data,generation=i) for i in range(1,4)])
                     for i in (1,2,3):assert t.play_frame(i)
-                    streams.append(t.trace)
+                    streams.append(expand_suffix(t.trace) if fold else t.trace)
                 assert streams[0]==streams[1]
             result[mode+str(phase)]=dict(control=base,candidate=candidate,old20=control,new20=measured,
                                          rejected=faults,fallback=True)
