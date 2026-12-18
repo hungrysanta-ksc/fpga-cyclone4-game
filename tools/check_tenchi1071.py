@@ -29,7 +29,7 @@ def colors(rgb):
     return result
 
 
-def inspect_plans(expected, pattern=None, *, explicit_alt=False):
+def inspect_plans(expected, pattern=None, *, explicit_alt=False, differences=None):
     import struct
     from unicorn import UC_HOOK_CODE
     from unicorn.arm_const import UC_ARM_REG_R2
@@ -98,6 +98,9 @@ def inspect_plans(expected, pattern=None, *, explicit_alt=False):
                                 pal=(attr>>1)&7
                                 screen[y*256+x+dx]=palette[(pal//4)*32+16+(pal%4)*4+pix]
             errors=sum(a!=b for a,b in zip(screen,expected[frame],strict=True))
+            if differences is not None:
+                differences.extend((i%256,i//256+8) for i,(a,b) in
+                                   enumerate(zip(screen,expected[frame],strict=True)) if a!=b)
             return dict(reconstructed_pixels=len(screen),reconstructed_mismatches=errors)
         return finish
     return attach

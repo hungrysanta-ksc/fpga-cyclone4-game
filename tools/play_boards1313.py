@@ -23,7 +23,10 @@ def reference(OUT=OUT,*,advance=False,jump=None,button='b',takeoff=220):
    local ok,msg=pcall(init)
    if not ok then out:write(tostring(msg));out:close();emu.stop(0);return end""")
     text=text.replace("out:close();emu.stop(1)", "out:write('timeout ',tostring(initialized),' ',frame,' ',emu.getState()['cpu.pc']);out:close();emu.stop(0)")
-    if jump is not None:
+    if jump is not None and button=='right':
+        text=text.replace('emu.setInput({},0)','emu.setInput({right=frame>=210},0)')
+        text=text.replace('frame>=800','frame>=400')
+    elif jump is not None:
         assert button in ('a','b')
         text=text.replace('emu.setInput({},0)','emu.setInput({right=frame>=210,'+button+
                           f'=frame>={takeoff} and (frame-{takeoff})%60<22}},0)')
@@ -37,7 +40,7 @@ def reference(OUT=OUT,*,advance=False,jump=None,button='b',takeoff=220):
     ref.ROOT=OUT
     raw=ref.run_script('resume',rom('dec'),'resume',OUT,disable_db=True,FRAME=202,HKROM='false',SU='false',BLANK_NMI='true')
     records=raw.split(b'END_NMI')
-    expected=set(range(202,2001 if advance else 801 if takeoff==220 else 401))
+    expected=set(range(202,2001 if advance else 801 if takeoff==220 and button!='right' else 401))
     if jump is not None and button=='a' and takeoff==220:
         expected.remove(557)  # no NMI during the transition
     assert not records[-1] and len(records)==1+len(expected),(len(records),raw[-96:])
