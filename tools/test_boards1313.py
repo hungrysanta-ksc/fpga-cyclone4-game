@@ -20,7 +20,7 @@ def slot():
     return data
 
 
-def replay(root,key):
+def replay(root,key,*,OUT=OUT,gameplay='f372',edition=1313,buttons=0):
     name='m4lv' if key=='old' else 'm4v'
     if not (root/name).exists():
         shutil.copytree(PREV/'trial01/m4v' if name=='m4v' else PROBES/'nes-cart1138/fit-m4lv/inputs',root/name)
@@ -38,8 +38,8 @@ def replay(root,key):
         data[20]&=~8
         return data
     run(key,OUT=root,GAMES=games,CARTS={name:(0x98,18,18,1)},seed=scene,
-        rom=lambda _:rom('dec'),buttons=0,record_trace=True,pins_only=key!='f372',adapt=adapt)
-    display(key,OUT=root,GAMES=games,edition=1313)
+        rom=lambda _:rom('dec'),buttons=buttons,record_trace=True,pins_only=key!=gameplay,adapt=adapt)
+    display(key,OUT=root,GAMES=games,edition=edition)
 
 
 def verify_readback(tb,small):

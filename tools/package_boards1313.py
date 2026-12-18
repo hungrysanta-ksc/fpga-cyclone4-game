@@ -16,7 +16,7 @@ from package_boards1311 import image, package_pair, passed, sha, timing
 from test_boards1312 import CARTS, GAMES, rom
 
 
-def controls(root,arm):
+def controls(root,arm,*,edition=1313):
     results={}
     for key,(name,_) in GAMES.items():
         raw=rom(key).read_bytes()
@@ -26,9 +26,9 @@ def controls(root,arm):
                      if 8<=int(y,16)<232 and 2<=int(x,16)<258)
         assert len(pixels)==57344
         pattern=raw[16+(1<<CARTS[name][1]):]
-        replay=passed(root,'replay-1313-'+key,'replay normal=')
+        replay=passed(root,f'replay-{edition}-'+key,'replay normal=')
         assert replay.endswith('valid=1')
-        parts=fields(key,OUT=root,edition=1313)
+        parts=fields(key,OUT=root,edition=edition)
         plans={}
         for mode in ('debug','release'):
             hook=inspect_plans({key:pixels},pattern,explicit_alt=True)

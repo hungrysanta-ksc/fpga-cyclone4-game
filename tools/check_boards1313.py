@@ -32,7 +32,7 @@ def physical(arm):
     return dict(payload=len(data),crc32=f'{zlib.crc32(data):08x}',generation=2,slot=1)
 
 
-def frame(arm,key,link=None):
+def frame(arm,key,link=None,*,edition=1313):
     before=OUT/'case01'
     base='new' if key=='roundtrip' else key
     old=(before/(base+'-pins.txt')).read_bytes()
@@ -59,9 +59,9 @@ def frame(arm,key,link=None):
     oldlog=(before/f'replay-1313-{base}-vsim.log').read_text(errors='replace')
     if base!='f650':
         assert 'patcherr=08' in oldlog and 'valid=0' in oldlog
-    replay=passed(arm,'replay-1313-'+key,'replay normal=')
+    replay=passed(arm,f'replay-{edition}-'+key,'replay normal=')
     assert replay.endswith('valid=1'),replay
-    parts=fields(key,OUT=arm,edition=1313)
+    parts=fields(key,OUT=arm,edition=edition)
     result={}
     for mode in ('debug','release'):
         hook=inspect_plans({key:pixels},rom('dec').read_bytes()[262160:],explicit_alt=True)
