@@ -23,7 +23,7 @@ def edit(path, *pairs):
     path.write_bytes(data)
 
 
-def bind_geometry(b, family, initial, large, small, *, memory_only=False):
+def bind_geometry(b, family, initial, large, small, *, memory_only=False, selector_only=False):
     # Substitute only explicit template markers, including the legacy
     # large-board ID where the two SPI status snapshots used to be.
     if not family.isidentifier() or len({int(v,16) for v in (initial,large,small)})!=3:
@@ -57,12 +57,15 @@ def bind_geometry(b, family, initial, large, small, *, memory_only=False):
     declaration=('module nes_spi_boot(', 'module nes_spi_boot(output wire @family@_small,')
     if memory_only:
         declaration=(' nes_rom_spi_check control(', ' wire @family@_small;\n nes_rom_spi_check control(')
+    memory_ports=[
+         ('boot(.check_enable','boot(.@family@_small(@family@_small),.check_enable'),
+         ('content_lifetime(.mem_clk','content_lifetime(.@family@_small(@family@_small),.mem_clk')]
+    assert not (selector_only and memory_only)
     patch(b/'nes_spi_boot.sv',declaration,
          ('control(.check_enable','control(.@family@_small(@family@_small),.check_enable'),
-         ('boot(.check_enable','boot(.@family@_small(@family@_small),.check_enable'),
-         ('content_lifetime(.mem_clk','content_lifetime(.@family@_small(@family@_small),.mem_clk'))
+         *([] if selector_only else memory_ports))
     if not memory_only:
-        bind_nes_domain(b,family,patch)
+        bind_nes_domain(b,family,patch,selector_only=selector_only)
     # After byte 5 the command, argument and inverse are stable for the
     # entire CRC and trailer. Keep error priority and SS edge unchanged.
     patch(b/'nes_rom_spi.sv',
@@ -78,7 +81,7 @@ def bind_geometry(b, family, initial, large, small, *, memory_only=False):
  wire slot_stop="""))
 
 
-def bind_nes_domain(b,family,patch):
+def bind_nes_domain(b,family,patch,*,selector_only=False):
     # Stable throughout RUN. Reuse the existing mask port through NES.
     patch(b/'nes_live_joint.sv', ('nes_probe dut(.*);',"""wire @family@_mem;
  // The configuration is stable from accepted BEGIN until FPGA reset.
@@ -87,7 +90,7 @@ def bind_nes_domain(b,family,patch):
  always @(posedge clk)begin @family@_meta<=@family@_mem;@family@_small<=@family@_meta;end
  nes_probe dut(.*);"""),
          ('loader_boot(.source_local_reset207','loader_boot(.@family@_small(@family@_mem),.source_local_reset207'),
-         ('rom_service(.chr_plane1','rom_service(.@family@_small(@family@_small),.chr_plane1'))
+         *([] if selector_only else [('rom_service(.chr_plane1','rom_service(.@family@_small(@family@_small),.chr_plane1')]))
     # Only the first stage crosses from the unrelated mem_clk to NES. The
     # second stage and all consumers keep their ordinary setup/hold checks.
     crossing = ('-from [cdc181_exact {nes_live_joint:core|nes_spi_boot:loader_boot|'

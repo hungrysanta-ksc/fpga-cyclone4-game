@@ -14,7 +14,7 @@ IMAGE='/sd2snes/nes-'+TREE+'.bi3'
 BASE=PRIOR/'trial01'
 
 
-def routes(arm,mode,installed):
+def routes(arm,mode,installed,*,baseline=BASE,replacements=None):
     """Exercise the linked SD file chooser, including entries past the longer names."""
     def choose(root,raw):
         m=Machine(root/mode/'link/src',drive(raw))
@@ -25,7 +25,7 @@ def routes(arm,mode,installed):
         assert m.call(fn,ptr)==1
         name=bytes(m.u.mem_read(m.sym['nes_board_file'],32)).split(b'\0')[0].decode()
         return m.u.mem_read(m.sym['nes_board_id'],1)[0],name
-    classifier=Machine(BASE/mode/'link/src',fat16())
+    classifier=Machine(baseline/mode/'link/src',fat16())
     accepted=changed=rejected=0
     used=set()
     for folder in ('test','nes2','nes3','nes4','nes5','nes6','fixed1'):
@@ -36,10 +36,13 @@ def routes(arm,mode,installed):
             if not board:
                 rejected+=1
                 continue
-            old,prior=choose(BASE,raw)
+            old,prior=choose(baseline,raw)
             new,current=choose(arm,raw)
             assert old==new==board
-            assert current==(IMAGE if board in (0x9f,0xa0) else prior)
+            if replacements is None:
+                assert current==(IMAGE if board in (0x9f,0xa0) else prior)
+            else:
+                assert current==replacements.get(prior,prior)
             assert current.startswith('/sd2snes/') and current.rsplit('/',1)[1] in installed
             accepted+=1
             changed+=prior!=current
@@ -72,8 +75,8 @@ def headers(arm,mode):
     return count
 
 
-def check(arm):
-    retained(arm,1317)
+def check(arm,edition=1317):
+    retained(arm,edition)
     report=json.loads((arm/'checks.json').read_bytes())
     for mode in ('debug','release'):
         assert selectors(arm,mode,BASE)['ids']==report[mode]['ids']

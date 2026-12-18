@@ -43,8 +43,11 @@ def debug_first_data(root,raw,board,expected):
     assert m.call('nes_menu_select_rom.constprop.0',ptr)==1
     u.mem_write(m.sym['__stack'],struct.pack('<III',0x21001000,0x21001001,0x21001002))
     mx=board in (0x9f,0xa0)
-    family=0xbc if mx else 0xbb if raw[6]&1 else board
-    begin={0x9f:66,0xa0:70}[board] if mx else {0x97:70,0x98:66}[board] if raw[6]&1 else 2
+    if expected=='/sd2snes/nes-m4t.bi3':
+        family,begin=0xbd,{0x98:66,0x9e:70}[board]
+    else:
+        family=0xbc if mx else 0xbb if raw[6]&1 else board
+        begin={0x9f:66,0xa0:70}[board] if mx else {0x97:70,0x98:66}[board] if raw[6]&1 else 2
     commands=[]
     class DataSeen(Exception):
         pass
@@ -102,6 +105,8 @@ def check(root,edition=1312):
         assert crc32(raw)==crc
         board=CARTS[name][0]
         horiz='/sd2snes/nes-'+name[:3]+'c.bi3'
+        mt=edition>=1319 and board==0x98
+        if mt:horiz='/sd2snes/nes-m4t.bi3'
         horizontal=raw[:6]+bytes([raw[6]&~1])+bytes(9)+raw[16:]
         for mode in ('debug','release'):
             select(BASE,mode,raw,board,'/sd2snes/nes-'+name+'.bi3')
@@ -113,7 +118,7 @@ def check(root,edition=1312):
                         h=raw[:6]+bytes((64|battery|vertical,fmt,0,0,
                                        (112 if battery else 7) if fmt else 0))+bytes(5)
                         select(root,mode,h+raw[16:],board,IMAGE if vertical else horiz)
-        assert run(board,root,1,raw=horizontal,image=horiz)['menu_released']
+        assert run(board,root,1,raw=horizontal,image=horiz,mt_v1=mt)['menu_released']
         assert debug_crc(raw,root,board)==1
         opts=dict(raw=raw,image=IMAGE,m4_v1=True)
         result=run(board,root,1,**opts,slot_replies=[bytes([board,0x82,0])+(len(raw)-16).to_bytes(3,'big')])
