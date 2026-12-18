@@ -42,7 +42,9 @@ def debug_first_data(root,raw,board,expected):
     u.mem_write(ptr,b'0:/test.nes\0')
     assert m.call('nes_menu_select_rom.constprop.0',ptr)==1
     u.mem_write(m.sym['__stack'],struct.pack('<III',0x21001000,0x21001001,0x21001002))
-    vertical=raw[6]&1
+    mx=board in (0x9f,0xa0)
+    family=0xbc if mx else 0xbb if raw[6]&1 else board
+    begin={0x9f:66,0xa0:70}[board] if mx else {0x97:70,0x98:66}[board] if raw[6]&1 else 2
     commands=[]
     class DataSeen(Exception):
         pass
@@ -61,10 +63,10 @@ def debug_first_data(root,raw,board,expected):
             else:
                 assert tx[4]^tx[5]==255 and crc8(tx[:6])==tx[6] and tx[7]==0xa5
                 if op==0x65:
-                    rx[1]=0xbb if vertical and len(commands)==1 else board
+                    rx[1]=family if len(commands)==1 else board
                     rx[2]=int(len(commands)==4)
                 if op==0x60:
-                    assert tx[4]==({0x97:70,0x98:66}[board] if vertical else 2)
+                    assert tx[4]==begin
                 if op==0x61:
                     assert tx[1:4]==bytes(3) and tx[4]==raw[16]
                     raise DataSeen

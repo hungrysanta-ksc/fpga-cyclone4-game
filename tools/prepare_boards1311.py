@@ -23,7 +23,7 @@ def edit(path, *pairs):
     path.write_bytes(data)
 
 
-def bind_geometry(b, family, initial, large, small):
+def bind_geometry(b, family, initial, large, small, *, memory_only=False):
     # Substitute only explicit template markers, including the legacy
     # large-board ID where the two SPI status snapshots used to be.
     if not family.isidentifier() or len({int(v,16) for v in (initial,large,small)})!=3:
@@ -54,10 +54,31 @@ def bind_geometry(b, family, initial, large, small):
    end
  end
  wire slot_stop="""))
-    patch(b/'nes_spi_boot.sv',('module nes_spi_boot(', 'module nes_spi_boot(output wire @family@_small,'),
+    declaration=('module nes_spi_boot(', 'module nes_spi_boot(output wire @family@_small,')
+    if memory_only:
+        declaration=(' nes_rom_spi_check control(', ' wire @family@_small;\n nes_rom_spi_check control(')
+    patch(b/'nes_spi_boot.sv',declaration,
          ('control(.check_enable','control(.@family@_small(@family@_small),.check_enable'),
          ('boot(.check_enable','boot(.@family@_small(@family@_small),.check_enable'),
          ('content_lifetime(.mem_clk','content_lifetime(.@family@_small(@family@_small),.mem_clk'))
+    if not memory_only:
+        bind_nes_domain(b,family,patch)
+    # After byte 5 the command, argument and inverse are stable for the
+    # entire CRC and trailer. Keep error priority and SS edge unchanged.
+    patch(b/'nes_rom_spi.sv',
+         ("else if(command>8'h6a || (command!=8'h61 && command!=8'h68 && ((command==8'h60)?(@family@_bound || (arg & 8'hfa)!=8'h42):(command==8'h64)?arg>1:arg!=0)))pending_header_error<=3;",
+          'else if(invalid_control)pending_header_error<=3;'),
+         ('else if(crc!=received_crc || tail!=8\'ha5 || arg_not!=~arg)', "else if(crc!=received_crc || tail!=8'ha5 || invalid_inverse)"),
+         ('wire slot_stop=', """reg invalid_control,invalid_inverse;
+ always @(posedge mem_clk)begin
+   invalid_inverse<=arg_not!=~arg;
+   invalid_control<=command>8'h6a || (command!=8'h61 && command!=8'h68 &&
+     (cmd60 ? (@family@_bound || (arg & 8'hfa)!=8'h42) : command==8'h64 ? arg>1 : arg!=0));
+ end
+ wire slot_stop="""))
+
+
+def bind_nes_domain(b,family,patch):
     # Stable throughout RUN. Reuse the existing mask port through NES.
     patch(b/'nes_live_joint.sv', ('nes_probe dut(.*);',"""wire @family@_mem;
  // The configuration is stable from accepted BEGIN until FPGA reset.
@@ -74,19 +95,6 @@ def bind_geometry(b, family, initial, large, small):
     crossing = crossing.replace('@family@_',family+'_')
     with (b/'board.sdc').open('a') as fp:
         fp.write('\nset_max_delay 45.454 '+crossing+'\nset_false_path -hold '+crossing+'\n')
-    # After byte 5 the command, argument and inverse are stable for the
-    # entire CRC and trailer. Keep error priority and SS edge unchanged.
-    patch(b/'nes_rom_spi.sv',
-         ("else if(command>8'h6a || (command!=8'h61 && command!=8'h68 && ((command==8'h60)?(@family@_bound || (arg & 8'hfa)!=8'h42):(command==8'h64)?arg>1:arg!=0)))pending_header_error<=3;",
-          'else if(invalid_control)pending_header_error<=3;'),
-         ('else if(crc!=received_crc || tail!=8\'ha5 || arg_not!=~arg)', "else if(crc!=received_crc || tail!=8'ha5 || invalid_inverse)"),
-         ('wire slot_stop=', """reg invalid_control,invalid_inverse;
- always @(posedge mem_clk)begin
-   invalid_inverse<=arg_not!=~arg;
-   invalid_control<=command>8'h6a || (command!=8'h61 && command!=8'h68 &&
-     (cmd60 ? (@family@_bound || (arg & 8'hfa)!=8'h42) : command==8'h64 ? arg>1 : arg!=0));
- end
- wire slot_stop="""))
 
 
 def board(dst):
