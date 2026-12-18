@@ -10,8 +10,8 @@ from prepare_boards1311 import BASE, OUT, PLAN
 from play_cart1144 import rom, GAMES, CARTS
 
 
-def selectors(dest, mode):
-    machines = [Machine(root/mode/'link/src',fat16()) for root in (BASE,dest)]
+def selectors(dest, mode, baseline=BASE):
+    machines = [Machine(root/mode/'link/src',fat16()) for root in (baseline,dest)]
     def flags(m, i, batt):
         m.u.mem_write(m.sym['nes_board_id'],bytes([i]))
         m.u.mem_write(m.sym['nes_cart_battery'],bytes([batt]))
@@ -50,9 +50,9 @@ def ux_cases(dest):
     return cases
 
 
-def save_pair(dest,idx,raw,battery,game=None):
+def save_pair(dest,idx,raw,battery,game=None,baseline=BASE):
     for mode in ('debug','release'):
-        for src,target in ((BASE,dest),(dest,BASE)):
+        for src,target in ((baseline,dest),(dest,baseline)):
             result=state(idx,crc32(raw),len(raw)-16,21264,root=src,restore_root=target,
                          mode=mode,has_battery=battery,gameplay=game)
             assert result==(game if game else 21264)

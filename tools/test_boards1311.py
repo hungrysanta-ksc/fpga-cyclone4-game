@@ -20,26 +20,31 @@ def change(tb, src, dst):
 def transfers(tb, name):
     small = int(name == 'fcg')
     tb = old.guard(tb, name)
-    tb = change(tb, 'wire short_prg;', 'wire short_prg,fcg_small;')
-    tb = change(tb, '.load_begin(first),', '.load_begin(first),.fcg_small(fcg_small),')
+    return geometry_cases(tb,small)
+
+
+def geometry_cases(tb,small,*,prefix='fcg',family='ba'):
+    tb = change(tb, 'wire short_prg;', f'wire short_prg,{prefix}_small;')
+    tb = change(tb, '.load_begin(first),', f'.load_begin(first),.{prefix}_small({prefix}_small),')
     tb = change(tb, "packet('h60,0,2", "packet('h60,0,"+str(66+4*small))
     tb = change(tb, "packet('h60,0,3", "packet('h60,0,"+str(67+4*small))
     tb = change(tb, 'bit bad_crc=0;', 'bit bad_crc=0,bad_inverse=0;')
     tb = change(tb, 'b[5]=~arg;', 'b[5]=(~arg)^bad_inverse;')
-    return change(tb, 'restart();bad_crc=1;', f"""restart();packet('h65,0,0);
-   if(rx[1]!==8'hba || ready || loaded)$fatal(1,"initial family");
+    tb = change(tb, 'restart();bad_crc=1;', f"""restart();packet('h65,0,0);
+   if(rx[1]!==8'h{family} || ready || loaded)$fatal(1,"initial family");
    packet('h60,0,2);
    if(!spi_failed || ready || loaded)$fatal(1,"old BEGIN");
    restart();bad_inverse=1;packet('h60,0,{66+4*small});bad_inverse=0;
-   if(!spi_failed || ready || loaded || endpoint.fcg_bound)$fatal(1,"bad inverse");
+   if(!spi_failed || ready || loaded || endpoint.{prefix}_bound)$fatal(1,"bad inverse");
    restart();packet('h60,0,{74+4*small});
-   if(!spi_failed || ready || loaded || endpoint.fcg_bound)$fatal(1,"unknown mode");
+   if(!spi_failed || ready || loaded || endpoint.{prefix}_bound)$fatal(1,"unknown mode");
    restart();packet('h60,0,{66+4*small});
-   if(!ready || fcg_small!==1'b{small})$fatal(1,"bind");
+   if(!ready || {prefix}_small!==1'b{small})$fatal(1,"bind");
    status(1,0);
    packet('h60,0,{70-4*small});
-   if(!spi_failed || loaded || fcg_small!==1'b{small})$fatal(1,"rebind");
+   if(!spi_failed || loaded || {prefix}_small!==1'b{small})$fatal(1,"rebind");
    restart();bad_crc=1;""")
+    return tb
 
 
 def suite(root, name, tests):

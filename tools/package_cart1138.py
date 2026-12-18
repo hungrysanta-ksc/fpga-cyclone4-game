@@ -57,14 +57,14 @@ def render(key):
                 planner=plans,replay=replay)
 
 
-def sprites(key,parts):
+def sprites(key,parts,*,root=OUT,edition=1138):
     # Rebuild each scanline directly from pattern fetches. The owner
     # list must already be in primary order before compacting.
     from collections import defaultdict
     seen=defaultdict(list)
     transient={}
     fragments=0
-    for line in (OUT/f'replay-1138-{key}-vsim.log').read_text(errors='replace').splitlines():
+    for line in (root/f'replay-{edition}-{key}-vsim.log').read_text(errors='replace').splitlines():
         if not line.startswith('# SPR '):continue
         v=int(line.split()[2],16)
         y=(v>>25)&255

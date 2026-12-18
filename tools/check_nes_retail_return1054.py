@@ -5,9 +5,13 @@ from pathlib import Path
 from check_nes_pair1054 import Machine, WORK, drive, UC_HOOK_CODE, UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2, UC_ARM_REG_PC, UC_ARM_REG_LR
 from check_ff3_sd1043 import crc8
 
-def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image=None, reject_crc=False, expected_prg_bytes=None, slot_replies=(), *, fcg_v1=False, wrong_fcg_id=None, installed=None):
-    if wrong_fcg_id:
-        assert fcg_v1 and wrong_fcg_id in ('initial','bound')
+def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image=None, reject_crc=False, expected_prg_bytes=None, slot_replies=(), *, fcg_v1=False, wrong_fcg_id=None, installed=None, m4_v1=False, wrong_m4_id=None):
+    assert not (m4_v1 and fcg_v1)
+    if wrong_m4_id:assert m4_v1
+    if wrong_fcg_id:assert fcg_v1
+    wrong_id=wrong_fcg_id or wrong_m4_id
+    if wrong_id:
+        assert wrong_id in ('initial','bound')
     if raw is None:
         raw=next((Path.home()/'Downloads/test').glob('Hoshi no Kirby*.nes' if board==0x7c else 'Final Fantasy III*rel.DWYN*.nes')).read_bytes()
     prg=raw[4]*16384 if expected_prg_bytes is None else expected_prg_bytes
@@ -88,6 +92,9 @@ def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image
                 if op==0x60:
                     short=(board,prg) in ((0x90,0x80000),(0x92,0x20000))
                     begin=7 if short else 3
+                    if m4_v1:
+                        assert raw[6]&1 and (board,total) in ((0x97,393216),(0x98,524288))
+                        begin=71 if board==0x97 else 67
                     if fcg_v1:
                         assert (board,total) in ((0xab,524288),(0xac,262144))
                         begin=67 if board==0xab else 71
@@ -126,11 +133,11 @@ def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image
                     else:
                         flags=2
                 else:assert op==0x65
-                rx[1]=0xba if fcg_v1 and not sequence else board
-                if wrong_fcg_id=='initial' and not sequence:
+                rx[1]=board if sequence else 0xbb if m4_v1 else 0xba if fcg_v1 else board
+                if wrong_id=='initial' and not sequence:
                     rx[1]=board
-                if wrong_fcg_id=='bound' and sequence==[0x60]:
-                    rx[1]=0xab if board==0xac else 0xac
+                if wrong_id=='bound' and sequence==[0x60]:
+                    rx[1]={0x97:0x98,0x98:0x97,0xab:0xac,0xac:0xab}[board]
                 rx[2]=flags
                 if retry_delays is not None and op==0x65 and not count:
                     probes+=1
@@ -164,14 +171,14 @@ def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image
         assert messages[-1][1:] == ('%u%%',100)
         assert configs==['/sd2snes/nes-chrram.bi3']
         return dict(base_restored=False,mutations=sequence,status_probes=probes)
-    if wrong_fcg_id=='bound':
+    if wrong_id=='bound':
         # A BEGIN that may already have mutated the board invokes the
         # existing CF86 reset guard. Do not report this as a menu return.
         assert not finished and sequence==[0x60] and configs==[image]
         assert events[-1]==('reset',1) and not m.writes
         return dict(rejected_before_start=True,held_reset=True)
     assert finished
-    if wrong_fcg_id or (installed is not None and image.split('/')[-1] not in installed):
+    if wrong_id or (installed is not None and image.split('/')[-1] not in installed):
         assert not sequence
         assert configs==[image,'/sd2snes/fpga_base.bi3'] and not m.writes
         assert m.call('nes_menu_diagnostic_prepared',1)==1

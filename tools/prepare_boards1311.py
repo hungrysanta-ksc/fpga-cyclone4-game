@@ -23,33 +23,77 @@ def edit(path, *pairs):
     path.write_bytes(data)
 
 
+def bind_geometry(b, family, initial, large, small):
+    # Substitute only explicit template markers, including the legacy
+    # large-board ID where the two SPI status snapshots used to be.
+    if not family.isidentifier() or len({int(v,16) for v in (initial,large,small)})!=3:
+        raise ValueError('ambiguous geometry profile')
+
+    def patch(path, *changes):
+        def subst(text):
+            if not isinstance(text,str):
+                return text
+            return (text.replace('@family@',family).replace('@large@',large)
+                    .replace('@small@',small).replace('@initial@',initial))
+        edit(path, *(tuple(map(subst,pair)) for pair in changes))
+
+    patch(b/'nes_rom_spi.sv',
+         ('output reg load_begin,load_chr32,','output reg @family@_small,load_begin,load_chr32,'),
+         ('reg [7:0] pending_arg;', """reg [7:0] pending_arg;
+ reg @family@_bound;
+ wire [7:0] @family@_id=@family@_bound ? (@family@_small ? 8'h@small@ : 8'h@large@) : 8'h@initial@;"""),
+         ("(arg!=2 && arg!=3)", "(@family@_bound || (arg & 8'hfa)!=8'h42)"),
+         ("snapshot<={8'h@large@,", "snapshot<={@family@_id,", 2),
+         ('wire slot_stop=',"""// Predecode geometry into the same pipeline as the data.
+ // A rejected frame cannot bind the mode or issue a memory write.
+ always @(posedge mem_clk or posedge reset)begin
+   if(reset)begin @family@_small<=0;@family@_bound<=0;end
+   else begin
+     if(captured && pending_command==0 && !@family@_bound)@family@_small<=pending_arg[2];
+     if(load_begin)@family@_bound<=1;
+   end
+ end
+ wire slot_stop="""))
+    patch(b/'nes_spi_boot.sv',('module nes_spi_boot(', 'module nes_spi_boot(output wire @family@_small,'),
+         ('control(.check_enable','control(.@family@_small(@family@_small),.check_enable'),
+         ('boot(.check_enable','boot(.@family@_small(@family@_small),.check_enable'),
+         ('content_lifetime(.mem_clk','content_lifetime(.@family@_small(@family@_small),.mem_clk'))
+    # Stable throughout RUN. Reuse the existing mask port through NES.
+    patch(b/'nes_live_joint.sv', ('nes_probe dut(.*);',"""wire @family@_mem;
+ // The configuration is stable from accepted BEGIN until FPGA reset.
+ // The NES domain stays in reset through the complete ROM load.
+ (* preserve *) reg @family@_meta,@family@_small;
+ always @(posedge clk)begin @family@_meta<=@family@_mem;@family@_small<=@family@_meta;end
+ nes_probe dut(.*);"""),
+         ('loader_boot(.source_local_reset207','loader_boot(.@family@_small(@family@_mem),.source_local_reset207'),
+         ('rom_service(.chr_plane1','rom_service(.@family@_small(@family@_small),.chr_plane1'))
+    # Only the first stage crosses from the unrelated mem_clk to NES. The
+    # second stage and all consumers keep their ordinary setup/hold checks.
+    crossing = ('-from [cdc181_exact {nes_live_joint:core|nes_spi_boot:loader_boot|'
+                'nes_rom_spi_check:control|@family@_small}] -to [cdc181_exact {nes_live_joint:core|@family@_meta}]')
+    crossing = crossing.replace('@family@_',family+'_')
+    with (b/'board.sdc').open('a') as fp:
+        fp.write('\nset_max_delay 45.454 '+crossing+'\nset_false_path -hold '+crossing+'\n')
+    # After byte 5 the command, argument and inverse are stable for the
+    # entire CRC and trailer. Keep error priority and SS edge unchanged.
+    patch(b/'nes_rom_spi.sv',
+         ("else if(command>8'h6a || (command!=8'h61 && command!=8'h68 && ((command==8'h60)?(@family@_bound || (arg & 8'hfa)!=8'h42):(command==8'h64)?arg>1:arg!=0)))pending_header_error<=3;",
+          'else if(invalid_control)pending_header_error<=3;'),
+         ('else if(crc!=received_crc || tail!=8\'ha5 || arg_not!=~arg)', "else if(crc!=received_crc || tail!=8'ha5 || invalid_inverse)"),
+         ('wire slot_stop=', """reg invalid_control,invalid_inverse;
+ always @(posedge mem_clk)begin
+   invalid_inverse<=arg_not!=~arg;
+   invalid_control<=command>8'h6a || (command!=8'h61 && command!=8'h68 &&
+     (cmd60 ? (@family@_bound || (arg & 8'hfa)!=8'h42) : command==8'h64 ? arg>1 : arg!=0));
+ end
+ wire slot_stop="""))
+
+
 def board(dst):
     s = PROBES / 'nes-cart1144/fit-fcgx/inputs'
     b = dst / 'fcgu'
     shutil.copytree(s, b)
-    # Initial ID BA is reserved for this family/revision. After accepted BEGIN
-    # report the original profile, including during the slot STOP/restart.
-    edit(b/'nes_rom_spi.sv',
-         ('output reg load_begin,load_chr32,','output reg fcg_small,load_begin,load_chr32,'),
-         ('reg [7:0] pending_arg;', """reg [7:0] pending_arg;
- reg fcg_bound;
- wire [7:0] fcg_id=fcg_bound ? (fcg_small ? 8'hac : 8'hab) : 8'hba;"""),
-         ("(arg!=2 && arg!=3)", "(fcg_bound || (arg & 8'hfa)!=8'h42)"),
-         ("snapshot<={8'hab,", "snapshot<={fcg_id,", 2),
-         ('wire slot_stop=',"""// Predecode geometry into the same pipeline as the data.
- // A rejected frame cannot bind the mode or issue a memory write.
- always @(posedge mem_clk or posedge reset)begin
-   if(reset)begin fcg_small<=0;fcg_bound<=0;end
-   else begin
-     if(captured && pending_command==0 && !fcg_bound)fcg_small<=pending_arg[2];
-     if(load_begin)fcg_bound<=1;
-   end
- end
- wire slot_stop="""))
-    edit(b/'nes_spi_boot.sv',('module nes_spi_boot(', 'module nes_spi_boot(output wire fcg_small,'),
-         ('control(.check_enable','control(.fcg_small(fcg_small),.check_enable'),
-         ('boot(.check_enable','boot(.fcg_small(fcg_small),.check_enable'),
-         ('content_lifetime(.mem_clk','content_lifetime(.fcg_small(fcg_small),.mem_clk'))
+    bind_geometry(b, 'fcg', 'ba', 'ab', 'ac')
     edit(b/'nes_source_epoch207.sv', ('module nes_source_epoch207(', 'module nes_source_epoch207(input wire fcg_small,'),
          ("loaded_bytes!=20'h80000", "loaded_bytes!=(fcg_small ? 20'h40000 : 20'h80000)"))
     edit(b/'nes_rom_boot.sv',('module nes_rom_boot(', 'module nes_rom_boot(input wire fcg_small,'),
@@ -64,15 +108,6 @@ def board(dst):
  wire writing_chr=fcg_small ? loaded_bytes[17] : loaded_bytes[18];"""),
          ('loaded_bytes[18]?', 'writing_chr?',4),
          ("{4'd0,loaded_bytes[17:0]}","{4'd0,loaded_bytes[17] & ~fcg_small,loaded_bytes[16:0]}"))
-    # Stable throughout RUN. Reuse the existing mask port through NES.
-    edit(b/'nes_live_joint.sv', ('nes_probe dut(.*);',"""wire fcg_mem;
- // The configuration is stable from accepted BEGIN until FPGA reset.
- // The NES domain stays in reset through the complete ROM load.
- (* preserve *) reg fcg_meta,fcg_small;
- always @(posedge clk)begin fcg_meta<=fcg_mem;fcg_small<=fcg_meta;end
- nes_probe dut(.*);"""),
-         ('loader_boot(.source_local_reset207','loader_boot(.fcg_small(fcg_mem),.source_local_reset207'),
-         ('rom_service(.chr_plane1','rom_service(.fcg_small(fcg_small),.chr_plane1'))
     edit(b/'nes_probe.sv', ('module nes_probe(', 'module nes_probe(input wire fcg_small,'),
          ("21'h03ffff", "(fcg_small ? 21'h01ffff : 21'h03ffff)"),
          ("20'h3ffff", "(fcg_small ? 20'h1ffff : 20'h3ffff)"))
@@ -85,25 +120,6 @@ def board(dst):
          ("22'h240000", "(fcg_small ? 22'h220000 : 22'h240000)",2))
 
 
-    # Only the first stage crosses from the unrelated mem_clk to NES. The
-    # second stage and all consumers keep their ordinary setup/hold checks.
-    crossing = ('-from [cdc181_exact {nes_live_joint:core|nes_spi_boot:loader_boot|'
-                'nes_rom_spi_check:control|fcg_small}] -to [cdc181_exact {nes_live_joint:core|fcg_meta}]')
-    with (b/'board.sdc').open('a') as fp:
-        fp.write('\nset_max_delay 45.454 '+crossing+'\nset_false_path -hold '+crossing+'\n')
-    # After byte 5 the command, argument and inverse are stable for the
-    # entire CRC and trailer. Keep error priority and SS edge unchanged.
-    edit(b/'nes_rom_spi.sv',
-         ("else if(command>8'h6a || (command!=8'h61 && command!=8'h68 && ((command==8'h60)?(fcg_bound || (arg & 8'hfa)!=8'h42):(command==8'h64)?arg>1:arg!=0)))pending_header_error<=3;",
-          'else if(invalid_control)pending_header_error<=3;'),
-         ('else if(crc!=received_crc || tail!=8\'ha5 || arg_not!=~arg)', "else if(crc!=received_crc || tail!=8'ha5 || invalid_inverse)"),
-         ('wire slot_stop=', """reg invalid_control,invalid_inverse;
- always @(posedge mem_clk)begin
-   invalid_inverse<=arg_not!=~arg;
-   invalid_control<=command>8'h6a || (command!=8'h61 && command!=8'h68 &&
-     (cmd60 ? (fcg_bound || (arg & 8'hfa)!=8'h42) : command==8'h64 ? arg>1 : arg!=0));
- end
- wire slot_stop="""))
 
 
 def policy(s):

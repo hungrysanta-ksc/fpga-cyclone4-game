@@ -23,13 +23,13 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def image(arm, final):
+def image(arm, final, *, tree='fcgu', filename='nes-f16.bi3'):
     fit=final/'fit'
     result=timing(fit)
     assert len((fit/'sram.tsv').read_text().splitlines())==1
-    for f in (final/'fcgu').rglob('*'):
+    for f in (final/tree).rglob('*'):
         if f.is_file():
-            assert f.read_bytes()==(fit/'inputs'/f.relative_to(final/'fcgu')).read_bytes()
+            assert f.read_bytes()==(fit/'inputs'/f.relative_to(final/tree)).read_bytes()
     raw=(fit/'board.rbf').read_bytes()
     data=encode(raw)
     assert decode(data)==raw and len(data)<=1048576
@@ -42,7 +42,7 @@ def image(arm, final):
         assert proof['passed'] and proof['rbf_sha256']==sha(raw) and proof['image_sha256']==sha(data)
     result.update(rbf_sha256=sha(raw),image_sha256=sha(data),image_bytes=len(data),
                   programmer='linked source FatFS and RLE, simulated GPIO')
-    (final/'nes-f16.bi3').write_bytes(data)
+    (final/filename).write_bytes(data)
     (final/'verified.json').write_text(json.dumps(result,indent=2))
     return result
 
@@ -91,18 +91,18 @@ def verify(arm, final):
     return report
 
 
-def packs(arm,final,report):
-    out=OUT/'handoff'
+def package_pair(arm,final,report,*,work,source,archives,retired,target,filename,expected_count):
+    edition=report['edition']
+    assert filename in target and not retired.intersection(target)
+    out=work/'handoff'
     out.mkdir(exist_ok=True)
-    blob=(final/'nes-f16.bi3').read_bytes()
+    blob=(final/filename).read_bytes()
     assert sha(blob)==report['fit']['image_sha256']
     assert decode(blob)==(final/'fit/board.rbf').read_bytes()
-    guide=(REPO/'docs/nes-boards1311.ko.md').read_bytes()
+    guide=(REPO/f'docs/nes-boards{edition}.ko.md').read_bytes()
     report['archives']={}
-    retired={'nes-'+n+'.bi3' for n in ('unv','uorom','fcg','fcgx')}
-    target={'nes-'+n+'.bi3' for n in PLAN['routes']}-retired|{'nes-f16.bi3'}
-    for mode,info in PLAN['archives'].items():
-        base=PROBES/'nes-window1310/handoff'/info['zip']
+    for mode,info in archives.items():
+        base=source/'handoff'/info['zip']
         assert sha(base.read_bytes())==info['sha256']
         with ZipFile(base) as z:
             prior=json.loads(z.read('manifest.json'))['files']
@@ -111,23 +111,25 @@ def packs(arm,final,report):
         for k in retired:
             del files[k]
         fw=(arm/mode/'link/src/obj-nes-100/firmware.stm').read_bytes()
+        if 'sha256' in report['arm'][mode]:
+            assert sha(fw)==report['arm'][mode]['sha256']
         assert len(fw)==report['arm'][mode]['flash']<=212992
-        files.update({'firmware.stm':fw,'nes-f16.bi3':blob})
+        files.update({'firmware.stm':fw,filename:blob})
         assert {k for k in files if k.startswith('nes-') and k.endswith('.bi3')}==target
         assert not any(k.encode() in fw for k in retired)
-        assert len(target)==len(set(sha(files[k]) for k in target))==65
+        assert len(target)==len(set(sha(files[k]) for k in target))==expected_count
         hashes={k:sha(v) for k,v in files.items()}
-        assert {k for k in hashes if hashes[k]!=prior.get(k)}=={'firmware.stm','nes-f16.bi3'}
+        assert {k for k in hashes if hashes[k]!=prior.get(k)}=={'firmware.stm',filename}
         # Clean and overlay trees resolve the same current entries.
         for tree in (hashes,prior|hashes):
             assert all(tree.get(n)==hashes[n] for n in target)
-        path=out/info['zip'].replace('1310','1311')
+        path=out/info['zip'].replace(str(report['baseline']),str(edition))
         with ZipFile(path,'w',compression=ZIP_DEFLATED) as z:
             for k,v in files.items():
                 assert '/' not in k and k.endswith(('.bin','.bi3','.stm'))
                 z.writestr('sd2snes/'+k,v)
             z.writestr('README-KO.txt',guide)
-            z.writestr('manifest.json',json.dumps(dict(edition=1311,profile=mode,files=hashes),indent=2)+'\n')
+            z.writestr('manifest.json',json.dumps(dict(edition=edition,profile=mode,files=hashes),indent=2)+'\n')
         with ZipFile(path) as z:
             assert z.testzip() is None and z.read('README-KO.txt')==guide
             assert {k:sha(z.read('sd2snes/'+k)) for k in files}==json.loads(z.read('manifest.json'))['files']
@@ -135,6 +137,13 @@ def packs(arm,final,report):
         report['archives'][mode]=dict(zip=path.name,sha256=sha(path.read_bytes()),flash_sha256=sha(fw),
                                       images=len(target),image_bytes=total,saved_bytes=info['image_bytes']-total)
     (out/'README-KO.txt').write_bytes(guide)
+
+
+def packs(arm,final,report):
+    retired={'nes-'+n+'.bi3' for n in ('unv','uorom','fcg','fcgx')}
+    target={'nes-'+n+'.bi3' for n in PLAN['routes']}-retired|{'nes-f16.bi3'}
+    package_pair(arm,final,report,work=OUT,source=PROBES/'nes-window1310',archives=PLAN['archives'],
+                 retired=retired,target=target,filename='nes-f16.bi3',expected_count=65)
     report['scope']='120 s Mesen reference per game. One post-start NMI/ROM in Questa plus linked ARM pixel replay. SD tree checks in memory, linked FatFS using virtual disk. No physical FPS or board test.'
     (REPO/'analysis/nes-boards1311.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
     print(report['archives'])

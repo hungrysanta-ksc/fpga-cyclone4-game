@@ -1,0 +1,134 @@
+"""Linked ARM checks with a virtual FAT and an independently modelled board."""
+import hashlib
+import json
+import struct
+import sys
+from zlib import crc32
+from check_boards1311 import selectors
+from check_surom1085 import Machine, drive, classify, run, debug_crc
+from prepare_boards1312 import OUT, BASE
+from test_boards1312 import CARTS, GAMES, rom
+from play_cart1144 import GAMES as FCG, rom as fcg_rom, CARTS as BAND
+
+IMAGE='/sd2snes/nes-m4v.bi3'
+
+
+def select(root,mode,raw,board,expected):
+    m=Machine(root/mode/'link/src',drive(raw))
+    m.u.mem_map(0xe000e000,4096)
+    ptr=m.sym['file_lfn']
+    m.u.mem_write(ptr,b'0:/test.nes\0')
+    fn,=[k for k in m.sym if k.startswith('nes_menu_select_rom')]
+    assert m.call(fn,ptr)==1
+    assert bytes(m.u.mem_read(m.sym['nes_board_file'],32)).split(b'\0')[0]==expected.encode()
+    for k,v in [('nes_board_id',board),('nes_nr_vertical',raw[6]&1),('nes_cart_battery',raw[6]&2)]:
+        assert m.u.mem_read(m.sym[k],1)[0]==v,(k,v)
+    assert classify(m,raw[:16],len(raw))==board
+    for delta in (-1,1):
+        assert not classify(m,raw[:16],len(raw)+delta)
+
+
+def debug_first_data(root,raw,board,expected):
+    """Execute the linked menu, file checks and BEGIN through the first data byte."""
+    from unicorn import UC_HOOK_CODE
+    from unicorn.arm_const import UC_ARM_REG_R0,UC_ARM_REG_R1,UC_ARM_REG_R2,UC_ARM_REG_PC,UC_ARM_REG_LR
+    from check_ff3_sd1043 import crc8
+    m=Machine(root/'debug/link/src',drive(raw))
+    u=m.u
+    u.mem_map(0xe000e000,4096)
+    u.mem_map(0x21000000,0x2000)
+    u.mem_map(0x20010000,0x1000)
+    ptr=m.sym['file_lfn']
+    u.mem_write(ptr,b'0:/test.nes\0')
+    assert m.call('nes_menu_select_rom.constprop.0',ptr)==1
+    u.mem_write(m.sym['__stack'],struct.pack('<III',0x21001000,0x21001001,0x21001002))
+    vertical=raw[6]&1
+    commands=[]
+    class DataSeen(Exception):
+        pass
+    def device(cpu,pc,size,fn):
+        a,b,c=(cpu.reg_read(r) for r in (UC_ARM_REG_R0,UC_ARM_REG_R1,UC_ARM_REG_R2))
+        if fn=='nes_diag_fpga_pgm':
+            assert bytes(cpu.mem_read(a,len(expected)+1))==expected.encode()+b'\0'
+        if fn=='nes_rom_spi_transfer':
+            tx=bytes(cpu.mem_read(b,8))
+            op=tx[0]
+            assert op==(0x65,0x70,0x60,0x65,0x61)[len(commands)]
+            commands.append(op)
+            rx=bytearray(8)
+            if op==0x70:
+                rx[1:3]=bytes([0xe5,1])
+            else:
+                assert tx[4]^tx[5]==255 and crc8(tx[:6])==tx[6] and tx[7]==0xa5
+                if op==0x65:
+                    rx[1]=0xbb if vertical and len(commands)==1 else board
+                    rx[2]=int(len(commands)==4)
+                if op==0x60:
+                    assert tx[4]==({0x97:70,0x98:66}[board] if vertical else 2)
+                if op==0x61:
+                    assert tx[1:4]==bytes(3) and tx[4]==raw[16]
+                    raise DataSeen
+            cpu.mem_write(c,bytes(rx))
+        cpu.reg_write(UC_ARM_REG_R0,int(fn!='nes_menu_base_only116'))
+        cpu.reg_write(UC_ARM_REG_PC,cpu.reg_read(UC_ARM_REG_LR))
+    for fn in ('nes_diag_progress','nes_diag_fpga_pgm','configured','nes_return_spi_ready',
+               'nes_cf86_arm094','slow_begin','nes_checkpoint112','nes_menu_base_only116','nes_rom_spi_transfer'):
+        pc=m.sym[fn]&~1
+        u.hook_add(UC_HOOK_CODE,device,fn,pc,pc)
+    try:
+        m.call('prepare_rom893.constprop.0',m.sym['selected_rom'],m.sym['nes_board_file'],0,
+               0x21000000,instructions=220000000)
+    except DataSeen:
+        return commands
+    raise AssertionError(commands)
+
+
+def check(root):
+    results={}
+    for mode in ('debug','release'):
+        fw=(root/mode/'link/src/obj-nes-100/firmware.stm').read_bytes()
+        size,crc,inv=struct.unpack_from('<III',fw,8)
+        assert fw[:4]==b'STM3' and len(fw)==size+512<=212992 and crc32(fw[512:])==crc==(inv^0xffffffff)
+        for tag in ('progress','game-last','frame','stop'):
+            assert (('nes-'+tag+'-debug1312').encode() in fw)==(mode=='debug')
+        results[mode]=dict(flash=len(fw),sha256=hashlib.sha256(fw).hexdigest(),
+                           **selectors(root,mode,BASE))
+        print(mode,len(fw),results[mode]['local_header_cases'],flush=True)
+    assert results['debug']['ids']==results['release']['ids']
+    for key,(name,crc) in GAMES.items():
+        raw=rom(key).read_bytes()
+        assert crc32(raw)==crc
+        board=CARTS[name][0]
+        horiz='/sd2snes/nes-'+name[:3]+'c.bi3'
+        horizontal=raw[:6]+bytes([raw[6]&~1])+bytes(9)+raw[16:]
+        for mode in ('debug','release'):
+            select(BASE,mode,raw,board,'/sd2snes/nes-'+name+'.bi3')
+            select(root,mode,raw,board,IMAGE)
+            select(root,mode,horizontal,board,horiz)
+            for fmt in (0,8):
+                for battery in (0,2):
+                    for vertical in (0,1):
+                        h=raw[:6]+bytes((64|battery|vertical,fmt,0,0,
+                                       (112 if battery else 7) if fmt else 0))+bytes(5)
+                        select(root,mode,h+raw[16:],board,IMAGE if vertical else horiz)
+        assert run(board,root,1,raw=horizontal,image=horiz)['menu_released']
+        assert debug_crc(raw,root,board)==1
+        opts=dict(raw=raw,image=IMAGE,m4_v1=True)
+        result=run(board,root,1,**opts,slot_replies=[bytes([board,0x82,0])+(len(raw)-16).to_bytes(3,'big')])
+        for stage in ('initial','bound'):
+            result[stage]=run(board,root,1,**opts,wrong_m4_id=stage)
+        assert result['bound']['held_reset'] and result['initial']['rejected_before_start']
+        result['debug_first_data']=debug_first_data(root,raw,board,IMAGE)
+        result['debug_horizontal']=debug_first_data(root,horizontal,board,horiz)
+        results[key]=result
+        print('PASS',key,flush=True)
+    for key,(name,_) in FCG.items():
+        assert run(BAND[name][0],root,1,raw=fcg_rom(key).read_bytes(),
+                   image='/sd2snes/nes-f16.bi3',fcg_v1=True)['menu_released']
+    results.update(horizontal_pairs=2,fcg_controls=2,synthetic_per_link=24)
+    (root/'checks.json').write_text(json.dumps(results,indent=2))
+    print('PASS ARM routes, header edges, BEGIN identities, retained STOP and menu')
+
+
+if __name__=='__main__':
+    check(OUT/sys.argv[1])
