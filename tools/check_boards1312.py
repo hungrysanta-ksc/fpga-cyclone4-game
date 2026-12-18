@@ -83,14 +83,14 @@ def debug_first_data(root,raw,board,expected):
     raise AssertionError(commands)
 
 
-def check(root):
+def check(root,edition=1312):
     results={}
     for mode in ('debug','release'):
         fw=(root/mode/'link/src/obj-nes-100/firmware.stm').read_bytes()
         size,crc,inv=struct.unpack_from('<III',fw,8)
         assert fw[:4]==b'STM3' and len(fw)==size+512<=212992 and crc32(fw[512:])==crc==(inv^0xffffffff)
         for tag in ('progress','game-last','frame','stop'):
-            assert (('nes-'+tag+'-debug1312').encode() in fw)==(mode=='debug')
+            assert (('nes-'+tag+'-debug'+str(edition)).encode() in fw)==(mode=='debug')
         results[mode]=dict(flash=len(fw),sha256=hashlib.sha256(fw).hexdigest(),
                            **selectors(root,mode,BASE))
         print(mode,len(fw),results[mode]['local_header_cases'],flush=True)

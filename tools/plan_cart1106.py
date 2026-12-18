@@ -80,7 +80,10 @@ def execute(root,mode,key,parts,*,CARTS=CARTS,GAMES=GAMES,inspect_frame=None):
     def field(k):return m.u.mem_read(m.video+m.layout['nes_native_video165'][k],1)[0]
     report=dict(valid=valid,error=field('error'),mask=field('display_mask'),groups=field('groups'),plans=len(m.plans))
     if valid and inspect_frame:
-        table=m.u.mem_read(m.video+video['hdma'],field('hdma_size'))
+        # A scroll effect can create over 50 five-byte runs.
+        size=int.from_bytes(m.u.mem_read(m.video+video['hdma_size'],2),'little')
+        assert 0<size<=1121
+        table=m.u.mem_read(m.video+video['hdma'],size)
         assert table[-1]==0 and len(table)%5==1
         scroll=[]
         for n,x,y in struct.iter_unpack('<BHH',table[:-1]):

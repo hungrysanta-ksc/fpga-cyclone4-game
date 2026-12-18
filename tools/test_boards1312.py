@@ -28,7 +28,7 @@ def scene(key):
     return data
 
 
-def io(root,name):
+def io(root,name,*,guard=None):
     small=int(name=='m4sv')
     bits=CARTS[name][1]
     def transfer(tb):
@@ -36,7 +36,8 @@ def io(root,name):
         if not small:
             tb=change(tb,"edge_write(n-1);","edge_write(prg+'h1ffff);edge_write(prg+'h20000);edge_write(n-1);")
             tb=change(tb,"addr+=n-prg","addr+='h20000")
-        return geometry_cases(tb,small,prefix='m4',family='bb')
+        tb=geometry_cases(tb,small,prefix='m4',family='bb')
+        return guard(tb,small) if guard else tb
     loader('m4v',OUT=root,CARTS={'m4v':CARTS[name]},adapt=transfer)
     for p in root.glob('loader-m4v-*.log'):
         shutil.copyfile(p,root/p.name.replace('m4v',name))
