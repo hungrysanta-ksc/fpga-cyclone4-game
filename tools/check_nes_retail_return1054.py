@@ -5,7 +5,9 @@ from pathlib import Path
 from check_nes_pair1054 import Machine, WORK, drive, UC_HOOK_CODE, UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2, UC_ARM_REG_PC, UC_ARM_REG_LR
 from check_ff3_sd1043 import crc8
 
-def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image=None, reject_crc=False, expected_prg_bytes=None, slot_replies=()):
+def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image=None, reject_crc=False, expected_prg_bytes=None, slot_replies=(), *, fcg_v1=False, wrong_fcg_id=None, installed=None):
+    if wrong_fcg_id:
+        assert fcg_v1 and wrong_fcg_id in ('initial','bound')
     if raw is None:
         raw=next((Path.home()/'Downloads/test').glob('Hoshi no Kirby*.nes' if board==0x7c else 'Final Fantasy III*rel.DWYN*.nes')).read_bytes()
     prg=raw[4]*16384 if expected_prg_bytes is None else expected_prg_bytes
@@ -65,6 +67,8 @@ def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image
         elif name=='slow_end':u.mem_write(m.sym['gpio_owned'],b'\0')
         elif name=='nes_diag_fpga_pgm':
             configs.append(bytes(u.mem_read(a,80)).split(b'\0')[0].decode())
+            if installed is not None:
+                result=int(configs[-1].split('/')[-1] in installed)
         elif name=='fpga_test':result=0xa5
         elif name=='nes_restore_boot_battery' and slot_replies:
             # Storage is verified separately with the real FatFS entry point.
@@ -84,6 +88,9 @@ def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image
                 if op==0x60:
                     short=(board,prg) in ((0x90,0x80000),(0x92,0x20000))
                     begin=7 if short else 3
+                    if fcg_v1:
+                        assert (board,total) in ((0xab,524288),(0xac,262144))
+                        begin=67 if board==0xab else 71
                     if board==0xa8:
                         import zlib as _crc
                         begin=7 if _crc.crc32(raw) in (0xe97c51a4,0xb04ece9e) else 3|((raw[6]&1)<<3)|(4 if raw[7]>>4==3 else 0)
@@ -119,7 +126,12 @@ def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image
                     else:
                         flags=2
                 else:assert op==0x65
-                rx[1]=board;rx[2]=flags;
+                rx[1]=0xba if fcg_v1 and not sequence else board
+                if wrong_fcg_id=='initial' and not sequence:
+                    rx[1]=board
+                if wrong_fcg_id=='bound' and sequence==[0x60]:
+                    rx[1]=0xab if board==0xac else 0xac
+                rx[2]=flags
                 if retry_delays is not None and op==0x65 and not count:
                     probes+=1
                     if probes<=retry_delays:rx[1]=0
@@ -152,7 +164,20 @@ def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image
         assert messages[-1][1:] == ('%u%%',100)
         assert configs==['/sd2snes/nes-chrram.bi3']
         return dict(base_restored=False,mutations=sequence,status_probes=probes)
+    if wrong_fcg_id=='bound':
+        # A BEGIN that may already have mutated the board invokes the
+        # existing CF86 reset guard. Do not report this as a menu return.
+        assert not finished and sequence==[0x60] and configs==[image]
+        assert events[-1]==('reset',1) and not m.writes
+        return dict(rejected_before_start=True,held_reset=True)
     assert finished
+    if wrong_fcg_id or (installed is not None and image.split('/')[-1] not in installed):
+        assert not sequence
+        assert configs==[image,'/sd2snes/fpga_base.bi3'] and not m.writes
+        assert m.call('nes_menu_diagnostic_prepared',1)==1
+        m.call('nes_menu_diagnostic_released')
+        assert not m.call('nes_menu_diagnostic_pending')
+        return dict(rejected_before_start=True)
     if reject_crc:
         assert not sequence and not probes and ('starting',0) not in events
         assert configs==['/sd2snes/fpga_base.bi3']
