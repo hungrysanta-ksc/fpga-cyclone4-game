@@ -57,6 +57,9 @@ def debug_first_data(root,raw,board,expected):
         assert board in (0x9d,0xb0) and len(raw)==0x40010
         conflict=(raw[7]&12)==8 and raw[8]>>4==2
         family,begin=0xc3,66 | (4 if board==0xb0 else 0) | (0 if conflict else 8)
+    elif expected=='/sd2snes/nes-v4l.bi3':
+        assert board in (0xb2,0xa2) and len(raw)==0x80010
+        family,begin=0xc7,70 if board==0xb2 else 66
     elif expected=='/sd2snes/nes-v4u.bi3':
         assert board in (0xb1,0xb3) and len(raw)==0x40010
         family,begin=0xc2,70 if board==0xb1 else 66

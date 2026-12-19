@@ -1,5 +1,5 @@
 # 현재 NES 인계
-
+**현재 인계는 [PR #192](../../docs/progress/pr-192.md)이다.** 1331에서 수직 MMC3 여섯 게임의 실기 동작을 확인했다. [1332](../../docs/nes-boards1332.ko.md)는 대용량 VRC4 v23l·vrc4d를 nes-v4l.bi3로 통합하고 최근 게임 목록을 수정했다. [검증 기록](../../analysis/nes-boards1332.json)의 arm03과 trial01이 최종 조합이다. 타이니 툰 1과 닌자거북이 2를 번갈아 실행하고 최근 게임에서 재선택한 뒤 FME-7을 검토한다.
 **현재 인계는 [PR #192](../../docs/progress/pr-192.md)이다.** 1330에서 MMC1 일곱 게임의 실기 플레이와 퀵세이브·로드가 확인됐다. [1331](../../docs/nes-boards1331.ko.md)은 수직 MMC3 m4tv와 tf를 nes-m4vt.bi3로 통합했다. [검증 기록](../../analysis/nes-boards1331.json)의 arm02와 trial02가 최종 조합이다. 여섯 게임의 실기 확인 뒤 v23l·vrc4d의 65816 프로그램부터 비교한다.
 
 ## 이전 실기 기준

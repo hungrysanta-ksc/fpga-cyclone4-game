@@ -7,12 +7,14 @@ from edge_galaga1309 import scenes,layout,Trial,blocks
 from stage_nes_slots1310 import ROOT,link,prev
 from itertools import islice
 
-def run(target,mode,stream,offsets,folder,delay_us=0):
+def run(target,mode,stream,offsets,folder,delay_us=0,*,sink=None,board=None):
     folder.mkdir(parents=True,exist_ok=True)
     peer=Trial(target,mode,offsets)
     peer.restart(stream)
+    if board is not None:
+        peer.uc.mem_write(peer.symbols['nes_board_id'],bytes([board]))
     for i in [1,2,3]:assert peer.play_frame(i)
-    program=bytes.fromhex((prev.ROOT/'nr0/sink-program.hex').read_text())
+    program=bytes.fromhex((sink or prev.ROOT/'nr0/sink-program.hex').read_text())
     rom=bytearray(b'\xff'*32768)
     rom[:len(program)]=program
     rom[-64:]=program[0x13c0:0x1400]
