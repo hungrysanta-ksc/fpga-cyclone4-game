@@ -1,5 +1,5 @@
 # 현재 NES 인계
-**현재 인계는 [PR #192](../../docs/progress/pr-192.md)이다.** 1332의 두 게임과 최근 목록 실기 통과 후 [1333](../../docs/nes-boards1333.ko.md)에서 FME-7 fm1·fme를 nes-f7u.bi3로 통합했다. [검증 기록](../../analysis/nes-boards1333.json)의 arm01과 trial01을 사용한다. 배트맨과 통키 1 실기 확인 후 MMC1 m1·su를 검토한다.
+**현재 인계는 [PR #192](../../docs/progress/pr-192.md)이다.** 1333 FME-7 두 게임의 실기 통과 후 [1334](../../docs/nes-boards1334.ko.md)에서 MMC1 m1·su를 `nes-ms.bi3`로 통합했다. [검증 기록](../../analysis/nes-boards1334.json)의 arm01과 trial02를 사용한다. 256 KiB와 512 KiB 사이의 실기 전환 및 복원을 확인하고 MMC3 m4sh·m4vt를 검토한다.
 **현재 인계는 [PR #192](../../docs/progress/pr-192.md)이다.** 1330에서 MMC1 일곱 게임의 실기 플레이와 퀵세이브·로드가 확인됐다. [1331](../../docs/nes-boards1331.ko.md)은 수직 MMC3 m4tv와 tf를 nes-m4vt.bi3로 통합했다. [검증 기록](../../analysis/nes-boards1331.json)의 arm02와 trial02가 최종 조합이다. 여섯 게임의 실기 확인 뒤 v23l·vrc4d의 65816 프로그램부터 비교한다.
 
 ## 이전 실기 기준

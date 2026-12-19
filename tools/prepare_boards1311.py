@@ -93,7 +93,7 @@ def bind_nes_domain(b,family,patch,*,selector_only=False):
  always @(posedge clk)begin @family@_meta<=@family@_mem;@family@_small<=@family@_meta;end
  nes_probe dut(.*);"""),
          ('loader_boot(.source_local_reset207','loader_boot(.@family@_small(@family@_mem),.source_local_reset207'),
-         *([] if selector_only else [('rom_service(.chr_plane1','rom_service(.@family@_small(@family@_small),.chr_plane1')]))
+         *([] if selector_only else [('nes_rom_early rom_service(','nes_rom_early rom_service(.@family@_small(@family@_small),')]))
     # Only the first stage crosses from the unrelated mem_clk to NES. The
     # second stage and all consumers keep their ordinary setup/hold checks.
     crossing = ('-from [cdc181_exact {nes_live_joint:core|nes_spi_boot:loader_boot|'

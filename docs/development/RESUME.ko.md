@@ -1,6 +1,6 @@
 # 다른 PC·새 작업에서 재개하기
 
-NES는 [PR #192](../progress/pr-192.md)의 [1333 실기 순서](../nes-boards1333.ko.md)에서 재개한다. 1332 arm03과 handoff, 1333 arm01·trial01·cross·ref-fm1·ref-fme·captures·streams·handoff를 보존한다. [검증 기록](../../analysis/nes-boards1333.json)과 대조해 배트맨 일본판과 통키 1 한글판을 번갈아 실행하고 퀵세이브와 복원을 확인한다. 다음은 MMC1 m1·su의 PRG 상위 비트와 WRAM 검토다. 통합 검증 후 40 FPS 작업을 재개한다.
+NES는 [PR #192](../progress/pr-192.md)의 [1334 실기 순서](../nes-boards1334.ko.md)에서 재개한다. 1333 arm01·trial01·trial02·handoff, 1334 arm01·trial02·cross·ref-m1·ref-su·captures·streams·handoff를 보존한다. [검증 기록](../../analysis/nes-boards1334.json)과 대조해 젤다 2와 지저스의 저장, 드래곤퀘스트 4 일본판과 FF1 한글판 실행, 최근 게임 재선택을 확인한다. 다음은 MMC3 m4sh와 m4vt의 초기 미러링·용량 차이 검토다. 통합 검증 후 40 FPS 작업을 재개한다.
 
 ## 1. 상태를 읽는다
 

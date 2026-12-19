@@ -50,7 +50,7 @@ def seed(key,*,OUT=OUT,mmc5_ram=False):
     assert rest.startswith(b'\x89PNG') and len(state)==(22280 if mmc5_ram else 21264)
     return state
 
-def run(key,*,OUT=OUT,GAMES=GAMES,CARTS=CARTS,seed=seed,rom=rom,pins_only=False,exrom=False,buttons=None,adapt=None,record_trace=False):
+def run(key,*,OUT=OUT,GAMES=GAMES,CARTS=CARTS,seed=seed,rom=rom,pins_only=False,exrom=False,buttons=None,adapt=None,record_trace=False,boot_only=False):
     mmc5_ram=OUT.name=='nes-cart1160' or key=='dqk' or key.startswith(('dq3','dq1'))
     name=GAMES[key][0]
     board=OUT/name if key!='dq' else OUT.parent/'nes-cart1092/su'
@@ -79,7 +79,7 @@ def run(key,*,OUT=OUT,GAMES=GAMES,CARTS=CARTS,seed=seed,rom=rom,pins_only=False,
     tb=tb.replace("pattern[{p[17:4]",f"pattern[{{p[{c-1}:4]").replace("pattern[pa[16:0]]",f"pattern[pa[{c-1}:0]]")
     tb=tb.replace('   $display("FF3 restored','   if($countones(colors)<2)$fatal(1,"blank");\n   $display("Game restored')
     raw=rom(key).read_bytes()
-    chr_ram=mmc5_ram or name in ('au256','au') or key.startswith('jesus') or OUT.name in ('nes-cart1145','nes-cart1147','nes-cart1151') or key in ('dq','cocoron','hokuto','herc','dqj','dqk','twin','duck','argos','air','contra','momo')
+    chr_ram=mmc5_ram or name in ('au256','au','ms','m1','su') or key.startswith('jesus') or OUT.name in ('nes-cart1145','nes-cart1147','nes-cart1151') or key in ('dq','cocoron','hokuto','herc','dqj','dqk','twin','duck','argos','air','contra','momo')
     if chr_ram:
         tb=tb.replace(".chr_plane1(plane1),","").replace(".cart_cpu_ready(cpu_valid),.cart_ppu_ready(ppu_valid),","")
         tb=tb.replace(".CHR_RAM(0)",".CHR_RAM(1),.DEVICE_CHR(1)")
@@ -177,6 +177,9 @@ end
         if exrom:files.append('nes_exrom_voyage1073.sv')
         tool('vlog','-mfcu','-sv','+define+FF3_FITTED',board/files[0],'imports.sv',*[board/n for n in files[1:]],'tb.sv')
         s=tool('vsim','-c','-L','altera_mf_ver','-suppress','3009','ff3_checkpoint_tb','+move_up','-do','onerror {quit -code 1}; run -all; quit -f')
+        if boot_only:
+            assert '# PASS reset vector and 256 ROM reads' in s
+            return
         assert ('# PASS pin capture' if pins_only else '# PASS SAVE STOP cold LOAD') in s
         if record_pins:
             pins=(w/'pins.txt').read_bytes()
