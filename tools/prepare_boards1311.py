@@ -23,10 +23,13 @@ def edit(path, *pairs):
     path.write_bytes(data)
 
 
-def bind_geometry(b, family, initial, large, small, *, memory_only=False, selector_only=False):
+def bind_geometry(b, family, initial, large, small, *, memory_only=False, selector_only=False,
+                  shared_save_id=False):
     # Substitute only explicit template markers, including the legacy
     # large-board ID where the two SPI status snapshots used to be.
-    if not family.isidentifier() or len({int(v,16) for v in (initial,large,small)})!=3:
+    # Some boards share a logical save ID across two memory sizes.
+    ids=int(large,16),int(small,16)
+    if not family.isidentifier() or int(initial,16) in ids or (ids[0]==ids[1])!=shared_save_id:
         raise ValueError('ambiguous geometry profile')
 
     def patch(path, *changes):

@@ -5,15 +5,17 @@ from pathlib import Path
 from check_nes_pair1054 import Machine, WORK, drive, UC_HOOK_CODE, UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2, UC_ARM_REG_PC, UC_ARM_REG_LR
 from check_ff3_sd1043 import crc8
 
-def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image=None, reject_crc=False, expected_prg_bytes=None, slot_replies=(), *, fcg_v1=False, wrong_fcg_id=None, installed=None, m4_v1=False, wrong_m4_id=None, mx_v1=False, wrong_mx_id=None, mt_v1=False, wrong_mt_id=None):
+def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image=None, reject_crc=False, expected_prg_bytes=None, slot_replies=(), *, fcg_v1=False, wrong_fcg_id=None, installed=None, m4_v1=False, wrong_m4_id=None, mx_v1=False, wrong_mx_id=None, mt_v1=False, wrong_mt_id=None, wrong_band_id=None):
     unified=image=='/sd2snes/nes-m4u.bi3'
     mh=unified or image=='/sd2snes/nes-m4h.bi3'
-    assert sum((m4_v1,fcg_v1,mx_v1,mt_v1,mh))<=1
+    band=image=='/sd2snes/nes-b159u.bi3'
+    assert sum((m4_v1,fcg_v1,mx_v1,mt_v1,mh,band))<=1
+    if wrong_band_id:assert band
     if wrong_mt_id:assert mt_v1 or mh
     if wrong_mx_id:assert mx_v1
     if wrong_m4_id:assert m4_v1
     if wrong_fcg_id:assert fcg_v1
-    wrong_id=wrong_fcg_id or wrong_m4_id or wrong_mx_id or wrong_mt_id
+    wrong_id=wrong_fcg_id or wrong_m4_id or wrong_mx_id or wrong_mt_id or wrong_band_id
     if wrong_id:
         assert wrong_id in ('initial','bound')
     if raw is None:
@@ -96,6 +98,9 @@ def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image
                 if op==0x60:
                     short=(board,prg) in ((0x90,0x80000),(0x92,0x20000))
                     begin=7 if short else 3
+                    if band:
+                        assert board==0xa9 and total in (0x60000,0x80000)
+                        begin=71 if total==0x60000 else 67
                     if mh:
                         assert (board,total) in ((0x97,393216),(0x98,524288),(0x9e,524288))
                         assert unified or board==0x9e or not raw[6]&1
@@ -148,11 +153,12 @@ def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image
                     else:
                         flags=2
                 else:assert op==0x65
-                rx[1]=board if sequence else 0xbf if unified else 0xbe if mh else 0xbd if mt_v1 else 0xbc if mx_v1 else 0xbb if m4_v1 else 0xba if fcg_v1 else board
+                rx[1]=board if sequence else 0xc0 if band else 0xbf if unified else 0xbe if mh else 0xbd if mt_v1 else 0xbc if mx_v1 else 0xbb if m4_v1 else 0xba if fcg_v1 else board
                 if wrong_id=='initial' and not sequence:
                     rx[1]=board
                 if wrong_id=='bound' and sequence==[0x60]:
-                    if mh or mt_v1:
+                    if band:rx[1]=0xaa
+                    elif mh or mt_v1:
                         rx[1]={0x97:0x98,0x98:0x9e,0x9e:0x98}[board]
                     else:
                         rx[1]={0x97:0x98,0x98:0x97,0xab:0xac,0xac:0xab,0x9f:0xa0,0xa0:0x9f}[board]
