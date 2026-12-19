@@ -55,6 +55,9 @@ def install(m,image,filename=LEGACY):
     for name in ('/sd2snes','/sd2snes/nesstate'):
         m.u.mem_write(RAM,name.encode()+b'\0')
         assert m.call('f_mkdir',RAM)==0
+    install_file(m,image,filename)
+
+def install_file(m,image,filename):
     assert mount_file(m,ROOT_DIR+filename,10)==0
     m.u.mem_write(BUF,image)
     assert m.call('f_write',FIL,BUF,len(image),RAM+256)==0

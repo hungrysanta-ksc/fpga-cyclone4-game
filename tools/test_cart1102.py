@@ -79,12 +79,15 @@ def run(key,*,OUT=OUT,GAMES=GAMES,CARTS=CARTS,seed=seed,rom=rom,pins_only=False,
     tb=tb.replace("pattern[{p[17:4]",f"pattern[{{p[{c-1}:4]").replace("pattern[pa[16:0]]",f"pattern[pa[{c-1}:0]]")
     tb=tb.replace('   $display("FF3 restored','   if($countones(colors)<2)$fatal(1,"blank");\n   $display("Game restored')
     raw=rom(key).read_bytes()
-    chr_ram=mmc5_ram or key.startswith('jesus') or OUT.name in ('nes-cart1145','nes-cart1147','nes-cart1151') or key in ('dq','cocoron','hokuto','herc','dqj','dqk','twin','duck','argos','air','contra','momo')
+    chr_ram=mmc5_ram or name in ('au256','au') or key.startswith('jesus') or OUT.name in ('nes-cart1145','nes-cart1147','nes-cart1151') or key in ('dq','cocoron','hokuto','herc','dqj','dqk','twin','duck','argos','air','contra','momo')
     if chr_ram:
         tb=tb.replace(".chr_plane1(plane1),","").replace(".cart_cpu_ready(cpu_valid),.cart_ppu_ready(ppu_valid),","")
         tb=tb.replace(".CHR_RAM(0)",".CHR_RAM(1),.DEVICE_CHR(1)")
         tb=tb.replace('if(!ppu_valid || ppu_rom_data!==pattern[pa[12:0]])','if($isunknown(pq))')
-    if OUT.name=='nes-cart1117':
+    if OUT.name=='nes-cart1117' or name=='mx195u':
+        if name=='mx195u':
+            assert tb.count("reader(")==1
+            tb=tb.replace("reader(",f"reader(.mx_small(1'b{int(c==17)}),")
         tb=tb.replace('2658','2146').replace('5316','4292').replace('.chr_plane1(plane1),','')
         tb=tb.replace('.CHR_RAM(0)',".CHR_RAM(1),.DEVICE_CHR(1)")
         tb=tb.replace('wire rom_idle;', "wire from_rom; assign ppu_valid=from_rom || (init_done && pa[21:12]==10'h200); wire rom_idle;")
@@ -181,7 +184,7 @@ end
             (OUT/(key+'-pins.txt')).write_bytes(pins)
             if pins_only:return
         words=[int(l,16) for l in (w/'gameplay.hex').read_text().splitlines() if re.fullmatch('[a-fA-F0-9]{16}',l)]
-        (OUT/(key+'-gameplay.bin')).write_bytes(struct.pack(f'<{len(seed(key))//8}Q' if OUT.name=='nes-cart1160' else '<9953Q' if name=='m5d' else '<2785Q' if exrom or mmc5_ram else '<2146Q' if OUT.name=='nes-cart1117' else '<2658Q',*words))
+        (OUT/(key+'-gameplay.bin')).write_bytes(struct.pack(f'<{len(seed(key))//8}Q' if OUT.name=='nes-cart1160' else '<9953Q' if name=='m5d' else '<2785Q' if exrom or mmc5_ram else '<2146Q' if OUT.name=='nes-cart1117' or name=='mx195u' else '<2658Q',*words))
 
 if __name__=='__main__':
     for key in sys.argv[1:] or ['adv','usa','cap','kirby','moai','dq']:run(key)

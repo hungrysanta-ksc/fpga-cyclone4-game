@@ -32,10 +32,10 @@ def traces():
     return result
 
 
-def state(board,crc,rom_size,size,root=None,battery_bytes=8192,mode="release",*,has_battery=None,gameplay=None):
+def state(board,crc,rom_size,size,root=None,battery_bytes=8192,mode="release",*,has_battery=None,gameplay=None,restore_root=None):
     disk=fat16()
     def boot():
-        machine=Machine((root or OUT)/mode/"link/src",disk)
+        machine=Machine((restore_root if restore_root is not None and restoring else root or OUT)/mode/"link/src",disk)
         from unicorn import UC_HOOK_CODE
         from unicorn.arm_const import UC_ARM_REG_PC, UC_ARM_REG_LR
         delay=machine.sym["delay_us"] & ~1
@@ -57,6 +57,7 @@ def state(board,crc,rom_size,size,root=None,battery_bytes=8192,mode="release",*,
     else:
         assert len(gameplay)==size and struct.unpack_from("<I",gameplay,4)[0]==size//4
         payload=bytearray(gameplay)
+    restoring=False
     m=boot()
     m.state[:]=payload
     assert m.call("nes_menu_state_io",1,0,live=True,instructions=120000000*max(1,size//65536))==1 and m.writes>0
@@ -67,11 +68,13 @@ def state(board,crc,rom_size,size,root=None,battery_bytes=8192,mode="release",*,
         battery=bytes((i*11+i//128+i//8192)&255 for i in range(battery_bytes))
         m.battery[:]=battery
         assert m.call("nes_menu_state_io",0,0,live=True,instructions=120000000*max(1,battery_bytes//8192))==1
+        restoring=True
         m=boot()
         assert m.call("nes_restore_boot_battery",instructions=180000000*max(1,battery_bytes//8192))==1
         assert m.flags==0 and m.battery==battery and not m.writes
     else:
         assert m.call("nes_menu_state_io",0,0,live=True,instructions=120000000*max(1,battery_bytes//8192))==0xffffffff
+    restoring=True
     m=boot()
     m.u.mem_write(m.sym["ff3_next_slot"],b"\1")
     assert m.call("nes_restore_boot_battery",instructions=180000000*max(1,battery_bytes//8192,size//65536))==1

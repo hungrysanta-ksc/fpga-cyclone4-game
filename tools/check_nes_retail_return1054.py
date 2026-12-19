@@ -5,7 +5,28 @@ from pathlib import Path
 from check_nes_pair1054 import Machine, WORK, drive, UC_HOOK_CODE, UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2, UC_ARM_REG_PC, UC_ARM_REG_LR
 from check_ff3_sd1043 import crc8
 
-def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image=None, reject_crc=False, expected_prg_bytes=None, slot_replies=()):
+def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image=None, reject_crc=False, expected_prg_bytes=None, slot_replies=(), *, fcg_v1=False, wrong_fcg_id=None, installed=None, m4_v1=False, wrong_m4_id=None, mx_v1=False, wrong_mx_id=None, mt_v1=False, wrong_mt_id=None, wrong_band_id=None, wrong_taito_id=None, wrong_vrc_id=None, wrong_latch_id=None):
+    unified=image=='/sd2snes/nes-m4u.bi3'
+    mh=unified or image=='/sd2snes/nes-m4h.bi3'
+    band=image=='/sd2snes/nes-b159u.bi3'
+    taito=image=='/sd2snes/nes-t48u.bi3'
+    vrc=image=='/sd2snes/nes-v4u.bi3'
+    extended_latch=image=='/sd2snes/nes-au.bi3'
+    latch=extended_latch or image=='/sd2snes/nes-au256.bi3'
+    s1=image=='/sd2snes/nes-s1u.bi3'
+    tv=image=='/sd2snes/nes-m4vt.bi3'
+    if wrong_latch_id:assert latch or s1 or tv
+    if wrong_vrc_id:assert vrc
+    assert sum((m4_v1,fcg_v1,mx_v1,mt_v1,mh,band,taito,vrc,latch,s1,tv))<=1
+    if wrong_taito_id:assert taito
+    if wrong_band_id:assert band
+    if wrong_mt_id:assert mt_v1 or mh
+    if wrong_mx_id:assert mx_v1
+    if wrong_m4_id:assert m4_v1
+    if wrong_fcg_id:assert fcg_v1
+    wrong_id=wrong_fcg_id or wrong_m4_id or wrong_mx_id or wrong_mt_id or wrong_band_id or wrong_taito_id or wrong_vrc_id or wrong_latch_id
+    if wrong_id:
+        assert wrong_id in ('initial','bound')
     if raw is None:
         raw=next((Path.home()/'Downloads/test').glob('Hoshi no Kirby*.nes' if board==0x7c else 'Final Fantasy III*rel.DWYN*.nes')).read_bytes()
     prg=raw[4]*16384 if expected_prg_bytes is None else expected_prg_bytes
@@ -65,6 +86,8 @@ def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image
         elif name=='slow_end':u.mem_write(m.sym['gpio_owned'],b'\0')
         elif name=='nes_diag_fpga_pgm':
             configs.append(bytes(u.mem_read(a,80)).split(b'\0')[0].decode())
+            if installed is not None:
+                result=int(configs[-1].split('/')[-1] in installed)
         elif name=='fpga_test':result=0xa5
         elif name=='nes_restore_boot_battery' and slot_replies:
             # Storage is verified separately with the real FatFS entry point.
@@ -84,14 +107,48 @@ def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image
                 if op==0x60:
                     short=(board,prg) in ((0x90,0x80000),(0x92,0x20000))
                     begin=7 if short else 3
+                    if vrc:
+                        assert board in (0xb1,0xb3) and prg==131072 and total==262144
+                        begin=71 if board==0xb1 else 67
+                    if band:
+                        assert board==0xa9 and total in (0x60000,0x80000)
+                        begin=71 if total==0x60000 else 67
+                    if mh:
+                        assert (board,total) in ((0x97,393216),(0x98,524288),(0x9e,524288))
+                        assert unified or board==0x9e or not raw[6]&1
+                        begin={0x97:75,0x98:67,0x9e:71}[board]
+                        if unified and board!=0x9e and raw[6]&1:begin+=16
+                    if mt_v1:
+                        assert total==524288 and (board==0x9e or (board==0x98 and not raw[6]&1))
+                        begin=71 if board==0x9e else 67
+                    if mx_v1:
+                        assert (board,total) in ((0x9f,786432),(0xa0,655360))
+                        begin=71 if board==0xa0 else 67
+                    if m4_v1:
+                        assert raw[6]&1 and (board,total) in ((0x97,393216),(0x98,524288))
+                        begin=71 if board==0x97 else 67
+                    if fcg_v1:
+                        assert (board,total) in ((0xab,524288),(0xac,262144))
+                        begin=67 if board==0xab else 71
                     if board==0xa8:
                         import zlib as _crc
                         begin=7 if _crc.crc32(raw) in (0xe97c51a4,0xb04ece9e) else 3|((raw[6]&1)<<3)|(4 if raw[7]>>4==3 else 0)
+                        if taito:
+                            assert prg==131072 and total in (0x40000,0x60000)
+                            begin|=80 if total==0x40000 else 64
                     if board==0xa7:
                         import zlib as _crc
                         begin=3 | (4 if prg==16384 else 0) | (8 if raw[6]&1 or _crc.crc32(raw)==0xbdf55be5 else 0)
+                    if tv:
+                        assert board==0x89 and prg*2==total and total in (0x20000,0x40000)
+                        begin=71 if total==0x20000 else 67
+                    if s1:begin=71 if board==0xae else 67
+                    if extended_latch and board==0xad:
+                        assert total==0x80000 and raw[8]>>4==2
+                        begin=83
                     if board in (0x9d,0xb0) and 'nes_ux_config' in m.sym:
                         begin=3 if (raw[7]&12)==8 and raw[8]>>4==2 else 11
+                        if latch:begin|=68 if board==0xb0 else 64
                     if board==0xa4 and 'nes_ux_config' in m.sym:
                         sub=raw[8]>>4 if (raw[7]&12)==8 else 0
                         direct=sub==1 or (not sub and prg==262144)
@@ -119,7 +176,21 @@ def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image
                     else:
                         flags=2
                 else:assert op==0x65
-                rx[1]=board;rx[2]=flags;
+                rx[1]=board if sequence else 0xc6 if tv else 0xc5 if s1 else 0xc4 if extended_latch else 0xc3 if latch else 0xc2 if vrc else 0xc1 if taito else 0xc0 if band else 0xbf if unified else 0xbe if mh else 0xbd if mt_v1 else 0xbc if mx_v1 else 0xbb if m4_v1 else 0xba if fcg_v1 else board
+                if wrong_id=='initial' and not sequence:
+                    rx[1]=board
+                if wrong_id=='bound' and sequence==[0x60]:
+                    if tv:rx[1]=0x8a
+                    elif s1:rx[1]=0xae if board==0x94 else 0x94
+                    elif latch:rx[1]=0xb0 if board==0x9d else 0x9d
+                    elif vrc:rx[1]=board^2
+                    elif taito:rx[1]=0xa9
+                    elif band:rx[1]=0xaa
+                    elif mh or mt_v1:
+                        rx[1]={0x97:0x98,0x98:0x9e,0x9e:0x98}[board]
+                    else:
+                        rx[1]={0x97:0x98,0x98:0x97,0xab:0xac,0xac:0xab,0x9f:0xa0,0xa0:0x9f}[board]
+                rx[2]=flags
                 if retry_delays is not None and op==0x65 and not count:
                     probes+=1
                     if probes<=retry_delays:rx[1]=0
@@ -152,7 +223,20 @@ def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image
         assert messages[-1][1:] == ('%u%%',100)
         assert configs==['/sd2snes/nes-chrram.bi3']
         return dict(base_restored=False,mutations=sequence,status_probes=probes)
+    if wrong_id=='bound':
+        # A BEGIN that may already have mutated the board invokes the
+        # existing CF86 reset guard. Do not report this as a menu return.
+        assert not finished and sequence==[0x60] and configs==[image]
+        assert events[-1]==('reset',1) and not m.writes
+        return dict(rejected_before_start=True,held_reset=True)
     assert finished
+    if wrong_id or (installed is not None and image.split('/')[-1] not in installed):
+        assert not sequence
+        assert configs==[image,'/sd2snes/fpga_base.bi3'] and not m.writes
+        assert m.call('nes_menu_diagnostic_prepared',1)==1
+        m.call('nes_menu_diagnostic_released')
+        assert not m.call('nes_menu_diagnostic_pending')
+        return dict(rejected_before_start=True)
     if reject_crc:
         assert not sequence and not probes and ('starting',0) not in events
         assert configs==['/sd2snes/fpga_base.bi3']
