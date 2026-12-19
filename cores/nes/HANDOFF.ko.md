@@ -1,6 +1,6 @@
 # 현재 NES 인계
 
-**현재 인계는 [PR #192](../../docs/progress/pr-192.md)이다.** [1325](../../docs/nes-boards1325.ko.md)의 세 게임에서 실기 플레이와 퀵세이브·로드를 확인했다. [1326 계획](../../docs/nes-board-audit1326.ko.md)과 [57개 분석](../../analysis/nes-board-audit1326.json)을 기준으로 ax256과 uorb의 PRG·WRAM·미러링과 저장 비트를 먼저 비교한다. 설치본은 1325를 유지한다. 40 FPS 작업은 통합 검증 뒤에 시작한다.
+**현재 인계는 [PR #192](../../docs/progress/pr-192.md)이다.** 1325의 세 게임은 실기 통과했다. [1327](../../docs/nes-boards1327.ko.md)에서 ax256과 uorb를 통합해 56개로 줄였다. [검증 기록](../../analysis/nes-boards1327.json)의 trial02를 사용한다. 네 게임의 실기 결과 확인 후 [1326 계획](../../docs/nes-board-audit1326.ko.md)의 ux512로 이어간다. 40 FPS 작업은 통합 검증 뒤에 시작한다.
 
 ## 이전 실기 기준
 

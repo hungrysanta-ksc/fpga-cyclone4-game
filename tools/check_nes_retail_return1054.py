@@ -5,21 +5,23 @@ from pathlib import Path
 from check_nes_pair1054 import Machine, WORK, drive, UC_HOOK_CODE, UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2, UC_ARM_REG_PC, UC_ARM_REG_LR
 from check_ff3_sd1043 import crc8
 
-def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image=None, reject_crc=False, expected_prg_bytes=None, slot_replies=(), *, fcg_v1=False, wrong_fcg_id=None, installed=None, m4_v1=False, wrong_m4_id=None, mx_v1=False, wrong_mx_id=None, mt_v1=False, wrong_mt_id=None, wrong_band_id=None, wrong_taito_id=None, wrong_vrc_id=None):
+def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image=None, reject_crc=False, expected_prg_bytes=None, slot_replies=(), *, fcg_v1=False, wrong_fcg_id=None, installed=None, m4_v1=False, wrong_m4_id=None, mx_v1=False, wrong_mx_id=None, mt_v1=False, wrong_mt_id=None, wrong_band_id=None, wrong_taito_id=None, wrong_vrc_id=None, wrong_latch_id=None):
     unified=image=='/sd2snes/nes-m4u.bi3'
     mh=unified or image=='/sd2snes/nes-m4h.bi3'
     band=image=='/sd2snes/nes-b159u.bi3'
     taito=image=='/sd2snes/nes-t48u.bi3'
     vrc=image=='/sd2snes/nes-v4u.bi3'
+    latch=image=='/sd2snes/nes-au256.bi3'
+    if wrong_latch_id:assert latch
     if wrong_vrc_id:assert vrc
-    assert sum((m4_v1,fcg_v1,mx_v1,mt_v1,mh,band,taito,vrc))<=1
+    assert sum((m4_v1,fcg_v1,mx_v1,mt_v1,mh,band,taito,vrc,latch))<=1
     if wrong_taito_id:assert taito
     if wrong_band_id:assert band
     if wrong_mt_id:assert mt_v1 or mh
     if wrong_mx_id:assert mx_v1
     if wrong_m4_id:assert m4_v1
     if wrong_fcg_id:assert fcg_v1
-    wrong_id=wrong_fcg_id or wrong_m4_id or wrong_mx_id or wrong_mt_id or wrong_band_id or wrong_taito_id or wrong_vrc_id
+    wrong_id=wrong_fcg_id or wrong_m4_id or wrong_mx_id or wrong_mt_id or wrong_band_id or wrong_taito_id or wrong_vrc_id or wrong_latch_id
     if wrong_id:
         assert wrong_id in ('initial','bound')
     if raw is None:
@@ -136,6 +138,7 @@ def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image
                         begin=3 | (4 if prg==16384 else 0) | (8 if raw[6]&1 or _crc.crc32(raw)==0xbdf55be5 else 0)
                     if board in (0x9d,0xb0) and 'nes_ux_config' in m.sym:
                         begin=3 if (raw[7]&12)==8 and raw[8]>>4==2 else 11
+                        if latch:begin|=68 if board==0xb0 else 64
                     if board==0xa4 and 'nes_ux_config' in m.sym:
                         sub=raw[8]>>4 if (raw[7]&12)==8 else 0
                         direct=sub==1 or (not sub and prg==262144)
@@ -163,11 +166,12 @@ def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image
                     else:
                         flags=2
                 else:assert op==0x65
-                rx[1]=board if sequence else 0xc2 if vrc else 0xc1 if taito else 0xc0 if band else 0xbf if unified else 0xbe if mh else 0xbd if mt_v1 else 0xbc if mx_v1 else 0xbb if m4_v1 else 0xba if fcg_v1 else board
+                rx[1]=board if sequence else 0xc3 if latch else 0xc2 if vrc else 0xc1 if taito else 0xc0 if band else 0xbf if unified else 0xbe if mh else 0xbd if mt_v1 else 0xbc if mx_v1 else 0xbb if m4_v1 else 0xba if fcg_v1 else board
                 if wrong_id=='initial' and not sequence:
                     rx[1]=board
                 if wrong_id=='bound' and sequence==[0x60]:
-                    if vrc:rx[1]=board^2
+                    if latch:rx[1]=0xb0 if board==0x9d else 0x9d
+                    elif vrc:rx[1]=board^2
                     elif taito:rx[1]=0xa9
                     elif band:rx[1]=0xaa
                     elif mh or mt_v1:

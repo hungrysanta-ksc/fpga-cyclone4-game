@@ -23,10 +23,21 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def image(arm, final, *, tree='fcgu', filename='nes-f16.bi3'):
+def image(arm, final, *, tree='fcgu', filename='nes-f16.bi3', chr_sram=False):
     fit=final/'fit'
     result=timing(fit)
-    assert len((fit/'sram.tsv').read_text().splitlines())==1
+    if chr_sram:
+        import csv
+        with (fit/'sram.tsv').open() as f:
+            rows=list(csv.DictReader(f,delimiter='\t'))
+        corners={r['corner'] for r in rows}
+        assert corners==set(result['io']) and len(corners)==3
+        for corner in corners:
+            assert {(r['group'],r['check']) for r in rows if r['corner']==corner}=={
+                ('input','setup'),('input','hold'),('output','setup'),('output','hold')}
+        result['sram_pin_paths']=len(rows)
+    else:
+        assert len((fit/'sram.tsv').read_text().splitlines())==1
     for f in (final/tree).rglob('*'):
         if f.is_file():
             assert f.read_bytes()==(fit/'inputs'/f.relative_to(final/tree)).read_bytes()
