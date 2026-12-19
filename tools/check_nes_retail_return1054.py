@@ -11,7 +11,8 @@ def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image
     band=image=='/sd2snes/nes-b159u.bi3'
     taito=image=='/sd2snes/nes-t48u.bi3'
     vrc=image=='/sd2snes/nes-v4u.bi3'
-    latch=image=='/sd2snes/nes-au256.bi3'
+    extended_latch=image=='/sd2snes/nes-au.bi3'
+    latch=extended_latch or image=='/sd2snes/nes-au256.bi3'
     if wrong_latch_id:assert latch
     if wrong_vrc_id:assert vrc
     assert sum((m4_v1,fcg_v1,mx_v1,mt_v1,mh,band,taito,vrc,latch))<=1
@@ -136,6 +137,9 @@ def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image
                     if board==0xa7:
                         import zlib as _crc
                         begin=3 | (4 if prg==16384 else 0) | (8 if raw[6]&1 or _crc.crc32(raw)==0xbdf55be5 else 0)
+                    if extended_latch and board==0xad:
+                        assert total==0x80000 and raw[8]>>4==2
+                        begin=83
                     if board in (0x9d,0xb0) and 'nes_ux_config' in m.sym:
                         begin=3 if (raw[7]&12)==8 and raw[8]>>4==2 else 11
                         if latch:begin|=68 if board==0xb0 else 64
@@ -166,7 +170,7 @@ def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image
                     else:
                         flags=2
                 else:assert op==0x65
-                rx[1]=board if sequence else 0xc3 if latch else 0xc2 if vrc else 0xc1 if taito else 0xc0 if band else 0xbf if unified else 0xbe if mh else 0xbd if mt_v1 else 0xbc if mx_v1 else 0xbb if m4_v1 else 0xba if fcg_v1 else board
+                rx[1]=board if sequence else 0xc4 if extended_latch else 0xc3 if latch else 0xc2 if vrc else 0xc1 if taito else 0xc0 if band else 0xbf if unified else 0xbe if mh else 0xbd if mt_v1 else 0xbc if mx_v1 else 0xbb if m4_v1 else 0xba if fcg_v1 else board
                 if wrong_id=='initial' and not sequence:
                     rx[1]=board
                 if wrong_id=='bound' and sequence==[0x60]:

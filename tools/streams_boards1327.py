@@ -10,7 +10,7 @@ import probe_surom1085 as ref
 
 
 def controls(game):
-    if game in ('rash','hera'):
+    if game in ('rash','hera','dq2'):
         src=ax if game=='rash' else hero
         work=OUT/'streams'
         src.script(work,9999)
@@ -23,7 +23,7 @@ def controls(game):
     return lua.replace('@SU@','false').replace('@HKROM@','false').replace('@ADVANCE@','0').replace('@PICK@','false').replace('@WORLD1@','false')
 
 
-def collect(game):
+def collect(game, *, get_rom=rom, direct_mode=direct):
     root=OUT/'streams'
     work=root/'tests/nes-functional'
     work.mkdir(parents=True,exist_ok=True)
@@ -40,15 +40,17 @@ end,emu.eventType.endFrame)
 """
     (work/'trace1327.lua').write_text(lua)
     ref.ROOT=root
-    raw=rom(game).read_bytes()
+    raw=get_rom(game).read_bytes()
     with tempfile.TemporaryDirectory() as folder:
         copy=Path(folder)/'latch.nes'
         copy.write_bytes(raw)
         events=ref.run_script(game,copy,'trace1327',root,disable_db=(game!='argos'))
     is_ax=game=='rash'
-    plain=direct(game)
+    plain=direct_mode(game)
+    mask=raw[4]-1
+    assert mask in (15,31) and (not is_ax or mask==15)
     frames=writes=page=screen=flips=0
-    low,high=0,1 if is_ax else 15
+    low,high=0,1 if is_ax else mask
     pages=set()
     with (root/(game+'.txt')).open('w') as fp:
         for frame,addr,value,bus in struct.iter_unpack('<HHBB',events):
@@ -57,7 +59,7 @@ end,emu.eventType.endFrame)
                 offset=(high if addr>=0xc000 else low)*16384+(addr&16383)
                 assert addr>=32768 and bus==raw[16+offset],(frame,addr,bus,raw[16+offset])
                 page=value if plain else value&bus
-                low,high=((page&7)*2,(page&7)*2+1) if is_ax else (page&15,15)
+                low,high=((page&7)*2,(page&7)*2+1) if is_ax else (page&mask,mask)
                 flips+=is_ax and screen!=page>>4&1
                 screen=page>>4&1 if is_ax else 0
                 pages.add(low)
