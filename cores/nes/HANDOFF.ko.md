@@ -1,6 +1,6 @@
 # 현재 NES 인계
 
-**현재 인계는 [PR #192](../../docs/progress/pr-192.md)이다.** 1328의 다섯 게임은 실기 통과했다. [1329](../../docs/nes-boards1329.ko.md)에서 MMC1 s1rom과 ser32를 통합해 54개로 줄였다. [검증 기록](../../analysis/nes-boards1329.json)의 trial01 보드와 arm02 펌웨어를 함께 사용한다. 일곱 게임의 실기 확인 후 [1326 계획](../../docs/nes-board-audit1326.ko.md)의 m4tv·tf로 이어간다. 40 FPS 작업은 통합 검증 뒤에 시작한다.
+**현재 인계는 [PR #192](../../docs/progress/pr-192.md)이다.** 1329 MMC1 통합 후 여섯 편의 첫 화면에서 ARM 오류 3이 재현됐다. [1330](../../docs/nes-boards1330.ko.md)은 1329의 FPGA 이미지 54개를 그대로 쓰고 배경색 행을 수신 형식으로 판정한다. [검증 기록](../../analysis/nes-boards1330.json)의 arm02가 최종 펌웨어다. 일곱 게임의 실기 확인 후 m4tv·tf로 이어간다.
 
 ## 이전 실기 기준
 
