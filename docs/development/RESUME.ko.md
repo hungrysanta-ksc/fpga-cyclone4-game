@@ -1,6 +1,6 @@
 # 다른 PC·새 작업에서 재개하기
 
-NES는 [PR #192](../progress/pr-192.md)의 [1328 실기 순서](../nes-boards1328.ko.md)에서 재개한다. 1327 설치본과 1328 arm01·trial01·trial02·ref-ux512·handoff 및 기존 플레이 자료를 보존한다. [검증 결과](../../analysis/nes-boards1328.json)를 실기와 대조한 뒤 [1326 계획](../nes-board-audit1326.ko.md)의 MMC1 s1rom·ser32를 검토한다. ARM Flash 여유는 디버그 96 B와 배포 164 B다. 40 FPS 작업은 통합 검증 후 재개한다.
+NES는 [PR #192](../progress/pr-192.md)의 [1329 실기 순서](../nes-boards1329.ko.md)에서 재개한다. 1328 설치본과 1329 arm02·trial01·ref-s1rom·ref-ser32·handoff 및 게임별 이전 저장 자료를 보존한다. [검증 결과](../../analysis/nes-boards1329.json)를 실기와 대조한 뒤 [1326 계획](../nes-board-audit1326.ko.md)의 m4tv·tf를 검토한다. ARM Flash 여유는 디버그판과 배포판 모두 88 B다. 40 FPS 작업은 통합 검증 후 재개한다.
 
 ## 1. 상태를 읽는다
 
