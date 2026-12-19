@@ -1,6 +1,6 @@
 # 현재 NES 인계
 
-**현재 인계는 [PR #192](../../docs/progress/pr-192.md)이다.** 1329 MMC1 통합 후 여섯 편의 첫 화면에서 ARM 오류 3이 재현됐다. [1330](../../docs/nes-boards1330.ko.md)은 1329의 FPGA 이미지 54개를 그대로 쓰고 배경색 행을 수신 형식으로 판정한다. [검증 기록](../../analysis/nes-boards1330.json)의 arm02가 최종 펌웨어다. 일곱 게임의 실기 확인 후 m4tv·tf로 이어간다.
+**현재 인계는 [PR #192](../../docs/progress/pr-192.md)이다.** 1330에서 MMC1 일곱 게임의 실기 플레이와 퀵세이브·로드가 확인됐다. [1331](../../docs/nes-boards1331.ko.md)은 수직 MMC3 m4tv와 tf를 nes-m4vt.bi3로 통합했다. [검증 기록](../../analysis/nes-boards1331.json)의 arm02와 trial02가 최종 조합이다. 여섯 게임의 실기 확인 뒤 v23l·vrc4d의 65816 프로그램부터 비교한다.
 
 ## 이전 실기 기준
 

@@ -1,6 +1,6 @@
 # 다른 PC·새 작업에서 재개하기
 
-NES는 [PR #192](../progress/pr-192.md)의 [1330 실기 순서](../nes-boards1330.ko.md)에서 재개한다. 1329 arm02·trial01·handoff와 1330 arm01 리셋 기록·arm02 최종 링크·handoff를 보존한다. [검증 결과](../../analysis/nes-boards1330.json)를 실기와 대조한 뒤 m4tv·tf를 검토한다. 다음 보드부터 리셋 직후 수집 화면과 플레이 중 복원 장면을 모두 확인한다. 40 FPS 작업은 통합 검증 후 재개한다.
+NES는 [PR #192](../progress/pr-192.md)의 [1331 실기 순서](../nes-boards1331.ko.md)에서 재개한다. 1330 arm02와 handoff, 1331 arm02·trial01/cold·trial02·ref-tf·ref-m4tv·captures·streams·handoff를 보존한다. [검증 결과](../../analysis/nes-boards1331.json)를 실기와 대조한다. 다음은 대용량 VRC4의 65816 프로그램 교차 검증이다. 40 FPS 작업은 통합 검증 후 재개한다.
 
 ## 1. 상태를 읽는다
 
