@@ -43,7 +43,10 @@ def debug_first_data(root,raw,board,expected):
     assert m.call('nes_menu_select_rom.constprop.0',ptr)==1
     u.mem_write(m.sym['__stack'],struct.pack('<III',0x21001000,0x21001001,0x21001002))
     mx=board in (0x9f,0xa0)
-    if expected=='/sd2snes/nes-t48u.bi3':
+    if expected=='/sd2snes/nes-v4u.bi3':
+        assert board in (0xb1,0xb3) and len(raw)==0x40010
+        family,begin=0xc2,70 if board==0xb1 else 66
+    elif expected=='/sd2snes/nes-t48u.bi3':
         assert board==0xa8 and len(raw) in (0x40010,0x60010)
         cfg=4 if crc32(raw) in (0xe97c51a4,0xb04ece9e) else ((raw[6]&1)<<3)|(4 if raw[7]>>4==3 else 0)
         family,begin=0xc1,(82 if len(raw)==0x40010 else 66)|cfg
