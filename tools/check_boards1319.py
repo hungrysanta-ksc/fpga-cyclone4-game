@@ -38,7 +38,7 @@ def check(arm,edition=1319):
         board=CARTS[name][0]
         assert crc32(raw)==crc
         for mode in ('debug','release'):
-            old='m4h' if edition==1321 else 'm4t' if edition==1320 and name!='m4sc' else name
+            old='m4h' if edition in (1321,1322) else 'm4t' if edition==1320 and name!='m4sc' else name
             select(BASE,mode,raw,board,'/sd2snes/nes-'+old+'.bi3')
             select(arm,mode,raw,board,IMAGE)
         args=dict(raw=raw,image=IMAGE,mt_v1=edition==1319)

@@ -43,7 +43,10 @@ def debug_first_data(root,raw,board,expected):
     assert m.call('nes_menu_select_rom.constprop.0',ptr)==1
     u.mem_write(m.sym['__stack'],struct.pack('<III',0x21001000,0x21001001,0x21001002))
     mx=board in (0x9f,0xa0)
-    if expected=='/sd2snes/nes-m4h.bi3':
+    if expected=='/sd2snes/nes-m4u.bi3':
+        family,begin=0xbf,{0x97:74,0x98:66,0x9e:70}[board]
+        if board!=0x9e and raw[6]&1:begin+=16
+    elif expected=='/sd2snes/nes-m4h.bi3':
         family,begin=0xbe,{0x97:74,0x98:66,0x9e:70}[board]
     elif expected=='/sd2snes/nes-m4t.bi3':
         family,begin=0xbd,{0x98:66,0x9e:70}[board]
@@ -109,6 +112,7 @@ def check(root,edition=1312):
         horiz='/sd2snes/nes-'+name[:3]+'c.bi3'
         mt=edition==1319 and board==0x98
         if edition>=1320:horiz='/sd2snes/nes-m4h.bi3'
+        if edition==1322:horiz=IMAGE
         if mt:horiz='/sd2snes/nes-m4t.bi3'
         horizontal=raw[:6]+bytes([raw[6]&~1])+bytes(9)+raw[16:]
         for mode in ('debug','release'):
@@ -123,10 +127,11 @@ def check(root,edition=1312):
                         select(root,mode,h+raw[16:],board,IMAGE if vertical else horiz)
         assert run(board,root,1,raw=horizontal,image=horiz,mt_v1=mt)['menu_released']
         assert debug_crc(raw,root,board)==1
-        opts=dict(raw=raw,image=IMAGE,m4_v1=True)
+        opts=dict(raw=raw,image=IMAGE,m4_v1=edition!=1322)
         result=run(board,root,1,**opts,slot_replies=[bytes([board,0x82,0])+(len(raw)-16).to_bytes(3,'big')])
         for stage in ('initial','bound'):
-            result[stage]=run(board,root,1,**opts,wrong_m4_id=stage)
+            fault='wrong_mt_id' if edition==1322 else 'wrong_m4_id'
+            result[stage]=run(board,root,1,**opts,**{fault:stage})
         assert result['bound']['held_reset'] and result['initial']['rejected_before_start']
         result['debug_first_data']=debug_first_data(root,raw,board,IMAGE)
         result['debug_horizontal']=debug_first_data(root,horizontal,board,horiz)

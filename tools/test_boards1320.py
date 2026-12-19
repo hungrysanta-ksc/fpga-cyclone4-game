@@ -89,16 +89,17 @@ def first_band(root):
     spi.run('band',root/TREE,'band_tb',tb,'nes_native_compact181',OUT=root)
 
 
-def io(root,name):
+def io(root,name,*,TREE=TREE,CARTS=CARTS,unified=False):
     tx=int(name=='txs')
-    short=int(name=='m4sc')
+    v=int(name in ('m4sv','m4lv'))
     bits=CARTS[name][1]
+    short=int(bits==17)
     def transfer(tb):
         tb=reset_guard(tb).replace("count<'h80000",f"count<'h{(1<<bits)+262144:x}")
         if not short:
             tb=change(tb,"edge_write(n-1);","edge_write(prg+'h1ffff);edge_write(prg+'h20000);edge_write(n-1);")
             tb=change(tb,"addr+=n-prg","addr+='h20000")
-        tb=geometry_cases(tb,tx,prefix='mt',family='be')
+        tb=geometry_cases(tb,tx,prefix='mt',family='bf' if unified else 'be')
         tb=change(tb,'wire short_prg,','wire short_prg,m4_small,')
         tb=change(tb,'.load_begin(first),','.load_begin(first),.m4_small(m4_small),')
         tb=change(tb,'.read_reset(!running),.load_begin(first),.m4_small(m4_small),.mt_small(mt_small),',
@@ -107,13 +108,30 @@ def io(root,name):
         if short:
             tb=change(tb,"packet('h60,0,66","packet('h60,0,74")
             tb=change(tb,"packet('h60,0,67","packet('h60,0,75")
+        if unified:
+            tb=change(tb,'wire short_prg,','wire short_prg,vertical,')
+            tb=change(tb,'.mt_small(mt_small),','.mt_small(mt_small),.vertical(vertical),')
+            if v:
+                for x in (66+8*short,67+8*short):
+                    tb=change(tb,f"packet('h60,0,{x}",f"packet('h60,0,{x+16}")
+            # None of the combinations Tx+small, Tx+vertical, or all three
+            # may bind. Both CRC and inverse still cover the full argument.
+            tb=change(tb,"restart();packet('h60,0,78);","""restart();packet('h60,0,86);
+   if(!spi_failed || ready || loaded || endpoint.mt_bound)$fatal(1,"vertical Tx");
+   restart();packet('h60,0,94);
+   if(!spi_failed || ready || loaded || endpoint.mt_bound)$fatal(1,"small vertical Tx");
+   restart();packet('h60,0,78);""")
+            tb=change(tb,'|| mt_small!==',f"|| vertical!==1'b{v} || mt_small!==")
         return change(tb,'|| mt_small!==',f"|| m4_small!==1'b{short} || mt_small!==")
     spi.loader(TREE,OUT=root,CARTS={TREE:CARTS[name]},adapt=transfer)
     for p in root.glob('loader-'+TREE+'-*.log'):
         shutil.copyfile(p,root/p.name.replace(TREE,name))
     b=root/TREE
     tb=(spi.TESTS/'cart1105_tb.sv').read_text().replace('@P@',str(bits)).replace('@C@','18')
-    tb=change(tb,'cart_top dut(',f"cart_top dut(.prg_mask(21'd{(1<<bits)-1}),.flags(64'd{118 if tx else 4}),")
+    tb=change(tb,'cart_top dut(',f"cart_top dut(.prg_mask(21'd{(1<<bits)-1}),.flags(64'd{118 if tx else 4+(v<<14)}),")
+    if v:
+        tb=change(tb,'if(a10!==1)$fatal(1,"horizontal reset")','if(a10!==0)$fatal(1,"vertical reset")')
+        tb=change(tb,"write_reg('ha000,0);#1;if(a10!==0)", "write_reg('ha000,1);#1;if(a10!==1)")
     if tx:
         tb=tb[:tb.index("   ppu='h2800;")]+tb[tb.index("   write_reg('ha001,"):]
     tb=change(tb,"   write_reg('ha001,'h80);","""   for(int mode=0;mode<2;mode++)begin
