@@ -84,7 +84,7 @@ def run(key,*,OUT=OUT,GAMES=GAMES,CARTS=CARTS,seed=seed,rom=rom,pins_only=False,
         tb=tb.replace(".chr_plane1(plane1),","").replace(".cart_cpu_ready(cpu_valid),.cart_ppu_ready(ppu_valid),","")
         tb=tb.replace(".CHR_RAM(0)",".CHR_RAM(1),.DEVICE_CHR(1)")
         tb=tb.replace(f'if(!ppu_valid || ppu_rom_data!==pattern[pa[{c-1}:0]])','if($isunknown(pq))')
-    if OUT.name=='nes-cart1117' or name=='mx195u':
+    if OUT.name=='nes-cart1117' or name in ('mx195u','sh2u','m165','m165x'):
         if name=='mx195u':
             assert tb.count("reader(")==1
             tb=tb.replace("reader(",f"reader(.mx_small(1'b{int(c==17)}),")
@@ -187,7 +187,7 @@ end
             (OUT/(key+'-pins.txt')).write_bytes(pins)
             if pins_only:return
         words=[int(l,16) for l in (w/'gameplay.hex').read_text().splitlines() if re.fullmatch('[a-fA-F0-9]{16}',l)]
-        (OUT/(key+'-gameplay.bin')).write_bytes(struct.pack(f'<{len(seed(key))//8}Q' if OUT.name=='nes-cart1160' or name in ('sxu','sx','sx16') else '<9953Q' if name=='m5d' else '<2785Q' if exrom or mmc5_ram else '<2146Q' if OUT.name=='nes-cart1117' or name=='mx195u' else '<2658Q',*words))
+        (OUT/(key+'-gameplay.bin')).write_bytes(struct.pack(f'<{len(seed(key))//8}Q' if OUT.name=='nes-cart1160' or name in ('sxu','sx','sx16') else '<9953Q' if name=='m5d' else '<2785Q' if exrom or mmc5_ram else '<2146Q' if OUT.name=='nes-cart1117' or name in ('mx195u','sh2u','m165','m165x') else '<2658Q',*words))
 
 if __name__=='__main__':
     for key in sys.argv[1:] or ['adv','usa','cap','kirby','moai','dq']:run(key)

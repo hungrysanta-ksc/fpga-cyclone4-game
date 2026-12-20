@@ -1,6 +1,6 @@
 # 다른 PC·새 작업에서 재개하기
 
-NES는 [PR #192](../progress/pr-192.md)의 [1338 실기 순서](../nes-boards1338.ko.md)에서 재개한다. 1337 두 게임은 실기 통과했다. 1338 arm01·trial02·ref-m5·ref-retail-m5·ref-m5s·captures·paired·streams·cross·handoff, 1092 route-m5·route-retail-m5, 1152 fit-m5s, 1337 arm01·handoff를 보존한다. [검증 기록](../../analysis/nes-boards1338.json)과 대조해 MMC5 512 KiB → 1 MiB → 512 KiB 전환과 저장을 확인한다. 40 FPS 작업은 보드 정리 후 진행한다.
+NES는 [PR #192](../progress/pr-192.md)의 [1339 실기 순서](../nes-boards1339.ko.md)에서 재개한다. 1338 두 게임은 실기 통과했다. 1339 arm01·trial01·ref-m165·ref-m165x·captures·streams·cross·handoff, 1092 route-m165·route-m165x, 1338 arm01·handoff를 보존한다. [검증 기록](../../analysis/nes-boards1339.json)과 대조해 파이어 엠블렘 v43 → v0.1.0 → v1.4 → v43의 화면과 저장을 확인한다. 다음 후보는 m7·unh다. 40 FPS 작업은 보드 정리 후 진행한다.
 
 ## 1. 상태를 읽는다
 

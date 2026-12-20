@@ -47,8 +47,9 @@ def state(board,crc,rom_size,size,root=None,battery_bytes=8192,mode="release",*,
         machine.u.mem_write(machine.sym["nes_cart_bytes"],struct.pack("<I",rom_size))
         machine.battery=bytearray(battery_bytes)
         machine.state=bytearray(size)
-        # External CHR SRAM boards wait for the cleared BOOT_HOLD status.
-        if board in (0x91,0xb6,0xb8,0xb9):machine.flags=3
+        # Match nes_restore_boot_battery's BOOT_HOLD gate, including
+        # mapper 165 (0x8e & 0xf7 == 0x86) on both CHR geometries.
+        if board in (0x8e,0x91,0xb6,0xb8,0xb9):machine.flags=3
         return machine
     if gameplay is None:
         payload=bytearray((i*31+(i>>8))&255 for i in range(size))

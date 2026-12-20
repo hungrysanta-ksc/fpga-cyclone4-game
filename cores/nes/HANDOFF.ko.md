@@ -1,5 +1,5 @@
 # 현재 NES 인계
-**현재 인계는 [PR #192](../../docs/progress/pr-192.md)이다.** 1337 두 게임의 실기 통과 후 [1338](../../docs/nes-boards1338.ko.md)에서 m5·m5s를 nes-m5u.bi3로 통합했다. [검증 기록](../../analysis/nes-boards1338.json)의 arm01과 trial02를 사용한다. 드퀘3 → 드퀘4 → 드퀘3 순으로 실기에서 첫 화면, 기존 퀵로드와 일반 저장을 확인한다.
+**현재 인계는 [PR #192](../../docs/progress/pr-192.md)이다.** 1338 두 게임의 실기 통과 후 [1339](../../docs/nes-boards1339.ko.md)에서 m165·m165x를 nes-sh2u.bi3로 통합했다. [검증 기록](../../analysis/nes-boards1339.json)의 arm01과 trial01을 사용한다. 파이어 엠블렘 한글판 세 종류를 번갈아 실행하며 기존 퀵로드와 1장 전투를 확인한다.
 **현재 인계는 [PR #192](../../docs/progress/pr-192.md)이다.** 1330에서 MMC1 일곱 게임의 실기 플레이와 퀵세이브·로드가 확인됐다. [1331](../../docs/nes-boards1331.ko.md)은 수직 MMC3 m4tv와 tf를 nes-m4vt.bi3로 통합했다. [검증 기록](../../analysis/nes-boards1331.json)의 arm02와 trial02가 최종 조합이다. 여섯 게임의 실기 확인 뒤 v23l·vrc4d의 65816 프로그램부터 비교한다.
 
 ## 이전 실기 기준
