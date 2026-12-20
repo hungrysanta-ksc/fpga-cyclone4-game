@@ -79,7 +79,7 @@ def run(key,*,OUT=OUT,GAMES=GAMES,CARTS=CARTS,seed=seed,rom=rom,pins_only=False,
     tb=tb.replace("pattern[{p[17:4]",f"pattern[{{p[{c-1}:4]").replace("pattern[pa[16:0]]",f"pattern[pa[{c-1}:0]]")
     tb=tb.replace('   $display("FF3 restored','   if($countones(colors)<2)$fatal(1,"blank");\n   $display("Game restored')
     raw=rom(key).read_bytes()
-    chr_ram=mmc5_ram or name in ('axu','m7','au256','au','ms','m1','su','sxu','sx','sx16') or key.startswith('jesus') or OUT.name in ('nes-cart1145','nes-cart1147','nes-cart1151') or key in ('dq','cocoron','hokuto','herc','dqj','dqk','twin','duck','argos','air','contra','momo')
+    chr_ram=mmc5_ram or name in ('axd','axu','m7','au256','au','ms','m1','su','sxu','sx','sx16') or key.startswith('jesus') or OUT.name in ('nes-cart1145','nes-cart1147','nes-cart1151') or key in ('dq','cocoron','hokuto','herc','dqj','dqk','twin','duck','argos','air','contra','momo')
     if chr_ram:
         tb=tb.replace(".chr_plane1(plane1),","").replace(".cart_cpu_ready(cpu_valid),.cart_ppu_ready(ppu_valid),","")
         tb=tb.replace(".CHR_RAM(0)",".CHR_RAM(1),.DEVICE_CHR(1)")

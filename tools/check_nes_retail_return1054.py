@@ -23,11 +23,12 @@ def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image
     md=image=='/sd2snes/nes-mdu.bi3'
     mu=image=='/sd2snes/nes-m5u.bi3'
     sh=image=='/sd2snes/nes-sh2u.bi3'
+    axd=image=='/sd2snes/nes-axd.bi3'
     axu=image=='/sd2snes/nes-axu.bi3'
     cdx=image=='/sd2snes/nes-cdx.bi3'
     cdu=cdx or image=='/sd2snes/nes-cdu.bi3'
     if wrong_cdu_id:assert cdu
-    if wrong_axu_id:assert axu
+    if wrong_axu_id:assert axu or axd
     if wrong_sh_id:assert sh
     if wrong_mu_id:assert mu
     if wrong_md_id:assert md
@@ -35,7 +36,7 @@ def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image
     fme=image=='/sd2snes/nes-f7u.bi3'
     if wrong_fme_id:assert fme
     if wrong_vrc_id:assert vrc
-    assert sum((m4_v1,fcg_v1,mx_v1,mt_v1,mh,band,taito,vrc,latch,s1,tv,fme,ms,eq,sxu,md,mu,sh,axu,cdu))<=1
+    assert sum((m4_v1,fcg_v1,mx_v1,mt_v1,mh,band,taito,vrc,latch,s1,tv,fme,ms,eq,sxu,md,mu,sh,axu,axd,cdu))<=1
     if wrong_taito_id:assert taito
     if wrong_band_id:assert band
     if wrong_mt_id:assert mt_v1 or mh
@@ -185,12 +186,12 @@ def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image
                         assert board==0x89 and prg*2==total and total in (0x20000,0x40000)
                         begin=71 if total==0x20000 else 67
                     if s1:begin=71 if board==0xae else 67
-                    if extended_latch and board==0xad:
+                    if (extended_latch or axd) and board==0xad:
                         assert total==0x80000 and raw[8]>>4==2
                         begin=83
                     if board in (0x9d,0xb0) and 'nes_ux_config' in m.sym:
                         begin=3 if (raw[7]&12)==8 and raw[8]>>4==2 else 11
-                        if latch:begin|=68 if board==0xb0 else 64
+                        if latch or axd:begin|=68 if board==0xb0 else 64
                     if board==0xa4 and 'nes_ux_config' in m.sym:
                         sub=raw[8]>>4 if (raw[7]&12)==8 else 0
                         direct=sub==1 or (not sub and prg==262144)
@@ -201,6 +202,7 @@ def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image
                     if cdu and board==0xaf:
                         assert total==262144 and prg==131072
                         begin=0x83
+                    if axd and board==0x82:begin=0x83
                     if axu:
                         assert total==prg and board in (0x82,0xa4)
                         begin=0x83 if board==0x82 else begin|64
@@ -227,7 +229,7 @@ def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image
                     else:
                         flags=2
                 else:assert op==0x65
-                rx[1]=board if sequence else 0xd1 if cdx else 0xd0 if cdu else 0xcf if axu else 0xce if sh else 0xcd if mu else 0xcc if md else 0xcb if sxu else 0xca if eq else 0xc9 if ms else 0xc8 if fme else 0xc7 if large_vrc else 0xc6 if tv else 0xc5 if s1 else 0xc4 if extended_latch else 0xc3 if latch else 0xc2 if vrc else 0xc1 if taito else 0xc0 if band else 0xbf if unified else 0xbe if mh else 0xbd if mt_v1 else 0xbc if mx_v1 else 0xbb if m4_v1 else 0xba if fcg_v1 else board
+                rx[1]=board if sequence else 0xd2 if axd else 0xd1 if cdx else 0xd0 if cdu else 0xcf if axu else 0xce if sh else 0xcd if mu else 0xcc if md else 0xcb if sxu else 0xca if eq else 0xc9 if ms else 0xc8 if fme else 0xc7 if large_vrc else 0xc6 if tv else 0xc5 if s1 else 0xc4 if extended_latch else 0xc3 if latch else 0xc2 if vrc else 0xc1 if taito else 0xc0 if band else 0xbf if unified else 0xbe if mh else 0xbd if mt_v1 else 0xbc if mx_v1 else 0xbb if m4_v1 else 0xba if fcg_v1 else board
                 if wrong_id=='initial' and not sequence:
                     rx[1]=board
                 if wrong_id=='bound' and sequence==[0x60]:
@@ -236,7 +238,7 @@ def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image
                     elif s1:rx[1]=0xae if board==0x94 else 0x94
                     elif latch:rx[1]=0xb0 if board==0x9d else 0x9d
                     elif cdu:rx[1]=0x81 if board==0xaf else 0xaf
-                    elif axu:rx[1]=0xa4 if board==0x82 else 0x82
+                    elif axu or axd:rx[1]=0xa4 if board==0x82 else 0x82
                     elif sh:rx[1]=board^1
                     elif mu:rx[1]=0x84 if board==0xb5 else 0xb5
                     elif md:rx[1]=board^1

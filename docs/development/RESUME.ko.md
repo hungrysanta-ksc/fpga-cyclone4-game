@@ -1,6 +1,6 @@
 # 다른 PC·새 작업에서 재개하기
 
-NES는 [PR #192](../progress/pr-192.md)의 [1343 실기 순서](../nes-boards1343.ko.md)에서 재개한다. 1342는 네 게임 실기 통과. 1343 arm03·trial01·ref-cn128·captures·streams·cross·handoff, 1111 fit-cn128, 1342 arm01·trial03·captures·handoff와 [감사](../../analysis/nes-board-audit1341.json)에 필요한 보존 입력과 RBF를 유지한다. [검증 기록](../../analysis/nes-boards1343.json)과 대조한다. 실기 통과 후 au·axu를 검토한다. 40 FPS는 보드 정리 후 진행한다.
+NES는 [PR #192](../progress/pr-192.md)의 [1344 실기 순서](../nes-boards1344.ko.md)에서 재개한다. 1343은 다섯 게임 실기 통과. 1344 arm01·trial01·handoff, 1343 arm03·handoff, 1328 trial01·trial02와 1340 trial01·trial05 및 두 판의 captures·streams, [감사](../../analysis/nes-board-audit1341.json)에 필요한 입력과 RBF를 유지한다. [검증 기록](../../analysis/nes-boards1344.json)과 대조한다. 실기 확인 후 MMC5 ex5s·m5z를 검토한다. 40 FPS는 보드 정리 후 진행한다.
 
 ## 1. 상태를 읽는다
 
