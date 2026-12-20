@@ -1,6 +1,6 @@
 # 다른 PC·새 작업에서 재개하기
 
-NES는 [PR #192](../progress/pr-192.md)의 [1341 계획](../nes-board-audit1341.ko.md)에 따라 m3·cd11의 통합부터 진행한다. [1340](../nes-boards1340.ko.md) 다섯 게임의 실기 플레이·퀵세이브·로드 확인을 마쳤다. 1340 arm01·trial01·trial02·trial05·ref-m7·ref-unh·captures·streams·cross·handoff, 1092 route-m7, 1134 fit-unh, 1339 arm01·handoff 및 [44개 이미지 감사](../../analysis/nes-board-audit1341.json)에 사용한 보존 입력과 RBF를 유지한다. 40 FPS 작업은 보드 정리 후 진행한다.
+NES는 [PR #192](../progress/pr-192.md)의 [1342 실기 순서](../nes-boards1342.ko.md)에서 재개한다. 1340은 다섯 게임 실기 통과. 1342 arm01·trial01·trial02·trial03·ref-m3·ref-cd11·captures·streams·cross·handoff, 1127 fit-m3, 1146 fit-cd11, 1340 arm01·handoff 및 [감사](../../analysis/nes-board-audit1341.json)에 필요한 보존 입력과 RBF를 유지한다. [1342 검증 기록](../../analysis/nes-boards1342.json)과 대조한다. 실기 통과 후 cn128의 4비트 CHR 선택과 좌측 마스크를 비교한다. 40 FPS 작업은 보드 정리 후 진행한다.
 
 ## 1. 상태를 읽는다
 

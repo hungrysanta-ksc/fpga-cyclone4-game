@@ -1,5 +1,5 @@
 # 현재 NES 인계
-**현재 인계는 [PR #192](../../docs/progress/pr-192.md)이다.** [1340](../../docs/nes-boards1340.ko.md) arm01·trial05가 실기 기준이다. 다섯 게임의 실기 플레이·퀵세이브·로드를 확인했다. [1341 계획](../../docs/nes-board-audit1341.ko.md)에 따라 m3·cd11의 뱅크 선택, 저장 주소 32, 로더와 버스 충돌을 비교해 43개를 목표로 한다.
+**현재 인계는 [PR #192](../../docs/progress/pr-192.md)이다.** [1342](../../docs/nes-boards1342.ko.md) arm01·trial03으로 m3·cd11을 nes-cdu.bi3로 합쳤다. [검증 기록](../../analysis/nes-boards1342.json)과 대조해 두 매퍼를 번갈아 실행하고 기존 슬롯과 새 퀵세이브·로드를 확인한다. 다음 후보는 cn128이다.
 **현재 인계는 [PR #192](../../docs/progress/pr-192.md)이다.** 1330에서 MMC1 일곱 게임의 실기 플레이와 퀵세이브·로드가 확인됐다. [1331](../../docs/nes-boards1331.ko.md)은 수직 MMC3 m4tv와 tf를 nes-m4vt.bi3로 통합했다. [검증 기록](../../analysis/nes-boards1331.json)의 arm02와 trial02가 최종 조합이다. 여섯 게임의 실기 확인 뒤 v23l·vrc4d의 65816 프로그램부터 비교한다.
 
 ## 이전 실기 기준
