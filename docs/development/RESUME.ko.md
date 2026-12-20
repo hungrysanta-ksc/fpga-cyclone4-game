@@ -1,6 +1,6 @@
 # 다른 PC·새 작업에서 재개하기
 
-NES는 [PR #192](../progress/pr-192.md)의 [1337 실기 순서](../nes-boards1337.ko.md)에서 재개한다. 1336 세 게임은 실기 통과했다. 1337 arm01·trial02·ref-m10·ref-m190·captures·streams·latches·cross·handoff, 1092 route-m10·route-m190, 1336 arm01·handoff를 보존한다. [검증 기록](../../analysis/nes-boards1337.json)과 대조해 10→190→10 전환과 저장을 확인한다. 40 FPS 작업은 보드 정리 후 진행한다.
+NES는 [PR #192](../progress/pr-192.md)의 [1338 실기 순서](../nes-boards1338.ko.md)에서 재개한다. 1337 두 게임은 실기 통과했다. 1338 arm01·trial02·ref-m5·ref-retail-m5·ref-m5s·captures·paired·streams·cross·handoff, 1092 route-m5·route-retail-m5, 1152 fit-m5s, 1337 arm01·handoff를 보존한다. [검증 기록](../../analysis/nes-boards1338.json)과 대조해 MMC5 512 KiB → 1 MiB → 512 KiB 전환과 저장을 확인한다. 40 FPS 작업은 보드 정리 후 진행한다.
 
 ## 1. 상태를 읽는다
 
