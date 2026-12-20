@@ -2,7 +2,7 @@
 
 **NES 1310 · 30 FPS 도달** — 가라가 무입력 60초 실기에서 30.00 / 30.00 / 29.80 FPS를 기록했다. 세 번의 최장 표시 간격은 66.45 / 67.49 / 86.47ms였다. [PR #191 결과와 다음 단계](progress/pr-191.md) · [실기 집계](../analysis/nes-hardware1310.json)
 
-[PR #192](progress/pr-192.md)에서 각 판의 NES 이미지를 68개에서 45개로 줄였다. 1338 드래곤퀘스트 III·IV는 실기 확인을 마쳤다. [1339](nes-boards1339.ko.md)는 매퍼 165의 m165·m165x를 통합한다. [검증 기록](../analysis/nes-boards1339.json)과 함께 파이어 엠블렘 한글판 세 종류의 1장 대화·전투·저장 복원을 확인한다.
+[PR #192](progress/pr-192.md)에서 각 판의 NES 이미지를 68개에서 44개로 줄였다. 1339 파이어 엠블렘 한글판 세 종류의 실기 확인을 마쳤다. [1340](nes-boards1340.ko.md)은 매퍼 7의 m7과 매퍼 2의 unh를 nes-axu.bi3로 통합한다. [검증 기록](../analysis/nes-boards1340.json)과 함께 배틀토드·1943·콘트라·덕테일즈 2·트윈 이글을 확인한다.
 
 이전 모험도 4 무입력 MMC925 실기 기록은 오프닝 22.14 FPS·데모 22.23 FPS다. [실기 결과](nes-hardware925-results.ko.md) · [PR174 회고와 다음 실기 조건](progress/pr-174.md)
 
