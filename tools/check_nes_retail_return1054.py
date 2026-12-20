@@ -24,7 +24,8 @@ def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image
     mu=image=='/sd2snes/nes-m5u.bi3'
     sh=image=='/sd2snes/nes-sh2u.bi3'
     axu=image=='/sd2snes/nes-axu.bi3'
-    cdu=image=='/sd2snes/nes-cdu.bi3'
+    cdx=image=='/sd2snes/nes-cdx.bi3'
+    cdu=cdx or image=='/sd2snes/nes-cdu.bi3'
     if wrong_cdu_id:assert cdu
     if wrong_axu_id:assert axu
     if wrong_sh_id:assert sh
@@ -194,6 +195,9 @@ def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image
                         sub=raw[8]>>4 if (raw[7]&12)==8 else 0
                         direct=sub==1 or (not sub and prg==262144)
                         begin=3 | ((raw[6]&1)<<2) | (direct<<3) | (((prg.bit_length()-16)^2)<<4)
+                    if cdx and board==0x9b:
+                        assert total==163840 and prg==32768
+                        begin=0x4b
                     if cdu and board==0xaf:
                         assert total==262144 and prg==131072
                         begin=0x83
@@ -223,7 +227,7 @@ def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image
                     else:
                         flags=2
                 else:assert op==0x65
-                rx[1]=board if sequence else 0xd0 if cdu else 0xcf if axu else 0xce if sh else 0xcd if mu else 0xcc if md else 0xcb if sxu else 0xca if eq else 0xc9 if ms else 0xc8 if fme else 0xc7 if large_vrc else 0xc6 if tv else 0xc5 if s1 else 0xc4 if extended_latch else 0xc3 if latch else 0xc2 if vrc else 0xc1 if taito else 0xc0 if band else 0xbf if unified else 0xbe if mh else 0xbd if mt_v1 else 0xbc if mx_v1 else 0xbb if m4_v1 else 0xba if fcg_v1 else board
+                rx[1]=board if sequence else 0xd1 if cdx else 0xd0 if cdu else 0xcf if axu else 0xce if sh else 0xcd if mu else 0xcc if md else 0xcb if sxu else 0xca if eq else 0xc9 if ms else 0xc8 if fme else 0xc7 if large_vrc else 0xc6 if tv else 0xc5 if s1 else 0xc4 if extended_latch else 0xc3 if latch else 0xc2 if vrc else 0xc1 if taito else 0xc0 if band else 0xbf if unified else 0xbe if mh else 0xbd if mt_v1 else 0xbc if mx_v1 else 0xbb if m4_v1 else 0xba if fcg_v1 else board
                 if wrong_id=='initial' and not sequence:
                     rx[1]=board
                 if wrong_id=='bound' and sequence==[0x60]:

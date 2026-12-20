@@ -60,12 +60,12 @@ def debug_first_data(root,raw,board,expected):
         assert board in (0x9d,0xb0) and len(raw)==0x40010
         conflict=(raw[7]&12)==8 and raw[8]>>4==2
         family,begin=0xc3,66 | (4 if board==0xb0 else 0) | (0 if conflict else 8)
-    elif expected=='/sd2snes/nes-cdu.bi3':
-        assert board in (0x81,0xaf)
-        family=0xd0
+    elif expected in ('/sd2snes/nes-cdu.bi3','/sd2snes/nes-cdx.bi3'):
+        family=0xd1 if expected.endswith('-cdx.bi3') else 0xd0
+        assert board in (0x81,0xaf) or (family==0xd1 and board==0x9b)
         direct=(raw[7]&12)==8 and raw[8]>>4==1
         vertical=bool(raw[6]&1 or crc32(raw) in (0x6118313f,0xd6aa21b6))
-        begin=130 if board==0xaf else 2 | ((raw[4]==1)<<2) | (vertical<<3) | (direct<<4) | ((raw[5]-1)<<5)
+        begin=74 if board==0x9b else 130 if board==0xaf else 2 | ((raw[4]==1)<<2) | (vertical<<3) | (direct<<4) | ((raw[5]-1)<<5)
     elif expected=='/sd2snes/nes-axu.bi3':
         assert board in (0xa4,0x82)
         sub=raw[8]>>4 if (raw[7]&12)==8 else 0
