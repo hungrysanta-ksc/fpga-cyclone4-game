@@ -19,11 +19,12 @@ def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image
     tv=image=='/sd2snes/nes-m4vt.bi3'
     if wrong_latch_id:assert latch or s1 or tv or eq
     ms=image=='/sd2snes/nes-ms.bi3'
-    if wrong_ms_id:assert ms
+    sxu=image=='/sd2snes/nes-sxu.bi3'
+    if wrong_ms_id:assert ms or sxu
     fme=image=='/sd2snes/nes-f7u.bi3'
     if wrong_fme_id:assert fme
     if wrong_vrc_id:assert vrc
-    assert sum((m4_v1,fcg_v1,mx_v1,mt_v1,mh,band,taito,vrc,latch,s1,tv,fme,ms,eq))<=1
+    assert sum((m4_v1,fcg_v1,mx_v1,mt_v1,mh,band,taito,vrc,latch,s1,tv,fme,ms,eq,sxu))<=1
     if wrong_taito_id:assert taito
     if wrong_band_id:assert band
     if wrong_mt_id:assert mt_v1 or mh
@@ -113,6 +114,9 @@ def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image
                 if op==0x60:
                     short=(board,prg) in ((0x90,0x80000),(0x92,0x20000))
                     begin=7 if short else 3
+                    if sxu:
+                        assert total==prg==524288 and board in (0x86,0x80)
+                        begin=71 if board==0x86 else 67
                     if ms:
                         assert total==prg and (board,prg) in ((0x85,262144),(0x8f,524288))
                         begin=71 if board==0x85 else 67
@@ -194,7 +198,7 @@ def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image
                     else:
                         flags=2
                 else:assert op==0x65
-                rx[1]=board if sequence else 0xca if eq else 0xc9 if ms else 0xc8 if fme else 0xc7 if large_vrc else 0xc6 if tv else 0xc5 if s1 else 0xc4 if extended_latch else 0xc3 if latch else 0xc2 if vrc else 0xc1 if taito else 0xc0 if band else 0xbf if unified else 0xbe if mh else 0xbd if mt_v1 else 0xbc if mx_v1 else 0xbb if m4_v1 else 0xba if fcg_v1 else board
+                rx[1]=board if sequence else 0xcb if sxu else 0xca if eq else 0xc9 if ms else 0xc8 if fme else 0xc7 if large_vrc else 0xc6 if tv else 0xc5 if s1 else 0xc4 if extended_latch else 0xc3 if latch else 0xc2 if vrc else 0xc1 if taito else 0xc0 if band else 0xbf if unified else 0xbe if mh else 0xbd if mt_v1 else 0xbc if mx_v1 else 0xbb if m4_v1 else 0xba if fcg_v1 else board
                 if wrong_id=='initial' and not sequence:
                     rx[1]=board
                 if wrong_id=='bound' and sequence==[0x60]:
@@ -202,6 +206,7 @@ def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image
                     elif tv:rx[1]=0x8a
                     elif s1:rx[1]=0xae if board==0x94 else 0x94
                     elif latch:rx[1]=0xb0 if board==0x9d else 0x9d
+                    elif sxu:rx[1]=0x80 if board==0x86 else 0x86
                     elif ms:rx[1]=0x85 if board==0x8f else 0x8f
                     elif fme:rx[1]=0x93 if board==0xa6 else 0xa6
                     elif large_vrc:rx[1]=board^0x10

@@ -1,5 +1,5 @@
 # 현재 NES 인계
-**현재 인계는 [PR #192](../../docs/progress/pr-192.md)이다.** 1334 MMC1 네 게임의 실기 통과 후 [1335](../../docs/nes-boards1335.ko.md)에서 MMC3 m4sh·m4vt를 `nes-m4eq.bi3`로 통합했다. [검증 기록](../../analysis/nes-boards1335.json)의 arm01과 trial05를 사용한다. 수평 128 KiB → 수직 128 KiB → 수직 64 KiB → 수평으로 실기 전환과 퀵로드를 확인한다.
+**현재 인계는 [PR #192](../../docs/progress/pr-192.md)이다.** 1335 세 게임의 실기 통과 후 [1336](../../docs/nes-boards1336.ko.md)에서 MMC1 sx·sx16을 nes-sxu.bi3로 통합했다. [검증 기록](../../analysis/nes-boards1336.json)의 arm01과 trial03를 사용한다. FF1&2 일본판 → FF2 한글판 → 천지를 먹다 1 한글판 → FF1&2 순으로 기동하고 기존 저장과 퀵로드를 확인한다.
 **현재 인계는 [PR #192](../../docs/progress/pr-192.md)이다.** 1330에서 MMC1 일곱 게임의 실기 플레이와 퀵세이브·로드가 확인됐다. [1331](../../docs/nes-boards1331.ko.md)은 수직 MMC3 m4tv와 tf를 nes-m4vt.bi3로 통합했다. [검증 기록](../../analysis/nes-boards1331.json)의 arm02와 trial02가 최종 조합이다. 여섯 게임의 실기 확인 뒤 v23l·vrc4d의 65816 프로그램부터 비교한다.
 
 ## 이전 실기 기준

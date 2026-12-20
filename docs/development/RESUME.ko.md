@@ -1,6 +1,6 @@
 # 다른 PC·새 작업에서 재개하기
 
-NES는 [PR #192](../progress/pr-192.md)의 [1335 실기 순서](../nes-boards1335.ko.md)에서 재개한다. 1334의 네 게임이 실기를 통과했다. 1335 arm01·trial01·trial05·ref-m4sh·captures·streams·handoff, 1331 trial02·captures·streams, 1105 fit-m4sh, 1334 arm01·handoff를 보존한다. [검증 기록](../../analysis/nes-boards1335.json)과 대조해 세 구성 간 전환과 기존 슬롯을 확인하고 다음 후보로 sx·sx16의 CHR RAM 용량과 복원 길이를 검토한다. 40 FPS 작업은 보드 정리가 끝난 뒤 진행한다.
+NES는 [PR #192](../progress/pr-192.md)의 [1336 실기 순서](../nes-boards1336.ko.md)에서 재개한다. 1335 세 게임의 실기 통과를 확인했다. 1336 arm01·trial02·trial03·ref-sx·ref-sx16·captures·streams·cross·handoff, 1092 route-sx·shared-sx16, 1335 arm01·handoff를 보존한다. [검증 기록](../../analysis/nes-boards1336.json)과 대조해 8→16→8 KiB 전환과 저장을 확인한다. 40 FPS 작업은 보드 정리 후 진행한다.
 
 ## 1. 상태를 읽는다
 
