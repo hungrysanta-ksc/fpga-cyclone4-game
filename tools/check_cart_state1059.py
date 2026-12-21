@@ -32,7 +32,7 @@ def traces():
     return result
 
 
-def state(board,crc,rom_size,size,root=None,battery_bytes=8192,mode="release",*,has_battery=None,gameplay=None,restore_root=None):
+def state(board,crc,rom_size,size,root=None,battery_bytes=8192,mode="release",*,has_battery=None,gameplay=None,restore_root=None,other_cart=None):
     disk=fat16()
     def boot():
         machine=Machine((restore_root if restore_root is not None and restoring else root or OUT)/mode/"link/src",disk)
@@ -80,6 +80,15 @@ def state(board,crc,rom_size,size,root=None,battery_bytes=8192,mode="release",*,
     m.u.mem_write(m.sym["ff3_next_slot"],b"\1")
     assert m.call("nes_restore_boot_battery",instructions=180000000*max(1,battery_bytes//8192,size//65536))==1
     assert m.flags==0 and m.state==payload and not m.writes
+    if other_cart is not None:
+        # Reuse the disk and CRC but change to a different ROM size and board.
+        other_id,other_size=other_cart
+        assert other_size!=rom_size
+        alt=boot()
+        alt.u.mem_write(alt.sym["nes_board_id"],bytes([other_id]))
+        alt.u.mem_write(alt.sym["nes_cart_bytes"],struct.pack("<I",other_size))
+        assert alt.call("nes_menu_state_io",1,1,live=True)==0
+        assert not alt.writes and not any(alt.state)
     m.rom(crc^1)
     assert m.call("nes_menu_state_io",1,1,live=True)==0
     return bytes(m.state) if gameplay is not None else size
