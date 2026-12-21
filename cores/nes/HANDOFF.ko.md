@@ -1,5 +1,5 @@
 # 현재 NES 인계
-NES [PR #192](../../docs/progress/pr-192.md) · [1355 실기 순서](../../docs/nes-boards1355.ko.md) · [검증 기록](../../analysis/nes-boards1355.json) · [1353 계획](../../docs/nes-board-audit1353.ko.md). 1354 반다이 네 게임 실기 완료. 1355에서 m21·vrc2a를 v2u로 통합해 34개다. 1355 arm01·trial04·captures·handoff, 1354 arm02·trial01·handoff, 1352 arm02·trial03·handoff, 1351 arm02·trial01·handoff와 1160 자료를 보존한다. 와이와이 월드 2와 트윈비 3 실기 확인 후 두 단계의 결과와 MMC3 mc3·m4eq 후보를 재검토한다. 40 FPS 작업은 정리 뒤 진행한다.
+NES [PR #192](../../docs/progress/pr-192.md) · [1356 실기 순서](../../docs/nes-boards1356.ko.md) · [검증 기록](../../analysis/nes-boards1356.json) · [1353 계획](../../docs/nes-board-audit1353.ko.md). 1354 반다이 네 게임과 1355 VRC 두 게임의 실기 확인을 마쳤다. 1356에서 mc3·m4eq를 mcu로 통합해 33개다. 1356 arm01·trial01(플레이)·trial02(타이밍 미달)·trial03(최종 보드)·cross·streams·handoff, 1355 arm01·trial04·captures·handoff, 1354 arm02·trial01·handoff, 1352 arm02·trial03·handoff, 1351 arm02·trial01·handoff와 1160 자료를 보존한다. 다섯 MMC3 설정의 실기 확인 후 반다이 b16u와 b159u를 검토한다. 40 FPS 작업은 정리 뒤 진행한다.
 **1331 당시 기록** 1330에서 MMC1 일곱 게임의 실기 플레이와 퀵세이브·로드가 확인됐다. [1331](../../docs/nes-boards1331.ko.md)은 수직 MMC3 m4tv와 tf를 nes-m4vt.bi3로 통합했다. [검증 기록](../../analysis/nes-boards1331.json)의 arm02와 trial02가 최종 조합이다. 여섯 게임의 실기 확인 뒤 v23l·vrc4d의 65816 프로그램부터 비교한다.
 
 ## 이전 실기 기준

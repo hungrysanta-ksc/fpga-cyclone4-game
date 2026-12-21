@@ -220,8 +220,7 @@ endmodule
     spi.run('boot-'+name,root/TREE,'namco1099_loader',tb,files,OUT=root)
 
 
-def full_load(root,name):
-    small=int(name=="m4-32")
+def load_template():
     # Keep the production write pulse widths. Verify address, chip and lane
     # independently of the readback mux over every byte of the new shape.
     tb="""`timescale 1ns/1ps
@@ -264,17 +263,23 @@ module full_load_tb;
   $display("PASS 163840 writes, address chip lane data and 64 clocks");$finish;
  end
 endmodule"""
-    tb=tb.replace('163840',str(393216 if small else 786432)).replace('32768',str(262144 if small else 524288))
+    return tb
+
+
+def full_load(root,name):
+    small=int(name=='m4-32')
+    tb=load_template().replace('163840',str(393216 if small else 786432)).replace('32768',str(262144 if small else 524288))
     tb=tb.replace('SMALL',str(small))
     spi.run('full-load-'+name,root/TREE,'full_load_tb',tb,'nes_rom_loader',OUT=root,timeout=1200)
 
 
-def registers(root,name):
+def registers(root,name,*,horizontal=None):
+    if horizontal is None:horizontal=name=="chrrom"
     _,p,c,_=CARTS[name]
     tb=add_masks((spi.TESTS/'cart1105_tb.sv').read_text(),name)
     tb=tb.replace('@P@',str(p)).replace('@C@',str(c))
     tb=change(tb,'if(a10!==1)$fatal(1,"horizontal reset");',
-        f'if(a10!=={int(name=="chrrom")})$fatal(1,"initial mirror");'+
+        f'if(a10!=={int(horizontal)})$fatal(1,"initial mirror");'+
         'write_reg(\'ha000,1);#1;if(a10!==1)$fatal(1,"horizontal switch");')
     board=root/TREE
     units=(board/'rtl/regs_savestates.sv').read_text()+'\nimport regs_savestates::*;\n'+(board/'cart_nrom.sv').read_text()+'\n'

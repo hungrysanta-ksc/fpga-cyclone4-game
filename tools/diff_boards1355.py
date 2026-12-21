@@ -83,10 +83,11 @@ endmodule
     spi.run('diff-'+name,root/TREE,'vrc_diff',tb,'cart_nrom',OUT=root)
 
 
-def boot(root,name):
-    chip,p,c,_=CARTS[name]
+def boot(root,name,*,tree=TREE,carts=CARTS,begin=None,adapt=None):
+    chip,p,c,_=carts[name]
     prg=1<<p
     size,ident,arg=prg+(1<<c),f'{chip:02x}',70 if p==17 else 66
+    if begin is not None:arg=begin
     bus=(spi.TESTS/'namco1099_loader.sv').read_text()
     tb=bus[:bus.index(' nes_rom_spi_check')].replace("8'h92","8'h"+ident).replace('[20:0]', '[19:0]')
     tb+="""
@@ -201,7 +202,8 @@ endmodule
     tb=tb.replace('SIZE_VALUE',str(size)).replace('PRG_VALUE',str(prg)).replace('MODE_ARG',str(arg))
     # Independent data for the two physical lanes, including the transposed CHR planes.
     tb=tb.replace("16'ha6a6","16'h5aa6").replace("8'ha6","((address<"+str(prg)+" ? address&1 : (address>>3)&1) ? 8'ha6 : 8'h5a)")
-    spi.run('boot-'+name,root/TREE,'namco1099_loader',tb,files,OUT=root)
+    if adapt is not None:tb=adapt(tb)
+    spi.run('boot-'+name,root/tree,'namco1099_loader',tb,files,OUT=root)
 
 
 def stream(root,game):

@@ -85,6 +85,10 @@ def board(dst):
           "prescaler<=prescaler + ((prescaler<=3) ? 9'd338 : 9'd509);"))
 
 
+    single_load_epoch(b)
+
+
+def single_load_epoch(b):
     # This image rejects every subsequent BEGIN, including after STOP.
     # Only epochs 0 and 1 are reachable. A second pulse inside the board
     # permanently closes admission until the same cold reset as vrc_bound.
