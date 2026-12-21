@@ -1,6 +1,6 @@
 # 다른 PC·새 작업에서 재개하기
 
-NES [PR #192](../progress/pr-192.md)의 [1347 실기 순서](../nes-boards1347.ko.md)에서 재개한다. 1345 두 게임은 실기 통과. 1347 arm01·trial01·ref-chrrom·ref-m4-32·captures·streams·handoff, 1345 arm01·handoff와 nes-cart1102의 두 원본 FIT 입력과 RBF를 유지한다. [검증 기록](../../analysis/nes-boards1347.json)과 대조한다. 네 게임 확인 후 [1346 계획](../nes-board-audit1346.ko.md)의 192·mx195u를 검토한다. 40 FPS 최적화는 보드 통합 정리 후 진행한다.
+NES [PR #192](../progress/pr-192.md)의 [1348 실기 순서](../nes-boards1348.ko.md)에서 재개한다. 1347 네 게임은 실기 통과. 1348 arm01·trial02·ref-192·ref-mx195u·captures·handoff와 1347 arm01·handoff, nes-cart1092/route-192, nes-window1317의 trial06과 captures를 보존한다. [검증 기록](../../analysis/nes-boards1348.json)과 대조한다. 실기 확인 후 [1346 계획](../nes-board-audit1346.ko.md)에 따라 두 단계 결과를 검토한 뒤 v4l·v4u를 검토한다. 40 FPS 최적화는 보드 통합 정리 후 진행한다.
 
 ## 1. 상태를 읽는다
 
