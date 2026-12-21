@@ -1,6 +1,6 @@
 # 다른 PC·새 작업에서 재개하기
 
-NES [PR #192](../progress/pr-192.md)의 [1350 실기 순서](../nes-boards1350.ko.md)에서 재개한다. 1349 다섯 게임은 실행과 저장·복원을 확인했다. 닌자거북이 2의 바다 장면을 기존 슬롯에서 재검증한다. 1350 arm06·trial07·capture·base·restore04·handoff와 1349 arm01·trial01·handoff 및 원본 캡처를 보존한다. [검증 기록](../../analysis/nes-boards1350.json)을 대조한다. 실기 확인 후 [1346 계획](../nes-board-audit1346.ko.md)의 MMC5 m5g·m5p 일반 저장 및 슬롯 길이부터 비교한다. 40 FPS 최적화는 보드 통합 정리 후 진행한다.
+NES [PR #192](../progress/pr-192.md)의 [1351 실기 순서](../nes-boards1351.ko.md)에서 재개한다. 1350 닌자거북이 2의 2스테이지는 정상 플레이를 확인했다. MMC5 B8과 B9의 기존 저장과 새 저장, 메뉴 복귀를 확인한다. 1351 arm02·trial01·handoff, 1350 arm06·handoff, 1160 두 보드와 장면 자료를 보존한다. [검증 기록](../../analysis/nes-boards1351.json)과 대조한다. 실기 확인 후 36개 보드를 다시 검토한다. 40 FPS 최적화는 보드 통합 정리 후 진행한다.
 
 ## 1. 상태를 읽는다
 

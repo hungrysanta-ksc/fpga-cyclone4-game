@@ -51,8 +51,9 @@ def seed(key,*,OUT=OUT,mmc5_ram=False):
     return state
 
 def run(key,*,OUT=OUT,GAMES=GAMES,CARTS=CARTS,seed=seed,rom=rom,pins_only=False,exrom=False,buttons=None,adapt=None,record_trace=False,boot_only=False):
-    mmc5_ram=OUT.name=='nes-cart1160' or key=='dqk' or key.startswith(('dq3','dq1'))
     name=GAMES[key][0]
+    large_mmc5=OUT.name=='nes-cart1160' or name=='m5w'
+    mmc5_ram=large_mmc5 or key=='dqk' or key.startswith(('dq3','dq1'))
     board=OUT/name if key!='dq' else OUT.parent/'nes-cart1092/su'
     _,p,c,_=CARTS.get(name,(0x8f,19,13,0))
     tb=bench(board,True)
@@ -159,7 +160,7 @@ end
         (w/'imports.sv').write_text("import regs_savestates::*;")
         (w/'prg.bin').write_bytes(raw[16:16+2**p])
         pattern_offset=1800 if mmc5_ram else 784
-        (w/'chr.bin').write_bytes(seed(key)[pattern_offset:pattern_offset+(262144 if OUT.name=='nes-cart1160' else 65536 if name=='m5d' else (1<<c) if name in ('sxu','sx','sx16') else 8192)] if chr_ram else raw[16+2**p:])
+        (w/'chr.bin').write_bytes(seed(key)[pattern_offset:pattern_offset+(262144 if large_mmc5 else 65536 if name=='m5d' else (1<<c) if name in ('sxu','sx','sx16') else 8192)] if chr_ram else raw[16+2**p:])
         (w/'slot.hex').write_text(''.join(f'{x:016x}\n' for x, in struct.iter_unpack('<Q',seed(key))))
         def tool(n,*args):
             log_key=key+'-pins' if pins_only and key=='duck' else key
@@ -187,7 +188,7 @@ end
             (OUT/(key+'-pins.txt')).write_bytes(pins)
             if pins_only:return
         words=[int(l,16) for l in (w/'gameplay.hex').read_text().splitlines() if re.fullmatch('[a-fA-F0-9]{16}',l)]
-        (OUT/(key+'-gameplay.bin')).write_bytes(struct.pack(f'<{len(seed(key))//8}Q' if OUT.name=='nes-cart1160' or name in ('sxu','sx','sx16') else '<9953Q' if name=='m5d' else '<2785Q' if exrom or mmc5_ram else '<2146Q' if OUT.name=='nes-cart1117' or name in ('mx195u','sh2u','m165','m165x') else '<2658Q',*words))
+        (OUT/(key+'-gameplay.bin')).write_bytes(struct.pack(f'<{len(seed(key))//8}Q' if large_mmc5 or name in ('sxu','sx','sx16') else '<9953Q' if name=='m5d' else '<2785Q' if exrom or mmc5_ram else '<2146Q' if OUT.name=='nes-cart1117' or name in ('mx195u','sh2u','m165','m165x') else '<2658Q',*words))
 
 if __name__=='__main__':
     for key in sys.argv[1:] or ['adv','usa','cap','kirby','moai','dq']:run(key)

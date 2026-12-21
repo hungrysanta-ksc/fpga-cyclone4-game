@@ -32,7 +32,7 @@ def traces():
     return result
 
 
-def state(board,crc,rom_size,size,root=None,battery_bytes=8192,mode="release",*,has_battery=None,gameplay=None,restore_root=None,other_cart=None):
+def state(board,crc,rom_size,size,root=None,battery_bytes=8192,mode="release",*,has_battery=None,gameplay=None,restore_root=None,other_cart=None,check_lengths=False):
     disk=fat16()
     def boot():
         machine=Machine((restore_root if restore_root is not None and restoring else root or OUT)/mode/"link/src",disk)
@@ -80,14 +80,29 @@ def state(board,crc,rom_size,size,root=None,battery_bytes=8192,mode="release",*,
     m.u.mem_write(m.sym["ff3_next_slot"],b"\1")
     assert m.call("nes_restore_boot_battery",instructions=180000000*max(1,battery_bytes//8192,size//65536))==1
     assert m.flags==0 and m.state==payload and not m.writes
+    if check_lengths:
+        # Fat16 test disk, one valid bank. Change only its directory entry
+        # length; a truncated tail must not cause a partial write to the core.
+        for slot,n in [(1,size)]+([(0,battery_bytes)] if has_battery else []):
+            offsets=[p for p in range(129*512,len(disk),32)
+                     if disk[p+8:p+11]==b"NSV" and struct.unpack_from("<I",disk,p+28)[0]==n+36]
+            assert len(offsets)==1,offsets
+            for cut in (1,8192):
+                struct.pack_into("<I",disk,offsets[0]+28,n+36-cut)
+                bad=boot()
+                rc=bad.call("nes_menu_state_io",slot,1,live=True)
+                assert rc==0xffffffff and not bad.writes and not any(bad.state) and not any(bad.battery), (slot,cut,rc)
+            struct.pack_into("<I",disk,offsets[0]+28,n+36)
     if other_cart is not None:
-        # Reuse the disk and CRC but change to a different ROM size and board.
+        # Hold CRC constant. Some boards share a ROM size but not a slot size.
         other_id,other_size=other_cart
-        assert other_size!=rom_size
+        assert other_size!=rom_size or other_id!=board
         alt=boot()
         alt.u.mem_write(alt.sym["nes_board_id"],bytes([other_id]))
         alt.u.mem_write(alt.sym["nes_cart_bytes"],struct.pack("<I",other_size))
-        assert alt.call("nes_menu_state_io",1,1,live=True)==0
+        # New filename -> MISSING. Existing filename with wrong length -> IO.
+        expected=0 if other_size!=rom_size else 0xffffffff
+        assert alt.call("nes_menu_state_io",1,1,live=True)==expected
         assert not alt.writes and not any(alt.state)
     m.rom(crc^1)
     assert m.call("nes_menu_state_io",1,1,live=True)==0
