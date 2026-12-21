@@ -33,9 +33,9 @@ def resource(k):
     return dict(record=f'nes-boards{new[k]}', **{f:fit[f] for f in ('LE','LAB','M9K','min_slack_ns')})
 
 
-def samples(mode):
-    root = PROBES / 'nes-window1340/arm01' / mode / 'link/src'
-    assert sha((root / 'obj-nes-100/firmware.stm').read_bytes()) == records[1340]['arm'][mode]['sha256']
+def samples(mode, *, baseline=1340, record=records[1340], names=names):
+    root = PROBES / f"nes-window{baseline}" / record['arm_trial'] / mode / 'link/src'
+    assert sha((root / 'obj-nes-100/firmware.stm').read_bytes()) == record['arm'][mode]['sha256']
     c = Machine(root, fat16())
     result = defaultdict(list)
     for directory in ('test', 'nes2', 'nes3', 'nes4', 'nes5', 'nes6', 'fixed1'):
@@ -79,9 +79,10 @@ focus = ('m3 cd11', 'm3 cn128', 'cd11 cn128', 'au axu', 'ex5s ex5w', 'm5z ex5w',
          '192 sh2u', 'm4eq m4u', 's1u ms', 'sxu chrram', 'v4l vrc7b',
          'hkrom vrc7b', 'm4b m4-32', 'nr0 m3')
 
-def audit():
+def audit(*, baseline=1340, record=records[1340], count=44, names=names, folder=folder,
+          resource=resource, groups=groups, focus=focus):
     assert sorted(k for g in groups.values() for k in g.split())==sorted(names)
-    assert len(set(names))==44
+    assert len(set(names))==count
     board={}
     for k in names:
         words=re.search(r'\bWORDS\s*=\s*(\d+)\s*;',(folder(k)/'inputs/nes_checkpoint_spi.sv').read_text())
@@ -92,13 +93,13 @@ def audit():
     sources={}
     reference=None
     for mode in ('debug', 'release'):
-        meta=records[1340]['archives'][mode]
-        archive=PROBES/'nes-window1340'/'handoff'/meta['zip']
+        meta=record['archives'][mode]
+        archive=PROBES/f'nes-window{baseline}'/'handoff'/meta['zip']
         assert sha(archive.read_bytes())==meta['sha256']
         trees={}
         with ZipFile(archive) as z:
             manifest=json.loads(z.read('manifest.json'))['files']
-            assert sorted(f[8:] for f in z.namelist() if re.fullmatch('sd2snes/nes-.*[.]bi3',f))==sorted(records[1340]['installed_images'])
+            assert sorted(f[8:] for f in z.namelist() if re.fullmatch('sd2snes/nes-.*[.]bi3',f))==sorted(record['installed_images'])
             for k in names:
                 f=f'nes-{k}.bi3'
                 blob=z.read('sd2snes/'+f)
@@ -113,10 +114,10 @@ def audit():
                     sources[d]=inputs(d)
                 trees[k]=sources[d]
                 board[k][mode]=dict(image=digest,bytes=len(blob),sink=sha(bytes.fromhex((d/'inputs/sink-program.hex').read_text())))
-        assert len({b[mode]['image'] for b in board.values()})==44
+        assert len({b[mode]['image'] for b in board.values()})==count
         assert sum(b[mode]['bytes'] for b in board.values())==meta['image_bytes']
         print(mode,'archives checked',flush=True)
-        routes=samples(mode)
+        routes=samples(mode,baseline=baseline,record=record,names=names)
         assert set(routes)-{'unsupported'}==set(names)
         if reference is None:
             reference=routes
@@ -128,7 +129,7 @@ def audit():
             left,right=trees[a],trees[b]
             return sorted(f for f in left.keys()|right.keys() if left.get(f)!=right.get(f))
         pairs=Counter(len(changed(a,b)) for a,b in combinations(names,2))
-        assert sum(pairs.values()) == 946 and 0 not in pairs
+        assert sum(pairs.values()) == count*(count-1)//2 and 0 not in pairs
         matching = [(a,b) for a,b in combinations(names,2) if board[a][mode]['sink']==board[b][mode]['sink']]
         same_count = [(a,b) for a,b in matching if board[a]['spi_words'] is not None
                       and board[a]['spi_words']==board[b]['spi_words']]
@@ -154,12 +155,12 @@ def audit():
     for pair, details in modes['debug']['focus'].items():
         if not set(pair.split()).intersection(variants):
             assert modes['release']['focus'][pair] == details
-    return dict(baseline=1340,scope='Archived FIT for debug. Both ZIPs and ARM selection. No new synthesis or gameplay.',
+    return dict(baseline=baseline,scope='Archived FIT for debug. Both ZIPs and ARM selection. No new synthesis or gameplay.',
                 accepted=sum(b['samples'] for b in board.values()),unsupported=len(reference.get('unsupported',[])),
                 at_lab_limit=sum(b['LAB']==963 for b in board.values()),
                 at_m9k_limit=sum(b['M9K']==56 for b in board.values()),
                 at_both_limits=sum(b['LAB']==963 and b['M9K']==56 for b in board.values()),
-                flash_free={m:212992-records[1340]['arm'][m]['flash'] for m in modes},
+                flash_free={m:212992-record['arm'][m]['flash'] for m in modes},
                 different_images=variants,
                 modes=modes,boards=board)
 

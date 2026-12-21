@@ -1,5 +1,5 @@
 # 현재 NES 인계
-**현재 인계는 [PR #192](../../docs/progress/pr-192.md)이다.** [1345](../../docs/nes-boards1345.ko.md) arm01·trial01에서 MMC5 ex5s와 m5z를 nes-m5r.bi3로 합쳤다. [검증 기록](../../analysis/nes-boards1345.json)과 대조해 캐슬바니아 III 미국판과 드래곤볼 Z II 한글판을 교차 실행하고 계단 전환·전투·기존 슬롯 및 새 저장·복원을 확인한다.
+**현재 인계는 [PR #192](../../docs/progress/pr-192.md)이다.** [1345](../../docs/nes-boards1345.ko.md) 두 게임 실기 통과. [1346 계획](../../docs/nes-board-audit1346.ko.md)과 [검사 기록](../../analysis/nes-board-audit1346.json)을 기준으로 chrrom·m4-32의 기존 7C·8B와 2,658워드 저장 형식을 보존해 39개를 목표로 한다.
 **현재 인계는 [PR #192](../../docs/progress/pr-192.md)이다.** 1330에서 MMC1 일곱 게임의 실기 플레이와 퀵세이브·로드가 확인됐다. [1331](../../docs/nes-boards1331.ko.md)은 수직 MMC3 m4tv와 tf를 nes-m4vt.bi3로 통합했다. [검증 기록](../../analysis/nes-boards1331.json)의 arm02와 trial02가 최종 조합이다. 여섯 게임의 실기 확인 뒤 v23l·vrc4d의 65816 프로그램부터 비교한다.
 
 ## 이전 실기 기준
