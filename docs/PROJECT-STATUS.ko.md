@@ -2,7 +2,7 @@
 
 **NES 1310 · 30 FPS 도달** — 가라가 무입력 60초 실기에서 30.00 / 30.00 / 29.80 FPS를 기록했다. 세 번의 최장 표시 간격은 66.45 / 67.49 / 86.47ms였다. [PR #191 결과와 다음 단계](progress/pr-191.md) · [실기 집계](../analysis/nes-hardware1310.json)
 
-[PR #192](progress/pr-192.md)에서 각 판의 NES 이미지를 68개에서 31개로 줄였다. [1359 실기 안내](nes-boards1359.ko.md) · [검증 기록](../analysis/nes-boards1359.json) · [1358 통합 순서](nes-board-audit1358.ko.md). 실기 기준은 다섯 게임의 플레이와 퀵로드가 확인된 1357이다. 1359에서 MMC5 네 설정을 x5u로 통합했다. 실기 여섯 게임 확인 후 MMC3·MMC6 공유를 검토한다.
+[PR #192](progress/pr-192.md)에서 각 판의 NES 이미지를 68개에서 31개로 줄였다. 1359의 여섯 게임은 실기 플레이와 퀵로드를 확인했다. 1360은 캐슬바니아 III 미국판 피격 뒤 배경 그룹 초과를 처리한다. [실기 안내](nes-boards1360.ko.md) · [검증 기록](../analysis/nes-boards1360.json) · [1358 통합 순서](nes-board-audit1358.ko.md). 실기 확인 후 MMC3·MMC6 공유를 검토한다.
 
 이전 모험도 4 무입력 MMC925 실기 기록은 오프닝 22.14 FPS·데모 22.23 FPS다. [실기 결과](nes-hardware925-results.ko.md) · [PR174 회고와 다음 실기 조건](progress/pr-174.md)
 

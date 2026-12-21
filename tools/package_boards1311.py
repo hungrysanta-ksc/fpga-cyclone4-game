@@ -102,7 +102,7 @@ def verify(arm, final):
     return report
 
 
-def package_pair(arm,final,report,*,work,source,archives,retired,target,filename,expected_count,firmware_only=False):
+def package_pair(arm,final,report,*,work,source,archives,retired,target,filename,expected_count,firmware_only=False,unchanged_firmware=()):
     edition=report['edition']
     assert filename in target and not retired.intersection(target)
     out=work/'handoff'
@@ -131,6 +131,9 @@ def package_pair(arm,final,report,*,work,source,archives,retired,target,filename
         assert len(target)==len(set(sha(files[k]) for k in target))==expected_count
         hashes={k:sha(v) for k,v in files.items()}
         expected_changes={'firmware.stm'} if firmware_only else {'firmware.stm',filename}
+        if mode in unchanged_firmware:
+            assert not firmware_only
+            expected_changes={filename}
         assert {k for k in hashes if hashes[k]!=prior.get(k)}==expected_changes
         # Clean and overlay trees resolve the same current entries.
         for tree in (hashes,prior|hashes):
