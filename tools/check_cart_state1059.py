@@ -32,7 +32,7 @@ def traces():
     return result
 
 
-def state(board,crc,rom_size,size,root=None,battery_bytes=8192,mode="release",*,has_battery=None,gameplay=None,restore_root=None,other_cart=None,check_lengths=False):
+def state(board,crc,rom_size,size,root=None,battery_bytes=8192,mode="release",*,has_battery=None,gameplay=None,restore_root=None,other_cart=None,check_lengths=False,header_battery=None):
     disk=fat16()
     def boot():
         machine=Machine((restore_root if restore_root is not None and restoring else root or OUT)/mode/"link/src",disk)
@@ -43,7 +43,9 @@ def state(board,crc,rom_size,size,root=None,battery_bytes=8192,mode="release",*,
         machine.rom(crc)
         machine.u.mem_write(machine.sym["nes_board_id"],bytes([board]))
         if 'nes_cart_battery' in machine.sym:
-            machine.u.mem_write(machine.sym['nes_cart_battery'],bytes([2 if has_battery else 0]))
+            # Some profiles persist work RAM even when iNES byte 6 has no battery flag.
+            flag=has_battery if header_battery is None else header_battery
+            machine.u.mem_write(machine.sym['nes_cart_battery'],bytes([2 if flag else 0]))
         machine.u.mem_write(machine.sym["nes_cart_bytes"],struct.pack("<I",rom_size))
         machine.battery=bytearray(battery_bytes)
         machine.state=bytearray(size)
