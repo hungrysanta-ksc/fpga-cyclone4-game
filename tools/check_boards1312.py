@@ -43,7 +43,11 @@ def debug_first_data(root,raw,board,expected):
     assert m.call('nes_menu_select_rom.constprop.0',ptr)==1
     u.mem_write(m.sym['__stack'],struct.pack('<III',0x21001000,0x21001001,0x21001002))
     mx=board in (0x9f,0xa0)
-    if expected=='/sd2snes/nes-mcu.bi3':
+    if expected=='/sd2snes/nes-bnd.bi3':
+        family=0xdb
+        begin={(0xa9,0x60010):86,(0xa9,0x80010):82,(0xaa,0x80010):74,
+               (0xab,0x80010):66,(0xac,0x40010):70}[board,len(raw)]
+    elif expected=='/sd2snes/nes-mcu.bi3':
         family=0xda
         begin={(0x7c,0xc0010):82,(0x8b,0x60010):86,(0x89,0x20010):70,
                (0x89,0x40010):66,(0x96,0x40010):74}[board,len(raw)]

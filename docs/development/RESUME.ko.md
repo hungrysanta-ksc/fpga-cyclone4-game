@@ -1,6 +1,6 @@
 # 다른 PC·새 작업에서 재개하기
 
-NES [PR #192](../../docs/progress/pr-192.md) · [1356 실기 순서](../../docs/nes-boards1356.ko.md) · [검증 기록](../../analysis/nes-boards1356.json) · [1353 계획](../../docs/nes-board-audit1353.ko.md). 1354 반다이 네 게임과 1355 VRC 두 게임의 실기 확인을 마쳤다. 1356에서 mc3·m4eq를 mcu로 통합해 33개다. 1356 arm01·trial01(플레이)·trial02(타이밍 미달)·trial03(최종 보드)·cross·streams·handoff, 1355 arm01·trial04·captures·handoff, 1354 arm02·trial01·handoff, 1352 arm02·trial03·handoff, 1351 arm02·trial01·handoff와 1160 자료를 보존한다. 다섯 MMC3 설정의 실기 확인 후 반다이 b16u와 b159u를 검토한다. 40 FPS 작업은 정리 뒤 진행한다.
+NES [PR #192](../../docs/progress/pr-192.md) · [1357 실기 순서](../../docs/nes-boards1357.ko.md) · [검증 기록](../../analysis/nes-boards1357.json) · [1353 계획](../../docs/nes-board-audit1353.ko.md). 1356 MMC3 다섯 게임의 플레이와 퀵로드를 실기에서 확인했다. 1357은 b16u와 b159u를 bnd로 통합해 32개다. 1357 arm01·trial01·handoff, 1356 arm01·trial01(플레이)·trial02(타이밍 미달)·trial03(최종 보드)·cross·streams·handoff, 1355 arm01·trial04·captures·handoff, 1354 arm02·trial01·handoff, 1352 arm02·trial03·handoff, 1351 arm02·trial01·handoff와 1160 자료를 보존한다. 반다이 다섯 설정을 실기 확인한 뒤 남은 32개를 재검토한다. 40 FPS 작업은 정리 뒤 진행한다.
 
 ## 1. 상태를 읽는다
 

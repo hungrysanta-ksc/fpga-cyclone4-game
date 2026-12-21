@@ -6,10 +6,12 @@ from play_boards1354 import CARTS
 import loader_cart1102 as spi
 
 
-def compare(root,name):
-    serial=name=='b16e'
-    old=EEP if serial else FCG
-    mask=(1<<CARTS[name][1])-1
+def compare(root,name,*,tree=TREE,carts=CARTS,reference_tree=None):
+    band=name in ('b159','b159x')
+    serial=band or name=='b16e'
+    old=reference_tree or (EEP if serial else FCG)
+    mask=(1<<carts[name][1])-1
+    chr_mask=(1<<carts[name][2])-1
     reference=(old/'cart_nrom.sv').read_text().replace('module cart_top(', 'module reference_cart(')
     tb=reference+"""
 module bandai_diff;
@@ -27,9 +29,11 @@ module bandai_diff;
  wire [63:0] result[0:1];
 """
     for i in (0,1):
-        tb+=('reference_cart prior(' if not i else f"cart_top merged(.fcg_eeprom(1'b{int(serial)}),")
+        tb+=('reference_cart prior(' if not i else 'cart_top merged(')
+        if i or (reference_tree and not band):tb+=f".fcg_eeprom(1'b{int(serial)}),"
+        tb+=f".flags(64'd{159 if band else 16}),"
         tb+=f"""
- .prg_mask(21'd{mask}),.chr_mask(20'd{mask}),.ce(ce),.cpu_ce(ce),.clk(clk),
+ .prg_mask(21'd{mask}),.chr_mask(20'd{chr_mask}),.ce(ce),.cpu_ce(ce),.clk(clk),
  .reset(reset),.paused(paused),.prg_ain(addr),.prg_din(v),.prg_write(wr),
  .prg_allow(allow[{i}]),.prg_aout(phys[{i}]),.chr_ain_orig(ppu),.chr_aout(pattern[{i}]),
  .prg_bus_write(drive[{i}]),.prg_dout(dq[{i}]),.prg_from_ram(8'he7),
@@ -79,7 +83,7 @@ module bandai_diff;
  end
 endmodule
 """
-    spi.run('diff-'+name,root/TREE,'bandai_diff',tb,'cart_nrom',OUT=root)
+    spi.run('diff-'+name,root/tree,'bandai_diff',tb,'cart_nrom',OUT=root)
 
 
 def frieza(root):

@@ -15,7 +15,7 @@ IMAGE='/sd2snes/'+NAME
 RETIRED={'nes-v4u.bi3','nes-v4l.bi3'}
 
 
-def geometry(arm,*,extra=None):
+def geometry(arm,*,extra=None,bandai=False):
     """Check the shared BEGIN computation in both ELFs against the legacy modes."""
     from check_boards1311 import Machine, fat16
     sizes={0x8e:0xa0000,0x89:0x20000,0xa9:0x60000,0x90:0x80000,0x92:0x20000}
@@ -26,11 +26,11 @@ def geometry(arm,*,extra=None):
     fixed.update(extra or {})
     def vectors(i):
         if i in sizes:
-            for n in (sizes[i],sizes[i]//2):
+            for n in ((0x60000,0x80000) if i==0xa9 and bandai else (sizes[i],sizes[i]//2)):
                 if i in (0x90,0x92):
                     yield n+0x20000,n,0,0,0,4 if n==sizes[i] else 0
                 else:
-                    yield n,0,0,0,0,68 if n==sizes[i] else 64
+                    yield n,0,0,0,0,(68 if n==sizes[i] else 64)+(16 if i==0xa9 and bandai else 0)
         elif i in (0x97,0x98):
             for v in (0,1):yield 0,0,v,0,0,64+8*(i==0x97)+16*v
         elif i in (0x81,0xa7):

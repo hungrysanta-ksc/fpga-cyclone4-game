@@ -46,25 +46,7 @@ def board(dst):
          ('begin tv_horizontal<=0','begin wide<=0;tv_horizontal<=0'),
          ('{tv_horizontal,tv_small}<=pending_arg[3:2]','{wide,tv_horizontal,tv_small}<=pending_arg[4:2]'),
          ("(arg & 8'hf2)!=8'h42 || &arg[3:2]","(arg & 8'he2)!=8'h42 || (arg[3] && (arg[4] || arg[2]))"))
-    # Capture byte enables one bit early. A complete packet always has
-    # four more bytes after the offset, so the zero check settles before SS.
-    edit(b/'nes_rom_spi.sv',
-         ('reg [23:0] offset;',"""reg [23:0] offset;
- reg [2:0] offset_write;
- reg offset_nonzero;
- always @(posedge mem_clk or posedge reset)begin
-  if(reset)offset_write<=0;
-  else if(ss_sync[1])offset_write<=0;
-  else if(sck_sync[1] && !sck_previous)
-   offset_write<={bit_count==6 && byte_count==1,bit_count==6 && byte_count==2,bit_count==6 && byte_count==3};
- end
- always @(posedge mem_clk)offset_nonzero<=|offset;"""),
-         ('offset!=0','offset_nonzero',2),
-         ('    shift<=incoming;',"""    if(offset_write[2])offset[23:16]<=incoming;
-    if(offset_write[1])offset[15:8]<=incoming;
-    if(offset_write[0])offset[7:0]<=incoming;
-    shift<=incoming;"""),
-         ('      1:offset[23:16]<=incoming;2:offset[15:8]<=incoming;3:offset[7:0]<=incoming;', ''))
+    predecode_offset(b)
     edit(b/'nes_source_epoch207.sv',('input wire tv_small,','input wire wide,tv_small,'),
          ("(tv_small ? 20'h20000 : 20'h40000)",total))
     single_load_epoch(b)
@@ -91,6 +73,28 @@ def board(dst):
    wide && (tv_small ? raw_check_address[21] : raw_check_address[18]),
    wide ? raw_check_address[17] : !tv_small && raw_check_address[21],
    !wide && tv_small ? raw_check_address[21] : raw_check_address[16],raw_check_address[15:0]}"""))
+
+
+def predecode_offset(b):
+    # Capture byte enables one bit early. A complete packet always has
+    # four more bytes after the offset, so the zero check settles before SS.
+    edit(b/'nes_rom_spi.sv',
+         ('reg [23:0] offset;',"""reg [23:0] offset;
+ reg [2:0] offset_write;
+ reg offset_nonzero;
+ always @(posedge mem_clk or posedge reset)begin
+  if(reset)offset_write<=0;
+  else if(ss_sync[1])offset_write<=0;
+  else if(sck_sync[1] && !sck_previous)
+   offset_write<={bit_count==6 && byte_count==1,bit_count==6 && byte_count==2,bit_count==6 && byte_count==3};
+ end
+ always @(posedge mem_clk)offset_nonzero<=|offset;"""),
+         ('offset!=0','offset_nonzero',2),
+         ('    shift<=incoming;',"""    if(offset_write[2])offset[23:16]<=incoming;
+    if(offset_write[1])offset[15:8]<=incoming;
+    if(offset_write[0])offset[7:0]<=incoming;
+    shift<=incoming;"""),
+         ('      1:offset[23:16]<=incoming;2:offset[15:8]<=incoming;3:offset[7:0]<=incoming;', ''))
 
 
 def arm(dst):
