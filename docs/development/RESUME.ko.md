@@ -1,6 +1,6 @@
 # 다른 PC·새 작업에서 재개하기
 
-NES [PR #192](../../docs/progress/pr-192.md) · [1357 실기 순서](../../docs/nes-boards1357.ko.md) · [검증 기록](../../analysis/nes-boards1357.json) · [1358 계획](../../docs/nes-board-audit1358.ko.md). 1356 MMC3 다섯 게임의 플레이와 퀵로드를 실기에서 확인했다. 1357은 b16u와 b159u를 bnd로 통합해 32개다. 1357 arm01·trial01·handoff, 1356 arm01·trial01(플레이)·trial02(타이밍 미달)·trial03(최종 보드)·cross·streams·handoff, 1355 arm01·trial04·captures·handoff, 1354 arm02·trial01·handoff, 1352 arm02·trial03·handoff, 1351 arm02·trial01·handoff와 1160 자료를 보존한다. 1357 다섯 게임의 플레이와 퀵세이브·로드를 실기에서 확인했다. 1358의 첫 후보는 MMC5 ex5w와 m5r이다. 1357은 유지하고 기존 90·9C·B7의 화면·저장·메모리 사용을 먼저 대조한다. 40 FPS 작업은 정리 뒤 진행한다.
+NES [PR #192](../../docs/progress/pr-192.md) · [1359 실기 순서](../../docs/nes-boards1359.ko.md) · [검증 기록](../../analysis/nes-boards1359.json) · [1358 계획](../../docs/nes-board-audit1358.ko.md). 1357 반다이 다섯 게임은 실기 확인 완료. 1359에서 ex5w와 m5r을 x5u로 통합해 31개다. 1359 arm01·trial01·reference·events·probe·ref-ex5w·handoff, 1097 fit01, 1112·1114·1158 게임 저장 자료, 1345 trial01과 1357 arm01·trial01·handoff, 1356 arm01·trial01(플레이)·trial02(타이밍 미달)·trial03(최종 보드)·cross·streams·handoff, 1355 arm01·trial04·captures·handoff, 1354 arm02·trial01·handoff, 1352 arm02·trial03·handoff, 1351 arm02·trial01·handoff와 1160 자료를 보존한다. 1359 여섯 게임의 실기 플레이와 저장·복원 확인 후 mcu와 hkrom을 검토한다. 40 FPS 작업은 정리 뒤 진행한다.
 
 ## 1. 상태를 읽는다
 

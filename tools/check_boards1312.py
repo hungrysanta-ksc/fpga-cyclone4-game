@@ -43,7 +43,10 @@ def debug_first_data(root,raw,board,expected):
     assert m.call('nes_menu_select_rom.constprop.0',ptr)==1
     u.mem_write(m.sym['__stack'],struct.pack('<III',0x21001000,0x21001001,0x21001002))
     mx=board in (0x9f,0xa0)
-    if expected=='/sd2snes/nes-bnd.bi3':
+    if expected=='/sd2snes/nes-x5u.bi3':
+        family=0xdc
+        begin={(0x90,0x200010):2,(0x90,0x180010):6,(0x9c,0x60010):70,(0xb7,0x100010):66}[board,len(raw)]
+    elif expected=='/sd2snes/nes-bnd.bi3':
         family=0xdb
         begin={(0xa9,0x60010):86,(0xa9,0x80010):82,(0xaa,0x80010):74,
                (0xab,0x80010):66,(0xac,0x40010):70}[board,len(raw)]
@@ -178,7 +181,7 @@ def debug_first_data(root,raw,board,expected):
         u.hook_add(UC_HOOK_CODE,device,fn,pc,pc)
     try:
         m.call('prepare_rom893.constprop.0',m.sym['selected_rom'],m.sym['nes_board_file'],0,
-               0x21000000,instructions=220000000)
+               0x21000000,instructions=500000000 if board==0x90 else 220000000)
     except DataSeen:
         return commands
     raise AssertionError(commands)
