@@ -1,5 +1,5 @@
 # 현재 NES 인계
-**현재 인계는 [PR #192](../../docs/progress/pr-192.md)이다.** [1351](../../docs/nes-boards1351.ko.md) arm02·trial01에서 MMC5 m5g와 m5p를 m5w로 통합했다. [검증 기록](../../analysis/nes-boards1351.json)과 대조해 외전 B8과 Z 2 K261016 B9의 플레이와 일반 저장·퀵세이브 복원을 확인한다. 1350 닌자거북이 2의 2스테이지는 실기에서 정상 진행됐다.
+NES [PR #192](../../docs/progress/pr-192.md) · [1352 실기 안내](../../docs/nes-boards1352.ko.md) · [검증 기록](../../analysis/nes-boards1352.json). 36개 유지. 1351 두 게임 실행 후 발견된 MMC5 표시 문제를 수정했다. 외전의 무입력 오프닝, Z 2 슬롯 1의 커맨드 위치와 슬롯 2의 전투, 저장·메뉴 복귀를 확인한다. 1352 arm02·trial03·handoff, 1351 arm02·trial01·handoff와 1160 자료를 보존한다. 실기 확인 뒤 추가 통합을 재검토하고 40 FPS 작업은 정리 뒤 진행한다.
 **1331 당시 기록** 1330에서 MMC1 일곱 게임의 실기 플레이와 퀵세이브·로드가 확인됐다. [1331](../../docs/nes-boards1331.ko.md)은 수직 MMC3 m4tv와 tf를 nes-m4vt.bi3로 통합했다. [검증 기록](../../analysis/nes-boards1331.json)의 arm02와 trial02가 최종 조합이다. 여섯 게임의 실기 확인 뒤 v23l·vrc4d의 65816 프로그램부터 비교한다.
 
 ## 이전 실기 기준

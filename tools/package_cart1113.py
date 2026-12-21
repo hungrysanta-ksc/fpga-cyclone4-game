@@ -6,7 +6,7 @@ from test_cart1113 import scene
 from package_cart1104 import passed,package
 from plan_cart1106 import fields,execute
 
-def compare_picture(OUT=OUT,key='castle'):
+def compare_picture(OUT=OUT,key='castle',*,reconstructed=None):
     image=Image.open(OUT/'following'/(key+'.png')).convert('RGB')
     # Mesen 2C02 RGB values in NES color-index order.
     palette={i:int(color,16) for i,color in enumerate(("""
@@ -27,6 +27,7 @@ def compare_picture(OUT=OUT,key='castle'):
         if 8<=y<232 and 0<=x<256:
             assert (y-8)*256+x==n
             v=int.from_bytes(bytes(image.getpixel((x,y))),'big')
+            if reconstructed is not None:color=f'{reconstructed[n]:02x}'.encode()
             if palette.get(int(color,16))!=v:mismatches.append((x,y,color,hex(v)))
             n+=1
     return n,mismatches
