@@ -5,7 +5,7 @@ from pathlib import Path
 from check_nes_pair1054 import Machine, WORK, drive, UC_HOOK_CODE, UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2, UC_ARM_REG_PC, UC_ARM_REG_LR
 from check_ff3_sd1043 import crc8
 
-def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image=None, reject_crc=False, expected_prg_bytes=None, slot_replies=(), *, fcg_v1=False, wrong_fcg_id=None, installed=None, m4_v1=False, wrong_m4_id=None, mx_v1=False, wrong_mx_id=None, mt_v1=False, wrong_mt_id=None, wrong_band_id=None, wrong_taito_id=None, wrong_vrc_id=None, wrong_latch_id=None, wrong_fme_id=None, wrong_ms_id=None, wrong_md_id=None, wrong_mu_id=None, wrong_sh_id=None, wrong_axu_id=None, wrong_cdu_id=None, wrong_mw_id=None):
+def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image=None, reject_crc=False, expected_prg_bytes=None, slot_replies=(), *, fcg_v1=False, wrong_fcg_id=None, installed=None, m4_v1=False, wrong_m4_id=None, mx_v1=False, wrong_mx_id=None, mt_v1=False, wrong_mt_id=None, wrong_band_id=None, wrong_taito_id=None, wrong_vrc_id=None, wrong_latch_id=None, wrong_fme_id=None, wrong_ms_id=None, wrong_md_id=None, wrong_mu_id=None, wrong_sh_id=None, wrong_axu_id=None, wrong_cdu_id=None, wrong_mw_id=None, session=None, filename=b"test.nes"):
     unified=image=='/sd2snes/nes-m4u.bi3'
     mh=unified or image=='/sd2snes/nes-m4h.bi3'
     band=image=='/sd2snes/nes-b159u.bi3'
@@ -48,7 +48,8 @@ def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image
     if wrong_mt_id:assert mt_v1 or mh
     if wrong_mx_id:assert mx_v1 or mxr
     if wrong_m4_id:assert m4_v1
-    if wrong_fcg_id:assert fcg_v1
+    b16=image=='/sd2snes/nes-b16u.bi3'
+    if wrong_fcg_id:assert fcg_v1 or b16
     wrong_id=wrong_fcg_id or wrong_m4_id or wrong_mx_id or wrong_mt_id or wrong_band_id or wrong_taito_id or wrong_vrc_id or wrong_latch_id or wrong_fme_id or wrong_ms_id or wrong_md_id or wrong_mu_id or wrong_sh_id or wrong_axu_id or wrong_cdu_id or wrong_mw_id
     if wrong_id:
         assert wrong_id in ('initial','bound')
@@ -56,14 +57,16 @@ def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image
         raw=next((Path.home()/'Downloads/test').glob('Hoshi no Kirby*.nes' if board==0x7c else 'Final Fantasy III*rel.DWYN*.nes')).read_bytes()
     prg=raw[4]*16384 if expected_prg_bytes is None else expected_prg_bytes
     if image is None:image='/sd2snes/nes-chr'+('rom' if board==0x7c else 'ram')+'.bi3'
-    m=Machine(root/'release/link/src',drive(raw))
+    m=session if session is not None else Machine(root/'release/link/src',drive(raw))
     u=m.u
-    u.mem_map(0xe000e000,4096)
-    u.mem_map(0x40013000,4096)
-    u.mem_write(0x40013008,struct.pack('<I',2))
-    u.mem_write(m.sym['gpio_owned'],b'\0')
+    if session is None or not getattr(m,'ports_ready',False):
+        u.mem_map(0xe000e000,4096)
+        u.mem_map(0x40013000,4096)
+        u.mem_write(0x40013008,struct.pack('<I',2))
+        u.mem_write(m.sym['gpio_owned'],b'\0')
+        m.ports_ready=True
     path=0x0807fc00
-    u.mem_write(path,b'0:/test.nes\0')
+    u.mem_write(path,b'0:/'+filename+b'\0')
     assert m.call('nes_menu_select_rom',path)==1
     total=len(raw)-16
     flags=count=0
@@ -188,6 +191,9 @@ def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image
                     if m4_v1:
                         assert raw[6]&1 and (board,total) in ((0x97,393216),(0x98,524288))
                         begin=71 if board==0x97 else 67
+                    if b16:
+                        assert (board,total) in ((0xaa,524288),(0xab,524288),(0xac,262144))
+                        begin={0xaa:75,0xab:67,0xac:71}[board]
                     if fcg_v1:
                         assert (board,total) in ((0xab,524288),(0xac,262144))
                         begin=67 if board==0xab else 71
@@ -250,11 +256,12 @@ def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image
                     else:
                         flags=2
                 else:assert op==0x65
-                rx[1]=board if sequence else 0xd7 if mw else 0xd6 if v4r else 0xd5 if mxr else 0xd4 if mc else 0xd3 if mz else 0xd2 if axd else 0xd1 if cdx else 0xd0 if cdu else 0xcf if axu else 0xce if sh else 0xcd if mu else 0xcc if md else 0xcb if sxu else 0xca if eq else 0xc9 if ms else 0xc8 if fme else 0xc7 if large_vrc else 0xc6 if tv else 0xc5 if s1 else 0xc4 if extended_latch else 0xc3 if latch else 0xc2 if vrc else 0xc1 if taito else 0xc0 if band else 0xbf if unified else 0xbe if mh else 0xbd if mt_v1 else 0xbc if mx_v1 else 0xbb if m4_v1 else 0xba if fcg_v1 else board
+                rx[1]=board if sequence else 0xd8 if b16 else 0xd7 if mw else 0xd6 if v4r else 0xd5 if mxr else 0xd4 if mc else 0xd3 if mz else 0xd2 if axd else 0xd1 if cdx else 0xd0 if cdu else 0xcf if axu else 0xce if sh else 0xcd if mu else 0xcc if md else 0xcb if sxu else 0xca if eq else 0xc9 if ms else 0xc8 if fme else 0xc7 if large_vrc else 0xc6 if tv else 0xc5 if s1 else 0xc4 if extended_latch else 0xc3 if latch else 0xc2 if vrc else 0xc1 if taito else 0xc0 if band else 0xbf if unified else 0xbe if mh else 0xbd if mt_v1 else 0xbc if mx_v1 else 0xbb if m4_v1 else 0xba if fcg_v1 else board
                 if wrong_id=='initial' and not sequence:
                     rx[1]=board
                 if wrong_id=='bound' and sequence==[0x60]:
-                    if eq:rx[1]=0x89 if board==0x96 else 0x96
+                    if b16:rx[1]=0xaa if board!=0xaa else 0xab
+                    elif eq:rx[1]=0x89 if board==0x96 else 0x96
                     elif tv:rx[1]=0x8a
                     elif s1:rx[1]=0xae if board==0x94 else 0x94
                     elif latch:rx[1]=0xb0 if board==0x9d else 0x9d
@@ -303,10 +310,13 @@ def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image
            next(n for n in m.sym if n.startswith('native_session165'))]
     if revised:
         names.extend(['retail_write_page1054','snes_get_mcu_cmd','snes_set_snes_cmd','delay_ms'])
+    device_hooks=[]
     for name in names:
         addr=m.sym[name]&~1
-        u.hook_add(UC_HOOK_CODE,device,name,addr,addr)
+        device_hooks.append(u.hook_add(UC_HOOK_CODE,device,name,addr,addr))
     finished=m.call('nes_menu_diagnostic_run',path,instructions=500000000 if board==0x90 else 150000000)
+    if session is not None:
+        for hook in device_hooks:u.hook_del(hook)
     if not revised and retry_delays:
         assert not finished and probes==1 and not sequence
         assert messages[-1][1:] == ('%u%%',100)

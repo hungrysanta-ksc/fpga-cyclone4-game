@@ -1,5 +1,5 @@
 # 현재 NES 인계
-NES [PR #192](../../docs/progress/pr-192.md) · [1353 통합 계획](../../docs/nes-board-audit1353.ko.md) · [1352 실기 기준](../../docs/nes-boards1352.ko.md). 36개 유지. 외전 오프닝과 Z 2의 커맨드 창·전투는 실기에서 정상 표시됐다. 1354는 반다이 b16e·f16 통합으로 35개를 목표로 한다. 최종 판별 AA·AB·AC, 이전 저장 워드와 타이머 동작을 구분한다. 1352 arm02·trial03·handoff, 1351 arm02·trial01·handoff와 1160 자료를 보존한다. 40 FPS 작업은 정리 뒤 진행한다.
+NES [PR #192](../../docs/progress/pr-192.md) · [1354 실기 순서](../../docs/nes-boards1354.ko.md) · [검증 기록](../../analysis/nes-boards1354.json) · [1353 계획](../../docs/nes-board-audit1353.ko.md). 1352 외전 오프닝과 Z 2 커맨드·전투는 실기 확인 완료. 1354는 b16e와 f16을 b16u로 합쳐 35개다. 1354 arm02·trial01·handoff, 1352 arm02·trial03·handoff, 1351 arm02·trial01·handoff와 1160 자료를 보존한다. 네 게임 실기 확인 후 1355에서 m21·vrc2a 통합으로 34개를 검토한다. 40 FPS 작업은 정리 뒤 진행한다.
 **1331 당시 기록** 1330에서 MMC1 일곱 게임의 실기 플레이와 퀵세이브·로드가 확인됐다. [1331](../../docs/nes-boards1331.ko.md)은 수직 MMC3 m4tv와 tf를 nes-m4vt.bi3로 통합했다. [검증 기록](../../analysis/nes-boards1331.json)의 arm02와 trial02가 최종 조합이다. 여섯 게임의 실기 확인 뒤 v23l·vrc4d의 65816 프로그램부터 비교한다.
 
 ## 이전 실기 기준

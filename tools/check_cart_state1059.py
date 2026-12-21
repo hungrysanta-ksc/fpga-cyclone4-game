@@ -87,7 +87,7 @@ def state(board,crc,rom_size,size,root=None,battery_bytes=8192,mode="release",*,
             offsets=[p for p in range(129*512,len(disk),32)
                      if disk[p+8:p+11]==b"NSV" and struct.unpack_from("<I",disk,p+28)[0]==n+36]
             assert len(offsets)==1,offsets
-            for cut in (1,8192):
+            for cut in (1,min(n,8192)):
                 struct.pack_into("<I",disk,offsets[0]+28,n+36-cut)
                 bad=boot()
                 rc=bad.call("nes_menu_state_io",slot,1,live=True)
