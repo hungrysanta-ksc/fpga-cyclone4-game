@@ -53,7 +53,7 @@ def classify(name):
     return 'other'
 
 
-def details(report,mode,trees):
+def details(report,mode,trees,*,names=NAMES):
     # Exact file equality is a filter for review, never a claim of identical behavior.
     board=report['boards']
     stats=Counter()
@@ -62,7 +62,7 @@ def details(report,mode,trees):
     sources=defaultdict(set)
     for tree in trees.values():
         for path,digest in tree.items():sources[path].add(digest)
-    for a,b in combinations(NAMES,2):
+    for a,b in combinations(names,2):
         x,y=trees[a],trees[b]
         delta=[f for f in x.keys()|y.keys() if x.get(f)!=y.get(f)]
         diff=Counter(map(classify,delta))
