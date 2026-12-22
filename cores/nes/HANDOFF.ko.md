@@ -1,4 +1,9 @@
 # 현재 NES 인계
+
+[PR #193](../../docs/progress/pr-193.md) · [1364 실기 순서](../../docs/nes-boards1364.ko.md) · [검증 기록](../../analysis/nes-boards1364.json). cdx·s1u 통합판은 arm01과 trial03이다. 전원을 유지한 채 다른 구성으로 교차 실행하고 이전 슬롯과 새 슬롯의 복원을 확인한다. 확인 전 실기 기준은 1362다.
+
+이전 기준
+
 NES [PR #192](../../docs/progress/pr-192.md) · [1362 실기 순서](../../docs/nes-boards1362.ko.md) · [검증 기록](../../analysis/nes-boards1362.json) · [1363 재검토와 다음 순서](../../docs/nes-board-audit1363.ko.md). 1360 캐슬바니아 III의 박쥐 피격 뒤 표시 정상 확인. 1361 여섯 게임의 실기 플레이와 퀵로드 확인. 1362에서 VRC 여섯 게임의 플레이와 퀵세이브·로드를 실기 확인했다. 1363의 SPI 수신기·주소 시험 기록과 1362 arm01·trial01(초기 타이밍 미달, 게임 진행)·trial02(SPI 상태 바이트 위치 오류)·trial03(타이밍 미달)·trial04(최종)·capture·review.json·handoff, 1350 trial07·1349 trial01·1150 fit-vrc7b 및 캡처 자료, 1361 arm01·trial01(전체 FIT와 full 포함)·star·field·npc 및 각 next·handoff, 1108 fit-hkrom, 1360 base·before·arm01·trial01(타이밍 미달)·trial02(최종)·handoff와 1359 arm01·trial01·reference·events·probe·ref-ex5w·handoff, 1097 fit01, 1112·1114·1158 게임 저장 자료, 1345 trial01과 1357 arm01·trial01·handoff, 1356 arm01·trial01(플레이)·trial02(타이밍 미달)·trial03(최종 보드)·cross·streams·handoff, 1355 arm01·trial04·captures·handoff, 1354 arm02·trial01·handoff, 1352 arm02·trial03·handoff, 1351 arm02·trial01·handoff와 1160 자료를 보존한다. 1362의 29개를 기준으로 cdx·s1u 통합을 먼저 시험한다. m4u·nr0는 자원 절감과 가라가 검증을 조건으로 한다. 40 FPS 작업은 정리 뒤 진행한다.
 **1331 당시 기록** 1330에서 MMC1 일곱 게임의 실기 플레이와 퀵세이브·로드가 확인됐다. [1331](../../docs/nes-boards1331.ko.md)은 수직 MMC3 m4tv와 tf를 nes-m4vt.bi3로 통합했다. [검증 기록](../../analysis/nes-boards1331.json)의 arm02와 trial02가 최종 조합이다. 여섯 게임의 실기 확인 뒤 v23l·vrc4d의 65816 프로그램부터 비교한다.
 
