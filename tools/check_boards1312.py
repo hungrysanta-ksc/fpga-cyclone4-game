@@ -43,7 +43,14 @@ def debug_first_data(root,raw,board,expected):
     assert m.call('nes_menu_select_rom.constprop.0',ptr)==1
     u.mem_write(m.sym['__stack'],struct.pack('<III',0x21001000,0x21001001,0x21001002))
     mx=board in (0x9f,0xa0)
-    if expected=='/sd2snes/nes-x5u.bi3':
+    if expected=='/sd2snes/nes-mn4.bi3':
+        family=0xe0
+        if board==0xa7:
+            begin=2 | (4 if raw[4]==1 else 0) | (8 if raw[6]&1 or crc32(raw)==0xbdf55be5 else 0)
+        else:
+            begin={0x97:74,0x98:66,0x9e:70}[board]
+            if board!=0x9e and raw[6]&1:begin+=16
+    elif expected=='/sd2snes/nes-x5u.bi3':
         family=0xdc
         begin={(0x90,0x200010):2,(0x90,0x180010):6,(0x9c,0x60010):70,(0xb7,0x100010):66}[board,len(raw)]
     elif expected=='/sd2snes/nes-bnd.bi3':
@@ -64,7 +71,7 @@ def debug_first_data(root,raw,board,expected):
     elif expected=='/sd2snes/nes-m4vt.bi3':
         assert board==0x89 and len(raw) in (0x20010,0x40010)
         family,begin=0xc6,70 if len(raw)==0x20010 else 66
-    elif expected=='/sd2snes/nes-s1u.bi3':
+    elif expected=='/sd2snes/nes-s1u.bi3' or (expected=='/sd2snes/nes-cs1.bi3' and board in (0x94,0xae)):
         assert board in (0x94,0xae) and len(raw)==(0x28010 if board==0xae else 0x40010)
         family,begin=0xc5,70 if board==0xae else 66
     elif expected=='/sd2snes/nes-au.bi3' or (expected=='/sd2snes/nes-axd.bi3' and board in (0x9d,0xb0,0xad)):
@@ -76,8 +83,8 @@ def debug_first_data(root,raw,board,expected):
         assert board in (0x9d,0xb0) and len(raw)==0x40010
         conflict=(raw[7]&12)==8 and raw[8]>>4==2
         family,begin=0xc3,66 | (4 if board==0xb0 else 0) | (0 if conflict else 8)
-    elif expected in ('/sd2snes/nes-cdu.bi3','/sd2snes/nes-cdx.bi3'):
-        family=0xd1 if expected.endswith('-cdx.bi3') else 0xd0
+    elif expected in ('/sd2snes/nes-cdu.bi3','/sd2snes/nes-cdx.bi3','/sd2snes/nes-cs1.bi3'):
+        family=0xd0 if expected.endswith('-cdu.bi3') else 0xd1
         assert board in (0x81,0xaf) or (family==0xd1 and board==0x9b)
         direct=(raw[7]&12)==8 and raw[8]>>4==1
         vertical=bool(raw[6]&1 or crc32(raw) in (0x6118313f,0xd6aa21b6))
@@ -150,6 +157,9 @@ def debug_first_data(root,raw,board,expected):
     else:
         family=0xbc if mx else 0xbb if raw[6]&1 else board
         begin={0x9f:66,0xa0:70}[board] if mx else {0x97:70,0x98:66}[board] if raw[6]&1 else 2
+    if expected=='/sd2snes/nes-cs1.bi3':
+        assert board in (0x81,0xaf,0x9b,0x94,0xae)
+        family=0xdf
     commands=[]
     class DataSeen(Exception):
         pass

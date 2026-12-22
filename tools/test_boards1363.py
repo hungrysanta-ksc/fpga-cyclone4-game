@@ -6,12 +6,12 @@ import json,re
 
 OUT=PROBES/'nes-window1363'
 
-def simulate():
+def simulate(*,include_release=True):
     OUT.mkdir(exist_ok=True)
     modules=[]
     instances=[]
     hashes={}
-    names=NAMES+['chrram_release']
+    names=NAMES+(['chrram_release'] if include_release else [])
     for i,k in enumerate(names):
         root=folder('chrram','release') if k=='chrram_release' else folder(k)
         f=root/'inputs/nes_rom_spi.sv'

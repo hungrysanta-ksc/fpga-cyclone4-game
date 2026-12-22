@@ -2,7 +2,9 @@
 
 **NES 1310 · 30 FPS 도달** — 가라가 무입력 60초 실기에서 30.00 / 30.00 / 29.80 FPS를 기록했다. 세 번의 최장 표시 간격은 66.45 / 67.49 / 86.47ms였다. [PR #191 결과와 다음 단계](progress/pr-191.md) · [실기 집계](../analysis/nes-hardware1310.json)
 
-[PR #192](progress/pr-192.md)에서 NES 이미지를 판마다 68개에서 29개로 줄였다. 1362의 VRC4·VRC7b 여섯 게임 플레이와 퀵세이브·로드를 실기에서 확인했다. [1362 설치 안내](nes-boards1362.ko.md) · [1363 재검토와 계획](nes-board-audit1363.ko.md). 다음 시제품은 cdx와 s1u를 합쳐 28개를 목표로 한다. m4u와 nr0는 자원과 성능을 확인한 뒤 결정한다.
+[PR #192](progress/pr-192.md)에서 NES 이미지를 판마다 68개에서 29개로 줄였다. 1362의 VRC4·VRC7b 여섯 게임 플레이와 퀵세이브·로드를 실기에서 확인했다. [1362 설치 안내](nes-boards1362.ko.md) · [1363 재검토와 계획](nes-board-audit1363.ko.md)
+
+[PR #193](progress/pr-193.md)에서 cdx·s1u와 m4u·nr0를 각각 통합했다. 실기 기준은 **1365, NES 이미지 27개**다. 여섯 게임 실행·퀵세이브·로드를 확인했다. 가라가 60초 3회 평균은 30.01 FPS다. 첫 ACK는 평균 79.56 ms로 늘었다. [1366 통합 최종 검토](nes-board-audit1366.ko.md) · [실기 기록](../analysis/nes-hardware1365.json)
 
 이전 모험도 4 무입력 MMC925 실기 기록은 오프닝 22.14 FPS·데모 22.23 FPS다. [실기 결과](nes-hardware925-results.ko.md) · [PR174 회고와 다음 실기 조건](progress/pr-174.md)
 

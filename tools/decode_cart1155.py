@@ -3,6 +3,9 @@ import json,struct,sys
 from pathlib import Path
 def decode(data):
     magic,edition,frames,last,clock,failures,partial,gen=struct.unpack_from('<8I',data)
+    # 1365 retains the 1310 RUN snapshot, 168 switch records and 12 x 32 B peaks.
+    if edition==1365:
+        edition=1310
     if len(data)!=7616 or magic!=0x3531425a or edition not in (1155,1156,1157,1158,1159,1300,1301,1302,1303,1304,1305,1306,1307,1308,1309,1310):
         raise ValueError('invalid or unsupported RUN data')
     def ms(cycles):return round(cycles/84000,4) if clock else None
