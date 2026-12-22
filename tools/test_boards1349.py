@@ -188,7 +188,7 @@ def edge(root):
 
 def boot(root,name):
     size,ident,arg={'v23s':(0x40000,'b1',78),'vrc4b':(0x40000,'b3',74),
-                    'v23l':(0x80000,'b2',70),'vrc4d':(0x80000,'a2',66)}[name]
+                    'v23l':(0x80000,'b2',70),'vrc4d':(0x80000,'a2',66),'vrc7b':(0x80000,'b4',82)}[name]
     prg=size//2
     bus=(spi.TESTS/'namco1099_loader.sv').read_text()
     tb=bus[:bus.index(' nes_rom_spi_check')].replace("8'h92","8'h"+ident).replace('[20:0]', '[19:0]')
@@ -385,7 +385,7 @@ def boundary(root):
     """Exercise real BEGIN and STOP across the unrelated memory and NES clocks."""
     board=root/TREE
     live=(board/'nes_live_joint.sv').read_text()
-    sync=live[live.index(' wire vrc_mem,width_mem;'):live.index(' nes_probe dut(.*);')]
+    sync=live[live.index(' wire seven_mem,' if ' wire seven_mem,' in live else ' wire vrc_mem,width_mem;'):live.index(' nes_probe dut(.*);')]
     common=(spi.TESTS/'namco1099_loader.sv').read_text()
     packet=common[common.index(' byte rx[8]'):common.index(' task automatic status')]
     tb="""`timescale 1ns/1ps
