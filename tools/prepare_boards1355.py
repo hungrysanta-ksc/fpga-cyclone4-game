@@ -88,7 +88,7 @@ def board(dst):
     single_load_epoch(b)
 
 
-def single_load_epoch(b):
+def single_load_epoch(b, *, vrc_comment=True):
     # This image rejects every subsequent BEGIN, including after STOP.
     # Only epochs 0 and 1 are reachable. A second pulse inside the board
     # permanently closes admission until the same cold reset as vrc_bound.
@@ -101,7 +101,9 @@ def single_load_epoch(b):
          ("reg [31:0] epoch_meta,epoch_sync;", "reg epoch_meta,epoch_sync;"),
          ("reg [31:0] previous;", "reg previous;"),
          ("admitted<=epoch_sync==previous;", "admitted<=epoch_sync && previous;"),
-         ("assign live_epoch=epoch_sync;", "assign live_epoch={31'd0,epoch_sync};"),
+         ("assign live_epoch=epoch_sync;", "assign live_epoch={31'd0,epoch_sync};"))
+    if vrc_comment:
+        edit(b/'nes_source_epoch207.sv',
          ("// This loader accepts exactly256KiB PRG+128KiB CHR-ROM, including its32KiB\n // mirror mode.",
           "// This loader accepts 128 or 256 KiB PRG plus 128 KiB CHR-ROM."))
     # Replace exactly 32 named Gray crossings by the remaining one.

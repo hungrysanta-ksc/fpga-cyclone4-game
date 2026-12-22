@@ -268,8 +268,8 @@ endmodule"""
     print('PASS boundary',flush=True)
 
 
-def boot(root,name):
-    short=int(name=='cd11')
+def boot(root,name,*,prg128=False):
+    short=int(name=='cd11' or prg128)
     size=262144 if short else 163840 if name=='cn128' else 65536
     bus=(spi.TESTS/'namco1099_loader.sv').read_text()
     tb=bus[:bus.index(' nes_rom_spi_check')].replace("8'h92",f"8'h{CARTS[name][0]:02x}")

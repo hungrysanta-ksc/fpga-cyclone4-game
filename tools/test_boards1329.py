@@ -13,15 +13,16 @@ from test_cart1102 import seed,run
 from test_boards1311 import change,geometry_cases
 
 
-def guards(root):
+def guards(root,*,registers_only=False):
     board=root/TREE
     for name,cart in CARTS.items():
         small=int(name=='ser32')
         def transfer(tb):
             return geometry_cases(tb,small,prefix='s1',family='c5')
-        spi.loader(TREE,OUT=root,CARTS={TREE:cart},adapt=transfer)
-        for f in root.glob('loader-'+TREE+'-*.log'):
-            shutil.copyfile(f,root/f.name.replace(TREE,name))
+        if not registers_only:
+            spi.loader(TREE,OUT=root,CARTS={TREE:cart},adapt=transfer)
+            for f in root.glob('loader-'+TREE+'-*.log'):
+                shutil.copyfile(f,root/f.name.replace(TREE,name))
         tb=(spi.TESTS/'cart1104_tb.sv').read_text().replace('@MMC1@','1')
         tb=change(tb,'cart_top dut(',f"cart_top dut(.chr_mask(20'h{(1<<cart[2])-1:x}),")
         if small:
