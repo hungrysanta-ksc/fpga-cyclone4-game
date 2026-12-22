@@ -46,7 +46,10 @@ def resource(k):
     return dict(record=f'nes-boards{NEW[k]}', **{f:fit[f] for f in ('LE','LAB','M9K','min_slack_ns')})
 
 
-def resolution(board):
+ARM=PROBES/'nes-window1357'/RECORDS[1357]['arm_trial']
+
+
+def resolution(board,*,arm=ARM):
     # Check old dumps at the actual cold debug programmer boundary. No new
     # policy is installed. Include both same-image and cross-image redirects.
     cases={0x58b95757:('bnd',0xaa,'bnd',0xab),0x2688c123:('bnd',0xaa,'bnd',0xa9),
@@ -56,7 +59,6 @@ def resolution(board):
         cases[c]=('sxu',0x86,'ms',0x8f)
     counts=Counter({k:b['samples'] for k,b in board.items()})
     tested=[]
-    arm=PROBES/'nes-window1357'/RECORDS[1357]['arm_trial']
     for directory in ('test','nes2','nes3','nes4','nes5','nes6','fixed1'):
         for path in sorted((Path.home()/'Downloads'/directory).glob('*.nes')):
             data=path.read_bytes()
@@ -75,7 +77,7 @@ def resolution(board):
     return dict(cold_debug_checks=tested,header_counts_adjusted_for_verified_cases=dict(counts))
 
 
-def component(k,mode):
+def component(k,mode,*,folder=folder):
     """Summarize actual widths and, if retained, inclusive fitted entities."""
     f=folder(k,mode)
     def width(file,signal):
@@ -97,10 +99,10 @@ def component(k,mode):
                 inclusive_entity_le=entities or None)
 
 
-def linked_arguments(mode):
+def linked_arguments(mode,*,arm=ARM,names=NAMES):
     """Read geometry at first menu choice only. Not a claim of a completed SPI transfer."""
     from check_boards1317 import Machine,drive,classify,fat16
-    root=PROBES/'nes-window1357'/RECORDS[1357]['arm_trial']/mode/'link/src'
+    root=arm/mode/'link/src'
     base=Machine(root,fat16())
     result=Counter()
     for directory in ('test','nes2','nes3','nes4','nes5','nes6','fixed1'):
@@ -115,7 +117,7 @@ def linked_arguments(mode):
             assert m.call(fn,m.sym['file_lfn'])==1
             route=bytes(m.u.mem_read(m.sym['nes_board_file'],32)).split(b'\0')[0].decode()
             k=route.split('nes-')[-1][:-4]
-            assert k in NAMES and m.u.mem_read(m.sym['nes_board_id'],1)[0]==ident
+            assert k in names and m.u.mem_read(m.sym['nes_board_id'],1)[0]==ident
             geom=m.call('nes_begin_geometry')
             assert geom<256 and not (geom&3)
             result[(k,f'{ident:02X}',raw[4:6].hex(),geom)]+=1
@@ -123,14 +125,14 @@ def linked_arguments(mode):
             for (k,i,u,g),n in sorted(result.items())]
 
 
-def screening(report,mode,trees):
+def screening(report,mode,trees,*,arm=ARM,names=NAMES,folder=folder):
     block=report['modes'][mode]
     cards=report['boards']
-    block['components']={k:component(k,mode) for k in NAMES}
-    args=block['menu_geometry']=linked_arguments(mode)
+    block['components']={k:component(k,mode,folder=folder) for k in names}
+    args=block['menu_geometry']=linked_arguments(mode,arm=arm,names=names)
     assert sum(a['count'] for a in args)==report['accepted']
     stages=Counter()
-    for a,b in combinations(NAMES,2):
+    for a,b in combinations(names,2):
         if cards[a][mode]['sink']!=cards[b][mode]['sink']:continue
         stages['program']+=1
         if cards[a][mode]['save_words']!=cards[b][mode]['save_words']:continue
