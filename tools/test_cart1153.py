@@ -89,7 +89,7 @@ def trial(i):
     pins=(OUT/(key+'-pins.txt')).read_bytes()
     (OUT/(key+'-pad.txt')).write_text(f'{60*i} {buttons} {hashlib.sha256(pins).hexdigest()}')
 
-def boot(old=False,*,root=OUT,name='m5d',profile=0xb6,size=0x40000):
+def boot(old=False,*,root=OUT,name='m5d',profile=0xb6,size=0x40000,adapt_boot=None):
     bus=(spi.TESTS/'namco1099_loader.sv').read_text()
     tb=bus[:bus.index(' nes_rom_spi_check')].replace("8'h92",f"8'h{profile:02x}")
     tb+="""
@@ -173,6 +173,7 @@ endmodule
 """
     files='nes_rom_loader nes_rom_physical nes_rom_boot nes_rom_spi nes_domain_reset124 nes_source_epoch207 nes_spi_boot nes_capture_lease201'
     tb=tb.replace("N='h40000",f"N='h{size:x}").replace("21'h03ffff",f"21'h{size-1:06x}")
+    if adapt_boot:tb=adapt_boot(tb)
     spi.run('boot-'+(root.name if name=='m5d' else name),root/name,'namco1099_loader',tb.replace('@OLD@',str(int(old))),files,OUT=root)
 
 

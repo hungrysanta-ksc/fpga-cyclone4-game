@@ -1,6 +1,6 @@
 # 다른 PC·새 작업에서 재개하기
 
-NES 재개 순서는 [PR #191의 후속작업](../progress/pr-191.md#후속작업)을 따른다. 병합을 확인하고 새 브랜치에서 1310의 68개 NES 보드 이미지와 로더 선택 조건을 대조한다. 칩셋 정리 후 40 FPS로 넘어간다. 이전 PR 번호와 당시 목표는 이력으로 참고한다.
+NES [PR #192](../../docs/progress/pr-192.md) · [1362 실기 순서](../../docs/nes-boards1362.ko.md) · [검증 기록](../../analysis/nes-boards1362.json) · [1363 재검토와 다음 순서](../../docs/nes-board-audit1363.ko.md). 1360 캐슬바니아 III의 박쥐 피격 뒤 표시 정상 확인. 1361 여섯 게임의 실기 플레이와 퀵로드 확인. 1362에서 VRC 여섯 게임의 플레이와 퀵세이브·로드를 실기 확인했다. 1363의 SPI 수신기·주소 시험 기록과 1362 arm01·trial01(초기 타이밍 미달, 게임 진행)·trial02(SPI 상태 바이트 위치 오류)·trial03(타이밍 미달)·trial04(최종)·capture·review.json·handoff, 1350 trial07·1349 trial01·1150 fit-vrc7b 및 캡처 자료, 1361 arm01·trial01(전체 FIT와 full 포함)·star·field·npc 및 각 next·handoff, 1108 fit-hkrom, 1360 base·before·arm01·trial01(타이밍 미달)·trial02(최종)·handoff와 1359 arm01·trial01·reference·events·probe·ref-ex5w·handoff, 1097 fit01, 1112·1114·1158 게임 저장 자료, 1345 trial01과 1357 arm01·trial01·handoff, 1356 arm01·trial01(플레이)·trial02(타이밍 미달)·trial03(최종 보드)·cross·streams·handoff, 1355 arm01·trial04·captures·handoff, 1354 arm02·trial01·handoff, 1352 arm02·trial03·handoff, 1351 arm02·trial01·handoff와 1160 자료를 보존한다. 1362의 29개를 기준으로 cdx·s1u 통합을 먼저 시험한다. m4u·nr0는 자원 절감과 가라가 검증을 조건으로 한다. 40 FPS 작업은 정리 뒤 진행한다.
 
 ## 1. 상태를 읽는다
 

@@ -2,11 +2,11 @@ from prepare_cart1160 import OUT,RAM
 from replay_cart1088 import BIN,TESTS
 from pathlib import Path
 import tempfile,subprocess,sys,traceback
-def run(tag,name):
-    b=OUT/tag
+def run(tag,name,*,root=OUT,tree=None,small=None):
+    b=root/(tree or tag)
     with tempfile.TemporaryDirectory() as temp:
         def tool(label,cmd,*args):
-            log=OUT/f'{tag}-{name}-{label}.log'
+            log=root/f'{tag}-{name}-{label}.log'
             with log.open('wb') as fp:
                 r=subprocess.run([BIN/(cmd+'.exe'),*args],cwd=temp,stdout=fp,stderr=subprocess.STDOUT,timeout=400)
             text=log.read_text(errors='replace')
@@ -14,6 +14,9 @@ def run(tag,name):
             return text
         tool('lib','vlib','work')
         tb=(TESTS/(name+'.sv')).read_text().replace('@PAIR@',str(int(tag=='z2'))).replace('@WORDS@',str(33505+RAM[tag]//8))
+        if small is not None:
+            for inst in ('cart_top cart(', 'savestates w('):
+                tb=tb.replace(inst,inst+'.mw_small('+small+'),')
         Path(temp,'tb.sv').write_text(tb)
         if name=='walker1160':
             tool('vhd','vcom','-2008',b/'rtl/bus_savestates.vhd',b/'rtl/savestates.vhd')

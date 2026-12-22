@@ -5,19 +5,74 @@ from pathlib import Path
 from check_nes_pair1054 import Machine, WORK, drive, UC_HOOK_CODE, UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2, UC_ARM_REG_PC, UC_ARM_REG_LR
 from check_ff3_sd1043 import crc8
 
-def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image=None, reject_crc=False, expected_prg_bytes=None, slot_replies=()):
+def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image=None, reject_crc=False, expected_prg_bytes=None, slot_replies=(), *, fcg_v1=False, wrong_fcg_id=None, installed=None, m4_v1=False, wrong_m4_id=None, mx_v1=False, wrong_mx_id=None, mt_v1=False, wrong_mt_id=None, wrong_band_id=None, wrong_taito_id=None, wrong_vrc_id=None, wrong_latch_id=None, wrong_fme_id=None, wrong_ms_id=None, wrong_md_id=None, wrong_mu_id=None, wrong_sh_id=None, wrong_axu_id=None, wrong_cdu_id=None, wrong_mw_id=None, session=None, filename=b"test.nes"):
+    unified=image=='/sd2snes/nes-m4u.bi3'
+    mh=unified or image=='/sd2snes/nes-m4h.bi3'
+    bnd=image=='/sd2snes/nes-bnd.bi3'
+    band=image=='/sd2snes/nes-b159u.bi3' or (bnd and board==0xa9)
+    taito=image=='/sd2snes/nes-t48u.bi3'
+    large_vrc=image=='/sd2snes/nes-v4l.bi3'
+    mw=image=='/sd2snes/nes-m5w.bi3'
+    if wrong_mw_id:assert mw
+    v47=image=='/sd2snes/nes-v47.bi3'
+    v4r=v47 or image=='/sd2snes/nes-v4r.bi3'
+    v2u=image=='/sd2snes/nes-v2u.bi3'
+    vrc=v2u or v4r or large_vrc or image=='/sd2snes/nes-v4u.bi3'
+    extended_latch=image=='/sd2snes/nes-au.bi3'
+    latch=extended_latch or image=='/sd2snes/nes-au256.bi3'
+    s1=image=='/sd2snes/nes-s1u.bi3'
+    m36=image=='/sd2snes/nes-m36.bi3'
+    mcu=m36 or image=='/sd2snes/nes-mcu.bi3'
+    eq=image=='/sd2snes/nes-m4eq.bi3' or (mcu and board in (0x96,0x89))
+    tv=image=='/sd2snes/nes-m4vt.bi3'
+    if wrong_latch_id:assert latch or s1 or tv or eq
+    ms=image=='/sd2snes/nes-ms.bi3'
+    sxu=image=='/sd2snes/nes-sxu.bi3'
+    md=image=='/sd2snes/nes-mdu.bi3'
+    mxr=image=='/sd2snes/nes-mxr.bi3'
+    mc=image=='/sd2snes/nes-mc3.bi3' or (mcu and board in (0x7c,0x8b))
+    x5u=image=='/sd2snes/nes-x5u.bi3'
+    mz=image=='/sd2snes/nes-m5r.bi3' or (x5u and board in (0x9c,0xb7))
+    mu=image=='/sd2snes/nes-m5u.bi3'
+    sh=image=='/sd2snes/nes-sh2u.bi3'
+    axd=image=='/sd2snes/nes-axd.bi3'
+    axu=image=='/sd2snes/nes-axu.bi3'
+    cdx=image=='/sd2snes/nes-cdx.bi3'
+    cdu=cdx or image=='/sd2snes/nes-cdu.bi3'
+    if wrong_cdu_id:assert cdu
+    if wrong_axu_id:assert axu or axd
+    if wrong_sh_id:assert sh
+    if wrong_mu_id:assert mu or mz or mc or x5u or m36
+    if wrong_md_id:assert md
+    if wrong_ms_id:assert ms or sxu
+    fme=image=='/sd2snes/nes-f7u.bi3'
+    if wrong_fme_id:assert fme
+    if wrong_vrc_id:assert vrc
+    assert sum((m4_v1,fcg_v1,mx_v1,mt_v1,mh,band,taito,vrc,mw,latch,s1,tv,fme,ms,eq,sxu,md,mu,mz,mc,mxr,sh,axu,axd,cdu))<=1
+    if wrong_taito_id:assert taito
+    if wrong_band_id:assert band
+    if wrong_mt_id:assert mt_v1 or mh
+    if wrong_mx_id:assert mx_v1 or mxr
+    if wrong_m4_id:assert m4_v1
+    b16=image=='/sd2snes/nes-b16u.bi3' or (bnd and not band)
+    if wrong_fcg_id:assert fcg_v1 or b16
+    wrong_id=wrong_fcg_id or wrong_m4_id or wrong_mx_id or wrong_mt_id or wrong_band_id or wrong_taito_id or wrong_vrc_id or wrong_latch_id or wrong_fme_id or wrong_ms_id or wrong_md_id or wrong_mu_id or wrong_sh_id or wrong_axu_id or wrong_cdu_id or wrong_mw_id
+    if wrong_id:
+        assert wrong_id in ('initial','bound')
     if raw is None:
         raw=next((Path.home()/'Downloads/test').glob('Hoshi no Kirby*.nes' if board==0x7c else 'Final Fantasy III*rel.DWYN*.nes')).read_bytes()
     prg=raw[4]*16384 if expected_prg_bytes is None else expected_prg_bytes
     if image is None:image='/sd2snes/nes-chr'+('rom' if board==0x7c else 'ram')+'.bi3'
-    m=Machine(root/'release/link/src',drive(raw))
+    m=session if session is not None else Machine(root/'release/link/src',drive(raw))
     u=m.u
-    u.mem_map(0xe000e000,4096)
-    u.mem_map(0x40013000,4096)
-    u.mem_write(0x40013008,struct.pack('<I',2))
-    u.mem_write(m.sym['gpio_owned'],b'\0')
+    if session is None or not getattr(m,'ports_ready',False):
+        u.mem_map(0xe000e000,4096)
+        u.mem_map(0x40013000,4096)
+        u.mem_write(0x40013008,struct.pack('<I',2))
+        u.mem_write(m.sym['gpio_owned'],b'\0')
+        m.ports_ready=True
     path=0x0807fc00
-    u.mem_write(path,b'0:/test.nes\0')
+    u.mem_write(path,b'0:/'+filename+b'\0')
     assert m.call('nes_menu_select_rom',path)==1
     total=len(raw)-16
     flags=count=0
@@ -65,6 +120,8 @@ def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image
         elif name=='slow_end':u.mem_write(m.sym['gpio_owned'],b'\0')
         elif name=='nes_diag_fpga_pgm':
             configs.append(bytes(u.mem_read(a,80)).split(b'\0')[0].decode())
+            if installed is not None:
+                result=int(configs[-1].split('/')[-1] in installed)
         elif name=='fpga_test':result=0xa5
         elif name=='nes_restore_boot_battery' and slot_replies:
             # Storage is verified separately with the real FatFS entry point.
@@ -84,18 +141,110 @@ def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image
                 if op==0x60:
                     short=(board,prg) in ((0x90,0x80000),(0x92,0x20000))
                     begin=7 if short else 3
+                    if sh:
+                        assert board==0x8e and prg==524288 and total in (655360,786432)
+                        begin=71 if total==655360 else 67
+                    if m36 and board==0x99:
+                        assert prg==262144 and total==524288
+                        begin=91
+                    if mc:
+                        assert (board,total,prg) in ((0x7c,786432,524288),(0x8b,393216,262144))
+                        begin=(71 if board==0x8b else 67) + (16 if mcu else 0)
+                    if mz:
+                        assert (board,total,prg) in ((0x9c,393216,262144),(0xb7,1048576,524288))
+                        begin=71 if board==0x9c else 67
+                    if mu:
+                        assert total==prg and (board,total) in ((0x84,1048576),(0xb5,524288))
+                        begin=71 if board==0xb5 else 67
+                    if md:
+                        assert total==393216 and prg==262144 and board in (0x7e,0x7f)
+                        begin=71 if board==0x7f else 67
+                    if sxu:
+                        assert total==prg==524288 and board in (0x86,0x80)
+                        begin=71 if board==0x86 else 67
+                    if ms:
+                        assert total==prg and (board,prg) in ((0x85,262144),(0x8f,524288))
+                        begin=71 if board==0x85 else 67
+                    if fme:
+                        assert prg==131072 and (board,total) in ((0xa6,262144),(0x93,393216))
+                        begin=71 if board==0xa6 else 67
+                    if mw:
+                        assert total==prg==1048576 and board in (0xb8,0xb9)
+                        begin=71 if board==0xb8 else 67
+                    if v4r:
+                        assert total==2*prg==(262144 if board in (0xb1,0xb3) else 524288)
+                        begin=83 if v47 and board==0xb4 else {0xa2:67,0xb2:71,0xb3:75,0xb1:79}[board]
+                    elif v2u:
+                        assert (board,total) in ((0x83,393216),(0xa1,262144))
+                        begin=67 if board==0x83 else 71
+                    elif large_vrc:
+                        assert board in (0xb2,0xa2) and prg==262144 and total==524288
+                        begin=71 if board==0xb2 else 67
+                    elif vrc:
+                        assert board in (0xb1,0xb3) and prg==131072 and total==262144
+                        begin=71 if board==0xb1 else 67
+                    if band:
+                        assert board==0xa9 and total in (0x60000,0x80000)
+                        begin=(71 if total==0x60000 else 67)+(16 if bnd else 0)
+                    if mh:
+                        assert (board,total) in ((0x97,393216),(0x98,524288),(0x9e,524288))
+                        assert unified or board==0x9e or not raw[6]&1
+                        begin={0x97:75,0x98:67,0x9e:71}[board]
+                        if unified and board!=0x9e and raw[6]&1:begin+=16
+                    if mt_v1:
+                        assert total==524288 and (board==0x9e or (board==0x98 and not raw[6]&1))
+                        begin=71 if board==0x9e else 67
+                    if mxr:
+                        assert total==(655360 if board==0xa0 else 786432)
+                        begin={0x88:75,0x9f:67,0xa0:71}[board]
+                    if mx_v1:
+                        assert (board,total) in ((0x9f,786432),(0xa0,655360))
+                        begin=71 if board==0xa0 else 67
+                    if m4_v1:
+                        assert raw[6]&1 and (board,total) in ((0x97,393216),(0x98,524288))
+                        begin=71 if board==0x97 else 67
+                    if b16:
+                        assert (board,total) in ((0xaa,524288),(0xab,524288),(0xac,262144))
+                        begin={0xaa:75,0xab:67,0xac:71}[board]
+                    if fcg_v1:
+                        assert (board,total) in ((0xab,524288),(0xac,262144))
+                        begin=67 if board==0xab else 71
                     if board==0xa8:
                         import zlib as _crc
                         begin=7 if _crc.crc32(raw) in (0xe97c51a4,0xb04ece9e) else 3|((raw[6]&1)<<3)|(4 if raw[7]>>4==3 else 0)
+                        if taito:
+                            assert prg==131072 and total in (0x40000,0x60000)
+                            begin|=80 if total==0x40000 else 64
                     if board==0xa7:
                         import zlib as _crc
                         begin=3 | (4 if prg==16384 else 0) | (8 if raw[6]&1 or _crc.crc32(raw)==0xbdf55be5 else 0)
+                    if eq:
+                        assert prg*2==total and (board,total) in ((0x96,0x40000),(0x89,0x20000),(0x89,0x40000))
+                        begin=75 if board==0x96 else 71 if total==0x20000 else 67
+                    if tv:
+                        assert board==0x89 and prg*2==total and total in (0x20000,0x40000)
+                        begin=71 if total==0x20000 else 67
+                    if s1:begin=71 if board==0xae else 67
+                    if (extended_latch or axd) and board==0xad:
+                        assert total==0x80000 and raw[8]>>4==2
+                        begin=83
                     if board in (0x9d,0xb0) and 'nes_ux_config' in m.sym:
                         begin=3 if (raw[7]&12)==8 and raw[8]>>4==2 else 11
+                        if latch or axd:begin|=68 if board==0xb0 else 64
                     if board==0xa4 and 'nes_ux_config' in m.sym:
                         sub=raw[8]>>4 if (raw[7]&12)==8 else 0
                         direct=sub==1 or (not sub and prg==262144)
                         begin=3 | ((raw[6]&1)<<2) | (direct<<3) | (((prg.bit_length()-16)^2)<<4)
+                    if cdx and board==0x9b:
+                        assert total==163840 and prg==32768
+                        begin=0x4b
+                    if cdu and board==0xaf:
+                        assert total==262144 and prg==131072
+                        begin=0x83
+                    if axd and board==0x82:begin=0x83
+                    if axu:
+                        assert total==prg and board in (0x82,0xa4)
+                        begin=0x83 if board==0x82 else begin|64
                     if board==0x81 and 'nes_cn_direct' in m.sym:
                         import zlib as _crc
                         vertical=bool(raw[6]&1 or _crc.crc32(raw) in (0x6118313f,0xd6aa21b6))
@@ -119,7 +268,40 @@ def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image
                     else:
                         flags=2
                 else:assert op==0x65
-                rx[1]=board;rx[2]=flags;
+                rx[1]=board if sequence else 0xdc if x5u else 0xdb if bnd else 0xdd if m36 else 0xda if mcu else 0xd9 if v2u else 0xd8 if b16 else 0xd7 if mw else 0xde if v47 else 0xd6 if v4r else 0xd5 if mxr else 0xd4 if mc else 0xd3 if mz else 0xd2 if axd else 0xd1 if cdx else 0xd0 if cdu else 0xcf if axu else 0xce if sh else 0xcd if mu else 0xcc if md else 0xcb if sxu else 0xca if eq else 0xc9 if ms else 0xc8 if fme else 0xc7 if large_vrc else 0xc6 if tv else 0xc5 if s1 else 0xc4 if extended_latch else 0xc3 if latch else 0xc2 if vrc else 0xc1 if taito else 0xc0 if band else 0xbf if unified else 0xbe if mh else 0xbd if mt_v1 else 0xbc if mx_v1 else 0xbb if m4_v1 else 0xba if fcg_v1 else board
+                if wrong_id=='initial' and not sequence:
+                    rx[1]=board
+                if wrong_id=='bound' and sequence==[0x60]:
+                    if b16:rx[1]=0xaa if board!=0xaa else 0xab
+                    elif eq:rx[1]=0x89 if board==0x96 else 0x96
+                    elif tv:rx[1]=0x8a
+                    elif s1:rx[1]=0xae if board==0x94 else 0x94
+                    elif latch:rx[1]=0xb0 if board==0x9d else 0x9d
+                    elif cdu:rx[1]=0x81 if board==0xaf else 0xaf
+                    elif axu or axd:rx[1]=0xa4 if board==0x82 else 0x82
+                    elif sh:rx[1]=board^1
+                    elif mxr:rx[1]=0x88 if board!=0x88 else 0x9f
+                    elif m36 and board==0x99:rx[1]=0x7c
+                    elif mc:rx[1]=0x8b if board==0x7c else 0x7c
+                    elif mz or x5u:rx[1]=0xb7 if board==0x9c else 0x9c
+                    elif mu:rx[1]=0x84 if board==0xb5 else 0xb5
+                    elif md:rx[1]=board^1
+                    elif sxu:rx[1]=0x80 if board==0x86 else 0x86
+                    elif ms:rx[1]=0x85 if board==0x8f else 0x8f
+                    elif fme:rx[1]=0x93 if board==0xa6 else 0xa6
+                    elif mw:rx[1]=board^1
+                    elif v47 and board==0xb4:rx[1]=0xb2
+                    elif v4r:rx[1]=board^0x10 if total==524288 else board^2
+                    elif v2u:rx[1]=board^0x22
+                    elif large_vrc:rx[1]=board^0x10
+                    elif vrc:rx[1]=board^2
+                    elif taito:rx[1]=0xa9
+                    elif band:rx[1]=0xaa
+                    elif mh or mt_v1:
+                        rx[1]={0x97:0x98,0x98:0x9e,0x9e:0x98}[board]
+                    else:
+                        rx[1]={0x97:0x98,0x98:0x97,0xab:0xac,0xac:0xab,0x9f:0xa0,0xa0:0x9f}[board]
+                rx[2]=flags
                 if retry_delays is not None and op==0x65 and not count:
                     probes+=1
                     if probes<=retry_delays:rx[1]=0
@@ -143,16 +325,32 @@ def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image
            next(n for n in m.sym if n.startswith('native_session165'))]
     if revised:
         names.extend(['retail_write_page1054','snes_get_mcu_cmd','snes_set_snes_cmd','delay_ms'])
+    device_hooks=[]
     for name in names:
         addr=m.sym[name]&~1
-        u.hook_add(UC_HOOK_CODE,device,name,addr,addr)
+        device_hooks.append(u.hook_add(UC_HOOK_CODE,device,name,addr,addr))
     finished=m.call('nes_menu_diagnostic_run',path,instructions=500000000 if board==0x90 else 150000000)
+    if session is not None:
+        for hook in device_hooks:u.hook_del(hook)
     if not revised and retry_delays:
         assert not finished and probes==1 and not sequence
         assert messages[-1][1:] == ('%u%%',100)
         assert configs==['/sd2snes/nes-chrram.bi3']
         return dict(base_restored=False,mutations=sequence,status_probes=probes)
+    if wrong_id=='bound':
+        # A BEGIN that may already have mutated the board invokes the
+        # existing CF86 reset guard. Do not report this as a menu return.
+        assert not finished and sequence==[0x60] and configs==[image]
+        assert events[-1]==('reset',1) and not m.writes
+        return dict(rejected_before_start=True,held_reset=True)
     assert finished
+    if wrong_id or (installed is not None and image.split('/')[-1] not in installed):
+        assert not sequence
+        assert configs==[image,'/sd2snes/fpga_base.bi3'] and not m.writes
+        assert m.call('nes_menu_diagnostic_prepared',1)==1
+        m.call('nes_menu_diagnostic_released')
+        assert not m.call('nes_menu_diagnostic_pending')
+        return dict(rejected_before_start=True)
     if reject_crc:
         assert not sequence and not probes and ('starting',0) not in events
         assert configs==['/sd2snes/fpga_base.bi3']

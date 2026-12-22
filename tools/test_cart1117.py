@@ -27,11 +27,11 @@ def gameplay(key):
     display(key)
 
 
-def mixed():
-    b=OUT/'mx195'
+def mixed(board='mx195',peer=None):
+    b=OUT/board
     units='nes_tile205 nes_chr_snapshot nes_native_arbiter165 nes_source_tile192'
     for n in units.split():
-        assert (b/(n+'.sv')).read_bytes()==(OUT/'mx195s'/(n+'.sv')).read_bytes()
+        assert (b/(n+'.sv')).read_bytes()==((peer or OUT/'mx195s')/(n+'.sv')).read_bytes()
     for kind in ('snapshot','tile'):
         top='mixed_'+kind+'1067_tb'
         tb=(spi.TESTS/(top+'.sv')).read_text().replace('MAPPER=191','MAPPER=195')
@@ -43,9 +43,12 @@ def mixed():
     units=(b/'rtl/regs_savestates.sv').read_text()+'\nimport regs_savestates::*;\n'+(b/'cart_nrom.sv').read_text()+'\n'
     spi.run('irq',b,'mixed_irq1068_tb',units+(spi.TESTS/'mixed_irq1068_tb.sv').read_text(),'',OUT=OUT)
 
-def extras():
-    mixed()
-    for n in CARTS:
+def extras(unified=None,peer=None):
+    if unified:
+        mixed(unified,peer)
+    else:
+        mixed()
+    for n in ([unified] if unified else CARTS):
         b=OUT/n
         tb=(spi.TESTS/'cart1105_tb.sv').read_text().replace('@P@','19').replace('@C@','18')
         tb=tb.replace("   end\n  end\n   ppu=", """    if(ca!==(i<4))$fatal(1,"CHR RAM selection %d",i);
@@ -55,7 +58,8 @@ def extras():
         assert 'CHR RAM selection' in tb
         units=(b/'rtl/regs_savestates.sv').read_text()+'\nimport regs_savestates::*;\n'+(b/'cart_nrom.sv').read_text()+'\n'
         spi.run('registers-'+n,b,'cart1105_tb',units+tb.replace('bank/preview','RAM/ROM bank/preview'),'',OUT=OUT)
-        spi.loader(n,OUT=OUT,CARTS=CARTS)
+        if not unified:
+            spi.loader(n,OUT=OUT,CARTS=CARTS)
 
 if __name__=='__main__':
     for key in sys.argv[1:] or [*GAMES,'extras']:

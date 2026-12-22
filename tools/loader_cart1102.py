@@ -4,7 +4,7 @@ from replay_cart1088 import BIN,TESTS
 import subprocess,tempfile,struct
 from pathlib import Path
 
-def run(n,board,top,sv,files,*,OUT=OUT,scene='usa',pins=None):
+def run(n,board,top,sv,files,*,OUT=OUT,scene='usa',pins=None,timeout=180):
     with tempfile.TemporaryDirectory(prefix='loader1102-') as folder:
         w=Path(folder)
         (w/'tb.sv').write_text(sv)
@@ -16,7 +16,7 @@ def run(n,board,top,sv,files,*,OUT=OUT,scene='usa',pins=None):
         def tool(name,*args):
             path=OUT/f'{n}-{name}.log'
             with path.open('wb') as fp:
-                r=subprocess.run([BIN/(name+'.exe'),*args],cwd=w,stdout=fp,stderr=subprocess.STDOUT,timeout=180)
+                r=subprocess.run([BIN/(name+'.exe'),*args],cwd=w,stdout=fp,stderr=subprocess.STDOUT,timeout=timeout)
             log=path.read_text(errors='replace')
             assert not r.returncode and '** Fatal' not in log and '** Error' not in log,log[-600:]
             return log
