@@ -4,7 +4,7 @@
 
 [PR #192](progress/pr-192.md)에서 NES 이미지를 판마다 68개에서 29개로 줄였다. 1362의 VRC4·VRC7b 여섯 게임 플레이와 퀵세이브·로드를 실기에서 확인했다. [1362 설치 안내](nes-boards1362.ko.md) · [1363 재검토와 계획](nes-board-audit1363.ko.md)
 
-[PR #193](progress/pr-193.md)의 [1364 실기 후보](nes-boards1364.ko.md)는 cdx와 s1u를 cs1으로 합쳐 28개다. [12개 게임의 저장·복원과 화면 검증](../analysis/nes-boards1364.json)을 마쳤다. 실기에서 교차 실행을 확인한 뒤 m4u와 nr0의 통합 여부를 검토한다.
+[PR #193](progress/pr-193.md)의 [1364](nes-boards1364.ko.md)는 cdx·s1u를 통합해 28개가 됐고 여섯 게임 플레이와 퀵세이브·로드를 실기에서 확인했다. [1365 실기 후보](nes-boards1365.ko.md)는 m4u·nr0를 mn4로 합쳐 27개다. [로컬 검증](../analysis/nes-boards1365.json) 후 가라가 60초 3회와 배포판 교차 실행을 실기에서 확인한다.
 
 이전 모험도 4 무입력 MMC925 실기 기록은 오프닝 22.14 FPS·데모 22.23 FPS다. [실기 결과](nes-hardware925-results.ko.md) · [PR174 회고와 다음 실기 조건](progress/pr-174.md)
 
