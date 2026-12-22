@@ -50,9 +50,9 @@ def debug_first_data(root,raw,board,expected):
         family=0xdb
         begin={(0xa9,0x60010):86,(0xa9,0x80010):82,(0xaa,0x80010):74,
                (0xab,0x80010):66,(0xac,0x40010):70}[board,len(raw)]
-    elif expected=='/sd2snes/nes-mcu.bi3':
-        family=0xda
-        begin={(0x7c,0xc0010):82,(0x8b,0x60010):86,(0x89,0x20010):70,
+    elif expected in ('/sd2snes/nes-mcu.bi3','/sd2snes/nes-m36.bi3'):
+        family=0xdd if expected.endswith('m36.bi3') else 0xda
+        begin={(0x99,0x80010):90,(0x7c,0xc0010):82,(0x8b,0x60010):86,(0x89,0x20010):70,
                (0x89,0x40010):66,(0x96,0x40010):74}[board,len(raw)]
     elif expected=='/sd2snes/nes-v2u.bi3':
         family,begin=0xd9,{0x83:66,0xa1:70}[board]
