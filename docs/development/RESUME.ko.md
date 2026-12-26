@@ -1,6 +1,8 @@
 # 다른 PC·새 작업에서 재개하기
 
-[PR #194](../progress/pr-194.md) · **NES 1412**를 다음 변경의 기준으로 삼는다. [실기 4회](../nes-hardware1412.ko.md)와 [회고](../nes-pr194-retrospective.ko.md)를 먼저 확인한다. 병합 후 master 반영을 확인하고 새 브랜치에서 nes8 다섯 게임을 점검한다. 사용자가 다음 성능 대상을 고르기 전까지 캡틴 츠바사 2 최적화와 40 FPS 작업은 보류한다.
+[1413에서 nes8 7종 실기 확인](../nes-cart1413.ko.md)을 마치고 [1414 콘트라 미국판](../nes-fps1414.ko.md)으로 넘어왔다. 다음은 무입력 60초 실기 결과를 [1412 기준](../nes-contra1412.ko.md)과 비교하는 일이다. [성능 후보](../nes-fps-candidates1367.ko.md)에 천지를 먹다 2와 마다라를 추가했다.
+
+[PR #194](../progress/pr-194.md)의 캡틴 츠바사 2 최적화는 [1412 실기 4회](../nes-hardware1412.ko.md)에서 마쳤다. [회고](../nes-pr194-retrospective.ko.md)를 참고한다.
 
 실기 기록 집계는 저장소 루트에서 `python tools/review_fps1412.py`로 실행한다. 빌드는 별도 로컬 자료에 의존한다. `probes/nes-window1412/packed`, `handoff`, 1411의 `paint`와 설치본, 1410 보드 및 이전 단계 원본을 보존한다. [현재 NES 인계](../../cores/nes/HANDOFF.ko.md)를 참고한다.
 

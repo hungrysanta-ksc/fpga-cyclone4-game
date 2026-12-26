@@ -1,0 +1,167 @@
+# SPDX-License-Identifier: MIT
+"""Compare Contra's two verified 1412 runs to subsequent 60-second captures.
+
+python tools/metrics_fps1414.py --output analysis/nes-cost1414.json
+python tools/metrics_fps1414.py --edition 1414 --indices 0 1 2
+"""
+import argparse
+import hashlib
+import json
+import re
+import struct
+from collections import Counter
+from itertools import accumulate
+from pathlib import Path
+from statistics import mean
+
+from contra1412 import HZ, require
+from decode_cart1155 import ack_cycles, decode
+from report_fps1368 import summary
+
+
+ANALYSIS = Path(__file__).resolve().parents[1] / 'analysis'
+WINDOWS = ((0, 60), (0, 10), (10, 15), (15, 25), (45, 50))
+OPS = 'D0 D1 D2 D3 E0 E1 E8 E9 EA'.split()
+
+
+def window(d, gaps, ends, start, stop):
+    indices = [i for i, t in enumerate(ends) if HZ * start <= t < HZ * stop]
+    intervals = [gaps[i] for i in indices if i > 0]
+    # ACK time is quantized. This describes approximate cadence only.
+    cadence = Counter(round(x * 60 / HZ) for x in intervals)
+    bins = [b for b in d['bins'] if start <= b['start_s'] < stop]
+    def total(key):
+        return sum(b[key] for b in bins)
+    n = total('frames')
+    require(n > 0 and intervals, 'empty measurement window')
+    # The D0 counter includes response checks. Keep it and E0/E8 out of
+    # the fixed-length wire comparison as their counts depend on timing.
+    inbound = total('ingress_bytes') - 8 * total('d0_calls')
+    require(inbound >= 0 and total('e8_bytes') % 20 == 0, 'transfer lengths')
+    payload = inbound + total('e1_bytes') + total('e9_bytes')
+    costs = {k: total(k) for k in ('receive_ms', 'plan_ms', 'seal_ms', 'tile_bytes',
+                                    'map_dirty', 'd0_calls', 'queue_e0', 'display_e0',
+                                    'e1_bytes', 'e9_bytes')}
+    costs.update(d1_d2_d3_bytes=inbound, e8_calls=total('e8_bytes') // 20)
+    wire = payload * 8_000 / 2_625_000
+    costs.update(wire_2625_ms=wire, wire_5250_ms=wire / 2)
+    return dict(acks=len(indices), fps=round(len(indices) / (stop - start), 5),
+                max_gap_ms=round(max(intervals) * 1000 / HZ, 4),
+                over70=sum(x > HZ * .070 for x in intervals),
+                approx_vblank_counts=dict(sorted(cadence.items())), frame_starts=n,
+                per_start={k: round(v / n, 4) for k, v in costs.items()})
+
+
+def read(directory, edition, index):
+    suffix = f' ({index})' if index else ''
+    logs = {tag: (directory / f'nes-{tag}-debug{edition}{suffix}.{ext}').read_bytes()
+            for tag, ext in [('frame', 'bin'), ('stop', 'bin'), ('game-last', 'txt'), ('progress', 'txt')]}
+    digests = {k: hashlib.sha256(v).hexdigest() for k, v in logs.items()}
+    if edition == 1412:
+        # Reuse the exact four-file identities validated in contra1412.py.
+        baseline = json.loads((ANALYSIS / 'nes-contra1412.json').read_bytes())
+        require(any(r['file_index'] == index and r['raw_sha256'] == digests
+                    for r in baseline['runs']), 'not a recorded 1412 run')
+    last = dict(e.split('=', 1) for e in logs['game-last'].decode('ascii').split())
+    require(last['id'] == 'a4' and last['crc'] == 'c50a8304', 'not Contra US on A4')
+    require(all(last[k] == '1' for k in ('start', 'stop', 'rt', 'base')) and
+            last['menu'] == 'PREPARED_RESET_HELD' and last['err'] == last['rom'] == '0',
+            'incomplete run or error')
+    stop = logs['stop']
+    require(len(stop) == 328 and stop[-4:] == bytes([1, 1, 1, 0]), 'STOP')
+    first, before, after = struct.unpack_from('<III', stop)
+    keys = ('DISPLAY_NEXT', 'DISPLAY_STOPPED', 'STOP_START', 'STOP_DONE', 'BASE_DONE', 'MENU_PREPARED')
+    rows = re.findall(fr'DEBUG{edition} seq=(\d+) stage=(\w+) (\d+)/(\d+) elapsed_ms=(\d+)',
+                      logs['progress'].decode('ascii'))
+    marks = [row for row in rows if row[1] in keys]
+    times = [int(row[-1]) for row in marks]
+    require([int(row[0]) for row in rows] == list(range(len(rows))) and
+            tuple(row[1] for row in marks) == keys and times == sorted(times) and
+            60_000 <= times[1] - times[0] < 65_000 and 0 < first <= before <= after and
+            (first, after) == tuple(map(int, marks[1][2:4])), 'RUN/STOP sequence')
+    data = logs['frame']
+    require(struct.unpack_from('<I', data, 4)[0] == edition, 'firmware identity')
+    d = decode(data, board=0xa4)
+    n, gen = d['frames'], d['generation']
+    gaps = ack_cycles(data, n, edition)
+    ends = list(accumulate(gaps))
+    require(n == int(last['frames']) and gen == int(last['gen']) and gen >= n > 1 and
+            not d['failed'] and not d['truncated'] and len(ends) == n and min(gaps) > 0 and
+            d['runtime']['result'] == 1 and struct.unpack_from('<I', data, 1568 + 1392)[0] == 6000,
+            'incomplete ACK or timer ledger')
+    require(abs(ends[-1] / 84000 - d['last_ack_ms']) < 11 and ends[-1] <= HZ * 60 and
+            sum(HZ <= t < 30 * HZ for t in ends) == int(last['w1']) and
+            sum(30 * HZ <= t < 60 * HZ for t in ends) == int(last['w2']), 'ACK window counters')
+    tx = d['transfers']
+    def total(k):
+        return sum(b[k] for b in d['bins'])
+    require(total('ingress_bytes') == sum(tx[k]['bytes'] for k in OPS[:4]) and
+            total('d0_calls') == tx['D0']['calls'] and
+            all(total(k.lower() + '_bytes') == tx[k]['bytes'] for k in OPS[4:8]), 'SPI accounting')
+    peaks = []
+    previous = 0
+    for p in sorted(d['peaks'], key=lambda v: v['frame']):
+        frame = p['frame']
+        offset = p['generation'] - frame
+        require(previous <= offset <= gen - n, 'nonmonotone generation ledger')
+        previous = offset
+        t = ends[frame - 1] / HZ
+        if 10 <= t < 25 or 45 <= t < 50 or p['gap_ms'] >= 150:
+            probe = p['input_probe']
+            peaks.append(dict(ack_s=round(t, 6), frame=frame, generation=p['generation'],
+                              generation_minus_serial=offset, gap_ms=p['gap_ms'],
+                              first_d1_ms=p['first_d1_relative_ms'],
+                              ready_to_d1_ms=probe['ready_response_to_d1_ms'],
+                              d0_bracket_ms=probe['ready_uncertainty_ms'], data_ms=p['data_ms'],
+                              last_d2_to_commit_ms=p['end_d2_to_commit_ms'],
+                              commit_to_seal_ms=p['commit_to_seal_ms'],
+                              seal_to_wire_ms=p['seal_entry_to_wire_done_ms'],
+                              wire_to_ack_ms=p['wire_done_to_ack_ms']))
+    return dict(index=index, sha256=digests, frames=n, generation=gen, partial=bool(d['partial']),
+                last_ack_s=round(ends[-1] / HZ, 6), cadence=summary(d), peaks=peaks,
+                tail={k: d['runtime'][k] for k in ('receiver_error', 'video_error', 'window_error',
+                                                     'sink_error', 'plan_error', 'sent', 'retired')},
+                spi_ms_per_display={k: round(tx[k]['total_ms'] / n, 4) for k in OPS},
+                spi_calls={k: tx[k]['calls'] for k in OPS},
+                windows={f'{a}-{b}': window(d, gaps, ends, a, b) for a, b in WINDOWS})
+
+
+def collect(directory, edition, indices):
+    runs = [read(directory, edition, i) for i in indices]
+    require(len({r['sha256']['frame'] for r in runs}) == len(runs), 'duplicate frame log')
+    means = {}
+    for key in runs[0]['windows']:
+        rows = [r['windows'][key] for r in runs]
+        means[key] = {k: round(mean(row[k] for row in rows), 5) for k in ('fps', 'over70', 'max_gap_ms')}
+    result = dict(edition=edition, game='Contra (U) [!]', crc='c50a8304', seconds=60,
+                  notes=[
+                      'No input per player. Intervals omit startup and use ACK endpoints, not VBlank counters.',
+                      'Frame-start bins use 10 ms phase counters, can include a partial tail and differ from ACK counts.',
+                      'SPI timings overlap phases. Wire estimates hold D1+D2+D3+E1+E9 bytes fixed at 2625 or 5250 kHz.',
+                      'Wire savings are not elapsed time savings. Polls, EA and driver overhead are excluded.',
+                      'Generation offsets are cumulative. A4 input brackets cannot establish individual discard reasons.'],
+                  mean_per_run=means, runs=runs)
+    if edition != 1412:
+        base = json.loads((ANALYSIS / 'nes-cost1414.json').read_bytes())
+        require(base['edition'] == 1412 and base['crc'] == result['crc'], 'baseline identity')
+        result['change_from_1412'] = {
+            k: {field: round(v - base['mean_per_run'][k][field], 5) for field, v in row.items()}
+            for k, row in means.items()}
+    return result
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--directory', type=Path, default=Path.home() / 'Downloads')
+    parser.add_argument('--edition', type=int, choices=(1412, 1414), default=1412)
+    parser.add_argument('--indices', type=int, nargs='+', help='0 means no filename suffix')
+    parser.add_argument('--output', type=Path)
+    args = parser.parse_args()
+    indices = args.indices or ([4, 5] if args.edition == 1412 else [0])
+    report = json.dumps(collect(args.directory, args.edition, indices), indent=2)
+    if args.output:
+        require(args.edition == 1412 or args.output.resolve() != ANALYSIS / 'nes-cost1414.json',
+                'keep the reference measurements')
+        args.output.write_bytes((report + '\n').encode())
+    else:
+        print(report)

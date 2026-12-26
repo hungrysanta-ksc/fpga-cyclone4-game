@@ -4,7 +4,7 @@
 
 ## 현재 게임 실기 기준
 
-[1412](../../docs/nes-fps1412.ko.md)를 현재 실기 기준으로 유지한다. [캡틴 츠바사 2 KURO7 60초 실기](../../docs/nes-hardware1412.ko.md) 4회가 모두 29.80 FPS였다. 이 게임의 추가 최적화와 40 FPS 작업을 보류한다. [가라가 1310](../../docs/progress/pr-191.md)은 별도의 회귀 대조군이다. [결과와 다음 순서](../../docs/progress/pr-194.md)
+[1413 실기 확인](../../docs/nes-cart1413.ko.md)을 마쳤다. [1414 콘트라](../../docs/nes-fps1414.ko.md)는 무입력 60초 기준으로 [1412](../../docs/nes-contra1412.ko.md)와 비교한다. [캡틴 츠바사 2 KURO7 60초 실기](../../docs/nes-hardware1412.ko.md) 4회가 모두 29.80 FPS였다. 이 게임의 추가 최적화와 40 FPS 작업을 보류한다. [가라가 1310](../../docs/progress/pr-191.md)은 별도의 회귀 대조군이다. [결과와 다음 순서](../../docs/progress/pr-194.md)
 
 ### 이전 게임별 기록
 

@@ -2,7 +2,9 @@
 
 [PR #194](../../docs/progress/pr-194.md) · [회고](../../docs/nes-pr194-retrospective.ko.md) · [1412 실기](../../docs/nes-hardware1412.ko.md) · [시험 및 설치](../../docs/nes-fps1412.ko.md)
 
-실기 기준은 NES 1412다. 캡틴 츠바사 2 KURO7은 60초 4회 모두 29.80 FPS로 마무리했다. PR #194 병합 커밋 `0d3f5e4c`에서 [1413 호환성 작업](../../docs/nes-cart1413.ko.md)을 시작했다. `nes8` 7종의 동작을 실기에서 확인한 뒤 [콘트라 1412 기준](../../docs/nes-contra1412.ko.md)과 비교한다. 무입력 60초 2회의 평균은 16.19 FPS다. 캡틴 츠바사 2와 콘트라의 프레임 수는 합산하지 않는다.
+[NES 1414](../../docs/nes-fps1414.ko.md)는 콘트라 미국판 성능 시험판이다. `nes-window1414`에서 fast ARM 링크, early 회귀 시험, edge 최종 보드, reference와 handoff를 보존한다. 세 번 무입력 60초 실기 결과를 기다린다.
+
+캡틴 츠바사 2 실기 기준은 NES 1412다. 캡틴 츠바사 2 KURO7은 60초 4회 모두 29.80 FPS로 마무리했다. PR #194 병합 커밋 `0d3f5e4c`에서 [1413 호환성 작업](../../docs/nes-cart1413.ko.md)을 시작했다. `nes8` 7종의 실기 확인을 마쳤다. 1414를 [콘트라 1412 기준](../../docs/nes-contra1412.ko.md)과 비교한다. 무입력 60초 2회의 평균은 16.19 FPS다. 캡틴 츠바사 2와 콘트라의 프레임 수는 합산하지 않는다.
 
 1413의 두 ARM 링크는 `nes-window1413/arm02`, 설치본은 `nes-window1413/handoff`에 있다. 디버그와 배포의 Flash 여유는 각각 100 B와 160 B다. 1413은 MXR을 교체하고 4개를 추가해 총 35개다. [시험 방법과 생성 순서](../../docs/nes-cart1413.ko.md)를 따른다.
 
