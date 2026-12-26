@@ -1,6 +1,10 @@
 # 다른 PC·새 작업에서 재개하기
 
-[PR #193](../progress/pr-193.md)의 실기 기준은 [1365](../nes-boards1365.ko.md)다. [1366 검토](../nes-board-audit1366.ko.md)에서 27개를 유지하기로 했다. 여섯 게임 실행·퀵세이브·로드와 가라가 60초 세 번을 확인했다. 1365 실기 원본, 1310 physical01·tail09, 1363–1365 BEGIN 결과와 각 보드의 FIT·ARM 링크·설치본을 보존한다. 다음은 슈퍼마리오 3 회귀 검사와 40 FPS 작업이다. 1365 arm01·trial04·handoff, 1303 nr0·가라가 기록, 1322 trial01·03 및 기존 슬롯·핀 기록, 1364 arm01·trial03·handoff와 원본 1329·1343 trial01, 1362 두 설치본·링크를 유지한다.
+[PR #194](../progress/pr-194.md) · **NES 1412**를 다음 변경의 기준으로 삼는다. [실기 4회](../nes-hardware1412.ko.md)와 [회고](../nes-pr194-retrospective.ko.md)를 먼저 확인한다. 병합 후 master 반영을 확인하고 새 브랜치에서 nes8 다섯 게임을 점검한다. 사용자가 다음 성능 대상을 고르기 전까지 캡틴 츠바사 2 최적화와 40 FPS 작업은 보류한다.
+
+실기 기록 집계는 저장소 루트에서 `python tools/review_fps1412.py`로 실행한다. 빌드는 별도 로컬 자료에 의존한다. `probes/nes-window1412/packed`, `handoff`, 1411의 `paint`와 설치본, 1410 보드 및 이전 단계 원본을 보존한다. [현재 NES 인계](../../cores/nes/HANDOFF.ko.md)를 참고한다.
+
+[PR #193](../progress/pr-193.md)의 당시 실기 기준은 [1365](../nes-boards1365.ko.md)다. [1366 검토](../nes-board-audit1366.ko.md)에서 27개를 유지하기로 했다. 여섯 게임 실행·퀵세이브·로드와 가라가 60초 세 번을 확인했다. 1365 실기 원본, 1310 physical01·tail09, 1363–1365 BEGIN 결과와 각 보드의 FIT·ARM 링크·설치본을 보존한다. 1365 arm01·trial04·handoff, 1303 nr0·가라가 기록, 1322 trial01·03 및 기존 슬롯·핀 기록, 1364 arm01·trial03·handoff와 원본 1329·1343 trial01, 1362 두 설치본·링크를 유지한다.
 
 NES [PR #192](../../docs/progress/pr-192.md) · [1362 실기 순서](../../docs/nes-boards1362.ko.md) · [검증 기록](../../analysis/nes-boards1362.json) · [1363 재검토와 다음 순서](../../docs/nes-board-audit1363.ko.md). 1360 캐슬바니아 III의 박쥐 피격 뒤 표시 정상 확인. 1361 여섯 게임의 실기 플레이와 퀵로드 확인. 1362에서 VRC 여섯 게임의 플레이와 퀵세이브·로드를 실기 확인했다. 1363의 SPI 수신기·주소 시험 기록과 1362 arm01·trial01(초기 타이밍 미달, 게임 진행)·trial02(SPI 상태 바이트 위치 오류)·trial03(타이밍 미달)·trial04(최종)·capture·review.json·handoff, 1350 trial07·1349 trial01·1150 fit-vrc7b 및 캡처 자료, 1361 arm01·trial01(전체 FIT와 full 포함)·star·field·npc 및 각 next·handoff, 1108 fit-hkrom, 1360 base·before·arm01·trial01(타이밍 미달)·trial02(최종)·handoff와 1359 arm01·trial01·reference·events·probe·ref-ex5w·handoff, 1097 fit01, 1112·1114·1158 게임 저장 자료, 1345 trial01과 1357 arm01·trial01·handoff, 1356 arm01·trial01(플레이)·trial02(타이밍 미달)·trial03(최종 보드)·cross·streams·handoff, 1355 arm01·trial04·captures·handoff, 1354 arm02·trial01·handoff, 1352 arm02·trial03·handoff, 1351 arm02·trial01·handoff와 1160 자료를 보존한다. 40 FPS 작업은 정리 뒤 진행한다.
 
