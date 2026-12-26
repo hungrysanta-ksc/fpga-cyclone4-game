@@ -51,7 +51,7 @@ def state(board,crc,rom_size,size,root=None,battery_bytes=8192,mode="release",*,
         machine.state=bytearray(size)
         # Match nes_restore_boot_battery's BOOT_HOLD gate, including
         # mapper 165 (0x8e & 0xf7 == 0x86) on both CHR geometries.
-        if board in (0x8e,0x91,0xb6,0xb8,0xb9,0xbb):machine.flags=3
+        if board in (0x8e,0x91,0xb6,0xb8,0xb9,0xbb,0xbe,0xbf,0xc1):machine.flags=3
         return machine
     if gameplay is None:
         payload=bytearray((i*31+(i>>8))&255 for i in range(size))
@@ -66,7 +66,8 @@ def state(board,crc,rom_size,size,root=None,battery_bytes=8192,mode="release",*,
     assert m.call("nes_menu_state_io",1,0,live=True,instructions=120000000*max(1,size//65536))==1 and m.writes>0
     assert m.call("nes_menu_state_resume")==1
     if has_battery is None:
-        has_battery=board in (0x7d,0x7e,0x83,0x84,0x85,0x86,0x87,0x88,0x8a,0x8c,0x8e,0x8f,0x90,0x91,0x92)
+        has_battery=board in (0x7d,0x7e,0x83,0x84,0x85,0x86,0x87,0x88,0x8a,0x8c,0x8e,0x8f,0x90,0x91,0x92,0xbe,0xbf,0xc0,0xc1)
+        if board==0x85 and header_battery is not None:has_battery=bool(header_battery)
     if has_battery:
         battery=bytes((i*11+i//128+i//8192)&255 for i in range(battery_bytes))
         m.battery[:]=battery
@@ -74,6 +75,11 @@ def state(board,crc,rom_size,size,root=None,battery_bytes=8192,mode="release",*,
         restoring=True
         m=boot()
         assert m.call("nes_restore_boot_battery",instructions=180000000*max(1,battery_bytes//8192))==1
+        if board in (0x88,0x9f,0xa0) and "rendezvous1404" in m.sym:
+            # These MXR boots defer RESUME until the SNES is ready. Exercise
+            # the same call here. The stage handshake has a separate test.
+            assert m.flags==0x43 and m.u.mem_read(m.sym["rendezvous1404"],1)==b"\x01"
+            assert m.call("nes_menu_state_resume")==1
         assert m.flags==0 and m.battery==battery and not m.writes
     else:
         assert m.call("nes_menu_state_io",0,0,live=True,instructions=120000000*max(1,battery_bytes//8192))==0xffffffff

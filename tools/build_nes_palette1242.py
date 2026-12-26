@@ -7,6 +7,10 @@ from build_nes_oam1242 import stage as previous, build, replace
 
 def stage(board):
     previous(board)
+    palette(board)
+
+
+def palette(board):
     replace(board/"nes_native_raster181.sv",[
         ("reg [191:0] held_palette,line_palette;", """reg [191:0] line_palette;
  reg [5:0] backdrop,scan_color;
