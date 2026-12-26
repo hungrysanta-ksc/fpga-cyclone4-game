@@ -1,0 +1,87 @@
+# SPDX-License-Identifier: MIT
+"""Hardware ACK timeline, bus totals and independently sampled receiver peaks."""
+from hardware_fps1380 import ROOT,Path,analyze,sys,json
+from decode_cart1155 import ack_cycles
+from itertools import accumulate
+from hashlib import sha256
+
+def summary(folder,ed,runs):
+    bins={}
+    for i,j,key in ((4,5,20),(5,6,25),(6,7,30),(7,8,35),(6,8,'30-40'),(9,10,45),(10,11,50),(11,12,55),(0,12,'all')):
+        b=[v for r in runs for v in r['bins'][i:j]]
+        n=sum(v['frames'] for v in b)
+        fields=('receive_ms','plan_ms','seal_ms','d0_calls','ingress_bytes','tile_bytes','e8_bytes','e0_bytes','e1_bytes')
+        bins[key]={k:round(sum(v[k] for v in b)/n,4) for k in fields}
+        assert all(v['e0_bytes']%20==0 for v in b)
+        bins[key]['e0_calls']=round(sum(v['e0_bytes'] for v in b)/(20*n),4)
+    agg={}
+    for op in ('D0','D1','D2','D3'):
+        a=[r['transfers'][op] for r in runs]
+        agg[op]={k:sum(v[k] for v in a) for k in ('calls','bytes','total_ms')}
+    for r in runs:
+        # A debug deadline may interrupt a read before its D2.
+        diff=r['transfers']['D1']['calls']-r['transfers']['D2']['calls']
+        assert 0<=diff<=int(r['partial'])
+    rows=[]
+    for r in runs:
+        data=(folder/f"nes-frame-debug{ed}{r['suffix']}.bin").read_bytes()
+        assert sha256(data).hexdigest()==r['raw_sha256']['frame']
+        g=ack_cycles(data,r['session_frames'],ed)
+        ts=list(accumulate(g))
+        assert len(g)==r['session_frames'] and 59<ts[-1]/84e6<=60 and min(g)>0
+        row=dict(sha256=r['raw_sha256']['frame'],frames=len(g),generation_gap=r['generation']-len(g))
+        # Keep adjacent ACKs so splitting a gap is not mistaken for faster gameplay.
+        # Gaps are assigned by final ACK, not by the start of the hold.
+        row['transitions1392']={}
+        for target in (13.94,30.21,38.37,50.48):
+            ids=[i for i,v in enumerate(ts) if abs(v/84e6-target)<=0.14]
+            assert ids
+            longest=max(ids,key=lambda i:g[i])
+            row['transitions1392'][str(target)]=dict(
+                count=len(ids),peak_ms=g[longest]/84000,
+                peak_end_s=ts[longest]/84e6,pair_ms=(g[longest]+g[longest+1])/84000,
+                ack_s=[round(ts[i]/84e6,6) for i in ids])
+        row['ack_s_30_to_30p18']=[v/84e6 for v in ts if 30*84000000<=v<3018*840000]
+        row['long_pairs']=[dict(end_s=ts[i]/84e6,gap_ms=g[i]/84000,next_ms=g[i+1]/84000,
+                                pair_ms=(g[i]+g[i+1])/84000)
+                           for i in range(1,len(g)-1) if g[i]>70*84000]
+        for a,b in [(0,60),(20,25),(25,30),(30,35),(35,40),(30,40),(45,50),(50,55),(55,56),(55.04,56.32),(55,60)]:
+            ids=[i for i,t in enumerate(ts) if a<=t/84e6<b]
+            # Include the first ACK in FPS, exclude startup from holds.
+            ms=[g[i]/84000 for i in ids if i]
+            row[f'{a}-{b}']=dict(fps=round(len(ids)/(b-a),4),max_ms=max(ms),acks=len(ids),
+                over45=sum(t>45 for t in ms),over80=sum(t>80 for t in ms),excess70_ms=sum(max(0,t-70) for t in ms),
+                over70=[[i+1,ts[i]/84e6,g[i]/84000] for i in ids if i and g[i]>5880000])
+        assert len(row['0-60']['over70'])==r['cadence']['over70']
+        if ed>=1386:
+            row['peaks']=[p for p in r['peaks'] if p['slot'] in ((3,8,9) if ed>=1387 else (3,5))]
+            assert len(row['peaks'])==(3 if ed>=1387 else 2)
+            row['neighbors']={}
+            for p in row['peaks']:
+                assert abs(ts[p['frame']-1]/84e6-p['end_s'])<.0001
+                i=p['frame']-1
+                if 0<i<len(g)-1:
+                    row['neighbors'][p['slot']]=dict(previous_s=ts[i-1]/84e6,end_s=ts[i]/84e6,
+                        next_gap_ms=g[i+1]/84000,pair_ms=(g[i]+g[i+1])/84000)
+        rows.append(row)
+    return dict(transfer_totals=agg,per_display_start_bins=bins,ack_runs=rows)
+
+if __name__=='__main__':
+    folder=Path(sys.argv[1])
+    import re
+    # Include every numbered session. A partial set must fail validation.
+    names=set()
+    for p in folder.glob('nes-*-debug1392*'):
+        m=re.fullmatch(r'nes-(?:frame|stop|progress|game-last)-debug1392( \([1-9]\d*\))?\.(?:bin|txt)',p.name)
+        if m:names.add(m[1] or '')
+    suffixes=sorted(names,key=lambda s:int(s[2:-1]) if s else 0)
+    assert suffixes, 'No 1392 logs found'
+    report=analyze(folder,1392,suffixes)
+    assert len({r['raw_sha256']['frame'] for r in report['1392']['runs']})==len(suffixes), 'Duplicate frame log'
+    report['focus']={1391:json.loads((ROOT/'analysis/nes-fps1392.json').read_bytes())['physical_baseline'],
+                     1392:summary(folder,1392,report['1392']['runs'])}
+    old=report['1391']['runs']
+    if all((folder/f"nes-frame-debug1391{r['suffix']}.bin").exists() for r in old):
+        report['focus'][1391]=summary(folder,1391,old)
+    print(report['delta'])
+    (ROOT/'analysis/nes-hardware1392.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf8')

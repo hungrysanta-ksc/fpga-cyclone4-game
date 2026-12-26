@@ -13,10 +13,10 @@
 | 코어 | 상태 | 확인된 범위 | 다음 목표 |
 |---|---|---|---|
 | [GB/GBC](cores/gbc/README.md) | **추가 성공·공개 완료** | [sd2snesHST 0.9.1](https://github.com/hungrysanta-ksc/sd2snesHST/releases/tag/v0.9.1) 공개. 8 MiB MBC5 실행, 갤러가 타이틀·웬델린 카드 표시 실기 확인 | 검증된 구현·세이브 보존, 회귀 유지 |
-| [NES](cores/nes/README.md) | **개발 중** | [가라가 1310 실기](docs/progress/pr-191.md) 무입력 60초 3회 중 2회 30 FPS 도달, 3회 평균 29.93 FPS | NES 보드 이미지 통합을 마친 뒤 40 FPS, 최종 60 FPS |
+| [NES](cores/nes/README.md) | **개발 중** | [1412 실기](docs/nes-hardware1412.ko.md) 캡틴 츠바사 2 KURO7 무입력 60초 4회 모두 29.80 FPS, NES 이미지 31개 | [회고](docs/nes-pr194-retrospective.ko.md) 후 호환성 5건 확인, 다음 시험 게임 선정 |
 | [PC Engine](cores/pce/README.md) | 조사 대기 | 구현·실기 성공 없음 | NES 이후 범위·자원 검토 |
 
-PR155 병합 후 개발 기준은 MMC690이며, 다음 수치는 보존 대조군 MMC666의 기록이다. 실기에서 60.32초에 1,221화면(20.24fps)을 표시하고 메뉴로 복귀했다. 5–40초 19.63fps, 40–55초 19.33fps, 5–55초 19.54fps다. MMC662보다 초반은 소폭 상승하고 후반은 하락했으나 map·OBJ 작업량이 크게 달라 구현만의 개선·회귀를 확정하지 않는다. [실기 비교](docs/nes-hardware667-results.ko.md)
+PR155 당시 개발 기준은 MMC690이었다. 다음 수치는 보존 대조군 MMC666의 기록이다. 실기에서 60.32초에 1,221화면(20.24fps)을 표시하고 메뉴로 복귀했다. 5–40초 19.63fps, 40–55초 19.33fps, 5–55초 19.54fps다. MMC662보다 초반은 소폭 상승하고 후반은 하락했으나 map·OBJ 작업량이 크게 달라 구현만의 개선·회귀를 확정하지 않는다. [실기 비교](docs/nes-hardware667-results.ko.md)
 
 첫·마지막 5초를 제외한 완료 표시는 977회다. 출력·최종 ACK가 표시당 26.84ms로 가장 크며, 같은 작업량의 재생에서 발행·수락·DMA·VBlank 대기를 분리해 검증한다. [현재 NES 작업](cores/nes/HANDOFF.ko.md)
 

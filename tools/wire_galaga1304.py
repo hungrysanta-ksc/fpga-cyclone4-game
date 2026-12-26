@@ -77,7 +77,7 @@ class Trial(Wire):
         self.peer.generation=g
         self.peer.rearmed=False
         self.retired=True
-        for i in range(len(self.source[g-1])+8):
+        for i in range(len(self.source[g-1])+8+getattr(self,'extra_empty_steps',0)):
             if not self.call('nes_runtime165_step',[self.runtime]):
                 assert self.cut=='rejected' and not self.peer.rearmed,(g,i,self.index,self.calls[-8:],self.peer.jobs[:2])
                 rr=self.layout['nes_resident211']
