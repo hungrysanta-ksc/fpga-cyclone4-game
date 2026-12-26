@@ -284,7 +284,7 @@ module pattern_test;
 endmodule"""
     spi.run('snapshot',OUT/'m5d','pattern_test',tb,'nes_checkpoint_memory nes_chr_snapshot',OUT=OUT)
 
-def admission(*,root=OUT,name='m5d',key='dq137',size=0x40000):
+def admission(*,root=OUT,name='m5d',key='dq137',size=0x40000,adapt=None):
     """Do not bypass ownership by replaying only the inner raster module."""
     tb=(spi.TESTS/'replay1106.sv').read_text().replace('@PINS@','pins.txt').replace('@CLIP@','0')
     tb=tb.replace('dut.','dut.frame.').replace('nes_native_frame201 #(.TILE_QUERY(0)) dut(', """
@@ -309,6 +309,8 @@ def admission(*,root=OUT,name='m5d',key='dq137',size=0x40000):
 """)
     files='nes_domain_reset124 nes_source_epoch207 nes_native_planes165 nes_native_compact181 nes_native_raster181 nes_patch_rows181 nes_patch_capture181 nes_native_frame201 nes_capture_lease201 nes_native_capture201'
     tb=tb.replace("21'h040000",f"21'h{size:06x}")
+    if adapt is not None:
+        tb=adapt(tb)
     spi.run('admit-'+(root.name if name=='m5d' else name),root/name,'replay1106',tb,files,OUT=root,pins=root/(key+'-pins.txt'))
 
 

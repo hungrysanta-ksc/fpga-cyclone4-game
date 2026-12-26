@@ -28,7 +28,7 @@ def select(root,mode,raw,board,expected):
         assert not classify(m,raw[:16],len(raw)+delta)
 
 
-def debug_first_data(root,raw,board,expected):
+def debug_first_data(root,raw,board,expected,trace_spi=None):
     """Execute the linked menu, file checks and BEGIN through the first data byte."""
     from unicorn import UC_HOOK_CODE
     from unicorn.arm_const import UC_ARM_REG_R0,UC_ARM_REG_R1,UC_ARM_REG_R2,UC_ARM_REG_PC,UC_ARM_REG_LR
@@ -43,7 +43,9 @@ def debug_first_data(root,raw,board,expected):
     assert m.call('nes_menu_select_rom.constprop.0',ptr)==1
     u.mem_write(m.sym['__stack'],struct.pack('<III',0x21001000,0x21001001,0x21001002))
     mx=board in (0x9f,0xa0)
-    if expected=='/sd2snes/nes-mn4.bi3':
+    if board in (0xba,0xbb,0xbc,0xbd):
+        family,begin=board,(66 if board==0xbb else 2)
+    elif expected=='/sd2snes/nes-mn4.bi3':
         family=0xe0
         if board==0xa7:
             begin=2 | (4 if raw[4]==1 else 0) | (8 if raw[6]&1 or crc32(raw)==0xbdf55be5 else 0)
@@ -169,6 +171,7 @@ def debug_first_data(root,raw,board,expected):
             assert bytes(cpu.mem_read(a,len(expected)+1))==expected.encode()+b'\0'
         if fn=='nes_rom_spi_transfer':
             tx=bytes(cpu.mem_read(b,8))
+            if trace_spi is not None:trace_spi.append(tx)
             op=tx[0]
             assert op==(0x65,0x70,0x60,0x65,0x61)[len(commands)]
             commands.append(op)

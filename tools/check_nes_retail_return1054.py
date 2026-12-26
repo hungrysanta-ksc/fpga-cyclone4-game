@@ -5,7 +5,7 @@ from pathlib import Path
 from check_nes_pair1054 import Machine, WORK, drive, UC_HOOK_CODE, UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2, UC_ARM_REG_PC, UC_ARM_REG_LR
 from check_ff3_sd1043 import crc8
 
-def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image=None, reject_crc=False, expected_prg_bytes=None, slot_replies=(), *, fcg_v1=False, wrong_fcg_id=None, installed=None, m4_v1=False, wrong_m4_id=None, mx_v1=False, wrong_mx_id=None, mt_v1=False, wrong_mt_id=None, wrong_band_id=None, wrong_taito_id=None, wrong_vrc_id=None, wrong_latch_id=None, wrong_fme_id=None, wrong_ms_id=None, wrong_md_id=None, wrong_mu_id=None, wrong_sh_id=None, wrong_axu_id=None, wrong_cdu_id=None, wrong_mw_id=None, session=None, filename=b"test.nes"):
+def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image=None, reject_crc=False, expected_prg_bytes=None, slot_replies=(), *, fcg_v1=False, wrong_fcg_id=None, installed=None, m4_v1=False, wrong_m4_id=None, mx_v1=False, wrong_mx_id=None, mt_v1=False, wrong_mt_id=None, wrong_band_id=None, wrong_taito_id=None, wrong_vrc_id=None, wrong_latch_id=None, wrong_fme_id=None, wrong_ms_id=None, wrong_md_id=None, wrong_mu_id=None, wrong_sh_id=None, wrong_axu_id=None, wrong_cdu_id=None, wrong_mw_id=None, wrong_direct_id=None, session=None, filename=b"test.nes", trace_spi=None):
     mn4=image=='/sd2snes/nes-mn4.bi3'
     unified=image=='/sd2snes/nes-m4u.bi3' or (mn4 and board!=0xa7)
     mh=unified or image=='/sd2snes/nes-m4h.bi3'
@@ -58,7 +58,7 @@ def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image
     if wrong_m4_id:assert m4_v1
     b16=image=='/sd2snes/nes-b16u.bi3' or (bnd and not band)
     if wrong_fcg_id:assert fcg_v1 or b16
-    wrong_id=wrong_fcg_id or wrong_m4_id or wrong_mx_id or wrong_mt_id or wrong_band_id or wrong_taito_id or wrong_vrc_id or wrong_latch_id or wrong_fme_id or wrong_ms_id or wrong_md_id or wrong_mu_id or wrong_sh_id or wrong_axu_id or wrong_cdu_id or wrong_mw_id
+    wrong_id=wrong_direct_id or wrong_fcg_id or wrong_m4_id or wrong_mx_id or wrong_mt_id or wrong_band_id or wrong_taito_id or wrong_vrc_id or wrong_latch_id or wrong_fme_id or wrong_ms_id or wrong_md_id or wrong_mu_id or wrong_sh_id or wrong_axu_id or wrong_cdu_id or wrong_mw_id
     if wrong_id:
         assert wrong_id in ('initial','bound')
     if raw is None:
@@ -135,6 +135,7 @@ def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image
                 u.mem_write(m.sym['ff3_next_slot'],b'\1')
         elif name=='nes_game149_transfer':
             tx=bytes(u.mem_read(b,8))
+            if trace_spi is not None:trace_spi.append(tx)
             op=tx[0];rx=bytearray(8)
             if 0x60<=op<=0x65:
                 assert tx[4]^tx[5]==255 and crc8(tx[:6])==tx[6] and tx[7]==0xa5
@@ -142,7 +143,7 @@ def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image
                 if op!=0x65:sequence.append(op)
                 if op==0x60:
                     short=(board,prg) in ((0x90,0x80000),(0x92,0x20000))
-                    begin=7 if short else 3
+                    begin=67 if board==0xbb else 7 if short else 3
                     if sh:
                         assert board==0x8e and prg==524288 and total in (655360,786432)
                         begin=71 if total==655360 else 67
@@ -272,9 +273,10 @@ def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image
                 else:assert op==0x65
                 rx[1]=board if sequence else 0xe0 if mn4 else 0xdf if cs1 else 0xdc if x5u else 0xdb if bnd else 0xdd if m36 else 0xda if mcu else 0xd9 if v2u else 0xd8 if b16 else 0xd7 if mw else 0xde if v47 else 0xd6 if v4r else 0xd5 if mxr else 0xd4 if mc else 0xd3 if mz else 0xd2 if axd else 0xd1 if cdx else 0xd0 if cdu else 0xcf if axu else 0xce if sh else 0xcd if mu else 0xcc if md else 0xcb if sxu else 0xca if eq else 0xc9 if ms else 0xc8 if fme else 0xc7 if large_vrc else 0xc6 if tv else 0xc5 if s1 else 0xc4 if extended_latch else 0xc3 if latch else 0xc2 if vrc else 0xc1 if taito else 0xc0 if band else 0xbf if unified else 0xbe if mh else 0xbd if mt_v1 else 0xbc if mx_v1 else 0xbb if m4_v1 else 0xba if fcg_v1 else board
                 if wrong_id=='initial' and not sequence:
-                    rx[1]=board
+                    rx[1]=(board^1) if wrong_direct_id else board
                 if wrong_id=='bound' and sequence==[0x60]:
-                    if b16:rx[1]=0xaa if board!=0xaa else 0xab
+                    if wrong_direct_id:rx[1]=board^1
+                    elif b16:rx[1]=0xaa if board!=0xaa else 0xab
                     elif eq:rx[1]=0x89 if board==0x96 else 0x96
                     elif tv:rx[1]=0x8a
                     elif s1:rx[1]=0xae if board==0x94 else 0x94
@@ -332,7 +334,7 @@ def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image
     for name in names:
         addr=m.sym[name]&~1
         device_hooks.append(u.hook_add(UC_HOOK_CODE,device,name,addr,addr))
-    finished=m.call('nes_menu_diagnostic_run',path,instructions=500000000 if board==0x90 else 150000000)
+    finished=m.call('nes_menu_diagnostic_run',path,instructions=500000000 if board in (0x90,0xbb,0xbc) else 150000000)
     if session is not None:
         for hook in device_hooks:u.hook_del(hook)
     if not revised and retry_delays:

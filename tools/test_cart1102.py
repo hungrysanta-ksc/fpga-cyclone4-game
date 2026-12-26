@@ -50,7 +50,7 @@ def seed(key,*,OUT=OUT,mmc5_ram=False):
     assert rest.startswith(b'\x89PNG') and len(state)==(22280 if mmc5_ram else 21264)
     return state
 
-def run(key,*,OUT=OUT,GAMES=GAMES,CARTS=CARTS,seed=seed,rom=rom,pins_only=False,exrom=False,buttons=None,adapt=None,record_trace=False,boot_only=False):
+def run(key,*,OUT=OUT,GAMES=GAMES,CARTS=CARTS,seed=seed,rom=rom,pins_only=False,exrom=False,buttons=None,adapt=None,record_trace=False,boot_only=False,extra_output=None):
     name=GAMES[key][0]
     large_mmc5=OUT.name=='nes-cart1160' or name=='m5w'
     mmc5_ram=large_mmc5 or key=='dqk' or key.startswith(('dq3','dq1'))
@@ -182,13 +182,15 @@ end
             assert '# PASS reset vector and 256 ROM reads' in s
             return
         assert ('# PASS pin capture' if pins_only else '# PASS SAVE STOP cold LOAD') in s
+        if extra_output:
+            (OUT/(key+'-'+extra_output)).write_bytes((w/extra_output).read_bytes())
         if record_pins:
             pins=(w/'pins.txt').read_bytes()
             assert len(pins.splitlines())>76000
             (OUT/(key+'-pins.txt')).write_bytes(pins)
             if pins_only:return
         words=[int(l,16) for l in (w/'gameplay.hex').read_text().splitlines() if re.fullmatch('[a-fA-F0-9]{16}',l)]
-        (OUT/(key+'-gameplay.bin')).write_bytes(struct.pack(f'<{len(seed(key))//8}Q' if large_mmc5 or name in ('sxu','sx','sx16') else '<9953Q' if name=='m5d' else '<2785Q' if exrom or mmc5_ram else '<2146Q' if OUT.name=='nes-cart1117' or name in ('mx195u','sh2u','m165','m165x') else '<2658Q',*words))
+        (OUT/(key+'-gameplay.bin')).write_bytes(struct.pack(f'<{len(seed(key))//8}Q' if large_mmc5 or name in ('sxu','sx','sx16','m5j','fk') else '<9953Q' if name=='m5d' else '<2785Q' if exrom or mmc5_ram else '<2146Q' if OUT.name=='nes-cart1117' or name in ('mx195u','sh2u','m165','m165x') else '<2658Q',*words))
 
 if __name__=='__main__':
     for key in sys.argv[1:] or ['adv','usa','cap','kirby','moai','dq']:run(key)
