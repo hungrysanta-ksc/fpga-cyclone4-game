@@ -7,7 +7,7 @@ from edge_galaga1309 import scenes,layout,Trial,blocks
 from stage_nes_slots1310 import ROOT,link,prev
 from itertools import islice
 
-def run(target,mode,stream,offsets,folder,delay_us=0,*,sink=None,board=None):
+def run(target,mode,stream,offsets,folder,delay_us=0,*,sink=None,board=None,instrument=None):
     folder.mkdir(parents=True,exist_ok=True)
     peer=Trial(target,mode,offsets)
     peer.restart(stream)
@@ -32,6 +32,7 @@ def run(target,mode,stream,offsets,folder,delay_us=0,*,sink=None,board=None):
     for i=0,4095 do file:write(string.char(emu.read(base+i,ram))) end
     file:close()
     """)
+    if instrument:script=instrument(script)
     pages=[bytearray(4096),bytearray(4096)]
     expected=[]
     with tempfile.TemporaryDirectory(prefix='g1310-') as tmp:
