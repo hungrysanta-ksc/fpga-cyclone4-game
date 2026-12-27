@@ -8,12 +8,19 @@ from compare_ff3_movement1052 import HEADER, TICK_MS, dt, summary
 
 ROW = Struct("<IHH11sBH")
 WINDOW_MS = 5500
+DM61_BYTES = HEADER.size + 340 * ROW.size
+CURRENT_EDITIONS = (1428, 1430, 1431)
 
 
-def decode(data):
+def decode_recording(data):
+    if len(data) < HEADER.size:
+        raise ValueError("truncated DM61 header")
     magic, edition, slot, rom, serial, crc, used, _, done, misses = HEADER.unpack_from(data)
-    if edition not in (1061, 1062) or (magic, slot, rom) != (0x31364d44, 1, 0x9ac62bb9):
+    modern = edition in CURRENT_EDITIONS
+    if not (modern or edition in (1061, 1062)) or (magic, slot, rom) != (0x31364d44, 1, 0x9ac62bb9):
         raise ValueError("requires a DQ4 slot 1 restore")
+    if modern and len(data) < DM61_BYTES:
+        raise ValueError("truncated DM61 block")
     if done != 1 or misses or not 3 <= used <= 340 or len(data) < HEADER.size + used * ROW.size:
         raise ValueError(f"incomplete or interrupted recording: rows={used}, status={done}, missing={misses}")
     rows = []
@@ -22,6 +29,9 @@ def decode(data):
         flags = p[2]
         if not flags & 16:
             raise ValueError("direction trigger was lost")
+        gen = int.from_bytes(p[:2], "little")
+        if modern and (flags & 0xc0 or p[10] & 0xf0):
+            raise ValueError(f"invalid DM61 page bits at row {i}")
         move = p[9] | ((p[10] & 15) << 8)
         show = p[5] | ((p[8] & 15) << 8)
         if not rows:
@@ -34,14 +44,25 @@ def decode(data):
             ack_gap = ((ack - prev["arm_ack"]) & 0xffffffff) / 84000
             if move != prev["move"] or gap <= 0 or abs(ack_gap - gap) > 10:
                 raise ValueError("inconsistent FPGA/ARM timestamps")
+            if modern and ((gen - prev["gen"]) & 0xffff) != 1:
+                raise ValueError(f"nonconsecutive publication generation at row {i}")
             at = prev["at_ms"] + gap
-        rows.append(dict(index=i, at_ms=at, gen=int.from_bytes(p[:2], "little"), x=x, y=y,
+        rows.append(dict(index=i, at_ms=at, gen=gen, x=x, y=y,
                          direction=flags & 15, arm_ack=ack, move=move, show=show, dirty=dirty,
                          tile_bytes=tiles, tile=(p[3] | ((p[7] & 15) << 8)) if flags & 32 else None,
                          seal=p[4] | ((p[7] >> 4) << 8), final=p[6] | ((p[8] >> 4) << 8)))
+        if modern and len(rows) > 1:
+            final_gap = gap + dt(rows[-1]["final"], show) - dt(prev["final"], prev["show"])
+            if dt(prev["final"], prev["show"]) > gap or final_gap <= 0 or abs(final_gap - ack_gap) > 10:
+                raise ValueError(f"inconsistent final ACK timestamp at row {i}")
     if rows[-1]["at_ms"] < WINDOW_MS:
         raise ValueError("recording ended before the fixed window")
-    return (rom, slot, serial, crc), [r for r in rows if 0 <= r["at_ms"] < WINDOW_MS]
+    return (rom, slot, serial, crc), edition, rows
+
+
+def decode(data):
+    identity, _, rows = decode_recording(data)
+    return identity, [r for r in rows if 0 <= r["at_ms"] < WINDOW_MS]
 
 
 def analyze(paths):
