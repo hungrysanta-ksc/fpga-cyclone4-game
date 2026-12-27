@@ -9,7 +9,7 @@ python tools/metrics_fps1414.py --edition 1417 --indices 0 1 2
 python tools/metrics_fps1414.py --edition 1419 --indices 0 1 2 3
 python tools/metrics_fps1414.py --edition 1420 --indices 0 1 2 3
 python tools/metrics_fps1414.py --edition 1421 --indices 0 1 2 3
-python tools/metrics_fps1414.py --edition 1422 --indices 0 1 2 3
+python tools/metrics_fps1414.py --edition 1422 --indices 0 1 2 3 4 --output analysis/nes-hardware1422.json
 """
 import argparse
 import hashlib
