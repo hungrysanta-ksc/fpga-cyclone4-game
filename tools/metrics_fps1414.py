@@ -181,6 +181,13 @@ def read(directory, edition, index):
                  to_commit_ms=p['to_commit_ms'], commit_to_seal_ms=p['commit_to_seal_ms'],
                  seal_to_wire_ms=p['seal_entry_to_wire_done_ms'], wire_to_ack_ms=p['wire_done_to_ack_ms'])
             for p in d['peaks'] if p['frame'] > 1 and p['gap_ms'] >= 60]
+    if edition >= 1417:
+        # Keep all ACKs near the transitions, including those outside the
+        # firmware's bounded set of peak diagnostics. Serials are one-based.
+        extra['ack_detail'] = [
+            dict(frame=i, ack_s=round(t / HZ, 6), gap_ms=round(g * 1000 / HZ, 4))
+            for i, (g, t) in enumerate(zip(gaps, ends), 1)
+            if i <= 24 or 10.5 * HZ <= t < 11.2 * HZ or 49 * HZ <= t < 50.1 * HZ]
     if edition in (1414, 1415, 1416, 1417):
         extra['tick_windows'] = counters
         extra['over_ms'] = {str(ms): sum(x * 1000 > HZ * ms for x in gaps[1:])
