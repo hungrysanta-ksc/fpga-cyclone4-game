@@ -144,7 +144,7 @@ def read(directory, edition, index):
         require(previous <= offset <= gen - n, 'nonmonotone generation ledger')
         previous = offset
         t = ends[frame - 1] / HZ
-        if edition == 1418 or 10 <= t < 25 or 45 <= t < 50 or p['gap_ms'] >= {1412: 150, 1414: 90, 1415: 70, 1416: 70, 1417: 70, 1418: 70}[edition]:
+        if edition >= 1418 or 10 <= t < 25 or 45 <= t < 50 or p['gap_ms'] >= {1412: 150, 1414: 90, 1415: 70, 1416: 70, 1417: 70, 1418: 70, 1419: 70}[edition]:
             probe = p.get('input_probe', {})
             peaks.append(dict(ack_s=round(t, 6), frame=frame, generation=p['generation'],
                               generation_minus_serial=offset, gap_ms=p['gap_ms'],
@@ -190,7 +190,7 @@ def read(directory, edition, index):
             dict(frame=i, ack_s=round(t / HZ, 6), gap_ms=round(g * 1000 / HZ, 4))
             for i, (g, t) in enumerate(zip(gaps, ends), 1)
             if i <= 24 or 10.5 * HZ <= t < 11.2 * HZ or 49 * HZ <= t < 50.1 * HZ]
-    if edition in (1414, 1415, 1416, 1417, 1418):
+    if edition in (1414, 1415, 1416, 1417, 1418, 1419):
         extra['tick_windows'] = counters
         extra['over_ms'] = {str(ms): sum(x * 1000 > HZ * ms for x in gaps[1:])
                             for ms in (70, 75, 90)}
@@ -219,7 +219,7 @@ def collect(directory, edition, indices):
                       'Wire savings are not elapsed time savings. Polls, EA and driver overhead are excluded.',
                       'Generation offsets are cumulative. A4 input brackets cannot establish individual discard reasons.'],
                   mean_per_run=means, runs=runs)
-    for version, filename in ((1412, 'nes-cost1414.json'), (1414, 'nes-hardware1414.json'), (1415, 'nes-hardware1415.json'), (1416, 'nes-hardware1416.json'), (1417, 'nes-hardware1417.json')):
+    for version, filename in ((1412, 'nes-cost1414.json'), (1414, 'nes-hardware1414.json'), (1415, 'nes-hardware1415.json'), (1416, 'nes-hardware1416.json'), (1417, 'nes-hardware1417.json'), (1418, 'nes-hardware1418.json')):
         if edition <= version:
             continue
         base = json.loads((ANALYSIS / filename).read_bytes())
@@ -233,7 +233,7 @@ def collect(directory, edition, indices):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--directory', type=Path, default=Path.home() / 'Downloads')
-    parser.add_argument('--edition', type=int, choices=(1412, 1414, 1415, 1416, 1417, 1418), default=1412)
+    parser.add_argument('--edition', type=int, choices=(1412, 1414, 1415, 1416, 1417, 1418, 1419), default=1412)
     parser.add_argument('--indices', type=int, nargs='+', help='0 means no filename suffix')
     parser.add_argument('--output', type=Path)
     args = parser.parse_args()
@@ -241,6 +241,7 @@ if __name__ == '__main__':
     report = json.dumps(collect(args.directory, args.edition, indices), indent=2)
     if args.output:
         require((args.edition == 1412 or args.output.resolve() != ANALYSIS / 'nes-cost1414.json')
+                and (args.edition == 1419 or args.output.resolve() != ANALYSIS / 'nes-hardware1419.json')
                 and (args.edition == 1418 or args.output.resolve() != ANALYSIS / 'nes-hardware1418.json')
                 and (args.edition == 1417 or args.output.resolve() != ANALYSIS / 'nes-hardware1417.json')
                 and (args.edition == 1416 or args.output.resolve() != ANALYSIS / 'nes-hardware1416.json')

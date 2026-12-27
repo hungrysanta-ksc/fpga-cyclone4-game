@@ -7,7 +7,7 @@ from stream_fps1417 import blocks,frame,state
 from prepare_fps1418 import ARM
 from decode_cart1155 import decode
 
-def test(scene,tick,count,base):
+def test(scene,tick,count,base,edition=1418):
     class Meter(Trial):
         def transfer(self,u,addr,size,user):
             u.mem_write(0xe0001004,struct.pack('<I',(1+len(self.calls))*2048))
@@ -32,7 +32,7 @@ def test(scene,tick,count,base):
         m.uc.mem_write(W-4,struct.pack('<I',tick if g>8 else 1))
         assert m.play_frame(g)
     data=m.uc.mem_read(m.symbols['ptrcache'],7616)
-    struct.pack_into('<8I',data,0,0x3531425a,1418,g,0,84000000,0,0,g)
+    struct.pack_into('<8I',data,0,0x3531425a,edition,g,0,84000000,0,0,g)
     struct.pack_into('<I',data,464,g)
     struct.pack_into('<I',data,1568+1400,g)
     struct.pack_into('<H',data,1568+1412,g)
