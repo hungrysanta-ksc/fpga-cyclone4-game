@@ -6,6 +6,9 @@ from arm_cart1424 import GAMES
 from test_cart1102 import seed,run
 
 def replay(case):
+    if case=='cs1-spi':
+        from spi_fps1414 import run as check_spi
+        return check_spi('primary', family='cs1', base=OUT/'bubble')
     if case in ('mn-boot','mn-sweep'):
         import mnboot_cart1424 as mn
         return getattr(mn,case[3:])()
