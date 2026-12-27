@@ -3,7 +3,7 @@ import json,struct,sys
 from pathlib import Path
 def layout(edition):
     # AXD timing and the 1413 mapper extension kept the 1412 wire format.
-    return 1412 if edition in (1413,1414,1415) else edition
+    return 1412 if edition in (1413,1414,1415,1416) else edition
 
 def ack_cycles(data,frames,edition):
     edition=layout(edition)
