@@ -139,7 +139,7 @@ def read(directory, edition, index):
         require(previous <= offset <= gen - n, 'nonmonotone generation ledger')
         previous = offset
         t = ends[frame - 1] / HZ
-        if 10 <= t < 25 or 45 <= t < 50 or p['gap_ms'] >= (150 if edition == 1412 else 90):
+        if 10 <= t < 25 or 45 <= t < 50 or p['gap_ms'] >= {1412: 150, 1414: 90, 1415: 70}[edition]:
             probe = p['input_probe']
             peaks.append(dict(ack_s=round(t, 6), frame=frame, generation=p['generation'],
                               generation_minus_serial=offset, gap_ms=p['gap_ms'],
@@ -153,6 +153,9 @@ def read(directory, edition, index):
     extra = {}
     if edition == 1415:
         extra['focus'] = focus(gaps, ends)
+        extra['five_second_acks'] = [bisect_left(ends, (s + 5) * HZ) - bisect_left(ends, s * HZ)
+                                     for s in range(0, 60, 5)]
+        require(sum(extra['five_second_acks']) == n, 'incomplete five second partition')
     if edition in (1414, 1415):
         extra['tick_windows'] = counters
         extra['over_ms'] = {str(ms): sum(x * 1000 > HZ * ms for x in gaps[1:])
