@@ -10,6 +10,7 @@ python tools/metrics_fps1414.py --edition 1419 --indices 0 1 2 3
 python tools/metrics_fps1414.py --edition 1420 --indices 0 1 2 3
 python tools/metrics_fps1414.py --edition 1421 --indices 0 1 2 3
 python tools/metrics_fps1414.py --edition 1422 --indices 0 1 2 3 4 --output analysis/nes-hardware1422.json
+python tools/metrics_fps1414.py --edition 1423 --indices 0 1 2 3 4 --output analysis/nes-hardware1423.json
 """
 import argparse
 import hashlib
@@ -88,6 +89,8 @@ def focus(gaps, ends, edition=1415):
         regions.extend([(57, 58), (57, 59)])
     if edition >= 1421:
         regions.extend([(10.5, 11.5), (49, 51)])
+    if edition >= 1423:
+        regions.extend([(40, 45), (57.95, 58.09), (58.09, 58.23)])
     for a, b in regions:
         indices = range(max(1, bisect_left(ends, a * HZ)), bisect_left(ends, b * HZ))
         require(len(indices) > 0, 'empty ACK sample')
@@ -181,8 +184,8 @@ def read(directory, edition, index):
             if 'tile_probe' in p:
                 peaks[-1].update(slot=p['slot'], **p['tile_probe'])
     extra = {}
-    if edition in (1420, 1421, 1422):
-        count = 9 if edition == 1422 else 10
+    if edition in (1420, 1421, 1422, 1423):
+        count = {1422: 9, 1423: 7}.get(edition, 10)
         samples = {p['slot']: p for p in peaks if p['slot'] < count}
         require(d['late_samples'] == len(samples) == count, 'incomplete 49 s diagnostics')
         extra['transition_ten'] = transition_ledger(gaps, samples)
@@ -190,13 +193,13 @@ def read(directory, edition, index):
         extra['late_peaks' if edition == 1420 else 'cut_peaks'] = cuts
         if edition >= 1421:
             require(sorted(p['slot'] for p in cuts) == list(range(count, 12)), 'missing cut probes')
-            if edition == 1422:
-                # Slots 9 and 10 are consecutive early display receipts.
-                # Slot 11 is still a maximum over the 38-second window.
-                require(d['early_samples'] == 2 and [p['slot'] for p in cuts] == [9, 10, 11]
+            if edition in (1422, 1423):
+                # First two cuts are consecutive early display receipts.
+                # The remaining slots are peaks in separate windows.
+                require(d['early_samples'] == 2 and [p['slot'] for p in cuts] == list(range(count, 12))
                         and cuts[1]['frame'] == cuts[0]['frame'] + 1,
                         'nonconsecutive early receipts')
-            # Only the first nine or ten receipts have stage probes. Follow the ACK ledger
+            # Only the first seven to ten receipts have stage probes. Follow the ACK ledger
             # beyond them to catch a stall shifted to a later frame.
             start = samples[0]['frame'] - 1
             require(start + 20 <= len(gaps), 'missing transition follow-up')
@@ -238,7 +241,7 @@ def read(directory, edition, index):
             or (edition >= 1421 and (11.2 * HZ <= t < 11.5 * HZ or 38 * HZ <= t < 39 * HZ
                                      or 50.1 * HZ <= t < 51 * HZ))
             or (edition >= 1419 and 57 * HZ <= t < 59 * HZ)]
-    if edition in (1414, 1415, 1416, 1417, 1418, 1419, 1420, 1421, 1422):
+    if edition in (1414, 1415, 1416, 1417, 1418, 1419, 1420, 1421, 1422, 1423):
         extra['tick_windows'] = counters
         extra['over_ms'] = {str(ms): sum(x * 1000 > HZ * ms for x in gaps[1:])
                             for ms in (70, 75, 90)}
@@ -267,7 +270,7 @@ def collect(directory, edition, indices):
                       'Wire savings are not elapsed time savings. Polls, EA and driver overhead are excluded.',
                       'Generation offsets are cumulative. A4 input brackets cannot establish individual discard reasons.'],
                   mean_per_run=means, runs=runs)
-    for version, filename in ((1412, 'nes-cost1414.json'), (1414, 'nes-hardware1414.json'), (1415, 'nes-hardware1415.json'), (1416, 'nes-hardware1416.json'), (1417, 'nes-hardware1417.json'), (1418, 'nes-hardware1418.json'), (1419, 'nes-hardware1419.json'), (1420, 'nes-hardware1420.json'), (1421, 'nes-hardware1421.json')):
+    for version, filename in ((1412, 'nes-cost1414.json'), (1414, 'nes-hardware1414.json'), (1415, 'nes-hardware1415.json'), (1416, 'nes-hardware1416.json'), (1417, 'nes-hardware1417.json'), (1418, 'nes-hardware1418.json'), (1419, 'nes-hardware1419.json'), (1420, 'nes-hardware1420.json'), (1421, 'nes-hardware1421.json'), (1422, 'nes-hardware1422.json')):
         if edition <= version:
             continue
         base = json.loads((ANALYSIS / filename).read_bytes())
@@ -281,7 +284,7 @@ def collect(directory, edition, indices):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--directory', type=Path, default=Path.home() / 'Downloads')
-    parser.add_argument('--edition', type=int, choices=(1412, 1414, 1415, 1416, 1417, 1418, 1419, 1420, 1421, 1422), default=1412)
+    parser.add_argument('--edition', type=int, choices=(1412, 1414, 1415, 1416, 1417, 1418, 1419, 1420, 1421, 1422, 1423), default=1412)
     parser.add_argument('--indices', type=int, nargs='+', help='0 means no filename suffix')
     parser.add_argument('--output', type=Path)
     args = parser.parse_args()
@@ -290,6 +293,7 @@ if __name__ == '__main__':
     if args.output:
         require((args.edition == 1412 or args.output.resolve() != ANALYSIS / 'nes-cost1414.json')
                 and (args.edition == 1422 or args.output.resolve() != ANALYSIS / 'nes-hardware1422.json')
+                and (args.edition == 1423 or args.output.resolve() != ANALYSIS / 'nes-hardware1423.json')
                 and (args.edition == 1421 or args.output.resolve() != ANALYSIS / 'nes-hardware1421.json')
                 and (args.edition == 1420 or args.output.resolve() != ANALYSIS / 'nes-hardware1420.json')
                 and (args.edition == 1419 or args.output.resolve() != ANALYSIS / 'nes-hardware1419.json')
