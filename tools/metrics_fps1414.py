@@ -211,6 +211,11 @@ def read(directory, edition, index):
         extra['five_second_acks'] = [bisect_left(ends, (s + 5) * HZ) - bisect_left(ends, s * HZ)
                                      for s in range(0, 60, 5)]
         require(sum(extra['five_second_acks']) == n, 'incomplete five second partition')
+    if edition >= 1423:
+        # Preserve exact start-bin totals separately from completed displays.
+        # A borrowed frame can start in a different bin from its final ACK.
+        scroll, = (row for row in d['bins'] if row['start_s'] == 40)
+        extra['scroll_40_45'] = dict(scroll, acks=extra['five_second_acks'][8])
     if edition >= 1416:
         # Attribute intervals to their ending ACK. Keep the same 1415
         # aggregate bins and separately expose the post-transition bursts.
@@ -240,7 +245,8 @@ def read(directory, edition, index):
             if i <= 24 or 10.5 * HZ <= t < 11.2 * HZ or 49 * HZ <= t < 50.1 * HZ
             or (edition >= 1421 and (11.2 * HZ <= t < 11.5 * HZ or 38 * HZ <= t < 39 * HZ
                                      or 50.1 * HZ <= t < 51 * HZ))
-            or (edition >= 1419 and 57 * HZ <= t < 59 * HZ)]
+            or (edition >= 1419 and 57 * HZ <= t < 59 * HZ)
+            or (edition >= 1423 and 53.9 * HZ <= t < 54.2 * HZ)]
     if edition in (1414, 1415, 1416, 1417, 1418, 1419, 1420, 1421, 1422, 1423):
         extra['tick_windows'] = counters
         extra['over_ms'] = {str(ms): sum(x * 1000 > HZ * ms for x in gaps[1:])
