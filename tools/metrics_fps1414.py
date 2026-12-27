@@ -85,6 +85,8 @@ def focus(gaps, ends, edition=1415):
         regions.extend([(10, 11), (38, 39), (49, 50), (45, 50), (55, 60)])
     if edition >= 1419:
         regions.extend([(57, 58), (57, 59)])
+    if edition >= 1421:
+        regions.extend([(10.5, 11.5), (49, 51)])
     for a, b in regions:
         indices = range(max(1, bisect_left(ends, a * HZ)), bisect_left(ends, b * HZ))
         require(len(indices) > 0, 'empty ACK sample')
@@ -184,6 +186,15 @@ def read(directory, edition, index):
         extra['transition_ten'] = transition_ledger(gaps, samples)
         # Keep both sides of the original burst so a shifted stall is visible.
         extra['cut_peaks' if edition==1421 else 'late_peaks'] = [p for p in peaks if p['slot'] in (10, 11)]
+        if edition == 1421:
+            require(sorted(p['slot'] for p in extra['cut_peaks']) == [10, 11], 'missing cut probes')
+            # Only ten receipts have stage probes. Follow the ACK ledger
+            # beyond them to catch a stall shifted to a later frame.
+            start = samples[0]['frame'] - 1
+            require(start + 20 <= len(gaps), 'missing transition follow-up')
+            extra['transition_followup'] = dict(
+                gap_11_ms=round(gaps[start+10] * 1000 / HZ, 4),
+                total_20_ms=round(sum(gaps[start:start+20]) * 1000 / HZ, 4))
     if edition >= 1415:
         extra['focus'] = focus(gaps, ends, edition)
         extra['five_second_acks'] = [bisect_left(ends, (s + 5) * HZ) - bisect_left(ends, s * HZ)
@@ -216,7 +227,8 @@ def read(directory, edition, index):
             dict(frame=i, ack_s=round(t / HZ, 6), gap_ms=round(g * 1000 / HZ, 4))
             for i, (g, t) in enumerate(zip(gaps, ends), 1)
             if i <= 24 or 10.5 * HZ <= t < 11.2 * HZ or 49 * HZ <= t < 50.1 * HZ
-            or (edition >= 1421 and (11.2 * HZ <= t < 11.5 * HZ or 38 * HZ <= t < 39 * HZ))
+            or (edition >= 1421 and (11.2 * HZ <= t < 11.5 * HZ or 38 * HZ <= t < 39 * HZ
+                                     or 50.1 * HZ <= t < 51 * HZ))
             or (edition >= 1419 and 57 * HZ <= t < 59 * HZ)]
     if edition in (1414, 1415, 1416, 1417, 1418, 1419, 1420, 1421):
         extra['tick_windows'] = counters
