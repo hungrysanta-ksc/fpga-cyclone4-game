@@ -144,6 +144,9 @@ def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image
                 if op==0x60:
                     short=(board,prg) in ((0x90,0x80000),(0x92,0x20000))
                     begin=67 if board==0xbb else 7 if short else 3
+                    if image=='/sd2snes/nes-jh.bi3':
+                        assert prg==131072 and total==262144
+                        begin={0xc2:67,0xc3:71}[board]
                     if sh:
                         assert board==0x8e and prg==524288 and total in (655360,786432)
                         begin=71 if total==655360 else 67
@@ -190,9 +193,9 @@ def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image
                         assert board==0xa9 and total in (0x60000,0x80000)
                         begin=(71 if total==0x60000 else 67)+(16 if bnd else 0)
                     if mh:
-                        assert (board,total) in ((0x97,393216),(0x98,524288),(0x9e,524288))
+                        assert (board,total) in ((0x97,393216),(0x98,524288),(0x9e,524288)) or (mn4 and board==0x9e and total==262144 and prg==131072)
                         assert unified or board==0x9e or not raw[6]&1
-                        begin={0x97:75,0x98:67,0x9e:71}[board]
+                        begin={0x97:75,0x98:67,0x9e:79 if total==262144 else 71}[board]
                         if unified and board!=0x9e and raw[6]&1:begin+=16
                     if mt_v1:
                         assert total==524288 and (board==0x9e or (board==0x98 and not raw[6]&1))
@@ -272,7 +275,7 @@ def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image
                     else:
                         flags=2
                 else:assert op==0x65
-                rx[1]=board if sequence else 0xe0 if mn4 else 0xdf if cs1 else 0xdc if x5u else 0xdb if bnd else 0xdd if m36 else 0xda if mcu else 0xd9 if v2u else 0xd8 if b16 else 0xd7 if mw else 0xde if v47 else 0xd6 if v4r else 0xd5 if mxr else 0xd4 if mc else 0xd3 if mz else 0xd2 if axd else 0xd1 if cdx else 0xd0 if cdu else 0xcf if axu else 0xce if sh else 0xcd if mu else 0xcc if md else 0xcb if sxu else 0xca if eq else 0xc9 if ms else 0xc8 if fme else 0xc7 if large_vrc else 0xc6 if tv else 0xc5 if s1 else 0xc4 if extended_latch else 0xc3 if latch else 0xc2 if vrc else 0xc1 if taito else 0xc0 if band else 0xbf if unified else 0xbe if mh else 0xbd if mt_v1 else 0xbc if mx_v1 else 0xbb if m4_v1 else 0xba if fcg_v1 else board
+                rx[1]=board if sequence else 0xe9 if image=='/sd2snes/nes-jh.bi3' else 0xe0 if mn4 else 0xdf if cs1 else 0xdc if x5u else 0xdb if bnd else 0xdd if m36 else 0xda if mcu else 0xd9 if v2u else 0xd8 if b16 else 0xd7 if mw else 0xde if v47 else 0xd6 if v4r else 0xd5 if mxr else 0xd4 if mc else 0xd3 if mz else 0xd2 if axd else 0xd1 if cdx else 0xd0 if cdu else 0xcf if axu else 0xce if sh else 0xcd if mu else 0xcc if md else 0xcb if sxu else 0xca if eq else 0xc9 if ms else 0xc8 if fme else 0xc7 if large_vrc else 0xc6 if tv else 0xc5 if s1 else 0xc4 if extended_latch else 0xc3 if latch else 0xc2 if vrc else 0xc1 if taito else 0xc0 if band else 0xbf if unified else 0xbe if mh else 0xbd if mt_v1 else 0xbc if mx_v1 else 0xbb if m4_v1 else 0xba if fcg_v1 else board
                 if wrong_id=='initial' and not sequence:
                     rx[1]=(board^1) if wrong_direct_id else board
                 if wrong_id=='bound' and sequence==[0x60]:

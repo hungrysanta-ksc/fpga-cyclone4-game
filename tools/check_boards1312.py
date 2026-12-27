@@ -43,14 +43,20 @@ def debug_first_data(root,raw,board,expected,trace_spi=None):
     assert m.call('nes_menu_select_rom.constprop.0',ptr)==1
     u.mem_write(m.sym['__stack'],struct.pack('<III',0x21001000,0x21001001,0x21001002))
     mx=board in (0x9f,0xa0)
-    if board in (0xba,0xbb,0xbc,0xbd,0xbe,0xbf,0xc0,0xc1):
+    if expected=='/sd2snes/nes-jh.bi3':
+        assert len(raw)==0x40010 and raw[4:6]==bytes([8,16])
+        family,begin=0xe9,{0xc2:66,0xc3:70}[board]
+    elif expected in ('/sd2snes/nes-v73.bi3','/sd2snes/nes-tb.bi3'):
+        assert len(raw)==0x20010 and board in (0x8a,0xc4)
+        family,begin=board,2
+    elif board in (0xba,0xbb,0xbc,0xbd,0xbe,0xbf,0xc0,0xc1):
         family,begin=board,(66 if board==0xbb else 2)
     elif expected=='/sd2snes/nes-mn4.bi3':
         family=0xe0
         if board==0xa7:
             begin=2 | (4 if raw[4]==1 else 0) | (8 if raw[6]&1 or crc32(raw)==0xbdf55be5 else 0)
         else:
-            begin={0x97:74,0x98:66,0x9e:70}[board]
+            begin={0x97:74,0x98:66,0x9e:78 if len(raw)==0x40010 else 70}[board]
             if board!=0x9e and raw[6]&1:begin+=16
     elif expected=='/sd2snes/nes-x5u.bi3':
         family=0xdc
