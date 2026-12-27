@@ -12,18 +12,23 @@ import sys,json
 def root(k):
     return BASE if k=='credit' else OUT/k
 
-def test(job):
+def test(job,*,charge_preseal=False):
     name,k,hold,overhead=job
     key=f'{name}-{k}-{hold}-{overhead}'
     folder=OUT/'timed'/key
     build=root(k)
     wire=[];kinds=[]
     class Logged(Trial):
+        sending=False
         def transfer(self,u,pc,size,user):
             op=u.mem_read(u.reg_read(REGS[1]),1)[0]
             n=u.reg_read(REGS[3])
-            if op==225:kinds.append(u.mem_read(u.reg_read(REGS[1])+1,1)[0])
-            if 0xe0<=op<=0xe9:
+            if op==225:
+                kinds.append(u.mem_read(u.reg_read(REGS[1])+1,1)[0])
+                self.sending=kinds[-1]!=3
+            # Optional stress case. Charge the actual input transactions
+            # between BEGIN and SEAL without reducing the next setup hold.
+            if 0xe0<=op<=0xe9 or (charge_preseal and self.sending and 0xd0<=op<=0xd2):
                 wire.append((op,n))
             super().transfer(u,pc,size,user)
     def inject(src):
