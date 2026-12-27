@@ -32,7 +32,7 @@ def traces():
     return result
 
 
-def state(board,crc,rom_size,size,root=None,battery_bytes=8192,mode="release",*,has_battery=None,gameplay=None,restore_root=None,other_cart=None,check_lengths=False,header_battery=None):
+def state(board,crc,rom_size,size,root=None,battery_bytes=8192,mode="release",*,has_battery=None,gameplay=None,restore_root=None,other_cart=None,check_lengths=False,header_battery=None,expect_sync=False):
     disk=fat16()
     def boot():
         machine=Machine((restore_root if restore_root is not None and restoring else root or OUT)/mode/"link/src",disk)
@@ -75,7 +75,7 @@ def state(board,crc,rom_size,size,root=None,battery_bytes=8192,mode="release",*,
         restoring=True
         m=boot()
         assert m.call("nes_restore_boot_battery",instructions=180000000*max(1,battery_bytes//8192))==1
-        if board in (0x88,0x9f,0xa0) and "rendezvous1404" in m.sym:
+        if expect_sync or (board in (0x88,0x9f,0xa0) and "rendezvous1404" in m.sym):
             # These MXR boots defer RESUME until the SNES is ready. Exercise
             # the same call here. The stage handshake has a separate test.
             assert m.flags==0x43 and m.u.mem_read(m.sym["rendezvous1404"],1)==b"\x01"

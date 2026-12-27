@@ -7,7 +7,7 @@ from edge_galaga1309 import scenes,layout,Trial,blocks
 from stage_nes_slots1310 import ROOT,link,prev
 from itertools import islice
 
-def run(target,mode,stream,offsets,folder,delay_us=0,*,sink=None,board=None,instrument=None):
+def run(target,mode,stream,offsets,folder,delay_us=0,*,sink=None,board=None,instrument=None,skew=0):
     folder.mkdir(parents=True,exist_ok=True)
     peer=Trial(target,mode,offsets)
     peer.restart(stream)
@@ -18,6 +18,11 @@ def run(target,mode,stream,offsets,folder,delay_us=0,*,sink=None,board=None,inst
     rom=bytearray(b'\xff'*32768)
     rom[:len(program)]=program
     rom[-64:]=program[0x13c0:0x1400]
+    if skew:
+        assert rom[0x1b00:0x1b0d]==bytes([255])*13
+        # A test trampoline moves reset relative to the free-running beam.
+        rom[-4:-2]=bytes.fromhex('00 9b')
+        rom[0x1b00:0x1b0d]=bytes.fromhex('18 fb c2 10 a2')+skew.to_bytes(2,'little')+bytes.fromhex('ca d0 fd 4c 00 80')
     script=(REPO/'tests/nes-functional/retail_poll1193.lua').read_text()
     script='local ready=0\n'+script.replace('    if not packet then','''    if emu.getState().masterClock<ready then return 0 end
     if not packet then''')

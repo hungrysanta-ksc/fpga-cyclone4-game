@@ -5,13 +5,13 @@ OUT=PREV.parent/'nes-window1404'
 PREVIOUS=PREV/'fast'
 RTL=OUT/'fit01'
 
-def program(binary, ticks=3300,guard=550,skew=0):
+def program(binary, ticks=3300,guard=550,skew=0,*,offset=0x1a10):
     # A8, X16, DBR=00, stack already established. Force blank, NMI and
     # HDMA off before this call. Leave the payload and verification intact.
     rom=bytearray(binary)
     assert rom[0x1c:0x21]==bytes.fromhex('a9 01 8d 00 70')
-    assert rom[0x1a10:]==b'\xff'*(len(rom)-0x1a10)
-    rom[0x1c:0x21]=bytes.fromhex('20 10 9a ea ea')
+    assert 0x1a10<=offset<len(rom) and rom[offset:]==b'\xff'*(len(rom)-offset)
+    rom[0x1c:0x21]=bytes([0x20,offset&255,0x80+(offset>>8),0xea,0xea])
     code=bytearray.fromhex('a9 01 8d 00 70')
     def wait(n):
         # Test-only reset offsets use this same loop before synchronizing.
@@ -28,8 +28,8 @@ def program(binary, ticks=3300,guard=550,skew=0):
     code.extend(bytes.fromhex('a9 41 8d 00 70'))
     wait(guard)
     code.extend(bytes.fromhex('a9 01 60'))
-    assert len(code)<=0x1f0
-    rom[0x1a10:0x1a10+len(code)]=code
+    assert len(code)<=len(rom)-offset
+    rom[offset:offset+len(code)]=code
     return bytes(rom)
 
 def prepare(dst):
