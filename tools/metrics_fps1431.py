@@ -120,9 +120,10 @@ def traffic_footer(data, rows):
 def measure(data, expected_identity=EXPECTED_IDENTITY):
     identity, edition, rows = decode_recording(data)
     if edition not in CURRENT_EDITIONS:
-        raise ValueError("comparison requires a 1428, 1430 or 1431 DM61 recording")
+        raise ValueError("comparison requires a supported DM61 recording")
     if expected_identity is not None and identity != expected_identity:
-        raise ValueError("expected the DQ4 slot 1B save at generation 18 with payload CRC 124ab03d")
+        raise ValueError(f"expected the DQ4 slot {expected_identity[1]} save at generation {expected_identity[2]} "
+                         f"with payload CRC {expected_identity[3]:08x}")
     shows = [row for row in rows if 0 <= row["at_ms"] < WINDOW_MS]
     # A final ACK can cross either edge of the window relative to its SHOW.
     final_times = [row["at_ms"] + dt(row["final"], row["show"]) for row in rows]
@@ -151,7 +152,7 @@ def measure(data, expected_identity=EXPECTED_IDENTITY):
             at_show_ms=round(transition_ms, 3), from_mask=a["direction"], to_mask=b["direction"],
             x=b["x"], y=b["y"], generation=b["gen"],
         )
-    if edition == 1431:
+    if edition in (1431, 1432):
         result["traffic_dq41"] = traffic_footer(data, rows)
     return result
 
@@ -169,7 +170,7 @@ def self_test():
     for edition in CURRENT_EDITIONS:
         sample = bytearray(fixture)
         sample[4:8] = edition.to_bytes(4, "little")
-        result = measure(sample if edition == 1431 else sample + b"ignored historical tail")
+        result = measure(sample if edition >= 1431 else sample + b"ignored historical tail")
         assert result["edition"] == edition and result["show"]["count"] == 4 and result["final_ack"]["count"] == 3
         assert result["adjacent_map_dirty_rows"]["both_under_28"]["count"] == 3
         assert result["first_direction_transition"]["generation"] == 3
