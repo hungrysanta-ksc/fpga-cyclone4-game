@@ -13,7 +13,7 @@ import struct
 from unittest.mock import patch
 from zlib import crc32
 
-from metrics_fps1414 import read_ledger, window, require
+from metrics_fps1414 import HZ, read_ledger, window, require
 from play_cart1424 import OUT
 
 CRC = 0x54690480
@@ -111,6 +111,12 @@ def measure(folder, edition, index):
         w = window(d, gaps, ends, a, b)
         w['per_start'] = {k: v for k, v in w['per_start'].items() if not k.startswith('wire_')}
         windows[f'{a}-{b}'] = w
+    # The gameplay interval cuts across 5 s bins. Use individual ACKs only.
+    active = [gaps[i] for i, t in enumerate(ends) if 16 * HZ <= t < 54 * HZ]
+    require(active, 'empty gameplay interval')
+    windows['16-54'] = dict(acks=len(active), fps=round(len(active) / 38, 5),
+                            max_gap_ms=round(max(active) * 1000 / HZ, 4),
+                            over70=sum(x > HZ * .070 for x in active))
     return dict(edition=edition, index=index, sha256=hashes, ticks=ticks,
                 windows=windows, e8=d['transfers']['E8'])
 
@@ -118,7 +124,7 @@ def measure(folder, edition, index):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--folder', type=Path, default=Path.home() / 'Downloads')
-    parser.add_argument('--edition', type=int, choices=(1423, 1424), default=1423)
+    parser.add_argument('--edition', type=int, choices=(1423, 1424, 1425), default=1423)
     parser.add_argument('--indices', type=int, nargs='+', default=[4])
     parser.add_argument('--capture', action='store_true')
     args = parser.parse_args()
