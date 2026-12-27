@@ -6,6 +6,7 @@ python tools/metrics_fps1414.py --edition 1414 --indices 0 1 2
 python tools/metrics_fps1414.py --edition 1415 --indices 0 1 2
 python tools/metrics_fps1414.py --edition 1416 --indices 0 1 2
 python tools/metrics_fps1414.py --edition 1417 --indices 0 1 2
+python tools/metrics_fps1414.py --edition 1419 --indices 0 1 2 3
 """
 import argparse
 import hashlib
@@ -80,6 +81,8 @@ def focus(gaps, ends, edition=1415):
     regions = [(15, 25), (58, 59)]
     if edition >= 1416:
         regions.extend([(10, 11), (38, 39), (49, 50), (45, 50), (55, 60)])
+    if edition >= 1419:
+        regions.extend([(57, 58), (57, 59)])
     for a, b in regions:
         indices = range(max(1, bisect_left(ends, a * HZ)), bisect_left(ends, b * HZ))
         require(len(indices) > 0, 'empty ACK sample')
@@ -189,7 +192,8 @@ def read(directory, edition, index):
         extra['ack_detail'] = [
             dict(frame=i, ack_s=round(t / HZ, 6), gap_ms=round(g * 1000 / HZ, 4))
             for i, (g, t) in enumerate(zip(gaps, ends), 1)
-            if i <= 24 or 10.5 * HZ <= t < 11.2 * HZ or 49 * HZ <= t < 50.1 * HZ]
+            if i <= 24 or 10.5 * HZ <= t < 11.2 * HZ or 49 * HZ <= t < 50.1 * HZ
+            or (edition >= 1419 and 57 * HZ <= t < 59 * HZ)]
     if edition in (1414, 1415, 1416, 1417, 1418, 1419):
         extra['tick_windows'] = counters
         extra['over_ms'] = {str(ms): sum(x * 1000 > HZ * ms for x in gaps[1:])
