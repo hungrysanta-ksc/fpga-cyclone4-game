@@ -124,7 +124,7 @@ def measure(folder, edition, index):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--folder', type=Path, default=Path.home() / 'Downloads')
-    parser.add_argument('--edition', type=int, choices=(1423, 1424, 1425, 1426, 1427, 1428), default=1423)
+    parser.add_argument('--edition', type=int, choices=(1423, 1424, 1425, 1426, 1427, 1428, 1429), default=1423)
     parser.add_argument('--indices', type=int, nargs='+', default=[4])
     parser.add_argument('--capture', action='store_true')
     args = parser.parse_args()

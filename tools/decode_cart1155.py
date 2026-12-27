@@ -3,7 +3,7 @@ import json,struct,sys
 from pathlib import Path
 def layout(edition):
     # AXD timing and the 1413 mapper extension kept the 1412 wire format.
-    return 1412 if edition in (1413,1414,1415,1416,1417,1418,1419,1420,1421,1422,1423,1424,1425,1426,1427,1428) else edition
+    return 1412 if edition in (1413,1414,1415,1416,1417,1418,1419,1420,1421,1422,1423,1424,1425,1426,1427,1428,1429) else edition
 
 def ack_cycles(data,frames,edition):
     edition=layout(edition)
@@ -14,7 +14,8 @@ def ack_cycles(data,frames,edition):
 
 def decode(data, *, board=None):
     magic,edition,frames,last,clock,failures,partial,gen=struct.unpack_from('<8I',data)
-    tile_trace=edition in (1418,1419,1420,1421,1422,1423,1424,1425,1426,1427,1428)
+    grouped=edition==1429
+    tile_trace=edition in (1418,1419,1420,1421,1422,1423,1424,1425,1426,1427,1428,1429)
     edition=layout(edition)
     # 1365 retains the 1310 RUN snapshot, 168 switch records and 12 x 32 B peaks.
     if edition==1365:
@@ -69,7 +70,10 @@ def decode(data, *, board=None):
             raw=ack_cycles(data,frames,edition)
             if edition in (1370,1371,1372,1373,1374,1375,1376,1377,1378,1379,1380,1381,1382,1383,1384,1385,1386,1387,1388,1389,1390,1391,1392,1393,1394,1395,1396,1397,1398,1399,1400,1401,1402,1403,1404,1405,1406,1407,1408,1409,1410,1411,1412):
                 extra['over500'],extra['ack47'],extra['ack20']=struct.unpack_from('<III',data,1860*4)
-                if tile_trace:
+                if grouped:
+                    extra['sample_count']=extra.pop('ack47')
+                    extra['followers_remaining']=extra.pop('ack20')
+                elif tile_trace:
                     extra['late_samples']=extra.pop('ack47')
                     extra['early_samples']=extra.pop('ack20')
                 eps=2047 if edition in (1372,1373,1374,1375,1376,1377,1378,1379,1380,1381,1382,1383,1384,1385,1386,1387,1388,1389,1390,1391,1392,1393,1394,1395,1396,1397,1398,1399,1400,1401,1402,1403,1404,1405,1406,1407,1408,1409,1410,1411,1412) else 0
@@ -82,6 +86,10 @@ def decode(data, *, board=None):
                 if max(struct.unpack_from('<I',data,7040+32*i)[0] for i in range(12))>=65535*2048:
                     raise ValueError('gap wrap possible, use full-resolution peaks and counters')
             extra['peaks']=peaks1309(data,ms,1310)
+            if grouped:
+                n=extra['sample_count']
+                if n!=len(extra['peaks']) or extra['followers_remaining']!=(-n)%3:
+                    raise ValueError('incomplete gap probe')
             for peak in extra['peaks']:
                 if tile_trace:
                     slot=peak['start_s']//5
