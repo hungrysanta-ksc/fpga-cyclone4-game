@@ -13,14 +13,14 @@
 | 코어 | 상태 | 확인된 범위 | 다음 목표 |
 |---|---|---|---|
 | [GB/GBC](cores/gbc/README.md) | **추가 성공·공개 완료** | [sd2snesHST 0.9.1](https://github.com/hungrysanta-ksc/sd2snesHST/releases/tag/v0.9.1) 공개. 8 MiB MBC5 실행, 갤러가 타이틀·웬델린 카드 표시 실기 확인 | 검증된 구현·세이브 보존, 회귀 유지 |
-| [NES](cores/nes/README.md) | **개발 중** | [1412 실기](docs/nes-hardware1412.ko.md) 캡틴 츠바사 2 KURO7 무입력 60초 4회 모두 29.80 FPS, NES 이미지 31개 | [회고](docs/nes-pr194-retrospective.ko.md) 후 호환성 5건 확인, 다음 시험 게임 선정 |
+| [NES](cores/nes/README.md) | **개발 중** | [콘트라 1423 실기](docs/nes-fps1423.ko.md) 무입력 60초 4회 모두 29.68 FPS, [호환성 7종 확인](docs/nes-cart1413.ko.md), NES 이미지 35개 | [회고](docs/nes-pr195-retrospective.ko.md) 후 `nes9` 호환성 확인, 이어 스타솔저 표시 성능 개선 |
 | [PC Engine](cores/pce/README.md) | 조사 대기 | 구현·실기 성공 없음 | NES 이후 범위·자원 검토 |
 
 PR155 당시 개발 기준은 MMC690이었다. 다음 수치는 보존 대조군 MMC666의 기록이다. 실기에서 60.32초에 1,221화면(20.24fps)을 표시하고 메뉴로 복귀했다. 5–40초 19.63fps, 40–55초 19.33fps, 5–55초 19.54fps다. MMC662보다 초반은 소폭 상승하고 후반은 하락했으나 map·OBJ 작업량이 크게 달라 구현만의 개선·회귀를 확정하지 않는다. [실기 비교](docs/nes-hardware667-results.ko.md)
 
 첫·마지막 5초를 제외한 완료 표시는 977회다. 출력·최종 ACK가 표시당 26.84ms로 가장 크며, 같은 작업량의 재생에서 발행·수락·DMA·VBlank 대기를 분리해 검증한다. [현재 NES 작업](cores/nes/HANDOFF.ko.md)
 
-최신 MMC690은 성공 실행의5–55초 평균이19.80fps로 MMC666보다1.33% 높았다. 후반은19.33→19.40fps로 거의 같고 작업량도 달라 구현만의 가속률은 미확정이다. 첫 실행의 첫 표시 전5초 timeout은 성능 집계에서 제외했다. [두 실기 분석](docs/nes-hardware691-results.ko.md)
+당시 MMC690의 성공 실행은 전체 20.71 FPS였고, 5~55초 평균은 19.80 FPS로 MMC666보다 1.33% 높았다. 후반은19.33→19.40fps로 거의 같고 작업량도 달라 구현만의 가속률은 미확정이다. 첫 실행의 첫 표시 전5초 timeout은 성능 집계에서 제외했다. [두 실기 분석](docs/nes-hardware691-results.ko.md)
 
 장시간판 MMC705에서 **스페이드 보너스 진입·클리어와 사용자 종료·메뉴 복귀를 확인했다.** 별도 실행의 배경 CHR 마감 오류는707D에서 재현·수정하고 시뮬레이션·합성을 통과했다(실기 미확인). 출력 속도 최적화를 재개했으며, 기존 첫 표시 준비 timeout과 반복 타일 깨짐은 별도 관찰로 남긴다. 속도 개선으로 화면 깨짐이 해결된다고 가정하지 않는다. 이번 MMC704의5–55초는19.04fps이며 이전과 작업량이 달라 수정 자체의 가속·회귀는 확정하지 않았다. [최신 실기·미해결 경계](docs/nes-hardware706-results.ko.md)
 

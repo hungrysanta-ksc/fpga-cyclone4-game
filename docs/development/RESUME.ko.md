@@ -1,10 +1,12 @@
 # 다른 PC·새 작업에서 재개하기
 
-[1413에서 nes8 7종 실기 확인](../nes-cart1413.ko.md)을 마치고 [1414 콘트라 미국판](../nes-fps1414.ko.md)으로 넘어왔다. 무입력 60초 평균은 [1412 기준](../nes-contra1412.ko.md) 16.19 FPS에서 1414 세 회 25.27 FPS로 올랐다. [성능 후보](../nes-fps-candidates1367.ko.md)에 천지를 먹다 2와 마다라를 추가했다.
+[PR #195](../progress/pr-195.md)에서 [1413 호환성 7종](../nes-cart1413.ko.md)과 [콘트라 미국판](../nes-pr195-retrospective.ko.md)을 마무리했다. 다음은 병합된 `master`에서 새 브랜치를 만들어 `nes9` 9종을 점검한다. 그 뒤 [스타솔저의 1423 기준 기록](../nes-fps-candidates1367.ko.md)을 사용한다.
+
+1423 재현에는 저장소 옆 `probes`의 로컬 작업본이 필요하다. [준비 도구](../../tools/prepare_fps1423.py)는 `nes-window1422/tight/{debug,release}/link`를 복사한다. [패키징](../../tools/package_fps1423.py)에는 1422 설치 ZIP 두 개와 `nes-window1418/sync`의 AXD 이미지·RBF·검사 기록이 필요하다. 최종 링크는 `nes-window1423/lead`, 설치본은 `nes-window1423/handoff`에 보관한다. [1423 검증과 집계 절차](../nes-fps1423.ko.md)를 따른다. 콘트라 원본은 무접미사와 (1)~(3)만 사용한다.
 
 [PR #194](../progress/pr-194.md)의 캡틴 츠바사 2 최적화는 [1412 실기 4회](../nes-hardware1412.ko.md)에서 마쳤다. [회고](../nes-pr194-retrospective.ko.md)를 참고한다.
 
-실기 기록 집계는 저장소 루트에서 `python tools/review_fps1412.py`로 실행한다. 빌드는 별도 로컬 자료에 의존한다. `probes/nes-window1412/packed`, `handoff`, 1411의 `paint`와 설치본, 1410 보드 및 이전 단계 원본을 보존한다. [현재 NES 인계](../../cores/nes/HANDOFF.ko.md)를 참고한다.
+캡틴 츠바사 2 실기 기록 집계는 저장소 루트에서 `python tools/review_fps1412.py`로 실행한다. 빌드는 별도 로컬 자료에 의존한다. `probes/nes-window1412/packed`, `handoff`, 1411의 `paint`와 설치본, 1410 보드 및 이전 단계 원본을 보존한다. [현재 NES 인계](../../cores/nes/HANDOFF.ko.md)를 참고한다.
 
 [PR #193](../progress/pr-193.md)의 당시 실기 기준은 [1365](../nes-boards1365.ko.md)다. [1366 검토](../nes-board-audit1366.ko.md)에서 27개를 유지하기로 했다. 여섯 게임 실행·퀵세이브·로드와 가라가 60초 세 번을 확인했다. 1365 실기 원본, 1310 physical01·tail09, 1363–1365 BEGIN 결과와 각 보드의 FIT·ARM 링크·설치본을 보존한다. 1365 arm01·trial04·handoff, 1303 nr0·가라가 기록, 1322 trial01·03 및 기존 슬롯·핀 기록, 1364 arm01·trial03·handoff와 원본 1329·1343 trial01, 1362 두 설치본·링크를 유지한다.
 
