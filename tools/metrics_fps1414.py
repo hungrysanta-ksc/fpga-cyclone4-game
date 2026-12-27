@@ -52,6 +52,24 @@ def window(d, gaps, ends, start, stop):
                 per_start={k: round(v / n, 4) for k, v in costs.items()})
 
 
+def check_windows(ends, last, last_ms):
+    # displayed_window uses elapsed 10 ms ticks, while the ledger stores
+    # truncated DWT endpoints. Require ONE start phase for both boundaries,
+    # the final tick and the 60 s cutoff. Never shift the measured intervals.
+    n = len(ends)
+    j = n - int(last['w2'])
+    i = j - int(last['w1'])
+    require(0 < i < j < n, 'ACK partition')
+    tick = HZ // 100
+    final = last_ms * (HZ // 1000)
+    low = max(0, HZ - ends[i], 30 * HZ - ends[j], final - ends[-1])
+    high = min(tick, HZ - ends[i-1], 30 * HZ - ends[j-1],
+               final + tick - ends[-1], 60 * HZ - ends[-1])
+    require(low < high, 'ACK window counters')
+    return dict(first_second=i, w1=j-i, w2=n-j,
+                possible_start_phase_ms=[round(x * 1000 / HZ, 5) for x in (low, high)])
+
+
 def read(directory, edition, index):
     suffix = f' ({index})' if index else ''
     logs = {tag: (directory / f'nes-{tag}-debug{edition}{suffix}.{ext}').read_bytes()
@@ -89,9 +107,7 @@ def read(directory, edition, index):
             not d['failed'] and not d['truncated'] and len(ends) == n and min(gaps) > 0 and
             d['runtime']['result'] == 1 and struct.unpack_from('<I', data, 1568 + 1392)[0] == 6000,
             'incomplete ACK or timer ledger')
-    require(abs(ends[-1] / 84000 - d['last_ack_ms']) < 11 and ends[-1] <= HZ * 60 and
-            sum(HZ <= t < 30 * HZ for t in ends) == int(last['w1']) and
-            sum(30 * HZ <= t < 60 * HZ for t in ends) == int(last['w2']), 'ACK window counters')
+    counters = check_windows(ends, last, d['last_ack_ms'])
     tx = d['transfers']
     def total(k):
         return sum(b[k] for b in d['bins'])
@@ -106,7 +122,7 @@ def read(directory, edition, index):
         require(previous <= offset <= gen - n, 'nonmonotone generation ledger')
         previous = offset
         t = ends[frame - 1] / HZ
-        if 10 <= t < 25 or 45 <= t < 50 or p['gap_ms'] >= 150:
+        if 10 <= t < 25 or 45 <= t < 50 or p['gap_ms'] >= (150 if edition == 1412 else 90):
             probe = p['input_probe']
             peaks.append(dict(ack_s=round(t, 6), frame=frame, generation=p['generation'],
                               generation_minus_serial=offset, gap_ms=p['gap_ms'],
@@ -117,7 +133,13 @@ def read(directory, edition, index):
                               commit_to_seal_ms=p['commit_to_seal_ms'],
                               seal_to_wire_ms=p['seal_entry_to_wire_done_ms'],
                               wire_to_ack_ms=p['wire_done_to_ack_ms']))
-    return dict(index=index, sha256=digests, frames=n, generation=gen, partial=bool(d['partial']),
+    extra = {}
+    if edition == 1414:
+        extra['tick_windows'] = counters
+        extra['over_ms'] = {str(ms): sum(x * 1000 > HZ * ms for x in gaps[1:])
+                            for ms in (70, 75, 90)}
+        extra['plan_generation_at_stop'] = d['runtime']['plan_generation']
+    return dict(index=index, **extra, sha256=digests, frames=n, generation=gen, partial=bool(d['partial']),
                 last_ack_s=round(ends[-1] / HZ, 6), cadence=summary(d), peaks=peaks,
                 tail={k: d['runtime'][k] for k in ('receiver_error', 'video_error', 'window_error',
                                                      'sink_error', 'plan_error', 'sent', 'retired')},

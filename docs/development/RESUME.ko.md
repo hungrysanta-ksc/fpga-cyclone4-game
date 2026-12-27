@@ -1,6 +1,6 @@
 # 다른 PC·새 작업에서 재개하기
 
-[1413에서 nes8 7종 실기 확인](../nes-cart1413.ko.md)을 마치고 [1414 콘트라 미국판](../nes-fps1414.ko.md)으로 넘어왔다. 다음은 무입력 60초 실기 결과를 [1412 기준](../nes-contra1412.ko.md)과 비교하는 일이다. [성능 후보](../nes-fps-candidates1367.ko.md)에 천지를 먹다 2와 마다라를 추가했다.
+[1413에서 nes8 7종 실기 확인](../nes-cart1413.ko.md)을 마치고 [1414 콘트라 미국판](../nes-fps1414.ko.md)으로 넘어왔다. 무입력 60초 평균은 [1412 기준](../nes-contra1412.ko.md) 16.19 FPS에서 1414 세 회 25.27 FPS로 올랐다. [성능 후보](../nes-fps-candidates1367.ko.md)에 천지를 먹다 2와 마다라를 추가했다.
 
 [PR #194](../progress/pr-194.md)의 캡틴 츠바사 2 최적화는 [1412 실기 4회](../nes-hardware1412.ko.md)에서 마쳤다. [회고](../nes-pr194-retrospective.ko.md)를 참고한다.
 
