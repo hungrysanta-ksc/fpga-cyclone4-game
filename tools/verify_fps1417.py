@@ -41,9 +41,11 @@ def oam(tx):
     value=prev.oam(tx)
     return value if len(value)==544 else value[17:-2]
 
-def visible(scene,rows):
-    if scene not in ('entry','wipe','eight'):return
-    start,stride={'entry':(668,3),'wipe':(2988,4),'eight':(2990,3)}[scene]
+def visible(scene,rows,source=None):
+    if source is None:
+        if scene not in ('entry','wipe','eight'):return
+        source={'entry':(668,3),'wipe':(2988,4),'eight':(2990,3)}[scene]
+    start,stride=source
     banks=[({},bytearray(4096)) for _ in range(2)]
     for i,(tx,_) in enumerate(rows):
         tags,page=banks[i%2]
