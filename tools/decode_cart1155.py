@@ -3,7 +3,7 @@ import json,struct,sys
 from pathlib import Path
 def layout(edition):
     # AXD timing and the 1413 mapper extension kept the 1412 wire format.
-    return 1412 if edition in (1413,1414,1415,1416,1417,1418,1419,1420,1421,1422,1423,1424,1425) else edition
+    return 1412 if edition in (1413,1414,1415,1416,1417,1418,1419,1420,1421,1422,1423,1424,1425,1426) else edition
 
 def ack_cycles(data,frames,edition):
     edition=layout(edition)
@@ -14,7 +14,7 @@ def ack_cycles(data,frames,edition):
 
 def decode(data, *, board=None):
     magic,edition,frames,last,clock,failures,partial,gen=struct.unpack_from('<8I',data)
-    tile_trace=edition in (1418,1419,1420,1421,1422,1423,1424,1425)
+    tile_trace=edition in (1418,1419,1420,1421,1422,1423,1424,1425,1426)
     edition=layout(edition)
     # 1365 retains the 1310 RUN snapshot, 168 switch records and 12 x 32 B peaks.
     if edition==1365:
