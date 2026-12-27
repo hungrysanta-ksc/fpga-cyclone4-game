@@ -1,10 +1,12 @@
 # 현재 NES 인계
 
-[PR #195](../../docs/progress/pr-195.md) · [회고](../../docs/nes-pr195-retrospective.ko.md) · [1423 실기와 검증](../../docs/nes-fps1423.ko.md) · [로컬 빌드 자료](../../docs/development/RESUME.ko.md)
+[PR #196](../../docs/progress/pr-196.md) · [1430 실기와 검증](../../docs/nes-fps1430.ko.md) · [로컬 빌드 자료](../../docs/development/RESUME.ko.md)
 
-콘트라는 1423에서 마쳤다. 60초 4회 모두 최종 ACK 1,781건이다. 디버그판과 배포판은 `nes-window1423/handoff`에 있으며 ARM Flash 여유는 각각 72 B와 80 B다. 저장·로그를 백업하고 사용할 판본의 `sd2snes` 폴더를 SD 루트에 복사한다. 원복할 때는 이전 판본의 펌웨어와 보드 이미지를 함께 복원한다.
+스타솔저 기준은 1429다. 최신 설치본은 `nes-window1430/handoff`에 있다. 1430은 1429에서 `firmware.stm`과 `nes-mn4.bi3`를 교체했다. 저장과 설정을 백업하고 디버그 또는 배포 한 판본의 `sd2snes` 폴더 전체를 SD 루트에 복사한 뒤 전원을 다시 켠다. 원복 시 이전 폴더 전체를 복구한다.
 
-병합 확인 뒤 새 브랜치에서 [다음 호환성 9종과 스타솔저](../../docs/nes-fps-candidates1367.ko.md) 순으로 진행한다. `debug1423 (4)`는 ROM CRC32 `54690480`인 스타솔저의 단독 측정이다.
+실기에서 6종의 플레이와 퀵세이브·퀵로드를 확인했다. 병합 후 새 브랜치에서 [드래곤퀘스트 IV 이무르 마을](../../docs/nes-fps-candidates1367.ko.md)을 측정한다.
+
+[콘트라 1423](../../docs/progress/pr-195.md)은 60초 실기 4회 모두 최종 ACK 1,781건으로 마무리했다.
 
 ## 앞선 실기 기준과 보존 자료
 

@@ -1,6 +1,8 @@
 # 프로젝트 현황
 
-**NES 1423에서 콘트라 최적화를 마쳤다.** [실기 4회](nes-fps1423.ko.md) 모두 60초 1,781장으로 1412 평균 16.19→29.68 FPS다. 30 FPS에 매회 19장이 부족했다. 현재 설치본은 NES 이미지 35개다. [PR #195](progress/pr-195.md) · [판본별 회고](nes-pr195-retrospective.ko.md) · [다음 순서](nes-fps-candidates1367.ko.md)
+**NES 1430에서 6종의 실기 플레이와 퀵세이브·퀵로드를 확인했다.** [스타솔저 1429](nes-fps1430.ko.md)는 무입력 16~54초 3회 모두 30.05 FPS다. 1430은 NES 이미지 37개를 유지하고 ARM 잔여 공간을 디버그 10,764 B, 배포 10,740 B로 늘렸다. [PR #196](progress/pr-196.md) · [다음 측정](nes-fps-candidates1367.ko.md)
+
+[콘트라 1423](nes-fps1423.ko.md)은 무입력 60초 4회 모두 1,781장으로 1412 평균 16.19→29.68 FPS였다. [PR #195](progress/pr-195.md) · [판본별 회고](nes-pr195-retrospective.ko.md)
 
 **캡틴 츠바사 2 실기 기준 1412** · 캡틴 츠바사 2 KURO7 무입력 60초 4회 모두 1,788장(29.80 FPS). 이 게임의 추가 최적화는 중단한다. 1408~1410의 호환성 추가로 당시 설치본의 NES 이미지는 31개였다. [PR #194](progress/pr-194.md) · [회고](nes-pr194-retrospective.ko.md) · [실기 기록](nes-hardware1412.ko.md)
 

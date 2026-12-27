@@ -119,7 +119,7 @@ def transition_ledger(gaps, samples):
                 wire_to_ack_ms=[samples[i]['wire_to_ack_ms'] for i in range(len(samples))])
 
 
-def read(directory, edition, index):
+def read_ledger(directory, edition, index, *, board, crc):
     suffix = f' ({index})' if index else ''
     logs = {tag: (directory / f'nes-{tag}-debug{edition}{suffix}.{ext}').read_bytes()
             for tag, ext in [('frame', 'bin'), ('stop', 'bin'), ('game-last', 'txt'), ('progress', 'txt')]}
@@ -130,7 +130,7 @@ def read(directory, edition, index):
         require(any(r['file_index'] == index and r['raw_sha256'] == digests
                     for r in baseline['runs']), 'not a recorded 1412 run')
     last = dict(e.split('=', 1) for e in logs['game-last'].decode('ascii').split())
-    require(last['id'] == 'a4' and last['crc'] == 'c50a8304', 'not Contra US on A4')
+    require(last['id'] == f'{board:02x}' and last['crc'] == f'{crc:08x}', 'wrong board or ROM')
     require(all(last[k] == '1' for k in ('start', 'stop', 'rt', 'base')) and
             last['menu'] == 'PREPARED_RESET_HELD' and last['err'] == last['rom'] == '0',
             'incomplete run or error')
@@ -148,7 +148,7 @@ def read(directory, edition, index):
             (first, after) == tuple(map(int, marks[1][2:4])), 'RUN/STOP sequence')
     data = logs['frame']
     require(struct.unpack_from('<I', data, 4)[0] == edition, 'firmware identity')
-    d = decode(data, board=0xa4)
+    d = decode(data, board=board)
     n, gen = d['frames'], d['generation']
     gaps = ack_cycles(data, n, edition)
     ends = list(accumulate(gaps))
@@ -163,6 +163,13 @@ def read(directory, edition, index):
     require(total('ingress_bytes') == sum(tx[k]['bytes'] for k in OPS[:4]) and
             total('d0_calls') == tx['D0']['calls'] and
             all(total(k.lower() + '_bytes') == tx[k]['bytes'] for k in OPS[4:8]), 'SPI accounting')
+    return d, gaps, ends, counters, digests
+
+
+def read(directory, edition, index):
+    d, gaps, ends, counters, digests = read_ledger(directory, edition, index,
+                                                  board=0xa4, crc=0xc50a8304)
+    n, gen, tx = d['frames'], d['generation'], d['transfers']
     peaks = []
     previous = 0
     for p in sorted(d['peaks'], key=lambda v: v['frame']):

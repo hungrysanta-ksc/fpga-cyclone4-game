@@ -1,6 +1,10 @@
 # 다른 PC·새 작업에서 재개하기
 
-[PR #195](../progress/pr-195.md)에서 [1413 호환성 7종](../nes-cart1413.ko.md)과 [콘트라 미국판](../nes-pr195-retrospective.ko.md)을 마무리했다. 다음은 병합된 `master`에서 새 브랜치를 만들어 `nes9` 9종을 점검한다. 그 뒤 [스타솔저의 1423 기준 기록](../nes-fps-candidates1367.ko.md)을 사용한다.
+[PR #196](../progress/pr-196.md)에서 게임 9종을 확인하고 스타솔저는 1429로 마무리했다. [1430](../nes-fps1430.ko.md)은 ARM 용량을 확보하고 스크롤 처리를 확대했다. 실기 6종의 플레이와 퀵세이브·퀵로드가 정상이다. 병합 후 원격 `master` 반영을 확인하고 새 브랜치에서 드래곤퀘스트 IV 이무르 마을 이동을 측정한다.
+
+1430 재현은 [실행 순서](../nes-fps1430.ko.md#재현)를 따른다. 저장소 옆 `probes`에 1429의 `wrap` 링크와 입력 기록, 실기 로그와 집계, 1425의 MN4 합성 입력이 필요하다. 기존 설치본은 `nes-window1430/handoff`에 있다. 저장소 루트에서 `python tools/package_fps1430.py verify`로 두 ZIP을 검증한다.
+
+[PR #195](../progress/pr-195.md)의 콘트라 성능 기준은 [1423](../nes-pr195-retrospective.ko.md)이다.
 
 1423 재현에는 저장소 옆 `probes`의 로컬 작업본이 필요하다. [준비 도구](../../tools/prepare_fps1423.py)는 `nes-window1422/tight/{debug,release}/link`를 복사한다. [패키징](../../tools/package_fps1423.py)에는 1422 설치 ZIP 두 개와 `nes-window1418/sync`의 AXD 이미지·RBF·검사 기록이 필요하다. 최종 링크는 `nes-window1423/lead`, 설치본은 `nes-window1423/handoff`에 보관한다. [1423 검증과 집계 절차](../nes-fps1423.ko.md)를 따른다. 콘트라 원본은 무접미사와 (1)~(3)만 사용한다.
 

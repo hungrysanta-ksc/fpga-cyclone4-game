@@ -13,7 +13,7 @@
 | 코어 | 상태 | 확인된 범위 | 다음 목표 |
 |---|---|---|---|
 | [GB/GBC](cores/gbc/README.md) | **추가 성공·공개 완료** | [sd2snesHST 0.9.1](https://github.com/hungrysanta-ksc/sd2snesHST/releases/tag/v0.9.1) 공개. 8 MiB MBC5 실행, 갤러가 타이틀·웬델린 카드 표시 실기 확인 | 검증된 구현·세이브 보존, 회귀 유지 |
-| [NES](cores/nes/README.md) | **개발 중** | [콘트라 1423 실기](docs/nes-fps1423.ko.md) 무입력 60초 4회 모두 29.68 FPS, [호환성 7종 확인](docs/nes-cart1413.ko.md), NES 이미지 35개 | [회고](docs/nes-pr195-retrospective.ko.md) 후 `nes9` 호환성 확인, 이어 스타솔저 표시 성능 개선 |
+| [NES](cores/nes/README.md) | **개발 중** | [스타솔저 1429](docs/nes-fps1430.ko.md) 실기 16~54초 3회 모두 30.05 FPS. [1430](docs/progress/pr-196.md) 6종 플레이·퀵세이브·로드 확인, NES 이미지 37개 | 병합 후 드래곤퀘스트 IV 이무르 마을 이동 측정 |
 | [PC Engine](cores/pce/README.md) | 조사 대기 | 구현·실기 성공 없음 | NES 이후 범위·자원 검토 |
 
 PR155 당시 개발 기준은 MMC690이었다. 다음 수치는 보존 대조군 MMC666의 기록이다. 실기에서 60.32초에 1,221화면(20.24fps)을 표시하고 메뉴로 복귀했다. 5–40초 19.63fps, 40–55초 19.33fps, 5–55초 19.54fps다. MMC662보다 초반은 소폭 상승하고 후반은 하락했으나 map·OBJ 작업량이 크게 달라 구현만의 개선·회귀를 확정하지 않는다. [실기 비교](docs/nes-hardware667-results.ko.md)
@@ -43,6 +43,6 @@ README는 의미 있는 진척 변화나 정정이 필요할 때만 갱신하며
 
 예전 README·인계·등록부는 [원문 이력](docs/progress/archive/README.md)에 보존했습니다. 이력 안의 ‘현재’, ‘FIRST’, ‘NEXT’는 당시 상태이며 새 작업 지시가 아닙니다.
 
-다른 PC에서도 현재 상황과 다음 판단은 저장소만 읽고 파악할 수 있습니다. 다만 **현재 NES509 전체 재빌드는 아직 별도 로컬 원본·도구에 의존**합니다. [재현 범위와 필요한 자료](cores/nes/REPRODUCING.ko.md)를 먼저 확인하고, 누락 입력을 모델이나 임의 파일로 대체하지 않습니다.
+다른 PC에서 작업을 이어 갈 때는 [재개 안내](docs/development/RESUME.ko.md)를 먼저 확인하세요. [NES 1430 전체 재빌드](docs/nes-fps1430.ko.md#재현)에는 로컬 빌드 자료와 도구가 필요합니다.
 
 상용 ROM·BIOS·사용자 세이브·영상·라이선스 파일은 Git에 넣지 않습니다. [소스 출처](docs/DEPENDENCY-REGISTER.ko.md) · [공개 정책](docs/REPOSITORY-POLICY.ko.md) · [라이선스](LICENSE.md)
