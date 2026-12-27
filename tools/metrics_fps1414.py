@@ -160,6 +160,26 @@ def read(directory, edition, index):
         extra['five_second_acks'] = [bisect_left(ends, (s + 5) * HZ) - bisect_left(ends, s * HZ)
                                      for s in range(0, 60, 5)]
         require(sum(extra['five_second_acks']) == n, 'incomplete five second partition')
+    if edition == 1416:
+        # Attribute intervals to their ending ACK. Keep the same 1415
+        # aggregate bins and separately expose the post-transition bursts.
+        extra['four_period_bursts'] = {}
+        for a,b in [(10,12),(38,39),(49,50),(55,60)]:
+            samples = [(round(g * 60 / HZ), t) for g, t in zip(gaps, ends)
+                       if HZ * a <= t < HZ * b]
+            streak = best = 0
+            for periods, _ in samples:
+                streak = streak + 1 if periods == 4 else 0
+                best = max(streak, best)
+            extra['four_period_bursts'][f'{a}-{b}'] = dict(
+                consecutive=best, approx_periods=dict(sorted(Counter(v for v, _ in samples).items())),
+                ack_s=[round(t / HZ, 6) for v, t in samples if v == 4])
+        extra['transition_peaks'] = [
+            dict(frame=p['frame'], ack_s=round(ends[p['frame']-1] / HZ, 6),
+                 gap_ms=p['gap_ms'], first_d1_ms=p['first_d1_relative_ms'],
+                 to_commit_ms=p['to_commit_ms'], commit_to_seal_ms=p['commit_to_seal_ms'],
+                 seal_to_wire_ms=p['seal_entry_to_wire_done_ms'], wire_to_ack_ms=p['wire_done_to_ack_ms'])
+            for p in d['peaks'] if p['frame'] > 1 and p['gap_ms'] >= 60]
     if edition in (1414, 1415, 1416):
         extra['tick_windows'] = counters
         extra['over_ms'] = {str(ms): sum(x * 1000 > HZ * ms for x in gaps[1:])
@@ -211,6 +231,7 @@ if __name__ == '__main__':
     report = json.dumps(collect(args.directory, args.edition, indices), indent=2)
     if args.output:
         require((args.edition == 1412 or args.output.resolve() != ANALYSIS / 'nes-cost1414.json')
+                and (args.edition == 1416 or args.output.resolve() != ANALYSIS / 'nes-hardware1416.json')
                 and (args.edition == 1415 or args.output.resolve() != ANALYSIS / 'nes-hardware1415.json')
                 and (args.edition == 1414 or args.output.resolve() != ANALYSIS / 'nes-hardware1414.json'),
                 'keep the reference measurements')
