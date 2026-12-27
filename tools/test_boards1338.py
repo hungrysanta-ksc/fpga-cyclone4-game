@@ -64,7 +64,7 @@ def checkpoint(root,key):
     print('PASS SPI',key,flush=True)
 
 
-def boot(root,name):
+def boot(root,name,*,banked=False):
     short=int(name=='m5s')
     bus=(spi.TESTS/'namco1099_loader.sv').read_text()
     tb=bus[:bus.index(' nes_rom_spi_check')].replace("8'h92",f"8'h{CARTS[name][0]:02x}")
@@ -153,6 +153,10 @@ endmodule
 """
     files='nes_rom_loader nes_rom_physical nes_rom_boot nes_rom_spi nes_domain_reset124 nes_source_epoch207 nes_spi_boot nes_capture_lease201'
     tb=tb.replace('@BEGIN@',str(66+4*short)).replace('@OTHER@',str(70-4*short)).replace('@SHORT@',str(short))
+    if banked:
+        tb=tb.replace("8'h84","8'hc1").replace("'hcd)","'hc1)")
+        tb=tb.replace("packet('h60,0,66", "packet('h60,0,2")
+        tb=tb.replace("packet('h60,0,2);if(!spi_failed", "packet('h60,0,66);if(!spi_failed")
     if not short:tb=tb.replace("N='h80000","N='h100000")
     spi.run('boot-'+name,root/TREE,'namco1099_loader',tb,files,OUT=root)
 

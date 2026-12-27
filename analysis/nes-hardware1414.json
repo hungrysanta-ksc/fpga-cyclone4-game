@@ -1,0 +1,919 @@
+{
+  "edition": 1414,
+  "game": "Contra (U) [!]",
+  "crc": "c50a8304",
+  "seconds": 60,
+  "notes": [
+    "No input per player. Intervals omit startup and use ACK endpoints, not VBlank counters.",
+    "Frame-start bins use 10 ms phase counters, can include a partial tail and differ from ACK counts.",
+    "SPI timings overlap phases. Wire estimates hold D1+D2+D3+E1+E9 bytes fixed at 2625 or 5250 kHz.",
+    "Wire savings are not elapsed time savings. Polls, EA and driver overhead are excluded.",
+    "Generation offsets are cumulative. A4 input brackets cannot establish individual discard reasons."
+  ],
+  "mean_per_run": {
+    "0-60": {
+      "fps": 25.27222,
+      "over70": 22.66667,
+      "max_gap_ms": 188.6273
+    },
+    "0-10": {
+      "fps": 29.16667,
+      "over70": 0,
+      "max_gap_ms": 68.06353
+    },
+    "10-15": {
+      "fps": 26.13333,
+      "over70": 2,
+      "max_gap_ms": 166.44063
+    },
+    "15-25": {
+      "fps": 21.26667,
+      "over70": 5.66667,
+      "max_gap_ms": 74.77637
+    },
+    "45-50": {
+      "fps": 23.73333,
+      "over70": 2,
+      "max_gap_ms": 188.60293
+    }
+  },
+  "runs": [
+    {
+      "index": 0,
+      "tick_windows": {
+        "first_second": 27,
+        "w1": 726,
+        "w2": 776,
+        "possible_start_phase_ms": [
+          0.11886,
+          10.0
+        ]
+      },
+      "over_ms": {
+        "70": 8,
+        "75": 8,
+        "90": 3
+      },
+      "plan_generation_at_stop": 1552,
+      "sha256": {
+        "frame": "453e103b6699636fecb0f776a5498e1b2cd5edb07736a502cce0c6253526a39e",
+        "stop": "6992e2325ffbf7a1c147f95a04469f8ba7543c26ddcfefa1f4caab93a5e81142",
+        "game-last": "67044ef75ea5f0b1a462ce72cb2582caad8a411d5fcb812e88bd751962b50a3c",
+        "progress": "cc28bb0f8dcad3b1345b0b7f00a845127d9692aa39ee942d5285bc49a02c26b9"
+      },
+      "frames": 1529,
+      "generation": 1551,
+      "partial": true,
+      "last_ack_s": 59.959881,
+      "cadence": {
+        "first_ms": 59.0263,
+        "intervals": 1528,
+        "truncated": false,
+        "median_ms": 33.4019,
+        "p95_ms": 64.0,
+        "max_ms": 199.8263,
+        "over70": 8
+      },
+      "peaks": [
+        {
+          "ack_s": 10.741443,
+          "frame": 312,
+          "generation": 319,
+          "generation_minus_serial": 7,
+          "gap_ms": 149.8416,
+          "first_d1_ms": 128.9035,
+          "ready_to_d1_ms": 0.0096,
+          "d0_bracket_ms": 0.1431,
+          "data_ms": 3.728,
+          "last_d2_to_commit_ms": 0.3023,
+          "commit_to_seal_ms": 2.4067,
+          "seal_to_wire_ms": 3.5697,
+          "wire_to_ack_ms": 10.9314
+        },
+        {
+          "ack_s": 10.774796,
+          "frame": 313,
+          "generation": 320,
+          "generation_minus_serial": 7,
+          "gap_ms": 33.3606,
+          "first_d1_ms": 12.3566,
+          "ready_to_d1_ms": 0.0096,
+          "d0_bracket_ms": 0.1431,
+          "data_ms": 1.9567,
+          "last_d2_to_commit_ms": 0.3024,
+          "commit_to_seal_ms": 2.437,
+          "seal_to_wire_ms": 3.5341,
+          "wire_to_ack_ms": 12.7737
+        },
+        {
+          "ack_s": 49.36053,
+          "frame": 1269,
+          "generation": 1289,
+          "generation_minus_serial": 20,
+          "gap_ms": 199.8035,
+          "first_d1_ms": 178.7864,
+          "ready_to_d1_ms": 0.0096,
+          "d0_bracket_ms": 0.1431,
+          "data_ms": 1.9559,
+          "last_d2_to_commit_ms": 0.3024,
+          "commit_to_seal_ms": 2.4379,
+          "seal_to_wire_ms": 3.5666,
+          "wire_to_ack_ms": 12.7543
+        },
+        {
+          "ack_s": 58.431927,
+          "frame": 1487,
+          "generation": 1509,
+          "generation_minus_serial": 22,
+          "gap_ms": 101.8683,
+          "first_d1_ms": 44.433,
+          "ready_to_d1_ms": 0.0096,
+          "d0_bracket_ms": 0.1431,
+          "data_ms": 9.171,
+          "last_d2_to_commit_ms": 0.3394,
+          "commit_to_seal_ms": 19.5631,
+          "seal_to_wire_ms": 6.6672,
+          "wire_to_ack_ms": 21.6946
+        }
+      ],
+      "tail": {
+        "receiver_error": 0,
+        "video_error": 0,
+        "window_error": 2,
+        "sink_error": 2,
+        "plan_error": 0,
+        "sent": 27976,
+        "retired": 27975
+      },
+      "spi_ms_per_display": {
+        "D0": 4.8545,
+        "D1": 3.3058,
+        "D2": 0.6083,
+        "D3": 0.0334,
+        "E0": 4.9742,
+        "E1": 3.3423,
+        "E8": 1.1599,
+        "E9": 0.2907,
+        "EA": 0.0311
+      },
+      "spi_calls": {
+        "D0": 222034,
+        "D1": 27824,
+        "D2": 27824,
+        "D3": 1530,
+        "E0": 145254,
+        "E1": 27976,
+        "E8": 33851,
+        "E9": 2869,
+        "EA": 1529
+      },
+      "windows": {
+        "0-60": {
+          "acks": 1529,
+          "fps": 25.48333,
+          "max_gap_ms": 199.8263,
+          "over70": 8,
+          "approx_vblank_counts": {
+            "1": 142,
+            "2": 802,
+            "3": 502,
+            "4": 74,
+            "5": 5,
+            "6": 1,
+            "9": 1,
+            "12": 1
+          },
+          "frame_starts": 1529,
+          "per_start": {
+            "receive_ms": 10.4774,
+            "plan_ms": 6.0889,
+            "seal_ms": 22.1321,
+            "tile_bytes": 572.3584,
+            "map_dirty": 4.9686,
+            "d0_calls": 145.2152,
+            "queue_e0": 41.0307,
+            "display_e0": 53.9686,
+            "e1_bytes": 1945.0543,
+            "e9_bytes": 164.7874,
+            "d1_d2_d3_bytes": 2075.8934,
+            "e8_calls": 22.1393,
+            "wire_2625_ms": 12.7565,
+            "wire_5250_ms": 6.3783
+          }
+        },
+        "0-10": {
+          "acks": 293,
+          "fps": 29.3,
+          "max_gap_ms": 69.6808,
+          "over70": 0,
+          "approx_vblank_counts": {
+            "1": 33,
+            "2": 216,
+            "3": 40,
+            "4": 3
+          },
+          "frame_starts": 294,
+          "per_start": {
+            "receive_ms": 12.8231,
+            "plan_ms": 4.6599,
+            "seal_ms": 16.1224,
+            "tile_bytes": 197.551,
+            "map_dirty": 4.6463,
+            "d0_calls": 144.9286,
+            "queue_e0": 33.1701,
+            "display_e0": 35.0748,
+            "e1_bytes": 1582.9048,
+            "e9_bytes": 64.7551,
+            "d1_d2_d3_bytes": 1914.1327,
+            "e8_calls": 9.1156,
+            "wire_2625_ms": 10.855,
+            "wire_5250_ms": 5.4275
+          }
+        },
+        "10-15": {
+          "acks": 130,
+          "fps": 26.0,
+          "max_gap_ms": 149.8453,
+          "over70": 1,
+          "approx_vblank_counts": {
+            "1": 3,
+            "2": 99,
+            "3": 18,
+            "4": 9,
+            "9": 1
+          },
+          "frame_starts": 130,
+          "per_start": {
+            "receive_ms": 14.5385,
+            "plan_ms": 3.9231,
+            "seal_ms": 19.4615,
+            "tile_bytes": 364.3077,
+            "map_dirty": 4.6615,
+            "d0_calls": 168.8,
+            "queue_e0": 36.3769,
+            "display_e0": 47.4615,
+            "e1_bytes": 1648.0846,
+            "e9_bytes": 109.4923,
+            "d1_d2_d3_bytes": 1850.0615,
+            "e8_calls": 15.7923,
+            "wire_2625_ms": 10.9947,
+            "wire_5250_ms": 5.4974
+          }
+        },
+        "15-25": {
+          "acks": 216,
+          "fps": 21.6,
+          "max_gap_ms": 69.12,
+          "over70": 0,
+          "approx_vblank_counts": {
+            "1": 7,
+            "2": 58,
+            "3": 127,
+            "4": 24
+          },
+          "frame_starts": 216,
+          "per_start": {
+            "receive_ms": 6.25,
+            "plan_ms": 9.1667,
+            "seal_ms": 30.6481,
+            "tile_bytes": 1095.1111,
+            "map_dirty": 9.8148,
+            "d0_calls": 136.3426,
+            "queue_e0": 50.7222,
+            "display_e0": 80.6713,
+            "e1_bytes": 2899.6713,
+            "e9_bytes": 299.6019,
+            "d1_d2_d3_bytes": 2443.912,
+            "e8_calls": 36.9306,
+            "wire_2625_ms": 17.1983,
+            "wire_5250_ms": 8.5991
+          }
+        },
+        "45-50": {
+          "acks": 124,
+          "fps": 24.8,
+          "max_gap_ms": 199.8263,
+          "over70": 1,
+          "approx_vblank_counts": {
+            "1": 12,
+            "2": 63,
+            "3": 42,
+            "4": 6,
+            "12": 1
+          },
+          "frame_starts": 124,
+          "per_start": {
+            "receive_ms": 10.3226,
+            "plan_ms": 4.9194,
+            "seal_ms": 24.9194,
+            "tile_bytes": 546.8387,
+            "map_dirty": 2.0484,
+            "d0_calls": 150.4677,
+            "queue_e0": 43.3871,
+            "display_e0": 61.7581,
+            "e1_bytes": 1708.25,
+            "e9_bytes": 159.7903,
+            "d1_d2_d3_bytes": 2276.4516,
+            "e8_calls": 18.4355,
+            "wire_2625_ms": 12.6308,
+            "wire_5250_ms": 6.3154
+          }
+        }
+      }
+    },
+    {
+      "index": 1,
+      "tick_windows": {
+        "first_second": 27,
+        "w1": 719,
+        "w2": 758,
+        "possible_start_phase_ms": [
+          0.0,
+          4.06857
+        ]
+      },
+      "over_ms": {
+        "70": 42,
+        "75": 11,
+        "90": 3
+      },
+      "plan_generation_at_stop": 1531,
+      "sha256": {
+        "frame": "8ddb7e668ceb0fa5d2ac26e87874543d1e239e48381c0596c2f4cfc38a446aaa",
+        "stop": "e5f6009769515a0f31c0e399c4864cc62ac9b6a3802cf0722184d31d7818f347",
+        "game-last": "1df9bb4e38c6230ad530d48c8b4eb7abeadf8a28a19d47b1cc27b94258a5fa46",
+        "progress": "0ee7ce003cd15f9ec6f715caf63b7e00f7c37ee9ff0296c101c2bbcbc2196a3e"
+      },
+      "frames": 1504,
+      "generation": 1530,
+      "partial": true,
+      "last_ack_s": 59.955931,
+      "cadence": {
+        "first_ms": 71.5337,
+        "intervals": 1503,
+        "truncated": false,
+        "median_ms": 33.3775,
+        "p95_ms": 60.5135,
+        "max_ms": 183.0278,
+        "over70": 42
+      },
+      "peaks": [
+        {
+          "ack_s": 10.73725,
+          "frame": 309,
+          "generation": 317,
+          "generation_minus_serial": 8,
+          "gap_ms": 166.4494,
+          "first_d1_ms": 149.07,
+          "ready_to_d1_ms": 0.0096,
+          "d0_bracket_ms": 0.1431,
+          "data_ms": 3.728,
+          "last_d2_to_commit_ms": 0.3023,
+          "commit_to_seal_ms": 2.4066,
+          "seal_to_wire_ms": 3.6901,
+          "wire_to_ack_ms": 7.2524
+        },
+        {
+          "ack_s": 10.770554,
+          "frame": 310,
+          "generation": 318,
+          "generation_minus_serial": 8,
+          "gap_ms": 33.2941,
+          "first_d1_ms": 15.887,
+          "ready_to_d1_ms": 0.0096,
+          "d0_bracket_ms": 0.1431,
+          "data_ms": 1.9567,
+          "last_d2_to_commit_ms": 0.3024,
+          "commit_to_seal_ms": 2.2432,
+          "seal_to_wire_ms": 3.814,
+          "wire_to_ack_ms": 9.0909
+        },
+        {
+          "ack_s": 49.356361,
+          "frame": 1248,
+          "generation": 1269,
+          "generation_minus_serial": 21,
+          "gap_ms": 183.0258,
+          "first_d1_ms": 165.5918,
+          "ready_to_d1_ms": 0.0096,
+          "d0_bracket_ms": 0.1431,
+          "data_ms": 1.9601,
+          "last_d2_to_commit_ms": 0.3023,
+          "commit_to_seal_ms": 2.4379,
+          "seal_to_wire_ms": 3.6901,
+          "wire_to_ack_ms": 9.0436
+        },
+        {
+          "ack_s": 58.441094,
+          "frame": 1462,
+          "generation": 1488,
+          "generation_minus_serial": 26,
+          "gap_ms": 149.6834,
+          "first_d1_ms": 82.4552,
+          "ready_to_d1_ms": 0.0096,
+          "d0_bracket_ms": 0.1431,
+          "data_ms": 9.2299,
+          "last_d2_to_commit_ms": 0.3393,
+          "commit_to_seal_ms": 20.2336,
+          "seal_to_wire_ms": 6.201,
+          "wire_to_ack_ms": 31.2244
+        }
+      ],
+      "tail": {
+        "receiver_error": 0,
+        "video_error": 0,
+        "window_error": 2,
+        "sink_error": 2,
+        "plan_error": 0,
+        "sent": 27731,
+        "retired": 27730
+      },
+      "spi_ms_per_display": {
+        "D0": 4.7162,
+        "D1": 3.2941,
+        "D2": 0.6078,
+        "D3": 0.0334,
+        "E0": 5.5267,
+        "E1": 3.3651,
+        "E8": 1.1764,
+        "E9": 0.2947,
+        "EA": 0.0311
+      },
+      "spi_calls": {
+        "D0": 212158,
+        "D1": 27339,
+        "D2": 27339,
+        "D3": 1505,
+        "E0": 158749,
+        "E1": 27731,
+        "E8": 33774,
+        "E9": 2827,
+        "EA": 1504
+      },
+      "windows": {
+        "0-60": {
+          "acks": 1504,
+          "fps": 25.06667,
+          "max_gap_ms": 183.0278,
+          "over70": 42,
+          "approx_vblank_counts": {
+            "1": 107,
+            "2": 819,
+            "3": 480,
+            "4": 86,
+            "5": 8,
+            "9": 1,
+            "10": 1,
+            "11": 1
+          },
+          "frame_starts": 1504,
+          "per_start": {
+            "receive_ms": 7.7194,
+            "plan_ms": 6.1037,
+            "seal_ms": 25.5519,
+            "tile_bytes": 582.4362,
+            "map_dirty": 4.8783,
+            "d0_calls": 141.0625,
+            "queue_e0": 42.5392,
+            "display_e0": 63.012,
+            "e1_bytes": 1958.2154,
+            "e9_bytes": 167.383,
+            "d1_d2_d3_bytes": 2068.3145,
+            "e8_calls": 22.4561,
+            "wire_2625_ms": 12.7814,
+            "wire_5250_ms": 6.3907
+          }
+        },
+        "0-10": {
+          "acks": 290,
+          "fps": 29.0,
+          "max_gap_ms": 67.389,
+          "over70": 0,
+          "approx_vblank_counts": {
+            "1": 38,
+            "2": 199,
+            "3": 49,
+            "4": 3
+          },
+          "frame_starts": 291,
+          "per_start": {
+            "receive_ms": 5.7388,
+            "plan_ms": 4.3299,
+            "seal_ms": 23.9519,
+            "tile_bytes": 229.2234,
+            "map_dirty": 3.3849,
+            "d0_calls": 129.0653,
+            "queue_e0": 35.9003,
+            "display_e0": 56.7663,
+            "e1_bytes": 1546.8729,
+            "e9_bytes": 73.4158,
+            "d1_d2_d3_bytes": 1918.3196,
+            "e8_calls": 9.7938,
+            "wire_2625_ms": 10.7843,
+            "wire_5250_ms": 5.3922
+          }
+        },
+        "10-15": {
+          "acks": 131,
+          "fps": 26.2,
+          "max_gap_ms": 166.4488,
+          "over70": 3,
+          "approx_vblank_counts": {
+            "1": 7,
+            "2": 93,
+            "3": 24,
+            "4": 6,
+            "10": 1
+          },
+          "frame_starts": 131,
+          "per_start": {
+            "receive_ms": 12.0611,
+            "plan_ms": 4.5802,
+            "seal_ms": 20.687,
+            "tile_bytes": 378.0153,
+            "map_dirty": 4.2137,
+            "d0_calls": 164.4198,
+            "queue_e0": 36.4275,
+            "display_e0": 47.4046,
+            "e1_bytes": 1603.9313,
+            "e9_bytes": 113.0382,
+            "d1_d2_d3_bytes": 1836.1603,
+            "e8_calls": 15.1908,
+            "wire_2625_ms": 10.8286,
+            "wire_5250_ms": 5.4143
+          }
+        },
+        "15-25": {
+          "acks": 211,
+          "fps": 21.1,
+          "max_gap_ms": 72.899,
+          "over70": 13,
+          "approx_vblank_counts": {
+            "1": 3,
+            "2": 61,
+            "3": 110,
+            "4": 37
+          },
+          "frame_starts": 211,
+          "per_start": {
+            "receive_ms": 5.3081,
+            "plan_ms": 9.7156,
+            "seal_ms": 32.3223,
+            "tile_bytes": 1097.0237,
+            "map_dirty": 11.4882,
+            "d0_calls": 133.8815,
+            "queue_e0": 52.4028,
+            "display_e0": 86.8009,
+            "e1_bytes": 3085.891,
+            "e9_bytes": 300.3033,
+            "d1_d2_d3_bytes": 2457.4692,
+            "e8_calls": 38.237,
+            "wire_2625_ms": 17.8093,
+            "wire_5250_ms": 8.9046
+          }
+        },
+        "45-50": {
+          "acks": 113,
+          "fps": 22.6,
+          "max_gap_ms": 183.0278,
+          "over70": 3,
+          "approx_vblank_counts": {
+            "2": 56,
+            "3": 49,
+            "4": 6,
+            "5": 1,
+            "11": 1
+          },
+          "frame_starts": 113,
+          "per_start": {
+            "receive_ms": 11.5929,
+            "plan_ms": 5.4867,
+            "seal_ms": 26.6372,
+            "tile_bytes": 619.469,
+            "map_dirty": 1.9912,
+            "d0_calls": 170.0708,
+            "queue_e0": 52.885,
+            "display_e0": 65.354,
+            "e1_bytes": 1718.5133,
+            "e9_bytes": 177.8407,
+            "d1_d2_d3_bytes": 2227.3451,
+            "e8_calls": 21.0088,
+            "wire_2625_ms": 12.5675,
+            "wire_5250_ms": 6.2837
+          }
+        }
+      }
+    },
+    {
+      "index": 2,
+      "tick_windows": {
+        "first_second": 27,
+        "w1": 721,
+        "w2": 768,
+        "possible_start_phase_ms": [
+          1.45371,
+          9.23733
+        ]
+      },
+      "over_ms": {
+        "70": 18,
+        "75": 18,
+        "90": 3
+      },
+      "plan_generation_at_stop": 1541,
+      "sha256": {
+        "frame": "03661edc54ffb1d9b89115136a1c529b09851212283d61f4f5fc4026ff65526c",
+        "stop": "bbc390c7f9f7a5eff997c58f842cc856f6448afe8f9594c2a6994de4e9445455",
+        "game-last": "ea10cf99376f541934b37c53aace2426394c382921f053586e05649165d99cc1",
+        "progress": "f8e60266bdced95c073b63fb3452fc37273feeef5221f24eaa23b1551d4ed247"
+      },
+      "frames": 1516,
+      "generation": 1540,
+      "partial": true,
+      "last_ack_s": 59.950763,
+      "cadence": {
+        "first_ms": 66.2918,
+        "intervals": 1515,
+        "truncated": false,
+        "median_ms": 33.4263,
+        "p95_ms": 66.0968,
+        "max_ms": 183.0278,
+        "over70": 18
+      },
+      "peaks": [
+        {
+          "ack_s": 10.748562,
+          "frame": 311,
+          "generation": 319,
+          "generation_minus_serial": 8,
+          "gap_ms": 183.0305,
+          "first_d1_ms": 154.4094,
+          "ready_to_d1_ms": 0.0096,
+          "d0_bracket_ms": 0.1431,
+          "data_ms": 3.728,
+          "last_d2_to_commit_ms": 0.3023,
+          "commit_to_seal_ms": 2.4067,
+          "seal_to_wire_ms": 3.6893,
+          "wire_to_ack_ms": 18.4947
+        },
+        {
+          "ack_s": 10.765239,
+          "frame": 312,
+          "generation": 320,
+          "generation_minus_serial": 8,
+          "gap_ms": 16.677,
+          "first_d1_ms": 4.6716,
+          "ready_to_d1_ms": 0.0096,
+          "d0_bracket_ms": 0.1431,
+          "data_ms": 1.9567,
+          "last_d2_to_commit_ms": 0.3024,
+          "commit_to_seal_ms": 2.2432,
+          "seal_to_wire_ms": 3.7244,
+          "wire_to_ack_ms": 3.7787
+        },
+        {
+          "ack_s": 49.351095,
+          "frame": 1257,
+          "generation": 1277,
+          "generation_minus_serial": 20,
+          "gap_ms": 182.9659,
+          "first_d1_ms": 170.9216,
+          "ready_to_d1_ms": 0.0096,
+          "d0_bracket_ms": 0.1431,
+          "data_ms": 1.9562,
+          "last_d2_to_commit_ms": 0.3023,
+          "commit_to_seal_ms": 2.4378,
+          "seal_to_wire_ms": 3.565,
+          "wire_to_ack_ms": 3.7829
+        },
+        {
+          "ack_s": 58.435925,
+          "frame": 1474,
+          "generation": 1498,
+          "generation_minus_serial": 24,
+          "gap_ms": 116.4973,
+          "first_d1_ms": 54.6085,
+          "ready_to_d1_ms": 0.0096,
+          "d0_bracket_ms": 0.1431,
+          "data_ms": 9.2347,
+          "last_d2_to_commit_ms": 0.3394,
+          "commit_to_seal_ms": 20.9041,
+          "seal_to_wire_ms": 8.0526,
+          "wire_to_ack_ms": 23.358
+        }
+      ],
+      "tail": {
+        "receiver_error": 0,
+        "video_error": 0,
+        "window_error": 2,
+        "sink_error": 2,
+        "plan_error": 0,
+        "sent": 28378,
+        "retired": 28377
+      },
+      "spi_ms_per_display": {
+        "D0": 4.7212,
+        "D1": 3.2948,
+        "D2": 0.6075,
+        "D3": 0.0334,
+        "E0": 5.2562,
+        "E1": 3.4162,
+        "E8": 1.1608,
+        "E9": 0.2938,
+        "EA": 0.0311
+      },
+      "spi_calls": {
+        "D0": 214104,
+        "D1": 27561,
+        "D2": 27561,
+        "D3": 1517,
+        "E0": 152180,
+        "E1": 28378,
+        "E8": 33591,
+        "E9": 2849,
+        "EA": 1516
+      },
+      "windows": {
+        "0-60": {
+          "acks": 1516,
+          "fps": 25.26667,
+          "max_gap_ms": 183.0278,
+          "over70": 18,
+          "approx_vblank_counts": {
+            "1": 20,
+            "2": 1049,
+            "3": 335,
+            "4": 93,
+            "5": 15,
+            "7": 1,
+            "11": 2
+          },
+          "frame_starts": 1516,
+          "per_start": {
+            "receive_ms": 11.5633,
+            "plan_ms": 6.095,
+            "seal_ms": 21.2863,
+            "tile_bytes": 580.0844,
+            "map_dirty": 5.6359,
+            "d0_calls": 141.2296,
+            "queue_e0": 43.0396,
+            "display_e0": 57.343,
+            "e1_bytes": 1988.0191,
+            "e9_bytes": 166.7982,
+            "d1_d2_d3_bytes": 2068.8021,
+            "e8_calls": 22.1577,
+            "wire_2625_ms": 12.872,
+            "wire_5250_ms": 6.436
+          }
+        },
+        "0-10": {
+          "acks": 292,
+          "fps": 29.2,
+          "max_gap_ms": 67.1208,
+          "over70": 0,
+          "approx_vblank_counts": {
+            "1": 2,
+            "2": 277,
+            "3": 9,
+            "4": 3
+          },
+          "frame_starts": 293,
+          "per_start": {
+            "receive_ms": 10.1024,
+            "plan_ms": 4.4369,
+            "seal_ms": 18.942,
+            "tile_bytes": 228.314,
+            "map_dirty": 4.6621,
+            "d0_calls": 125.6587,
+            "queue_e0": 36.6143,
+            "display_e0": 52.2833,
+            "e1_bytes": 1597.8396,
+            "e9_bytes": 73.0922,
+            "d1_d2_d3_bytes": 1913.5631,
+            "e8_calls": 10.1126,
+            "wire_2625_ms": 10.9242,
+            "wire_5250_ms": 5.4621
+          }
+        },
+        "10-15": {
+          "acks": 131,
+          "fps": 26.2,
+          "max_gap_ms": 183.0278,
+          "over70": 2,
+          "approx_vblank_counts": {
+            "1": 6,
+            "2": 100,
+            "3": 14,
+            "4": 9,
+            "5": 1,
+            "11": 1
+          },
+          "frame_starts": 131,
+          "per_start": {
+            "receive_ms": 11.5267,
+            "plan_ms": 4.1221,
+            "seal_ms": 21.9084,
+            "tile_bytes": 325.2519,
+            "map_dirty": 3.7634,
+            "d0_calls": 155.9847,
+            "queue_e0": 36.7252,
+            "display_e0": 65.0534,
+            "e1_bytes": 1447.8321,
+            "e9_bytes": 99.6031,
+            "d1_d2_d3_bytes": 1806.6183,
+            "e8_calls": 14.855,
+            "wire_2625_ms": 10.2219,
+            "wire_5250_ms": 5.1109
+          }
+        },
+        "15-25": {
+          "acks": 211,
+          "fps": 21.1,
+          "max_gap_ms": 82.3101,
+          "over70": 4,
+          "approx_vblank_counts": {
+            "1": 3,
+            "2": 65,
+            "3": 106,
+            "4": 33,
+            "5": 4
+          },
+          "frame_starts": 211,
+          "per_start": {
+            "receive_ms": 8.8626,
+            "plan_ms": 9.8578,
+            "seal_ms": 28.2464,
+            "tile_bytes": 1106.2749,
+            "map_dirty": 11.6351,
+            "d0_calls": 138.3981,
+            "queue_e0": 53.7583,
+            "display_e0": 75.5782,
+            "e1_bytes": 3105.2844,
+            "e9_bytes": 302.6161,
+            "d1_d2_d3_bytes": 2455.6303,
+            "e8_calls": 38.4787,
+            "wire_2625_ms": 17.8698,
+            "wire_5250_ms": 8.9349
+          }
+        },
+        "45-50": {
+          "acks": 119,
+          "fps": 23.8,
+          "max_gap_ms": 182.9547,
+          "over70": 2,
+          "approx_vblank_counts": {
+            "2": 72,
+            "3": 39,
+            "4": 6,
+            "5": 1,
+            "11": 1
+          },
+          "frame_starts": 119,
+          "per_start": {
+            "receive_ms": 16.8067,
+            "plan_ms": 5.8824,
+            "seal_ms": 18.2353,
+            "tile_bytes": 601.1429,
+            "map_dirty": 1.8992,
+            "d0_calls": 173.4202,
+            "queue_e0": 48.2773,
+            "display_e0": 46.042,
+            "e1_bytes": 1694.958,
+            "e9_bytes": 172.9412,
+            "d1_d2_d3_bytes": 2239.7143,
+            "e8_calls": 19.9244,
+            "wire_2625_ms": 12.5184,
+            "wire_5250_ms": 6.2592
+          }
+        }
+      }
+    }
+  ],
+  "change_from_1412": {
+    "0-60": {
+      "fps": 9.08055,
+      "over70": -132.83333,
+      "max_gap_ms": 5.39225
+    },
+    "0-10": {
+      "fps": 10.16667,
+      "over70": -2.5,
+      "max_gap_ms": -40.00507
+    },
+    "10-15": {
+      "fps": 9.43333,
+      "over70": -12.5,
+      "max_gap_ms": -16.22147
+    },
+    "15-25": {
+      "fps": 8.16667,
+      "over70": -64.33333,
+      "max_gap_ms": -26.03888
+    },
+    "45-50": {
+      "fps": 7.93333,
+      "over70": -4,
+      "max_gap_ms": 5.36788
+    }
+  }
+}

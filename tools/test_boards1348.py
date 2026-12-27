@@ -69,10 +69,12 @@ def play(root,key,control=False):
     print('PASS',root.name,key,flush=True)
 
 
-def boot(root,name):
+def boot(root,name,*,extra=False):
     small=name=='mx195s'
     size,prg,ident,arg=(0xa0000,0x80000,'a0',70) if small else (0xc0000,0x80000,'9f',66)
     if name=='192':ident,arg='88',74
+    if extra and name=='dds':size,prg,arg=0x80000,0x40000,82
+    if extra and name=='metalv':ident,arg='88',90
     bus=(spi.TESTS/'namco1099_loader.sv').read_text()
     tb=bus[:bus.index(' nes_rom_spi_check')].replace("8'h92","8'h"+ident).replace('[20:0]', '[19:0]')
     tb+="""
@@ -171,6 +173,10 @@ def boot(root,name):
 endmodule
 """
     files='nes_rom_loader nes_rom_physical nes_rom_boot nes_rom_spi nes_domain_reset124 nes_source_epoch207 nes_spi_boot nes_capture_lease201'
+    if extra:
+        tb=tb.replace('k!=75)', 'k!=75 && k!=82 && k!=83 && k!=90 && k!=91)')
+        tb=tb.replace('top.mx_192!==(MODE_ARG==74)', '''top.mx_192!==(MODE_ARG==74 || MODE_ARG==90) ||
+      top.mx_v!==(MODE_ARG==90) || top.mx_short!==(MODE_ARG==82)''')
     tb=tb.replace('SIZE_VALUE',str(size)).replace('PRG_VALUE',str(prg)).replace('MODE_ARG',str(arg))
     # Independent data for the two physical lanes, including the transposed CHR planes.
     tb=tb.replace("16'ha6a6","16'h5aa6").replace("8'ha6","((address<"+str(prg)+" ? address&1 : (address>>3)&1) ? 8'ha6 : 8'h5a)")

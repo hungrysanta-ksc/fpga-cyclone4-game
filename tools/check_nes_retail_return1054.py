@@ -198,8 +198,9 @@ def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image
                         assert total==524288 and (board==0x9e or (board==0x98 and not raw[6]&1))
                         begin=71 if board==0x9e else 67
                     if mxr:
-                        assert total==(655360 if board==0xa0 else 786432)
-                        begin={0x88:75,0x9f:67,0xa0:71}[board]
+                        begin={(0x88,786432):75,(0x9f,786432):67,
+                               (0xa0,655360):71,(0x9f,524288):83}[board,total]
+                        if board==0x88 and raw[6]&1:begin+=16
                     if mx_v1:
                         assert (board,total) in ((0x9f,786432),(0xa0,655360))
                         begin=71 if board==0xa0 else 67
@@ -334,7 +335,7 @@ def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image
     for name in names:
         addr=m.sym[name]&~1
         device_hooks.append(u.hook_add(UC_HOOK_CODE,device,name,addr,addr))
-    finished=m.call('nes_menu_diagnostic_run',path,instructions=500000000 if board in (0x90,0xbb,0xbc) else 150000000)
+    finished=m.call('nes_menu_diagnostic_run',path,instructions=500000000 if board in (0x90,0xbb,0xbc,0xbf,0xc1) else 150000000)
     if session is not None:
         for hook in device_hooks:u.hook_del(hook)
     if not revised and retry_delays:

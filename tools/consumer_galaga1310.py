@@ -7,17 +7,22 @@ from edge_galaga1309 import scenes,layout,Trial,blocks
 from stage_nes_slots1310 import ROOT,link,prev
 from itertools import islice
 
-def run(target,mode,stream,offsets,folder,delay_us=0,*,sink=None,board=None,instrument=None):
+def run(target,mode,stream,offsets,folder,delay_us=0,*,sink=None,board=None,instrument=None,skew=0):
     folder.mkdir(parents=True,exist_ok=True)
     peer=Trial(target,mode,offsets)
     peer.restart(stream)
     if board is not None:
         peer.uc.mem_write(peer.symbols['nes_board_id'],bytes([board]))
-    for i in [1,2,3]:assert peer.play_frame(i)
+    for i in range(1,len(stream)+1):assert peer.play_frame(i)
     program=bytes.fromhex((sink or prev.ROOT/'nr0/sink-program.hex').read_text())
     rom=bytearray(b'\xff'*32768)
     rom[:len(program)]=program
     rom[-64:]=program[0x13c0:0x1400]
+    if skew:
+        assert rom[0x1b00:0x1b0d]==bytes([255])*13
+        # A test trampoline moves reset relative to the free-running beam.
+        rom[-4:-2]=bytes.fromhex('00 9b')
+        rom[0x1b00:0x1b0d]=bytes.fromhex('18 fb c2 10 a2')+skew.to_bytes(2,'little')+bytes.fromhex('ca d0 fd 4c 00 80')
     script=(REPO/'tests/nes-functional/retail_poll1193.lua').read_text()
     script='local ready=0\n'+script.replace('    if not packet then','''    if emu.getState().masterClock<ready then return 0 end
     if not packet then''')
@@ -50,7 +55,7 @@ def run(target,mode,stream,offsets,folder,delay_us=0,*,sink=None,board=None,inst
                     page[a:a+len(data)]=data
                 if p[0]==3:expected.append(bytes(pages[(word(8)-1)%2]))
                 f.write(p.hex()+'\n'+('00'*word(14) if p[0]==7 else '')+'\n')
-        (work/'test.lua').write_text('BASE="'+work.as_posix()+'"; LAST=3\n'+script)
+        (work/'test.lua').write_text('BASE="'+work.as_posix()+'"; LAST='+str(len(stream))+'\n'+script)
         with (folder/'mesen.log').open('wb') as log:
             r=subprocess.run([str(MESEN),'--testRunner',str(work/'test.lua'),str(work/'consumer.sfc'),
                 '--timeout=15','--doNotSaveSettings','--enableStdout','--debug.scriptWindow.allowIoOsAccess=true'],
@@ -63,7 +68,7 @@ def run(target,mode,stream,offsets,folder,delay_us=0,*,sink=None,board=None,inst
             observed=(work/f'map{g}').read_bytes()
             assert observed==v,(g,observed[:20],v[:20])
     stats=[]
-    for g in ('1','2','3'):
+    for g in map(str,range(1,len(stream)+1)):
         events=[s.split() for s in lines if s.startswith(('head','retire')) and s.endswith(' '+g)]
         assert len(events)%2==0
         groups={}
@@ -72,7 +77,7 @@ def run(target,mode,stream,offsets,folder,delay_us=0,*,sink=None,board=None,inst
             key={1:'begin',3:'seal',7:'tile'}.get(int(a[4]),'section'+a[5])
             groups[key]=groups.get(key,0)+int(b[1])-int(a[1])
         stats.append(dict(packets=len(events)//2,clocks=groups,final=int(events[-1][1]),line=int(events[-1][2])))
-    print(folder.name,delay_us,stats[1]["clocks"]["section2"],stats[1]["final"]-stats[0]["final"],flush=True)
+    print(folder.name,delay_us,stats[1]["clocks"].get("section2",0),stats[1]["final"]-stats[0]["final"],flush=True)
     return stats
 
 def main(trial):
