@@ -19,12 +19,12 @@ def arguments(description):
     parser = argparse.ArgumentParser(description=description)
     parser.add_argument("--downloads", type=Path, default=Path.home() / "Downloads")
     parser.add_argument("--motion", type=Path)
-    parser.add_argument("--edition", type=int, choices=(1431, 1432))
+    parser.add_argument("--edition", type=int, choices=(1431, 1432, 1433))
     args = parser.parse_args()
     if args.edition is None:
-        args.edition = 1431 if args.motion and "nes-window1431" in args.motion.parts else 1432
+        args.edition = next((n for n in (1431, 1433) if args.motion and f"nes-window{n}" in args.motion.parts), 1432)
     if args.motion is None:
-        args.motion = PROBES / f"nes-window{args.edition}/motion"
+        args.motion = PROBES / f"nes-window{args.edition}" / ("shared" if args.edition == 1433 else "motion")
     return args
 
 
@@ -102,7 +102,7 @@ def replay(args, mode, images):
         restore(m, slot, images[key])
         if debug:
             _, _, serial, crc = IDENTITY[slot]
-            expected = slot if args.edition == 1432 or slot == 1 else 0
+            expected = slot if args.edition in (1432, 1433) or slot == 1 else 0
             armed[slot] = check_header(m, args.edition, expected, (ROM_CRC, serial, crc))
     result = dict(restored_banks=list(SELECTED.values()), payloads_and_resume=True)
     if debug:
@@ -113,13 +113,13 @@ def replay(args, mode, images):
         check_header(m, args.edition, 0, prior)
         for slot in (3, 4):
             restore(m, slot, images["2a"])
-            armed[slot] = check_header(m, args.edition, slot if args.edition == 1432 else 0, (ROM_CRC, *stale))
+            armed[slot] = check_header(m, args.edition, slot if args.edition in (1432, 1433) else 0, (ROM_CRC, *stale))
         restore(m, 1, images["2a"], FOREIGN_CRC)
         check_header(m, args.edition, 0, (FOREIGN_CRC, *stale))
         m.u.mem_write(m.sym["ff3_next_slot"], b"\x05")
         if m.call("nes_restore_boot_battery"):
             raise AssertionError("accepted invalid checkpoint slot 5")
-        check_header(m, args.edition, 0, (0, 0, 0) if args.edition == 1432 else (FOREIGN_CRC, *stale))
+        check_header(m, args.edition, 0, (0, 0, 0) if args.edition in (1432, 1433) else (FOREIGN_CRC, *stale))
         result.update(armed_slot_by_restore=armed, synthetic_slots=[3, 4], foreign_rom_disarmed=True,
                       battery_disarmed=True, session_provenance_cleared=not any(prior), invalid_slot_rejected=True)
     if m.writes or before != card:

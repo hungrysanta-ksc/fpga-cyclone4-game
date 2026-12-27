@@ -15,7 +15,7 @@ def measure(data, expected_identity=None):
     if len(data)<HEADER.size:
         raise ValueError('truncated DM61 header')
     _,edition,slot,*_=HEADER.unpack_from(data)
-    if edition==1432 and len(data)!=DM61_BYTES+TRAFFIC.size:
+    if edition in (1432,1433) and len(data)!=DM61_BYTES+TRAFFIC.size:
         raise ValueError('expected a full DQ41 recording')
     return decode(data, expected_identity)
 
