@@ -8,10 +8,10 @@ from prepare_fps1427 import FINAL, NEW, OLD, OUT, TREE
 from spi_fps1414 import run as spi
 
 
-def pins(key,root):
+def pins(key,root,ref=None):
     # ppu_valid is consumed only with ppu_read. Compare even the unknown
     # bits of every other tap, PPU pixel and elapsed clock exactly.
-    a=(pc.NEW/(key+'-pins.txt')).read_bytes().splitlines()
+    a=((ref or pc.NEW)/(key+'-pins.txt')).read_bytes().splitlines()
     b=(root/(key+'-pins.txt')).read_bytes().splitlines()
     assert len(a)==len(b)>76000
     changed=0
@@ -27,13 +27,8 @@ def pins(key,root):
     return dict(samples=len(a),idle_valid_only=changed)
 
 
-def sample(key,phase,old):
-    root = pc.NEW if old else NEW/('phase'+str(phase))
-    if not (root/TREE).exists():
-        shutil.copytree((OLD if old else NEW)/TREE,root/TREE)
-
+def stress(phase,chr_bits=15):
     def inject(tb):
-        tb=pc.wire(tb)
         assert tb.count('always #2.976 memclk=~memclk;')==1
         if phase==2:tb=tb.replace('always #2.976 memclk=~memclk;', 'initial begin #2.9;forever #2.976 memclk=~memclk;end')
         assert tb.count(".fill_request(1'b0)")==1
@@ -66,10 +61,24 @@ always @(posedge clk)begin
  end
 end
 nes_rom_early service(''')
+        if chr_bits==13:
+            tb=tb.replace("4'b0,fill_index[12:3]", "5'b0,fill_index[11:3]")
+        tb=tb.replace('pattern[fill_key[14:0]]',f'pattern[fill_key[{chr_bits-1}:0]]')
         return tb.replace('recording=0;complete=1;', '''recording=0;complete=1;
  done1427=1; $fclose(fd1370);
  $display("FILL clocks=%0d grants=%0d replies=%0d visible=%0d",elapsed,issued,returned,visible);
  if(!returned || issued-returned>1)$fatal(1,"no service");''')
+
+    return inject
+
+
+def sample(key,phase,old):
+    root = pc.NEW if old else NEW/('phase'+str(phase))
+    if not (root/TREE).exists():
+        shutil.copytree((OLD if old else NEW)/TREE,root/TREE)
+
+    def inject(tb):
+        return stress(phase)(pc.wire(tb))
 
     save=not old and phase==1 and key=='star1600'
     if not (root/(key+'-pins.txt')).exists():

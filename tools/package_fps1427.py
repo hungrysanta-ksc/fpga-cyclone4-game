@@ -26,7 +26,7 @@ HANDOFF=OUT/'handoff'
 MODES=('debug','release')
 
 
-def archive(mode, updates, *, edition=1427, previous=PRIOR, root=ARM, dest=HANDOFF):
+def archive(mode, updates, *, edition=1427, previous=PRIOR, root=ARM, dest=HANDOFF, instructions=None):
     name = f'NES-{edition}-{mode.upper()}-SD-ROOT.zip'
     with ZipFile(previous/'handoff'/name.replace(str(edition), str(edition-1))) as src:
         data = {k[8:]: src.read(k) for k in src.namelist() if k.startswith('sd2snes/')}
@@ -57,6 +57,8 @@ Star Soldier (Japan).nes를 선택하고 60초 동안 패드를 건드리지 마
 직접 플레이 중 L+R로 메뉴를 열어 빈 슬롯에 저장하고 이동한 뒤 불러오세요.
 EXIT TO MENU로 나가서 다시 실행한 뒤 같은 슬롯을 확인하세요.
 """
+    if instructions:
+        guide = f"NES {edition} {mode}\n{note}\n{instructions}\n"
     with ZipFile(dest/name, 'w', ZIP_DEFLATED, compresslevel=9) as z:
         for n, blob in data.items():
             z.writestr('sd2snes/'+n, blob)

@@ -19,10 +19,10 @@ def table():
     return palette(),mesen_palette()
 
 
-def emit(arm,mode,frames):
+def emit(arm,mode,frames,board=0x81):
     m=Trial(arm,mode,layout(arm,mode))
     m.restart([blocks(source(k)[0],generation=g) for g,k in enumerate(frames,1)])
-    m.uc.mem_write(m.symbols['nes_board_id'],b'\x81')
+    m.uc.mem_write(m.symbols['nes_board_id'],bytes([board]))
     m.peer.delay=2
     v=m.layout['nes_native_video165']
     for i,k in enumerate(frames,1):
@@ -109,11 +109,11 @@ def picture(k,bank,scroll,cgram,oam,count):
     assert screen==expected,(k,sum(a!=b for a,b in zip(screen,expected,strict=True)))
 
 
-def replay(arm,mode,frames):
+def replay(arm,mode,frames,board=0x81):
     banks=[({},bytearray(4096)) for _ in range(2)]
     oam=bytearray([255])*544
     cgram=bytearray([255])*512
-    for i,(k,(tx,mem)) in enumerate(zip(frames,emit(arm,mode,frames),strict=True)):
+    for i,(k,(tx,mem)) in enumerate(zip(frames,emit(arm,mode,frames,board),strict=True)):
         bank=banks[i%2]
         scroll=upload(tx,bank,oam,cgram,source(k)[1])
         assert oam==mem[1] and cgram==mem[2],k
