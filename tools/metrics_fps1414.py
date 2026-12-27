@@ -5,6 +5,7 @@ python tools/metrics_fps1414.py --output analysis/nes-cost1414.json
 python tools/metrics_fps1414.py --edition 1414 --indices 0 1 2
 python tools/metrics_fps1414.py --edition 1415 --indices 0 1 2
 python tools/metrics_fps1414.py --edition 1416 --indices 0 1 2
+python tools/metrics_fps1414.py --edition 1417 --indices 0 1 2
 """
 import argparse
 import hashlib
@@ -143,7 +144,7 @@ def read(directory, edition, index):
         require(previous <= offset <= gen - n, 'nonmonotone generation ledger')
         previous = offset
         t = ends[frame - 1] / HZ
-        if 10 <= t < 25 or 45 <= t < 50 or p['gap_ms'] >= {1412: 150, 1414: 90, 1415: 70, 1416: 70}[edition]:
+        if 10 <= t < 25 or 45 <= t < 50 or p['gap_ms'] >= {1412: 150, 1414: 90, 1415: 70, 1416: 70, 1417: 70}[edition]:
             probe = p['input_probe']
             peaks.append(dict(ack_s=round(t, 6), frame=frame, generation=p['generation'],
                               generation_minus_serial=offset, gap_ms=p['gap_ms'],
@@ -160,7 +161,7 @@ def read(directory, edition, index):
         extra['five_second_acks'] = [bisect_left(ends, (s + 5) * HZ) - bisect_left(ends, s * HZ)
                                      for s in range(0, 60, 5)]
         require(sum(extra['five_second_acks']) == n, 'incomplete five second partition')
-    if edition == 1416:
+    if edition >= 1416:
         # Attribute intervals to their ending ACK. Keep the same 1415
         # aggregate bins and separately expose the post-transition bursts.
         extra['four_period_bursts'] = {}
@@ -180,7 +181,7 @@ def read(directory, edition, index):
                  to_commit_ms=p['to_commit_ms'], commit_to_seal_ms=p['commit_to_seal_ms'],
                  seal_to_wire_ms=p['seal_entry_to_wire_done_ms'], wire_to_ack_ms=p['wire_done_to_ack_ms'])
             for p in d['peaks'] if p['frame'] > 1 and p['gap_ms'] >= 60]
-    if edition in (1414, 1415, 1416):
+    if edition in (1414, 1415, 1416, 1417):
         extra['tick_windows'] = counters
         extra['over_ms'] = {str(ms): sum(x * 1000 > HZ * ms for x in gaps[1:])
                             for ms in (70, 75, 90)}
@@ -209,7 +210,7 @@ def collect(directory, edition, indices):
                       'Wire savings are not elapsed time savings. Polls, EA and driver overhead are excluded.',
                       'Generation offsets are cumulative. A4 input brackets cannot establish individual discard reasons.'],
                   mean_per_run=means, runs=runs)
-    for version, filename in ((1412, 'nes-cost1414.json'), (1414, 'nes-hardware1414.json'), (1415, 'nes-hardware1415.json')):
+    for version, filename in ((1412, 'nes-cost1414.json'), (1414, 'nes-hardware1414.json'), (1415, 'nes-hardware1415.json'), (1416, 'nes-hardware1416.json')):
         if edition <= version:
             continue
         base = json.loads((ANALYSIS / filename).read_bytes())
@@ -223,7 +224,7 @@ def collect(directory, edition, indices):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--directory', type=Path, default=Path.home() / 'Downloads')
-    parser.add_argument('--edition', type=int, choices=(1412, 1414, 1415, 1416), default=1412)
+    parser.add_argument('--edition', type=int, choices=(1412, 1414, 1415, 1416, 1417), default=1412)
     parser.add_argument('--indices', type=int, nargs='+', help='0 means no filename suffix')
     parser.add_argument('--output', type=Path)
     args = parser.parse_args()
@@ -231,6 +232,7 @@ if __name__ == '__main__':
     report = json.dumps(collect(args.directory, args.edition, indices), indent=2)
     if args.output:
         require((args.edition == 1412 or args.output.resolve() != ANALYSIS / 'nes-cost1414.json')
+                and (args.edition == 1417 or args.output.resolve() != ANALYSIS / 'nes-hardware1417.json')
                 and (args.edition == 1416 or args.output.resolve() != ANALYSIS / 'nes-hardware1416.json')
                 and (args.edition == 1415 or args.output.resolve() != ANALYSIS / 'nes-hardware1415.json')
                 and (args.edition == 1414 or args.output.resolve() != ANALYSIS / 'nes-hardware1414.json'),
