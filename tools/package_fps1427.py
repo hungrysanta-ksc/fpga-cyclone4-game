@@ -26,28 +26,28 @@ HANDOFF=OUT/'handoff'
 MODES=('debug','release')
 
 
-def archive(mode, updates):
-    name = f'NES-1427-{mode.upper()}-SD-ROOT.zip'
-    with ZipFile(PRIOR/'handoff'/name.replace('1427', '1426')) as src:
+def archive(mode, updates, *, edition=1427, previous=PRIOR, root=ARM, dest=HANDOFF):
+    name = f'NES-{edition}-{mode.upper()}-SD-ROOT.zip'
+    with ZipFile(previous/'handoff'/name.replace(str(edition), str(edition-1))) as src:
         data = {k[8:]: src.read(k) for k in src.namelist() if k.startswith('sd2snes/')}
         prior = json.loads(src.read('manifest.json'))['files']
         assert prior == {n: sha(d) for n, d in data.items()}
     data.update(updates)
-    fw = (ARM/mode/FIRMWARE).read_bytes()
+    fw = (root/mode/FIRMWARE).read_bytes()
     assert len(fw) <= 212992
     if mode == 'debug':
-        assert b'debug1427' in fw and b'DEBUG1427' in fw
+        assert all((p+str(edition)).encode() in fw for p in ('debug','DEBUG'))
     data['firmware.stm'] = fw
     hashes = {n: sha(d) for n, d in data.items()}
     assert prior.keys() == hashes.keys() and sum(n.startswith('nes-') for n in hashes) == 37
     assert {n for n in hashes if hashes[n] != prior[n]} == set(updates) | {'firmware.stm'}
     if mode == 'release':
-        with ZipFile(HANDOFF/name.replace('RELEASE','DEBUG')) as z:
+        with ZipFile(dest/name.replace('RELEASE','DEBUG')) as z:
             debug = json.loads(z.read('manifest.json'))['files']
         assert {n for n in hashes if hashes[n] != debug[n]} == {'firmware.stm','nes-chrram.bi3'}
-    note = ('디버그판은 60초에 자동 종료됩니다. 종료 후 debug1427 로그 네 개를 확인하세요.'
+    note = (f'디버그판은 60초에 자동 종료됩니다. 종료 후 debug{edition} 로그 네 개를 확인하세요.'
             if mode == 'debug' else '배포판에는 60초 제한과 진단 로그 기록이 없습니다.')
-    guide = f"""NES 1427 {mode}
+    guide = f"""NES {edition} {mode}
 {note}
 세이브를 백업하고 한 판본의 sd2snes 폴더를 SD 루트에 덮어쓰세요.
 Star Soldier (Japan).nes를 선택하고 60초 동안 패드를 건드리지 마세요.
@@ -57,16 +57,16 @@ Star Soldier (Japan).nes를 선택하고 60초 동안 패드를 건드리지 마
 직접 플레이 중 L+R로 메뉴를 열어 빈 슬롯에 저장하고 이동한 뒤 불러오세요.
 EXIT TO MENU로 나가서 다시 실행한 뒤 같은 슬롯을 확인하세요.
 """
-    with ZipFile(HANDOFF/name, 'w', ZIP_DEFLATED, compresslevel=9) as z:
+    with ZipFile(dest/name, 'w', ZIP_DEFLATED, compresslevel=9) as z:
         for n, blob in data.items():
             z.writestr('sd2snes/'+n, blob)
-        z.writestr('manifest.json', json.dumps(dict(edition=1427, profile=mode, files=hashes), indent=2))
+        z.writestr('manifest.json', json.dumps(dict(edition=edition, profile=mode, files=hashes), indent=2))
         z.writestr('README-KO.txt', guide.replace('\n','\r\n').encode('utf-8-sig'))
-    with ZipFile(HANDOFF/name) as z:
+    with ZipFile(dest/name) as z:
         assert z.testzip() is None and len(z.namelist()) == len(data)+2
         for n, blob in data.items():
             assert z.read('sd2snes/'+n) == blob
-    return name, sha((HANDOFF/name).read_bytes())
+    return name, sha((dest/name).read_bytes())
 
 
 def image():
