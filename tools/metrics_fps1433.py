@@ -12,16 +12,16 @@ from metrics_fps1432 import measure
 from slots_fps1432 import IDENTITY
 
 
-def scan(folder, suffix, slot):
+def scan(folder, suffix, slot, edition=1432):
     def fetch(kind, ext):
-        return (folder/f'nes-{kind}-debug1432{suffix}.{ext}').read_bytes()
+        return (folder/f'nes-{kind}-debug{edition}{suffix}.{ext}').read_bytes()
     data=fetch('frame','bin')
     r=measure(data,IDENTITY[slot])
-    assert r['edition']==1432 and r['traffic_dq41']['invalid_intervals']==0
+    assert r['edition']==edition and r['traffic_dq41']['invalid_intervals']==0
     last=fetch('game-last','txt').split()
     assert all(field in last for field in (b'id=84',b'crc=9ac62bb9',b'start=1',b'err=0',b'stop=1',
                                         b'base=1',b'menu=PREPARED_RESET_HELD',b'rt=1',b'rx=0',b'video=0'))
-    events=re.findall(rb'DEBUG1432 seq=(\d+) stage=(\w+) (\d+)/(\d+) elapsed_ms=(\d+)',fetch('progress','txt'))
+    events=re.findall(b'DEBUG'+str(edition).encode()+rb' seq=(\d+) stage=(\w+) (\d+)/(\d+) elapsed_ms=(\d+)',fetch('progress','txt'))
     stamps={key:(int(seq),int(a),int(b)) for seq,key,a,b,ms in sorted(events,key=lambda e:int(e[0]))}
     assert stamps[b'DISPLAY_STOPPED'][1:]==unpack_from('<III',fetch('stop','bin'))[::2]
     assert stamps[b'DISPLAY_STOPPED'][0]<stamps[b'STOP_DONE'][0]<stamps[b'MENU_PREPARED'][0]
