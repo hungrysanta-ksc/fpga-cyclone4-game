@@ -97,13 +97,18 @@ def picture(parts, bank, scroll, oam, count):
     return output
 
 
-def play(runner,board,frames,mark_unchanged=True):
+def play(runner,board,frames,mark_unchanged=True,*,dirty_pages=None,uploads=None):
     # Repacketize as literal inputs. A byte-identical CHR snapshot may use
     # the normal no-CHR-change bit. On any difference use all-dirty.
     blocks=[]
     for i,(parts,pattern,_) in enumerate(frames):
         block=video.blocks(parts,generation=i+1)
-        if mark_unchanged and i and frames[i-1][1]==pattern:
+        if dirty_pages is not None:
+            hdr=bytearray(block[0])
+            assert hdr[:2]==b'\xe0\0' and not (int.from_bytes(hdr[10:12],'big')&0xff0)
+            hdr[10:12]=(int.from_bytes(hdr[10:12],'big')|((255^dirty_pages[i])<<4)).to_bytes(2,'big')
+            block[0]=bytes(hdr)
+        elif mark_unchanged and i and frames[i-1][1]==pattern:
             hdr=bytearray(block[0])
             assert hdr[:2]==b'\xe0\0' and hdr[11]&0xf8==0
             hdr[11]|=8
@@ -147,6 +152,8 @@ def play(runner,board,frames,mark_unchanged=True):
                         bank[1][at:at+2]=body[k:k+2]
                     else:
                         assert bank[1][at:at+2]==banks[1-i%2][1][at:at+2]
+        if uploads is not None:
+            uploads.append(len(video.decode(tx)))
         scroll=video.upload([q for q in tx if q not in strips],bank,oam,cgram,pattern)
         for name, payload in (('map',bank[1]),('oam',oam),('cgram',cgram)):
             assert runner.uc.mem_read(video.V+v[name],len(payload))==payload,(i,name)

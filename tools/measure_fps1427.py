@@ -42,7 +42,7 @@ def upload(trace,bank,oam,cgram,pattern):
         assert desc[0] in (128,129) and desc[0]-128==slot[0]
         tag=int.from_bytes(desc[3:5],'little')
         mask=desc[5] if slot[0] else 255
-        assert tags==(tag,)*(2*mask.bit_count()) and tag<2048
+        assert tags==(tag,)*(2*mask.bit_count()) and (tag+1)*16<=len(pattern)
         tiles[slot]=bytes(pattern[16*tag+j] if mask>>(j%8)&1 else 0 for j in range(16))
     scroll=bytearray()
     for q in trace:

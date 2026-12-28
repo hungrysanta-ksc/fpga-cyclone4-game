@@ -152,7 +152,7 @@ def measure(data, expected_identity=EXPECTED_IDENTITY):
             at_show_ms=round(transition_ms, 3), from_mask=a["direction"], to_mask=b["direction"],
             x=b["x"], y=b["y"], generation=b["gen"],
         )
-    if edition in (1431, 1432, 1433, 1434, 1435, 1436, 1437):
+    if edition in (1431, 1432, 1433, 1434, 1435, 1436, 1437, 1438):
         result["traffic_dq41"] = traffic_footer(data, rows)
     return result
 
