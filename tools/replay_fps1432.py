@@ -127,14 +127,20 @@ def play(runner,board,frames):
             off=int.from_bytes(q[11:13],'little')
             body=q[17:-2]
             serial,base,col=unpack_from('<IHH',body)
-            assert i>=2 and serial==i-1 and base==off==2048 and len(body) in (54,100)
-            cols=range(col//2,col//2+(len(body)-8)//46)
+            assert i>=2 and serial==i-1 and base==off
+            if not base:
+                assert board in (0x84,0xb5) and len(body) in (72,136)
+                step=64
+            else:
+                assert base==2048 and len(body) in (54,100)
+                step=46
+            cols=range(col//2,col//2+(len(body)-8)//step)
             assert not col%2 and cols.stop<=32
-            for row in range(23):
+            for row in range(step//2):
                 for x in range(32):
                     at=base+row*64+x*2
                     if x in cols:
-                        k=8+46*(x-cols.start)+row*2
+                        k=8+step*(x-cols.start)+row*2
                         bank[1][at:at+2]=body[k:k+2]
                     else:
                         assert bank[1][at:at+2]==banks[1-i%2][1][at:at+2]

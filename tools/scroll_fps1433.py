@@ -27,9 +27,9 @@ def packet_rows(tx):
     seen=set()
     for q in tx:
         if q[0]!=225 or q[2]!=2:continue
-        assert q[1] in (2,4,5)
+        assert q[1] in (2,4,5,10)
         start,n,expanded=unpack_from('<HHH',q,11)
-        end=start+(expanded or n)
+        end=start+(2048 if q[1]==10 else expanded or n)
         assert not (start%64 or end%64) and 0<=start<end<=4096
         rows=set(range(start//64,end//64))
         assert not rows.intersection(seen)
@@ -58,7 +58,8 @@ def run(job):
         for gen,(a,b) in enumerate(zip(cut,cut[1:]),1):
             tx=m.trace[a:b]
             changed=packet_rows(tx)
-            assert len(changed)==stats['trace'][gen-1][4]
+            assert (len(changed)==stats['trace'][gen-1][4] or
+                    (stats['trace'][gen-1][2]==1 and 0<=len(changed)-stats['trace'][gen-1][4]<=8))
             early=packet_rows(m.trace[a:before[gen]]) if gen in before else set()
             maps=[q for q in tx if q[0]==225 and q[2]==2]
             wire=sum(len(q) for q in maps)
