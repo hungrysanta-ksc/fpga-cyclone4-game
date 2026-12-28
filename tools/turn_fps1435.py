@@ -8,7 +8,7 @@ from scroll_fps1433 import fixture
 from prepare_fps1435 import BASE, ARM, MODES, OUT
 
 
-def test(mode,board):
+def test(mode,board,arm_root=ARM,edition_name='1435'):
     turn=fixture()['turn']
     # Replace CHR in one used group at the turn, with a matching receipt.
     # Attribute/scroll source comes from the save. This is a stress case,
@@ -34,7 +34,7 @@ def test(mode,board):
             pattern=bytes(b)
         frames.append((data,pattern,None))
     result={}
-    for edition,arm in [('1434',BASE),('1435',ARM)]:
+    for edition,arm in [('1434',BASE),(edition_name,arm_root)]:
         m=Trial(arm,mode,layout(arm,mode))
         with patch.object(video,'blocks',encode):
             r=play(m,board,frames)
@@ -44,10 +44,10 @@ def test(mode,board):
         events=[('E1.'+str(q[1])+'-'+str(q[2]) if q[0]==225 else hex(q[0])) for q in commands if q[0] in (225,233,234,232)]
         print(mode,board,edition,events[:32],flush=True)
         result[edition]=dict(pixels=r['pixels_sha256'],events=events,edge=r['trace'][24:26])
-    assert result['1434']['pixels']==result['1435']['pixels']
+    assert result['1434']['pixels']==result[edition_name]['pixels']
     assert result['1434']['events'].index('0xe9')>1
-    assert result['1435']['events'][1:3]==['0xe9','E1.10-2']
-    for row in result['1435']['edge']:
+    assert result[edition_name]['events'][1:3]==['0xe9','E1.10-2']
+    for row in result[edition_name]['edge']:
         assert row[:3]==[91,1,1] and row[4]==28
     return result
 

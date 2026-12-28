@@ -19,7 +19,7 @@ def record(args, card, images, slot, case="normal"):
     m = start(args, "debug", card)
     restore(m, slot, images[SELECTED[slot]])
     rom, _, serial, crc = IDENTITY[slot]
-    armed = slot if args.edition in (1432, 1433, 1434, 1435) or slot == 1 else 0
+    armed = slot if args.edition in (1432, 1433, 1434, 1435, 1436) or slot == 1 else 0
     u = m.u
     u.hook_del(m.hooks["nes_runtime165_step"])
     names = ("nes_native165", "nes_native_runtime165", "nes_native_video165",
@@ -171,7 +171,7 @@ def reject(measure, data, slot, reason):
 
 def main():
     args = arguments(__doc__)
-    if args.edition in (1432, 1433, 1434, 1435):
+    if args.edition in (1432, 1433, 1434, 1435, 1436):
         from metrics_fps1432 import measure
     else:
         measure = measure1431
@@ -190,7 +190,7 @@ def main():
         reject(measure, data, 3 - slot, None)
         results[slot] = dict(queries=queries, direction_masks=masks, show=report["show"]["count"],
                              final_ack=report["final_ack"]["count"], traffic_dq41=report["traffic_dq41"])
-    tested = 2 if args.edition in (1432, 1433, 1434, 1435) else 1
+    tested = 2 if args.edition in (1432, 1433, 1434, 1435, 1436) else 1
     invalid, _ = record(args, card, images, tested, "bad_commit")
     reject(measure, invalid, tested, "1 invalid DWT or commit intervals")
     neutral, _ = record(args, card, images, tested, "neutral")

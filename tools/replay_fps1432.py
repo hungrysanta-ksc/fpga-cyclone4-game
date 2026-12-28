@@ -14,6 +14,9 @@ from ring_fps1430 import layout, video, words, Trial, R
 from test_fps1432 import COUNT, ROOT, SAVE
 
 
+DIRECT_COLUMNS=(0x84,0xb5)
+
+
 @lru_cache(None)
 def captured(slot, index):
     if slot==1:
@@ -94,13 +97,13 @@ def picture(parts, bank, scroll, oam, count):
     return output
 
 
-def play(runner,board,frames):
+def play(runner,board,frames,mark_unchanged=True):
     # Repacketize as literal inputs. A byte-identical CHR snapshot may use
     # the normal no-CHR-change bit. On any difference use all-dirty.
     blocks=[]
     for i,(parts,pattern,_) in enumerate(frames):
         block=video.blocks(parts,generation=i+1)
-        if i and frames[i-1][1]==pattern:
+        if mark_unchanged and i and frames[i-1][1]==pattern:
             hdr=bytearray(block[0])
             assert hdr[:2]==b'\xe0\0' and hdr[11]&0xf8==0
             hdr[11]|=8
@@ -129,7 +132,7 @@ def play(runner,board,frames):
             serial,base,col=unpack_from('<IHH',body)
             assert i>=2 and serial==i-1 and base==off
             if not base:
-                assert board in (0x84,0xb5) and len(body) in (72,136)
+                assert board in DIRECT_COLUMNS and len(body) in (72,136)
                 step=64
             else:
                 assert base==2048 and len(body) in (54,100)
