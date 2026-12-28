@@ -46,20 +46,22 @@ def baseline():
     return runs
 
 
-def sender():
-    test,axis,abort=map(load,['checks-turn','axis','abort'])
-    firmware={m:sha((ARM/m/FIRMWARE).read_bytes()) for m in MODES}
+def sender(arm=ARM, out=OUT, edition=1436):
+    def sample(name):
+        return json.loads((out/(name+'.json')).read_bytes())
+    test,axis,abort=map(sample,['checks-'+arm.name,'axis','abort'])
+    firmware={m:sha((arm/m/FIRMWARE).read_bytes()) for m in MODES}
     assert all(r['firmware']==firmware for r in (test,axis,abort))
     assert test['same_debug_release'] and axis['same_debug_release']
     assert len(test['active'])==len(axis['wire'])==71 and test['controls']==2
     assert abort['cold_replay'] and abort['cut_rows']['debug']==dict(prefix=32,stop=32,identity=32)
-    slots=json.loads((OUT/'slots.log').read_bytes())
-    trace=json.loads((OUT/'trace.log').read_bytes())
-    assert slots['edition']==trace['edition']==1436 and slots['user_saves_unchanged']
+    slots=json.loads((out/'slots.log').read_bytes())
+    trace=json.loads((out/'trace.log').read_bytes())
+    assert slots['edition']==trace['edition']==edition and slots['user_saves_unchanged']
     assert all(x['payloads_and_resume'] and not x['card_sectors_written'] for x in slots['arm'].values())
     assert trace['linked_restore'] and trace['mixed_identity_rejected'] and trace['invalid_commit_rejected']
     assert trace['neutral_did_not_trigger']
-    pairs=load('pairs')
+    pairs=sample('pairs')
     assert set(pairs)=={f'{b:02x}' for b in IDS}
     for phases in pairs.values():
         assert len(phases)==2
@@ -67,13 +69,13 @@ def sender():
             assert x['pixels']==pairs['84'][i]['pixels']
             assert x['map_bytes'][6-i:8-i]==[91,91]
             assert all(n in (1982,2001) for n in x['map_bytes'][9-i:11-i])
-    turn=load('turn')
-    assert turn['1434']['pixels']==turn['1436']['pixels']
-    assert turn['1436']['events'][1:3]==['0xe9','E1.10-2']
+    turn=sample('turn')
+    assert turn['1434']['pixels']==turn[str(edition)]['pixels']
+    assert turn[str(edition)]['events'][1:3]==['0xe9','E1.10-2']
     results={}
     for mode in MODES:
         prior=json.loads((PRIOR.parent/'nes-window1434'/f'scroll-prefix-{mode}.json').read_bytes())
-        current=load('scroll-turn-'+mode)
+        current=sample('scroll-'+arm.name+'-'+mode)
         rows={}
         for key,data in current.items():
             old=prior[key]
@@ -84,7 +86,7 @@ def sender():
         results[mode]=rows
     assert results['debug']==results['release']
     return dict(firmware=firmware,profiles=len(axis['wire']),controls=test['controls'],
-                scroll=results['debug'],turn=load('turn'),faults=abort['cut_rows'],
+                scroll=results['debug'],turn=sample('turn'),faults=abort['cut_rows'],
                 cold_replay=abort['cold_replay'],restored=slots['arm'],phases=pairs,routes={f'{b:02x}':ACTIVE[f'{b:02x}'] for b in IDS})
 
 

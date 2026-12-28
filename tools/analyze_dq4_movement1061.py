@@ -9,7 +9,7 @@ from compare_ff3_movement1052 import HEADER, TICK_MS, dt, summary
 ROW = Struct("<IHH11sBH")
 WINDOW_MS = 5500
 DM61_BYTES = HEADER.size + 340 * ROW.size
-CURRENT_EDITIONS = (1428, 1430, 1431, 1432, 1433, 1434, 1435, 1436)
+CURRENT_EDITIONS = (1428, 1430, 1431, 1432, 1433, 1434, 1435, 1436, 1437)
 
 
 def decode_recording(data):
@@ -17,7 +17,7 @@ def decode_recording(data):
         raise ValueError("truncated DM61 header")
     magic, edition, slot, rom, serial, crc, used, _, done, misses = HEADER.unpack_from(data)
     modern = edition in CURRENT_EDITIONS
-    slots = (1, 2, 3, 4) if edition in (1432, 1433, 1434, 1435, 1436) else (1,)
+    slots = (1, 2, 3, 4) if edition in (1432, 1433, 1434, 1435, 1436, 1437) else (1,)
     if not (modern or edition in (1061, 1062)) or (magic, rom) != (0x31364d44, 0x9ac62bb9) or slot not in slots:
         raise ValueError("requires a DQ4 movement recording for a supported slot")
     if modern and len(data) < DM61_BYTES:

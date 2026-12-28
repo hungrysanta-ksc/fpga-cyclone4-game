@@ -18,19 +18,22 @@ from ring_fps1430 import WIDE, video
 from scroll_fps1433 import fixture
 from replay_fps1432 import play, Trial, layout
 
+if '1437' in sys.argv:
+    from prepare_fps1437 import ARM, IDS, OUT
+    assert sys.argv[1] in ('turn','pairs','small')
 replay.DIRECT_COLUMNS=IDS
 
 
 @lru_cache(None)
 def frames():
-    return fixture()['turn'][18:]
+    return fixture()['left'][:5] if 'small' in sys.argv else fixture()['turn'][18:]
 
 
 def run(job):
     mode,board=job
     m=Trial(ARM,mode,layout(ARM,mode))
     result=[]
-    for phase in (0,1):
+    for phase in ((0,) if 'small' in sys.argv else (0,1)):
         scene=frames()[phase:12]
         blocks=video.blocks
         def encode(data,generation):
@@ -44,6 +47,12 @@ def run(job):
             except AssertionError as err:
                 raise AssertionError((mode,hex(board),phase,str(err))) from err
         strips=[i+phase for i,row in enumerate(r['trace']) if row[2]]
+        if 'small' in sys.argv:
+            assert strips==[2,3],(mode,hex(board),r['trace'])
+            assert all(r['trace'][i][0]==91 for i in strips)
+            assert m.peer.sent==m.peer.retired
+            result.append(dict(pixels=r['pixels_sha256'],strips=strips))
+            continue
         assert strips==[6,7],(mode,hex(board),phase,r['trace'])
         assert [r['trace'][i-phase][0] for i in (6,7)]==[91,91]
         assert all(r['trace'][i-phase][0]>1700 for i in (9,10))
@@ -70,7 +79,7 @@ def programmer():
 if __name__=='__main__':
     if sys.argv[1]=='turn':
         from turn_fps1435 import test
-        runs=[test(m,b,ARM,'1436') for m in MODES for b in (0x84,0xb5)]
+        runs=[test(m,b,ARM,'1437' if '1437' in sys.argv else '1436') for m in MODES for b in (0x84,0xb5)]
         assert all(v==runs[0] for v in runs)
         (OUT/'turn.json').write_bytes(json.dumps(runs[0],indent=2).encode())
     elif sys.argv[1]=='loader':
@@ -81,7 +90,7 @@ if __name__=='__main__':
             tests=dict(zip(jobs,pool.map(run,jobs),strict=True))
         for b in IDS:
             assert tests['debug',b]==tests['release',b]
-            for i in (0,1):
+            for i in range(len(tests['debug',b])):
                 assert tests['debug',b][i]['pixels']==tests['debug',0x84][i]['pixels']
-        (OUT/'pairs.json').write_bytes(json.dumps({f'{b:02x}':tests['debug',b] for b in IDS},indent=2).encode())
-        print('PASS turn, two bank phases',len(IDS))
+        (OUT/('small.json' if 'small' in sys.argv else 'pairs.json')).write_bytes(json.dumps({f'{b:02x}':tests['debug',b] for b in IDS},indent=2).encode())
+        print('PASS',sys.argv[1],len(IDS))

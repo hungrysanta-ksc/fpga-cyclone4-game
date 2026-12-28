@@ -7,8 +7,11 @@ import check_fps1433 as profiles
 import axis_fps1433 as axis
 import abort_fps1435 as abort
 import scroll_fps1433 as scroll
-from prepare_fps1436 import ARM, BASE, MODES, IDS
-from rom_fps1436 import OUT, PRIOR
+if '1437' in sys.argv:
+    from prepare_fps1437 import ARM, BASE, MODES, IDS, OUT, PRIOR
+else:
+    from prepare_fps1436 import ARM, BASE, MODES, IDS
+    from rom_fps1436 import OUT, PRIOR
 import replay_fps1432 as replay
 
 replay.DIRECT_COLUMNS=IDS
@@ -23,7 +26,7 @@ if __name__=='__main__':
         profiles.main()
         path=OUT/f'checks-{ARM.name}.json'
         report=json.loads(path.read_bytes())
-        report['restore_1435_1436_both_ways']=report.pop('restore_1432_1433_both_ways')
+        report['restore_1436_1437_both_ways' if '1437' in sys.argv else 'restore_1435_1436_both_ways']=report.pop('restore_1432_1433_both_ways')
         path.write_text(json.dumps(report,indent=2)+'\n')
     if 'axis' in sys.argv:
         abort.main()
