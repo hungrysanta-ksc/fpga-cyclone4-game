@@ -4,10 +4,12 @@ from replay_cart1088 import BIN,TESTS
 import subprocess,tempfile,struct
 from pathlib import Path
 
-def run(n,board,top,sv,files,*,OUT=OUT,scene='usa',pins=None,timeout=180):
+def run(n,board,top,sv,files,*,OUT=OUT,scene='usa',pins=None,timeout=180,chr_bytes=None):
     with tempfile.TemporaryDirectory(prefix='loader1102-') as folder:
         w=Path(folder)
         (w/'tb.sv').write_text(sv)
+        if chr_bytes is not None:
+            (w/'chr.hex').write_text(chr_bytes.hex('\n',1)+'\n')
         if pins is not None:
             (w/'pins.txt').write_bytes(pins.read_bytes())
         if n=='checkpoint':
