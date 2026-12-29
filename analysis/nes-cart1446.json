@@ -1,0 +1,740 @@
+{
+  "edition": 1446,
+  "prior": 1445,
+  "files": {
+    "NES-1446-DEBUG-SD-ROOT.zip": {
+      "sha256": "f05852fd76e64276f9b3591e4d1076f12ad002cc0d3e160c6679380027da0fa5",
+      "firmware_bytes": 205264,
+      "firmware_sha256": "bd561a57610855fb171ced0fa156e2b13a680d0ff3dbe725e2c925f941acfd44"
+    },
+    "NES-1446-RELEASE-SD-ROOT.zip": {
+      "sha256": "d99885345b51ed739f10fd76c0767ca46c772a11b0cf8db0f784a9015f642633",
+      "firmware_bytes": 204984,
+      "firmware_sha256": "d0eaa813a95131a52fb93c4d6a55e4d48d83515f24747be1443d0756ac2d37e3"
+    }
+  },
+  "images": 40,
+  "retained": {
+    "jp": "b153",
+    "jk": "m5j",
+    "adv": "m5a",
+    "chaos": "fk",
+    "jump": "bnd",
+    "dds": "mxr",
+    "dds2": "n19r",
+    "ff": "m5f",
+    "metal": "mxr",
+    "madara": "v26",
+    "ast": "ms",
+    "ten": "cool",
+    "contra": "axd",
+    "star": "cs1"
+  },
+  "routes": {
+    "debug": {
+      "accepted": 116,
+      "unsupported_headers": 1,
+      "changed": 0,
+      "images": 28,
+      "malformed_or_other_wiring": 24
+    },
+    "release": {
+      "accepted": 116,
+      "unsupported_headers": 1,
+      "changed": 0,
+      "images": 28,
+      "malformed_or_other_wiring": 24
+    }
+  },
+  "checks": {
+    "gim": {
+      "id": "0xc5",
+      "board": {
+        "LE": 15317,
+        "LAB": 961,
+        "M9K": 53,
+        "STA_checks": 57,
+        "min_slack_ns": 0.141,
+        "io": {
+          "8_slow_1200mv_85c": {
+            "address": 14.923,
+            "upper": 10.101,
+            "active": 10.076,
+            "capture": 6.509,
+            "address_margin_ns": 5.752,
+            "upper_margin_ns": 10.574,
+            "active_margin_ns": 4.647
+          },
+          "8_slow_1200mv_0c": {
+            "address": 13.513,
+            "upper": 9.376,
+            "active": 8.829,
+            "capture": 5.778,
+            "address_margin_ns": 7.893,
+            "upper_margin_ns": 12.03,
+            "active_margin_ns": 6.625
+          },
+          "MIN_fast_1200mv_0c": {
+            "address": 7.826,
+            "upper": 4.747,
+            "active": 5.667,
+            "capture": 3.586,
+            "address_margin_ns": 15.772,
+            "upper_margin_ns": 18.851,
+            "active_margin_ns": 11.979
+          }
+        },
+        "sram": "inactive, output enables tied off in fitted sources",
+        "inputs_checked": 99,
+        "modified": [
+          "nes_dac162.sv"
+        ],
+        "rbf_sha256": "2f114d62a2937cf321330c2531757ad9eadaf4bc32d65036f6cc7e4b3132456e",
+        "image_sha256": "6ce4c25e7ced760bad438fec7436810d4ea4a2726be1476dad5e6d5c47d27b76",
+        "image_bytes": 384478,
+        "programmer_sha256": "4e3cb9a01fa481716c9e464fa2b8a2b685f4af721c827a1433cc1d37d44e522f"
+      },
+      "menu": {
+        "debug": 205264,
+        "release": 204984,
+        "debug_begin": [
+          101,
+          112,
+          96,
+          101,
+          97
+        ],
+        "retail": {
+          "commands": [
+            96,
+            98,
+            99,
+            100
+          ],
+          "stage_blocks": 768,
+          "base": "/sd2snes/fpga_base.bi3",
+          "sd_writes": 0,
+          "menu_released": true
+        }
+      },
+      "saves": [
+        {
+          "bytes": 21264,
+          "battery": false,
+          "modes": [
+            "debug",
+            "release"
+          ]
+        },
+        {
+          "bytes": 21264,
+          "battery": false,
+          "modes": [
+            "debug",
+            "release"
+          ]
+        }
+      ],
+      "synthetic_dac_spans": {
+        "1445": 7850,
+        "1446": 15700
+      }
+    },
+    "jbr": {
+      "id": "0xc6",
+      "board": {
+        "LE": 15096,
+        "LAB": 955,
+        "M9K": 56,
+        "STA_checks": 57,
+        "min_slack_ns": 0.069,
+        "io": {
+          "8_slow_1200mv_85c": {
+            "address": 15.033,
+            "upper": 12.313,
+            "active": 10.197,
+            "capture": 6.249,
+            "address_margin_ns": 5.902,
+            "upper_margin_ns": 8.622,
+            "active_margin_ns": 4.786
+          },
+          "8_slow_1200mv_0c": {
+            "address": 13.591,
+            "upper": 11.499,
+            "active": 8.926,
+            "capture": 5.546,
+            "address_margin_ns": 8.047,
+            "upper_margin_ns": 10.139,
+            "active_margin_ns": 6.76
+          },
+          "MIN_fast_1200mv_0c": {
+            "address": 7.832,
+            "upper": 5.731,
+            "active": 5.716,
+            "capture": 3.485,
+            "address_margin_ns": 15.867,
+            "upper_margin_ns": 17.968,
+            "active_margin_ns": 12.031
+          }
+        },
+        "external_sram": "OE and WE tied high",
+        "inputs_checked": 101,
+        "modified": [
+          "nes_dac162.sv",
+          "rtl/nes.v"
+        ],
+        "rbf_sha256": "7fb0ca323c245f005e17fa2c09c4f1a7fe45ee054253a81ef20951c2abd16495",
+        "image_sha256": "2d1f6e95c28bd80f40f264a67592516192d336ee683884f827b5dcf9ceae6299",
+        "image_bytes": 386999,
+        "programmer_sha256": "4e3cb9a01fa481716c9e464fa2b8a2b685f4af721c827a1433cc1d37d44e522f"
+      },
+      "menu": {
+        "debug": 205264,
+        "release": 204984,
+        "debug_begin": [
+          101,
+          112,
+          96,
+          101,
+          97
+        ],
+        "retail": {
+          "commands": [
+            96,
+            98,
+            99,
+            100
+          ],
+          "stage_blocks": 1536,
+          "base": "/sd2snes/fpga_base.bi3",
+          "sd_writes": 0,
+          "menu_released": true
+        }
+      },
+      "saves": [
+        {
+          "bytes": 22280,
+          "battery": true,
+          "modes": [
+            "debug",
+            "release"
+          ]
+        }
+      ],
+      "synthetic_dac_spans": {
+        "1445": 8324,
+        "1446": 16648
+      }
+    },
+    "lag": {
+      "id": "0xc7",
+      "board": {
+        "LE": 15258,
+        "LAB": 962,
+        "M9K": 53,
+        "STA_checks": 57,
+        "min_slack_ns": 0.165,
+        "io": {
+          "8_slow_1200mv_85c": {
+            "address": 15.096,
+            "upper": 11.15,
+            "active": 10.87,
+            "capture": 6.419,
+            "address_margin_ns": 5.669,
+            "upper_margin_ns": 9.615,
+            "active_margin_ns": 3.943
+          },
+          "8_slow_1200mv_0c": {
+            "address": 13.659,
+            "upper": 10.387,
+            "active": 9.596,
+            "capture": 5.688,
+            "address_margin_ns": 7.837,
+            "upper_margin_ns": 11.109,
+            "active_margin_ns": 5.948
+          },
+          "MIN_fast_1200mv_0c": {
+            "address": 7.65,
+            "upper": 5.311,
+            "active": 6.001,
+            "capture": 3.59,
+            "address_margin_ns": 15.944,
+            "upper_margin_ns": 18.283,
+            "active_margin_ns": 11.641
+          }
+        },
+        "sram_pin_paths": 204,
+        "inputs_checked": 100,
+        "modified": [
+          "cart_nrom.sv",
+          "nes_dac162.sv",
+          "rtl/nes.v"
+        ],
+        "synthetic_dac_spans": {
+          "volume8": {
+            "1445": 128,
+            "1446": 1948
+          },
+          "paused": {
+            "1445": 128,
+            "1446": 0
+          },
+          "resume": {
+            "1445": 115,
+            "1446": 1840
+          },
+          "apu": {
+            "1445": 4182,
+            "1446": 8380
+          }
+        },
+        "rbf_sha256": "db4ff3ded30058d602547d2d67b67225467e16490302771bc8e0c51f2b66bcbc",
+        "image_sha256": "38848547f45f4bee44a9a3028df729809b08b06aff187bd96eda8275942e8522",
+        "image_bytes": 391794,
+        "programmer_sha256": "4e3cb9a01fa481716c9e464fa2b8a2b685f4af721c827a1433cc1d37d44e522f"
+      },
+      "menu": {
+        "debug": 205264,
+        "release": 204984,
+        "debug_begin": [
+          101,
+          112,
+          96,
+          101,
+          97
+        ],
+        "retail": {
+          "commands": [
+            96,
+            98,
+            99,
+            100
+          ],
+          "stage_blocks": 1024,
+          "base": "/sd2snes/fpga_base.bi3",
+          "sd_writes": 0,
+          "menu_released": true
+        }
+      },
+      "saves": [
+        {
+          "bytes": 22280,
+          "battery": true,
+          "modes": [
+            "debug",
+            "release"
+          ]
+        }
+      ],
+      "synthetic_dac_spans": {
+        "volume8": {
+          "1445": 128,
+          "1446": 1948
+        },
+        "paused": {
+          "1445": 128,
+          "1446": 0
+        },
+        "resume": {
+          "1445": 115,
+          "1446": 1840
+        },
+        "apu": {
+          "1445": 4182,
+          "1446": 8380
+        }
+      }
+    }
+  },
+  "displays": {
+    "gim": {
+      "pixels_cgram": "36ade9e1752b35183a9d9d64929d4d7474cf37e8a042f756a15bcc59f00b6a64",
+      "1445": {
+        "scroll_runs": 2,
+        "worst_pixels": 5575,
+        "worst_lines": 35
+      },
+      "1446": {
+        "scroll_runs": 1,
+        "worst_pixels": 0,
+        "worst_lines": 0
+      }
+    },
+    "gimb": {
+      "pixels_cgram": "51042ba2da1f7dca2a9d2def678911568b4fbe618ab734c341b85a82cb26b33e",
+      "1445": {
+        "scroll_runs": 3,
+        "worst_pixels": 3616,
+        "worst_lines": 30
+      },
+      "1446": {
+        "scroll_runs": 3,
+        "worst_pixels": 0,
+        "worst_lines": 0
+      }
+    },
+    "gim360": {
+      "pixels_cgram": "84fb25b11475dcd0a31a590a17b3d54a55d53a7af72b48723bb4dc12cfd548ce",
+      "1445": {
+        "scroll_runs": 26,
+        "worst_pixels": 1208,
+        "worst_lines": 16
+      },
+      "1446": {
+        "scroll_runs": 1,
+        "worst_pixels": 0,
+        "worst_lines": 0
+      },
+      "mesen_color_class_errors": 0
+    },
+    "lag": {
+      "pixels_cgram": "f7577bd14cd89edd4435e573aa361551a682b19b543a5b49865d0557781c5f31",
+      "1445": {
+        "scroll_runs": 1,
+        "worst_pixels": 0,
+        "worst_lines": 0
+      },
+      "1446": {
+        "scroll_runs": 1,
+        "worst_pixels": 0,
+        "worst_lines": 0
+      }
+    },
+    "lag1260": {
+      "pixels_cgram": "587dc53e72647aa33ffec1379186c30d2f42f31c03a1d8ec14546b9583a08158",
+      "1445": {
+        "scroll_runs": 2,
+        "worst_pixels": 1792,
+        "worst_lines": 53
+      },
+      "1446": {
+        "scroll_runs": 3,
+        "worst_pixels": 75,
+        "worst_lines": 1
+      },
+      "mesen_color_class_errors": 0
+    },
+    "lag6900": {
+      "pixels_cgram": "e8a10caaa64806c68cb4fb1fe856e2d69e5ce7f3554b4d267ce3f7f201b10145",
+      "1445": {
+        "scroll_runs": 5,
+        "worst_pixels": 1110,
+        "worst_lines": 49
+      },
+      "1446": {
+        "scroll_runs": 7,
+        "worst_pixels": 208,
+        "worst_lines": 1
+      },
+      "mesen_color_class_errors": 0
+    },
+    "jbr": {
+      "pixels_cgram": "e9624d72f3c1ccd6492483f5cce0d249e8f9ba32f871831f637dbbbfada104e3",
+      "1445": {
+        "scroll_runs": 1,
+        "worst_pixels": 0,
+        "worst_lines": 0
+      },
+      "1446": {
+        "scroll_runs": 1,
+        "worst_pixels": 0,
+        "worst_lines": 0
+      }
+    },
+    "jbra": {
+      "pixels_cgram": "9d50d2d07053508767555627b6373e91200278ac4c013aaecf827d268c14f2cf",
+      "1445": {
+        "scroll_runs": 1,
+        "worst_pixels": 0,
+        "worst_lines": 0
+      },
+      "1446": {
+        "scroll_runs": 1,
+        "worst_pixels": 0,
+        "worst_lines": 0
+      }
+    },
+    "jbrwalk": {
+      "pixels_cgram": "d91c980427df21e1800c99c535b7bcb31dd1d0449ad3a2ff7acb60b3521577d7",
+      "1445": {
+        "scroll_runs": 2,
+        "worst_pixels": 7795,
+        "worst_lines": 127
+      },
+      "1446": {
+        "scroll_runs": 1,
+        "worst_pixels": 0,
+        "worst_lines": 0
+      }
+    }
+  },
+  "ff3": {
+    "item": {
+      "scene": {
+        "held": [
+          0,
+          0
+        ],
+        "ui": [
+          0,
+          0
+        ],
+        "delta": [
+          0,
+          0
+        ],
+        "changed_pixels": 0,
+        "table_bytes": 21
+      },
+      "sha256": "358f63ee28489d9bbdb92ca127bf0f7e0566d44899cec073775d23558a941abb",
+      "warm": [
+        0,
+        0,
+        0,
+        916,
+        0,
+        52,
+        135
+      ]
+    },
+    "menu": {
+      "scene": {
+        "held": [
+          0,
+          0
+        ],
+        "ui": [
+          0,
+          0
+        ],
+        "delta": [
+          0,
+          0
+        ],
+        "changed_pixels": 0,
+        "table_bytes": 21
+      },
+      "sha256": "cf17c075c015d9e950490cff4539670364e8ce06c8ce861d65e391ebad325b82",
+      "warm": [
+        0,
+        0,
+        0,
+        916,
+        0,
+        52,
+        135
+      ]
+    },
+    "boss": {
+      "scene": {
+        "held": [
+          0,
+          0
+        ],
+        "ui": [
+          0,
+          0
+        ],
+        "delta": [
+          0,
+          0
+        ],
+        "changed_pixels": 0,
+        "table_bytes": 21
+      },
+      "sha256": "46a462db70e089d9d052c96ddf0d50a7b6ef9bc79e40f853916b1be88ac4be2a",
+      "warm": [
+        0,
+        0,
+        0,
+        916,
+        0,
+        24,
+        135
+      ]
+    }
+  },
+  "dq4": {
+    "north": {
+      "pixels_sha256": "7f58a173560fe0e89c88182786497181ca446d9a4e00f93dbdce83ba55074949",
+      "frames": 6,
+      "trace": [
+        [
+          4514,
+          22,
+          0,
+          6116,
+          64,
+          36,
+          1170
+        ],
+        [
+          4514,
+          22,
+          0,
+          6254,
+          64,
+          36,
+          1170
+        ],
+        [
+          0,
+          0,
+          0,
+          1441,
+          0,
+          36,
+          1170
+        ],
+        [
+          0,
+          0,
+          0,
+          1717,
+          0,
+          34,
+          1170
+        ],
+        [
+          0,
+          0,
+          0,
+          1832,
+          0,
+          36,
+          1170
+        ],
+        [
+          0,
+          0,
+          0,
+          1441,
+          0,
+          36,
+          1170
+        ]
+      ],
+      "warm_map_bytes": 0,
+      "warm_map_packets": 0
+    },
+    "turn": {
+      "pixels_sha256": "9f1be9f13c3b25df43dbab605fa217bfb1422c701cd7860084a9d357968eeed5",
+      "frames": 12,
+      "trace": [
+        [
+          4514,
+          22,
+          0,
+          6116,
+          64,
+          36,
+          1170
+        ],
+        [
+          4514,
+          22,
+          0,
+          6112,
+          64,
+          36,
+          1189
+        ],
+        [
+          83,
+          1,
+          0,
+          1524,
+          1,
+          36,
+          1170
+        ],
+        [
+          83,
+          1,
+          0,
+          1524,
+          1,
+          36,
+          1170
+        ],
+        [
+          0,
+          0,
+          0,
+          406,
+          0,
+          36,
+          135
+        ],
+        [
+          83,
+          1,
+          0,
+          1524,
+          1,
+          36,
+          1170
+        ],
+        [
+          83,
+          1,
+          0,
+          1524,
+          1,
+          36,
+          1170
+        ],
+        [
+          91,
+          1,
+          1,
+          1532,
+          28,
+          36,
+          1170
+        ],
+        [
+          91,
+          1,
+          1,
+          1532,
+          28,
+          36,
+          1170
+        ],
+        [
+          2001,
+          11,
+          0,
+          3442,
+          28,
+          36,
+          1170
+        ],
+        [
+          2001,
+          11,
+          0,
+          3442,
+          28,
+          36,
+          1170
+        ],
+        [
+          0,
+          0,
+          0,
+          406,
+          0,
+          36,
+          135
+        ]
+      ],
+      "warm_map_bytes": 4516,
+      "warm_map_packets": 28
+    }
+  },
+  "stress": "One missed scroll write per trial. Directed ROM overlap, 1..7 clocks per response.",
+  "jbr_real_stop_cause_confirmed": false,
+  "physical_verified": false
+}
