@@ -30,6 +30,10 @@ def probe(args):
     (path/'observed.json').write_text(json.dumps(regs))
     print(k,len(h)//5,[(a,len(v),list(v.items())[:5]) for a,v in regs.items() if int(a,16)<0x5c00 or int(a,16)>=0x8000][:25],flush=True)
 if __name__=='__main__':
+    if '--output' in sys.argv:
+        i=sys.argv.index('--output')
+        OUT=Path(sys.argv[i+1]).resolve()
+        del sys.argv[i:i+2]
     ref.ROOT=OUT
     s=Path('tests/nes-functional/play1102.lua')
     code=(REPO/s).read_text().replace('local m=emu.memType','''local m=emu.memType
