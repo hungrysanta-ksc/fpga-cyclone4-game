@@ -18,15 +18,15 @@ TRIALS = dict(mxr='mxr05', m5f='w04', n19r='n19e', v26='v26c', cool='cool02')
 
 def check_sram(tree, fit, result):
     path = fit/'sram.tsv'
-    if tree in ('mxr', 'v26'):
+    if tree in ('mxr', 'v26', 'n163'):
         # These builds use only the PSRAM pins. Older scripts omit the
         # empty TSV. Check the actual fitted sources before accepting that.
-        src = fit/'inputs'/('nes_live_joint.sv' if tree == 'mxr' else 'fxpak_nes_screen137_top.sv')
+        src = fit/'inputs'/('nes_live_joint.sv' if tree in ('mxr', 'n163') else 'fxpak_nes_screen137_top.sv')
         text = re.sub(r'\s+', '', re.sub(r'//[^\n]*', '', src.read_text()))
         for name, value in [('RAM_ADDR', '0'), ('RAM_OE', '1'), ('RAM_WE', '1'),
                             ('RAM_DATA', "8'hzz" if tree == 'v26' else "sram_drive?sram_data:8'hzz")]:
             assert f'assign{name}={value};' in text, (src, name)
-        if tree == 'mxr':
+        if tree in ('mxr', 'n163'):
             assert 'assignsram_drive=0;' in text
         assert not path.exists() or len(path.read_text().splitlines()) == 1
         result['sram'] = 'inactive, output enables tied off in fitted sources'

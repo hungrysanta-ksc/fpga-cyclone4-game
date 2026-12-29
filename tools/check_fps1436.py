@@ -7,7 +7,10 @@ import check_fps1433 as profiles
 import axis_fps1433 as axis
 import abort_fps1435 as abort
 import scroll_fps1433 as scroll
-if '1441' in sys.argv:
+if '1442' in sys.argv:
+    editions='1441_1442'
+    from prepare_fps1442 import ARM, BASE, MODES, IDS, OUT, PRIOR
+elif '1441' in sys.argv:
     editions='1440_1441'
     from prepare_fps1441 import ARM, BASE, MODES, IDS, OUT, PRIOR
 elif '1440' in sys.argv:
