@@ -9,8 +9,8 @@ from nes_library1458 import rom
 
 def ms_run(raw, board=0x8f):
     data=bytearray(raw)
-    if board not in (0x85,0x8f) or unpack_from('<II',data)!=(0x3531425a,1461):
-        raise ValueError('requires 1461 MS run, not movement mode')
+    if board not in (0x85,0x8f) or unpack_from('<II',data) not in ((0x3531425a,1461),(0x3531425a,1462)):
+        raise ValueError('requires 1461/1462 MS run, not movement mode')
     # 1428 has the same per-slot timing fields without the grouped check.
     pack_into('<I',data,4,1428)
     ages=[]

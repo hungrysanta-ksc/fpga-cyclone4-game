@@ -140,6 +140,9 @@ def debug_first_data(root,raw,board,expected,trace_spi=None):
     elif expected=='/sd2snes/nes-f7u.bi3':
         assert (board,len(raw)) in ((0xa6,0x40010),(0x93,0x60010))
         family,begin=0xc8,70 if board==0xa6 else 66
+    elif expected=='/sd2snes/nes-m5d.bi3':
+        assert board==0xb6
+        family,begin=board,2
     elif expected=='/sd2snes/nes-m5w.bi3':
         assert len(raw)==0x100010 and board in (0xb8,0xb9)
         family,begin=0xd7,70 if board==0xb8 else 66
