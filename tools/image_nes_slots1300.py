@@ -32,6 +32,9 @@ raw=Path({str(folder/'board.rbf')!r})
     # The host has no MCU or UART. Supply only the declarations FatFS uses.
     src = src.replace("for f in host.glob('*.h'):shutil.copyfile(f,d/f.name)",
                       "(d/'config.h').write_text('')\n(d/'uart.h').write_text('#include <stdio.h>')")
+    # MinGW can lose a non-ASCII include directory. Stage the local
+    # integer types in the same checked fixture as the other FatFS headers.
+    src = src.replace("'ffconf.h','diskio.h'", "'ffconf.h','diskio.h','integer.h'")
     sys.argv = [str(prog),'--out',str(folder/'programmer')]
     exec(compile(src,str(prog),'exec'),{'__name__':'__main__','__file__':str(prog)})
 

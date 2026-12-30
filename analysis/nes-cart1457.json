@@ -1,0 +1,365 @@
+{
+  "edition": 1457,
+  "prior": 1456,
+  "images": 41,
+  "files": {
+    "NES-1457-DEBUG-SD-ROOT.zip": {
+      "sha256": "990a8c3419a8168bce1e97b25f7b1603032a2a781b0cd8ee53f455228b77786c",
+      "firmware_bytes": 207864,
+      "firmware_sha256": "4cf072ec799f3c56e5d7e3614a8fda3cbf5db19f4de083f9e2159c6ee391f066",
+      "changed": [
+        "firmware.stm",
+        "nes-mxr.bi3"
+      ]
+    },
+    "NES-1457-RELEASE-SD-ROOT.zip": {
+      "sha256": "c4fb6327f8b7f783570637af0c10d8fa3892a26738a61e12ecc77a70a602f64b",
+      "firmware_bytes": 207028,
+      "firmware_sha256": "972227037a73b2a6aea3ebede61db4060a5688053949ac545605562feecb2424",
+      "changed": [
+        "nes-mxr.bi3"
+      ]
+    }
+  },
+  "physical_verified": false,
+  "fit": {
+    "LE": 15324,
+    "LAB": 963,
+    "M9K": 56,
+    "STA_checks": 57,
+    "min_slack_ns": 0.135,
+    "io": {
+      "8_slow_1200mv_85c": {
+        "address": 17.364,
+        "upper": 13.295,
+        "active": 11.001,
+        "capture": 7.737,
+        "address_margin_ns": 2.083,
+        "upper_margin_ns": 6.152,
+        "active_margin_ns": 2.494
+      },
+      "8_slow_1200mv_0c": {
+        "address": 15.659,
+        "upper": 12.261,
+        "active": 9.723,
+        "capture": 7.153,
+        "address_margin_ns": 4.372,
+        "upper_margin_ns": 7.77,
+        "active_margin_ns": 4.356
+      },
+      "MIN_fast_1200mv_0c": {
+        "address": 8.94,
+        "upper": 6.329,
+        "active": 6.077,
+        "capture": 4.239,
+        "address_margin_ns": 14.005,
+        "upper_margin_ns": 16.616,
+        "active_margin_ns": 10.916
+      }
+    },
+    "inputs_checked": 100,
+    "sram": "inactive, output enables tied off in fitted sources",
+    "rbf_sha256": "7e5421d0498e3083af07ad13eacb6b68767ed79cd7b16016644c4ae223f3a077",
+    "image_sha256": "6de14eb876ffd8bf501448f089144d1abf444293dd459fbe3d7ea6b3105a2c15",
+    "image_bytes": 386302,
+    "programmer_sha256": "4e3cb9a01fa481716c9e464fa2b8a2b685f4af721c827a1433cc1d37d44e522f",
+    "programmer": "linked source FatFS and RLE, simulated GPIO"
+  },
+  "spi": {
+    "slot_payload_bytes": 17168,
+    "spi_mhz": 2.625,
+    "cs_guard_us": 2,
+    "old": {
+      "words_accepted": 2,
+      "transient_address": "07c5a8",
+      "status": "99",
+      "refused_index": 2,
+      "ack_us": {
+        "0": 17333.66,
+        "1": 17428.898
+      }
+    },
+    "fixed": {
+      "words_accepted": 2146,
+      "transient_reads": 0,
+      "defined_pixels": 57344,
+      "ack_us": {
+        "0": 17333.66,
+        "1": 17428.898,
+        "2": 17524.136,
+        "3": 17619.374,
+        "4": 17714.612,
+        "128": 29524.126,
+        "256": 41714.592,
+        "384": 53905.058,
+        "512": 66095.524,
+        "640": 78285.99,
+        "768": 90476.456,
+        "896": 102666.923,
+        "1024": 114857.389,
+        "1152": 127047.855,
+        "1280": 139238.321,
+        "1408": 151428.787,
+        "1536": 163619.253,
+        "1664": 175809.719,
+        "1792": 188000.185,
+        "1920": 200190.651,
+        "2048": 212381.117,
+        "2145": 221619.205
+      },
+      "ppu_check": "First post-RESUME visible PPU region, lines 8..231, dots 2..257. Each color free of X/Z and no service/arbiter fault. No color dump or pixel equality assertion in this SPI run."
+    },
+    "endpoint_only": {
+      "words_accepted": 2146,
+      "register_commits": 60,
+      "ram_bytes": 16648,
+      "palette_words": 4,
+      "reset_with_pending_index": 5,
+      "ack_us": {
+        "0": 1143.686,
+        "1": 1238.924,
+        "256": 25596.754,
+        "512": 50049.822,
+        "768": 74502.89,
+        "1024": 98955.958,
+        "1280": 123409.027,
+        "1536": 147862.095,
+        "1792": 172315.163,
+        "2048": 196768.231,
+        "2145": 206033.369
+      }
+    },
+    "scope": "MXR core and reader with tile fill idle, clocked SPI pins. Standalone endpoint plus VHDL walker checks partial STOP. No SD or physical-console timing."
+  },
+  "arm": {
+    "reload": {
+      "prior_device": {
+        "before_reload_frames": 235,
+        "post_reload_frames": 0,
+        "error": 11,
+        "rx": 42,
+        "progress_ms": {
+          "103": 262870,
+          "104": 272350,
+          "137": 274310,
+          "138": 274820,
+          "140": 274850,
+          "157": 277770
+        },
+        "display_attempt_ms": 510
+      },
+      "injected_status": "99",
+      "debug_qs": "00020099",
+      "profiles": [
+        "debug",
+        "release"
+      ],
+      "cases": {
+        "menu": {
+          "requests": [
+            1,
+            32
+          ],
+          "drained": 2,
+          "resume_at": [
+            3
+          ]
+        },
+        "normal": {
+          "words": 2146,
+          "resume_at": [
+            3
+          ],
+          "writes": 0
+        },
+        "reset_busy": {
+          "words": 2146,
+          "resume_at": [
+            3
+          ],
+          "writes": 0
+        },
+        "legacy_ready": {
+          "words": 2146,
+          "resume_at": [
+            3
+          ],
+          "writes": 0
+        },
+        "copy_failure": {
+          "words": 2146,
+          "resume_at": [],
+          "writes": 0
+        },
+        "stop": {
+          "words": 2146,
+          "resume_at": [],
+          "writes": 0
+        },
+        "held_in_reset": {
+          "words": 0,
+          "resume_at": [],
+          "writes": 0
+        },
+        "ordinary_start": {
+          "resume_at": [
+            65
+          ]
+        }
+      }
+    },
+    "controls": {
+      "d494ce84": {
+        "profile": "9f",
+        "source": "slot"
+      },
+      "086ae413": {
+        "profile": "88",
+        "source": "synthetic"
+      },
+      "23602799": {
+        "profile": "a0",
+        "source": "synthetic"
+      }
+    },
+    "routes": {
+      "debug": {
+        "accepted": 116,
+        "unsupported_headers": 1,
+        "changed": 0,
+        "images": 28
+      },
+      "release": {
+        "accepted": 116,
+        "unsupported_headers": 1,
+        "changed": 0,
+        "images": 28
+      }
+    },
+    "retained": {
+      "jp": "b153",
+      "jk": "m5j",
+      "adv": "m5a",
+      "chaos": "fk",
+      "jump": "bnd",
+      "dds": "mxr",
+      "dds2": "n19r",
+      "ff": "m5f",
+      "metal": "mxr",
+      "madara": "v26",
+      "ast": "ms",
+      "ten": "cool",
+      "contra": "axd",
+      "star": "cs1"
+    },
+    "wire_replay_from_1456": {
+      "pixels_sha256": "228a7b4778752d43a7159bc818bc9830e23559e6fb8e9b8a06d81e62c6cdef37",
+      "frames": 3,
+      "trace": [
+        [
+          4514,
+          22,
+          0,
+          6283,
+          64,
+          37,
+          1170
+        ],
+        [
+          4514,
+          22,
+          0,
+          6283,
+          64,
+          37,
+          1170
+        ],
+        [
+          0,
+          0,
+          0,
+          527,
+          0,
+          37,
+          135
+        ]
+      ],
+      "warm_map_bytes": 0,
+      "warm_map_packets": 0,
+      "e9": 26,
+      "max_batch": 15,
+      "descriptors": 343,
+      "chr_page_reads": {
+        "32": 896,
+        "3": 2208,
+        "0": 1728,
+        "17": 576
+      },
+      "pixels": 172032,
+      "ea": 3,
+      "retired": 93
+    },
+    "selectors": {
+      "accepted": 151,
+      "unsupported": 2
+    }
+  },
+  "guarded": [
+    "bnd",
+    "cs1",
+    "f7u",
+    "gim",
+    "jbr",
+    "jh",
+    "m12",
+    "m36",
+    "m4b",
+    "m5a",
+    "mdu",
+    "mn4",
+    "mxr",
+    "n163",
+    "n19r",
+    "sh2u",
+    "sxu",
+    "t48u",
+    "v2u",
+    "v47",
+    "x5u"
+  ],
+  "guard_missing": [
+    "191",
+    "axd",
+    "b153",
+    "chrram",
+    "cool",
+    "ex5",
+    "ex5r",
+    "fk",
+    "jbk",
+    "lag",
+    "m5d",
+    "m5f",
+    "m5j",
+    "m5u",
+    "m5w",
+    "ms",
+    "tb",
+    "v26",
+    "v73",
+    "vrc6"
+  ],
+  "boards_with_verified_slot_headers": [
+    "b153",
+    "chrram",
+    "cool",
+    "jbk",
+    "lag",
+    "m5j",
+    "m5u",
+    "m5w",
+    "mxr"
+  ],
+  "baseline_roms": 51,
+  "baseline_audit_sha256": "684688d3f01e913506794869bef14201eafff697eb1fb2d40be62e0503c3b5d5"
+}

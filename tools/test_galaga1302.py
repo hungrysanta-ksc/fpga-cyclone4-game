@@ -1,6 +1,5 @@
 # SPDX-License-Identifier: MIT
 """Galaga (J) [p1], separate attract reference and post-Start save/load fixture."""
-from pathlib import Path
 from shutil import copytree
 from unittest.mock import patch
 from zlib import crc32
@@ -16,7 +15,8 @@ from prepare_surom1085 import ROOT
 
 GAMES={'galaga':('nr0',0x0602f982)}
 def rom(key):
-    f=Path.home()/'Downloads/nes6/Galaga (J) [p1].nes'
+    from nes_library1458 import rom as library_rom
+    f=library_rom(GAMES[key][1])
     assert crc32(f.read_bytes())==GAMES[key][1]
     return f
 

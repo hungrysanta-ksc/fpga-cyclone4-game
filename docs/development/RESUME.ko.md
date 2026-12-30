@@ -1,8 +1,10 @@
 # 다른 PC·새 작업에서 재개하기
 
-[PR #196](../progress/pr-196.md)에서 게임 9종을 확인하고 스타솔저는 1429로 마무리했다. [1430](../nes-fps1430.ko.md)은 ARM 용량을 확보하고 스크롤 처리를 확대했다. 실기 6종의 플레이와 퀵세이브·퀵로드가 정상이다. 병합 후 원격 `master` 반영을 확인하고 새 브랜치에서 드래곤퀘스트 IV 이무르 마을 이동을 측정한다.
+[PR #197](../progress/pr-197.md)의 현재 기준은 [1459](../nes-cart1459.ko.md)다. 1456~1459 설치본과 현재 검증에 쓰는 이전 입력은 저장소 옆 `probes`에 둔다. 오래된 작업 기록에 나오는 출력 폴더는 정리됐을 수 있다. 구형 소스와 측정 자료의 로컬 보관 방법은 `NES-Archive-1458/README.ko.md`에 있다. 새 PC에서는 이 자료도 따로 옮겨야 한다.
 
-1430 재현은 [실행 순서](../nes-fps1430.ko.md#재현)를 따른다. 저장소 옆 `probes`에 1429의 `wrap` 링크와 입력 기록, 실기 로그와 집계, 1425의 MN4 합성 입력이 필요하다. 기존 설치본은 `nes-window1430/handoff`에 있다. 저장소 루트에서 `python tools/package_fps1430.py verify`로 두 ZIP을 검증한다.
+사용자가 제공한 ROM과 세이브는 사용자 홈 아래 `Documents/ROMS` 한 곳에서 하위 폴더까지 찾는다. `python -B tools/nes_library1458.py`로 ROM과 NSV를 점검하고, 새 검증 도구는 이 모듈의 `rom`과 `save`를 사용한다. 파일을 옛 경로로 복제하지 않는다. 과거 실험을 다시 실행할 때도 경로를 직접 지정한 부분을 먼저 확인한다.
+
+저장소 루트에서 `python -B tools/verify_workspace1458.py`로 설치본과 라우팅 입력을 검사한다. `python -B tools/final1458.py --repeat`와 `python -B tools/display1458.py`는 기존 링크와 로컬 입력으로 저장·화면 검사를 반복한다. 당시 목록의 경로는 비교용 이름이다. 현재 파일의 분류 결과는 검증 폴더의 `library-targets.json`에 별도로 남긴다.
 
 [PR #195](../progress/pr-195.md)의 콘트라 성능 기준은 [1423](../nes-pr195-retrospective.ko.md)이다.
 

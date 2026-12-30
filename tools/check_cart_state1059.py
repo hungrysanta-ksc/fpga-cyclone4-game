@@ -51,7 +51,7 @@ def state(board,crc,rom_size,size,root=None,battery_bytes=8192,mode="release",*,
         machine.state=bytearray(size)
         # Match nes_restore_boot_battery's BOOT_HOLD gate, including
         # mapper 165 (0x8e & 0xf7 == 0x86) on both CHR geometries.
-        if board in (0x8e,0x91,0xb6,0xb8,0xb9,0xbb,0xbe,0xbf,0xc1):machine.flags=3
+        if board in (0x8e,0x91,0xb6,0xb8,0xb9,0xbb,0xbe,0xbf,0xc1,0xc7,0xc8):machine.flags=3
         return machine
     if gameplay is None:
         payload=bytearray((i*31+(i>>8))&255 for i in range(size))

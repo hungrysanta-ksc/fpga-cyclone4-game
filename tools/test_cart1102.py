@@ -50,10 +50,10 @@ def seed(key,*,OUT=OUT,mmc5_ram=False):
     assert rest.startswith(b'\x89PNG') and len(state)==(22280 if mmc5_ram else 21264)
     return state
 
-def run(key,*,OUT=OUT,GAMES=GAMES,CARTS=CARTS,seed=seed,rom=rom,pins_only=False,exrom=False,buttons=None,adapt=None,record_trace=False,boot_only=False,extra_output=None):
+def run(key,*,OUT=OUT,GAMES=GAMES,CARTS=CARTS,seed=seed,rom=rom,pins_only=False,exrom=False,buttons=None,adapt=None,record_trace=False,boot_only=False,extra_output=None,extended_chr_ram=False):
     name=GAMES[key][0]
     large_mmc5=OUT.name=='nes-cart1160' or name in ('m5w','n19r')
-    mmc5_ram=large_mmc5 or key=='dqk' or key.startswith(('dq3','dq1'))
+    mmc5_ram=extended_chr_ram or large_mmc5 or key=='dqk' or key.startswith(('dq3','dq1'))
     board=OUT/name if key!='dq' else OUT.parent/'nes-cart1092/su'
     _,p,c,_=CARTS.get(name,(0x8f,19,13,0))
     tb=bench(board,True)
