@@ -16,15 +16,23 @@ from unittest.mock import patch
 import lag_recv1456 as check
 from scenes1458 import P,OUT,GAME
 from scenes_fps1433 import capture,raw_control,upload,FALLBACK
-from replay_boards1360 import slot
+from nes_library1458 import save
+import scenes_fps1433
 from plan_cart1106 import fields
+
+
+def slot(key):
+    return save(0x7cc9c669,1,{'a':5,'b':4}[key]).read_bytes()[36:]
+
 
 BOARDS={'cat':0x98,'castle':0x9c,'akuma':0x8d}
 CASES=('cat','active5','catfield','catrun1','catrun2','catrun3','catrun4','catnmi','a','b','castle','latest','akuma')
 def frame(game,key):
     if game=='castle' and key!='latest':
         if key in ('a','b'):slot(key)
-        with patch.dict(FALLBACK,{'a':2}):return capture(1360,2,key,0x9c)
+        from scenes1458castle import GAME as castle
+        with patch.dict(FALLBACK,{'a':2}),patch.object(scenes_fps1433,'rom',return_value=castle):
+            return capture(1360,2,key,0x9c)
     if game=='akuma':
         from scenes1458akuma import GAME as rom,load
         load()

@@ -6,7 +6,8 @@ megami1456fields.ps1 for the capture pass and, after "display 1455",
 megami1456e9.ps1 for SPI decoding. Run "summary" separately to verify the recorded results.
 """
 from check_cart_state1059 import state
-from play_cart1413 import rom,OUT as BASE
+from play_cart1413 import OUT as BASE
+from nes_library1458 import rom, save
 from check_surom1085 import Machine,fat16,classify
 from pathlib import Path
 from zlib import crc32
@@ -14,8 +15,8 @@ from struct import unpack
 import json,shutil,sys
 OUT=BASE.parent/'nes-window1456'/'megami'
 OUT.mkdir(parents=True,exist_ok=True)
-raw=rom('dds').read_bytes()
-file=(Path.home()/'Downloads/e2091500-80000-1b-Digital De.nsv').read_bytes()
+raw=rom(0xe2091500).read_bytes()
+file=save(0xe2091500,1,2).read_bytes()
 slot=file[36:]
 assert unpack('<4s8I',file[:36])==(b'NESS',1,crc32(raw),len(raw)-16,1,len(slot),2,crc32(slot),crc32(file[:32]))
 def test(edition):
@@ -48,7 +49,7 @@ def rtl():
         (OUT/'tb.sv').write_text(tb)
         return tb.replace('repeat(5200000)','repeat(9000000)')
     run('dds',OUT=OUT,GAMES={'dds':('mx195u',0)},CARTS={'mx195u':(0x9f,18,18,1)},
-        seed=lambda _:slot,rom=lambda _:rom('dds'),adapt=adapt,record_trace=True,
+        seed=lambda _:slot,rom=lambda _:rom(0xe2091500),adapt=adapt,record_trace=True,
         pins_only=True,buttons=0,extra_output='writes.txt')
 
 def capture():

@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MIT
 """Check the supplied VRC6 HUD from slot 1B through the recorded 0391 timer."""
-from scenes1458 import D,P,OUT,change
+from scenes1458 import P,OUT,change
+from nes_library1458 import rom,save
 import json,struct,zlib,sys,shutil
 from unittest.mock import patch
 import probe_surom1085 as ref
@@ -8,11 +9,11 @@ from test_cart1102 import run
 from plan_cart1106 import fields
 import loader_cart1102 as spi
 
-GAME=D/'Akumajou Densetsu.nes'
+GAME=rom(0x871fd397)
 SRC=P/'nes-cart1092/route-vrc6/inputs'
 
 def load():
-    data=(D/'871fd397-60000-1b-Akumajou D.nsv').read_bytes()
+    data=save(0x871fd397,1,4).read_bytes()
     assert zlib.crc32(GAME.read_bytes())==0x871fd397
     assert struct.unpack('<9I',data[:36])==(0x5353454e,1,0x871fd397,393216,1,21264,4,zlib.crc32(data[36:]),zlib.crc32(data[:32]))
     return data[36:]

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 """Resolve local test subjects with both linked 1457 FAT menu selectors."""
 import json
-from pathlib import Path
+from nes_library1458 import index
 from zipfile import ZipFile
 from zlib import crc32
 
@@ -21,8 +21,8 @@ def route(src, raw):
     return m.u.mem_read(m.sym['nes_board_id'], 1)[0], name[13:-4]
 
 
-def main():
-    roots = [ARM / mode / 'link/src' for mode in MODES]
+def scan(arm):
+    roots = [arm / mode / 'link/src' for mode in MODES]
     reported = []
     for mode in MODES:
         with ZipFile(PRIOR / 'handoff' / f'NES-1456-{mode.upper()}-SD-ROOT.zip') as z:
@@ -32,8 +32,9 @@ def main():
     boards = {name: [] for name in sorted(reported[0])}
     classifiers = [Machine(src, fat16()) for src in roots]
     skipped = 0
-    for folder in ['test', *(f'nes{i}' for i in range(2, 10)), 'fixed1', 'fixed2', 'frame']:
-        for path in sorted((Path.home() / 'Downloads' / folder).glob('*.nes')):
+    for _, paths in index().values():
+        for path in paths:
+            folder = path.parent.name
             raw = path.read_bytes()
             chips = {classify(m, raw[:16], len(raw)) for m in classifiers} if len(raw) >= 16 else {0}
             assert len(chips) == 1, path.name
@@ -48,8 +49,16 @@ def main():
             row = dict(folder=folder, file=path.name, crc32=f'{crc32(raw):08x}', id=f'{chip:02x}')
             boards[image].append(row)
             print(image, row, flush=True)
-    out = dict(modes=list(MODES), unsupported=skipped, accepted=sum(map(len, boards.values())), boards=boards)
-    (OUT / 'targets.json').write_text(json.dumps(out, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    return dict(modes=list(MODES), unsupported=skipped, accepted=sum(map(len, boards.values())), boards=boards)
+
+
+def main():
+    out = scan(ARM)
+    data = json.dumps(out, ensure_ascii=False, indent=2) + '\n'
+    (OUT / 'library-targets.json').write_text(data, encoding='utf-8')
+    # Never replace the fixture labels for an existing generation.
+    if not (OUT / 'targets.json').exists():
+        (OUT / 'targets.json').write_text(data, encoding='utf-8')
 
 
 if __name__ == '__main__':

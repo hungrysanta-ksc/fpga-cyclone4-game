@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 """Replay the existing four gameplay routes with Mesen in a fresh output tree."""
 from prepare_boards1327 import OUT
-from zlib import crc32
+from nes_library1458 import rom as library_rom
 import play_cart1147 as ax
 import play_cart1145 as hero
 import play_cart1116 as argos
@@ -17,9 +17,7 @@ OLD={'rash46':ax.OUT,'hera17':hero.OUT,'argos':ux.OUT,'momo':ux.OUT}
 
 
 def rom(game):
-    f=(ax if game=='rash' else hero if game=='hera' else ux).rom(game)
-    assert crc32(f.read_bytes())==GAMES[game][1]
-    return f
+    return library_rom(GAMES[game][1])
 
 
 def direct(game):

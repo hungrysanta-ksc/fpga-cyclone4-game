@@ -16,11 +16,11 @@ from test_boards1311 import change
 import test_boards1322 as mn
 P=Path(__file__).resolve().parents[2]/'probes'
 OUT=P/'nes-window1458/scenes'
-D=Path.home()/'Downloads'
-GAME=D/'nes2/Cat Ninden Teyandee (K).nes'
+from nes_library1458 import rom, save
+GAME=rom(0xc8fd5dbf)
 
 def state():
-    raw=(D/'c8fd5dbf-80000-1a-Cat Ninden.nsv').read_bytes()
+    raw=save(0xc8fd5dbf,1,3).read_bytes()
     assert struct.unpack('<6I',raw[:24])==(0x5353454e,1,zlib.crc32(GAME.read_bytes()),524288,1,21264)
     assert struct.unpack_from('<II',raw,28)==(zlib.crc32(raw[36:]),zlib.crc32(raw[:32]))
     return raw[36:]

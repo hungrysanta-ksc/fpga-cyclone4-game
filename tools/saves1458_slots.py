@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 """Import real, legacy slot payloads on isolated FAT images and check both generations."""
-from pathlib import Path
+from nes_library1458 import paths, rom
 from struct import pack, unpack_from
 from zlib import crc32
 import json
@@ -15,15 +15,16 @@ CASES = [
 
 
 def run(mode, key, folder):
-    d = Path.home()/'Downloads'
     selected = json.loads((PREVIOUS.parent/'targets.json').read_bytes())['boards']
     game = next(x for rows in selected.values() for x in rows if x['crc32'] == key and x['folder'] == folder)
-    image = (d/folder/game['file']).read_bytes()
+    image = rom(int(key, 16), game['file']).read_bytes()
     crc = crc32(image)
     size = len(image)-16
     assert crc == int(key, 16)
     inputs = {}
-    for file in d.glob(f'{key}-{size:05x}-1?-*.nsv'):
+    for file in paths('.nsv'):
+        if not file.match(f'{key}-{size:05x}-1[ab]-*.nsv'):
+            continue
         b = file.read_bytes()
         assert unpack_from('<6I', b) == (0x5353454e, 1, crc, size, 1, len(b)-36)
         assert unpack_from('<II', b, 28) == (crc32(b[36:]), crc32(b[:32]))

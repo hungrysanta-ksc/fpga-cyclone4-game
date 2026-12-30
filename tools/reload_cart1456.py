@@ -8,11 +8,10 @@ from check_ff3_menu_arm import Player,fat16
 from unicorn import UC_HOOK_CODE
 from unicorn.arm_const import UC_ARM_REG_PC,UC_ARM_REG_LR,UC_ARM_REG_R0
 from prepare_cart1456 import OUT,ARM,BASE,MODES
-from play_cart1413 import rom
-from pathlib import Path
+from nes_library1458 import rom, save
 
-SLOT=(Path.home()/'Downloads/e2091500-80000-1b-Digital De.nsv').read_bytes()
-GAME=rom('dds')
+SLOT=save(0xe2091500,1,2).read_bytes()
+GAME=rom(0xe2091500)
 BODY=SLOT[36:]
 assert crc32(GAME.read_bytes())==0xe2091500 and len(BODY)==17168
 

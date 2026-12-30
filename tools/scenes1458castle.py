@@ -5,15 +5,15 @@ from unittest.mock import patch
 import probe_surom1085 as ref
 import verify_boards1360 as verify
 from test_boards1360 import adapt
-from play_boards1359 import CARTS,rom
+from play_boards1359 import CARTS
+from nes_library1458 import rom,save
 from test_cart1102 import run
-from scenes1458 import D,OUT,P
+from scenes1458 import OUT,P
 
-GAME=D/"Castlevania III - Dracula's Curse (U) [!].nes"
+GAME=rom(0x7cc9c669)
 
 def load():
-    assert GAME.read_bytes()==rom('castle').read_bytes()
-    data=(D/'7cc9c669-60000-1b-Castlevani (1).nsv').read_bytes()
+    data=save(0x7cc9c669,1,8).read_bytes()
     assert struct.unpack('<9I',data[:36])==(0x5353454e,1,zlib.crc32(GAME.read_bytes()),393216,1,22280,8,zlib.crc32(data[36:]),zlib.crc32(data[:32]))
     return data[36:]
 

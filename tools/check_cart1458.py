@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: MIT
 """Run both linked menu selectors and port real old-format saves through scratch FAT volumes."""
-from unittest.mock import patch
 from struct import unpack_from
 from zlib import crc32
 from pathlib import Path
+from nes_library1458 import save
 import json
 import sys
 import traceback
@@ -15,12 +15,28 @@ import saves1458_test as banks
 
 
 def targets():
-    with patch.multiple(routes,ARM=ARM,OUT=OUT):
-        routes.main()
-    before=json.loads((PREV/'targets.json').read_bytes())
-    active=json.loads((OUT/'targets.json').read_bytes())
-    assert active==before and set(active['boards'])==NAMES
-    print('PASS menu',active['accepted'],active['unsupported'])
+    # Duplicate names and paths can change when users organize the library.
+    # Keep the original benchmark labels separate from the current scan.
+    def mapping(report):
+        result={}
+        for board,rows in report['boards'].items():
+            for row in rows:
+                key=row['crc32']
+                choice=(row['id'],board)
+                assert result.setdefault(key,choice)==choice
+        return result
+
+    historical=json.loads((PREV/'targets.json').read_bytes())
+    active=routes.scan(ARM)
+    assert set(active['boards'])==set(historical['boards'])==NAMES
+    expected=mapping(historical)
+    actual=mapping(active)
+    assert expected.items() <= actual.items()
+    (OUT/'library-targets.json').write_text(json.dumps(active,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+    # Subsequent save and package checks use the archived names only.
+    (OUT/'targets.json').write_bytes((PREV/'targets.json').read_bytes())
+    print('PASS menu',len(expected),'historical ROMs,',active['accepted'],'current files,',active['unsupported'],'unsupported')
+
 
 
 def archived():
@@ -42,7 +58,7 @@ def archived():
 
 def battery():
     # Mount a byte-for-byte copy of the supplied DQ4 SRAM as the old 0b.
-    data=(Path.home()/'Downloads/9ac62bb9-100000-0b-Dragon Que.nsv').read_bytes()
+    data=save(banks.GAME,0,4).read_bytes()
     assert unpack_from('<7I',data)==(0x5353454e,1,banks.GAME,1048576,0,8192,4)
     assert unpack_from('<II',data,28)==(crc32(data[36:]),crc32(data[:32]))
     title=banks.ORIGINAL
@@ -82,9 +98,6 @@ def battery():
 
 
 def akuma():
-    rom='Akumajou Densetsu.nes'
-    d=Path.home()/'Downloads'
-    assert (d/rom).read_bytes()==(d/'test'/rom).read_bytes()
     for mode in MODES:
         row=files.run(mode,'871fd397','test')
         assert row['previous']==4 and row['latest']==5 and row['payload']==21264

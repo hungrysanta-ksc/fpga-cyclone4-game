@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 """Run the real FatFS LFN/SFN decision and ARM selector, then save through the L+R commands."""
-from pathlib import Path
+from nes_library1458 import rom
 from struct import pack
 from zlib import crc32
 import json
@@ -31,7 +31,7 @@ def media(raw, title):
 
 
 def menu(mode, title, expected):
-    image = (Path.home()/'Downloads/test/Dragon Quest IV (K1.2).nes').read_bytes()
+    image = rom(GAME).read_bytes()
     assert crc32(image) == GAME
     disk = media(image, title)
     m = Player(NEW/mode/'link/src', disk, GAME)
