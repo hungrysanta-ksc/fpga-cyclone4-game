@@ -65,7 +65,7 @@ def debug_first_data(root,raw,board,expected,trace_spi=None):
             if board!=0x9e and raw[6]&1:begin+=16
     elif expected=='/sd2snes/nes-x5u.bi3':
         family=0xdc
-        begin={(0x90,0x200010):2,(0x90,0x180010):6,(0x9c,0x60010):70,(0xb7,0x100010):66}[board,len(raw)]
+        begin={(0x90,0x200010):2,(0x90,0x180010):6,(0x9c,0x40010):78,(0x9c,0x60010):70,(0xb7,0x100010):66}[board,len(raw)]
     elif expected=='/sd2snes/nes-bnd.bi3':
         family=0xdb
         begin={(0xa9,0x60010):86,(0xa9,0x80010):82,(0xaa,0x80010):74,
