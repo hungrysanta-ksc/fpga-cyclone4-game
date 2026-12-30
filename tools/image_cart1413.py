@@ -45,7 +45,12 @@ def check_sram(tree, fit, result):
 
 def image(tree, trial, arm=OUT/'arm02'):
     assert tree in TRIALS and re.fullmatch('[a-z0-9]+', trial)
-    final = OUT/trial
+    return validate_image(tree, OUT/trial, arm)
+
+
+def validate_image(tree, final, arm):
+    assert tree in TRIALS
+    trial = final.name
     fit = final/'fit'
     source = final/tree
     inputs = fit/'inputs'

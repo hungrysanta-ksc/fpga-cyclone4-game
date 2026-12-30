@@ -26,7 +26,7 @@ HANDOFF=OUT/'handoff'
 MODES=('debug','release')
 
 
-def archive(mode, updates, *, edition=1427, previous=PRIOR, root=ARM, dest=HANDOFF, instructions=None, new_files=(), prior_images=37):
+def archive(mode, updates, *, edition=1427, previous=PRIOR, root=ARM, dest=HANDOFF, instructions=None, new_files=(), prior_images=37, reuse_release_firmware=False):
     name = f'NES-{edition}-{mode.upper()}-SD-ROOT.zip'
     with ZipFile(previous/'handoff'/name.replace(str(edition), str(edition-1))) as src:
         data = {k[8:]: src.read(k) for k in src.namelist() if k.startswith('sd2snes/')}
@@ -42,7 +42,12 @@ def archive(mode, updates, *, edition=1427, previous=PRIOR, root=ARM, dest=HANDO
     assert hashes.keys()-prior.keys()==set(new_files) and not prior.keys()-hashes.keys()
     assert sum(n.startswith('nes-') for n in prior) == prior_images
     assert sum(n.startswith('nes-') for n in hashes) == prior_images+len(new_files)
-    assert {n for n in hashes if hashes[n] != prior.get(n)} == set(updates) | {'firmware.stm'}
+    expected = set(updates)
+    if mode != 'release' or not reuse_release_firmware:
+        expected.add('firmware.stm')
+    else:
+        assert hashes['firmware.stm'] == prior['firmware.stm']
+    assert {n for n in hashes if hashes[n] != prior.get(n)} == expected
     if mode == 'release':
         with ZipFile(dest/name.replace('RELEASE','DEBUG')) as z:
             debug = json.loads(z.read('manifest.json'))['files']
