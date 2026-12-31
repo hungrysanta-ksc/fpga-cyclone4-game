@@ -56,12 +56,13 @@ def motion(x,y,slot=1):
     return p,pattern,None
 
 
-def single_raw_row(parts, scroll):
-    # One packed 256-pixel line. Decode the emitted WRAM bundle, including
-    # both BG mode tables and the screen enable table, before comparing pins.
-    assert len(parts[7])==256 and len(scroll)==1121+192+249
-    raw,hdma=scroll[1121:1313],scroll[1313:]
-    line,=[y for y,r in enumerate(parts[4]) if r>>49&1]
+def unpack_raw_rows(parts, scroll):
+    # Each 256-pixel line consumes three pairs of bitplanes. Validate
+    # the mode, page and screen enables for every row before compositing.
+    lines=[y for y,r in enumerate(parts[4]) if r>>49&1]
+    assert 1<=len(lines)<=2 and len(parts[7])==256*len(lines)
+    assert len(scroll)==1121+192*len(lines)+249
+    raw,hdma=scroll[1121:-249],scroll[-249:]
     for k,size in enumerate(unpack_from('<HHH',hdma,243)):
         assert 1<size<=81 and size%5==1
         table=hdma[81*k:81*k+size]
@@ -72,26 +73,29 @@ def single_raw_row(parts, scroll):
             assert 1<=n<=127 and b==d==0
             for row in range(y,y+n):
                 if k<2:
-                    assert mode==(3 if row==line else 0)
-                    assert page==(0x38 if row==line else 0x31)+32*k
+                    assert mode==(3 if row in lines else 0)
+                    assert page==(0x38 if row in lines else 0x31)+32*k
                 else:
-                    assert mode==(1 if row==line else 17)
-                    if row==line:assert page==0
+                    assert mode==(1 if row in lines else 17)
+                    if row in lines:assert page==0
             y+=n
         assert y==224
-    pixels=bytes(sum(((raw[64*(plane//2)+2*(x//8)+plane%2]>>(7-x%8))&1)<<plane
-                     for plane in range(6)) for x in range(256))
-    assert pixels==bytes(parts[7])
-    return line,pixels
+    decoded={}
+    for i,line in enumerate(lines):
+        pixels=bytes(sum(((raw[64*((plane//2)*len(lines)+i)+2*(x//8)+plane%2]>>(7-x%8))&1)<<plane
+                         for plane in range(6)) for x in range(256))
+        assert pixels==bytes(parts[7][i*256:(i+1)*256]),(i,line)
+        decoded[line]=pixels
+    return decoded
 
 
 def picture(parts, bank, scroll, oam, count):
     tiles,page=bank
     output=bytearray()
     colors=parts[5]
-    raw_line=-1
+    raw_rows={}
     if parts[7]:
-        raw_line,raw_pixels=single_raw_row(parts,scroll)
+        raw_rows=unpack_raw_rows(parts,scroll)
         scroll=scroll[:1121]
     pos=y=0
     while scroll[pos]:
@@ -99,8 +103,8 @@ def picture(parts, bank, scroll, oam, count):
         pos+=5
         assert 0<n<=127
         for _ in range(n):
-            if y==raw_line:
-                output.extend(raw_pixels)
+            if y in raw_rows:
+                output.extend(raw_rows[y])
                 y+=1
                 continue
             mask=(parts[4][y]>>36)&255
