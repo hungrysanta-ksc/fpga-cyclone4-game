@@ -8,9 +8,10 @@ from unittest.mock import patch
 import json,sys
 
 
-def check(root,k,pattern,pix):
+def check(root,k,pattern,pix,selector=None):
     ids=json.loads((root/'selectors.json').read_text())
-    chip=next(int(i) for i,v in ids.items() if v==k)
+    chip=next(int(i) for i,v in ids.items() if v==k) if selector is None else selector
+    assert ids[str(chip)]==k
     p=fields(k,OUT=OUT,edition=1338)
     assert len(p[4])==224
     empty=[y for y,line in enumerate(p[4]) if line>>43&1]
