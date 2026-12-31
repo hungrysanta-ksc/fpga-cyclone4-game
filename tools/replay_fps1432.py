@@ -60,9 +60,17 @@ def unpack_raw_rows(parts, scroll):
     # Each 256-pixel line consumes three pairs of bitplanes. Validate
     # the mode, page and screen enables for every row before compositing.
     lines=[y for y,r in enumerate(parts[4]) if r>>49&1]
-    assert 1<=len(lines)<=2 and len(parts[7])==256*len(lines)
-    assert len(scroll)==1121+192*len(lines)+249
+    assert 1<=len(lines)<=7 and len(parts[7])==256*len(lines)
+    assert len(scroll)==1121+(192*len(lines) if len(lines)<=2 else 2048)+249
     raw,hdma=scroll[1121:-249],scroll[-249:]
+    if len(lines)>2:
+        # Uncompressed Mode 3 tile rows include an explicit 64-color page.
+        for tile in range(32):
+            for row in range(len(lines)):
+                at=64*tile+48+row*2
+                assert raw[at:at+2]==bytes([255,0])
+        raw=bytes(raw[tile*64+pair*16+row*2+b] for pair in range(3)
+                  for row in range(len(lines)) for tile in range(32) for b in range(2))
     for k,size in enumerate(unpack_from('<HHH',hdma,243)):
         assert 1<size<=81 and size%5==1
         table=hdma[81*k:81*k+size]
