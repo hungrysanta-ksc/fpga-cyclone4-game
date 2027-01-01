@@ -21,7 +21,7 @@ def counters(raw,post):
 def decode(data):
     if len(data)!=7616:raise ValueError('length')
     magic,edition,count,last,dwt,failed,partial,generation=struct.unpack_from('<8I',data)
-    if (magic,edition)!=(0x3531425a,1480) or not dwt:raise ValueError('expected 1480 RUN')
+    if magic!=0x3531425a or edition not in (1480,1481) or not dwt:raise ValueError('expected 1480 or 1481 RUN')
     bins=[struct.unpack_from('<I',data,464+92*i)[0] for i in range(12)]
     if count!=sum(bins):raise ValueError('count')
     production=[]
