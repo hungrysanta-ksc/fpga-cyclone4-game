@@ -249,8 +249,8 @@ def run(board, root=WORK, retry_delays=None, menu_timeout=False, raw=None, image
                         assert total==163840 and prg==32768
                         begin=0x4b
                     if cdu and board==0xaf:
-                        assert total==262144 and prg==131072
-                        begin=0x83
+                        assert total in (163840,262144) and prg==131072
+                        begin=0xd7 if total==163840 else 0x83
                     if axd and board==0x82:begin=0x83
                     if axu:
                         assert total==prg and board in (0x82,0xa4)
