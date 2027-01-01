@@ -26,7 +26,7 @@ HANDOFF=OUT/'handoff'
 MODES=('debug','release')
 
 
-def archive(mode, updates, *, edition=1427, previous=PRIOR, root=ARM, dest=HANDOFF, instructions=None, new_files=(), prior_images=37, reuse_release_firmware=False):
+def archive(mode, updates, *, edition=1427, previous=PRIOR, root=ARM, dest=HANDOFF, instructions=None, new_files=(), prior_images=37, reuse_release_firmware=False, debug_only_images=()):
     name = f'NES-{edition}-{mode.upper()}-SD-ROOT.zip'
     with ZipFile(previous/'handoff'/name.replace(str(edition), str(edition-1))) as src:
         data = {k[8:]: src.read(k) for k in src.namelist() if k.startswith('sd2snes/')}
@@ -51,7 +51,7 @@ def archive(mode, updates, *, edition=1427, previous=PRIOR, root=ARM, dest=HANDO
     if mode == 'release':
         with ZipFile(dest/name.replace('RELEASE','DEBUG')) as z:
             debug = json.loads(z.read('manifest.json'))['files']
-        assert {n for n in hashes if hashes[n] != debug[n]} == {'firmware.stm','nes-chrram.bi3'}
+        assert {n for n in hashes if hashes[n] != debug[n]} == {'firmware.stm','nes-chrram.bi3',*debug_only_images}
     note = (f'디버그판은 60초에 자동 종료됩니다. 종료 후 debug{edition} 로그 네 개를 확인하세요.'
             if mode == 'debug' else '배포판에는 60초 제한과 진단 로그 기록이 없습니다.')
     guide = f"""NES {edition} {mode}
