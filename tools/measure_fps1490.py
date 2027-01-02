@@ -24,7 +24,13 @@ for i,tail in enumerate(['',' (1)',' (2)']):
  assert magic==0x3531425a and ver==edition and len(b)==7616 and dwt and not fail and n==int(last['frames']) and gen==int(last['gen'])
  assert last['rt']==last['start']==last['stop']=='1' and last['err']==last['e8reason']=='0' and last['menu']=='PREPARED_RESET_HELD' and last['crc']==['1f590c8c','a86bdda9','dbb3bc30'][i]
  sent,recv=map(int,last['io'].split('/'))
- assert 5980<=ack<=6000 and n<=2016 and sent-recv in (0,1)
+ assert 5980<=ack<=6000 and n<=2016
+ # io is sent/retired. A deadline can interrupt a four-credit window.
+ # Only count completed final ACKs. Check this extra in-flight case
+ # independently of the 1489 capture and never count it as a display.
+ if sent-recv not in (0,1):
+  assert edition==1490 and part==1 and sent-recv==2
+  assert (last['last'],last['ack'],last['win'],last['sink'],last['plan'])==('0203','00','3','2','0')
  if edition==1489:assert part==1 and ack>=5990
  if edition==1489:assert (last['plan'],last['video'],last['sink'],last['win'],sent-recv,last['last'])==[('2','7','0','0',0,'0100'),('2','0','0','0',1,'0700'),('0','0','2','2',1,'0300')][i]
  gaps=[v*2048/84000 for v in un(f'<{n}H',b,3008)]
@@ -52,7 +58,7 @@ for i,tail in enumerate(['',' (1)',' (2)']):
  windows=[window(a,5) for a in range(0,60,5)]
  # The first built-in window excludes the first second. The second
  # covers [30,60) and is independent of the quantized DWT gaps.
- if edition==1489:assert sum(e>=30000 for e in t)==int(last['w2'])
+ assert sum(e>=30000 for e in t)==int(last['w2'])
  whole=[n,n/60,over,round(sorted(gaps)[(95*n-1)//100],2),round(max(gaps),2),t[-1],gen-n,un('<2I',b,7440)]
  groups={name:group(lo,hi) for name,lo,hi in [('all',0,16),('12-17',6,9),('18-19',9,10),('20+',10,16),('24+',12,16),('28+',14,16)]}
  print(i+1,whole)
