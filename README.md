@@ -13,7 +13,7 @@
 | 코어 | 상태 | 확인된 범위 | 다음 목표 |
 |---|---|---|---|
 | [GB/GBC](cores/gbc/README.md) | **추가 성공·공개 완료** | [sd2snesHST 0.9.1](https://github.com/hungrysanta-ksc/sd2snesHST/releases/tag/v0.9.1) 공개. 8 MiB MBC5 실행, 갤러가 타이틀·웬델린 카드 표시 실기 확인 | 검증된 구현·세이브 보존, 회귀 유지 |
-| [NES](cores/nes/README.md) | **개발 중** | [1431~1458](docs/progress/pr-197.md) RPG 스크롤·대화창 개선, 확장 음원, 41개 보드 퀵로드 보호 및 저장 경로 분리 | [1458 실기 확인](docs/nes-cart1458.ko.md) |
+| [NES](cores/nes/README.md) | **개발 중** | [1460~1492](docs/progress/pr-198.md) 건사이트·Thunder & Lightning, 화면 전송과 전투 표시 개선, SRAM 이관 | [1492 실기 결과](docs/nes-fps1492.ko.md) |
 | [PC Engine](cores/pce/README.md) | 조사 대기 | 구현·실기 성공 없음 | NES 이후 범위·자원 검토 |
 
 PR155 당시 개발 기준은 MMC690이었다. 다음 수치는 보존 대조군 MMC666의 기록이다. 실기에서 60.32초에 1,221화면(20.24fps)을 표시하고 메뉴로 복귀했다. 5–40초 19.63fps, 40–55초 19.33fps, 5–55초 19.54fps다. MMC662보다 초반은 소폭 상승하고 후반은 하락했으나 map·OBJ 작업량이 크게 달라 구현만의 개선·회귀를 확정하지 않는다. [실기 비교](docs/nes-hardware667-results.ko.md)
