@@ -25,7 +25,11 @@ def read(ver,index):
     assert [r[0] for r in stages[end-1:end+3]]==['DISPLAY_NEXT','DISPLAY_STOPPED','STOP_START','STOP_DONE']
     assert stages[-1][:3]==('MENU_PREPARED','65536','65536') and len(stop)==328
     assert tuple(map(int,stages[end][1:3]))==unpack_from('<III',stop)[::2]
-    assert last['start']==last['stop']==last['rt']=='1' and last['err']==last['video']==last['plan']=='0'
+    assert last['start']==last['stop']==last['rt']=='1' and last['err']==last['plan']=='0'
+    # guard() latches DEADLINE first. Its enclosing planner callback can
+    # still return false before fail() snapshots the video status again.
+    if last['video']!='0':
+        assert ver>=1487 and last['video']=='7' and last['sink']=='0' and last['rx']=='0'
     assert last['menu']=='PREPARED_RESET_HELD' and int(last['crc'],16)==TARGETS[int(last['id'],16)]
     if ver<1487:assert last['id']=='a2'
     magic,version,n,ack,dwt,fail,partial,gen=unpack_from('<8I',dat)
@@ -47,7 +51,11 @@ def read(ver,index):
     result=dict(crc=last['crc'],frames=n,generation=gen,last_ack_ms=ack*10,io=last['io'],partial=partial,
         stop_menu=True,failed=fail,negative=unpack_from('<I',dat,7444)[0],whole=window(0,60),
         final10=window(50,60),windows=[window(i,i+5) for i in range(0,60,5)])
-    if ver==1487:
+    if ver>=1487:
+        result['exit_video']=int(last['video'])
+        if result['exit_video']:
+            sent,received=map(int,last['io'].split('/'))
+            assert partial==1 and ack*10>=59950 and sent==received+1 and last['win']=='2'
         hist,marks=stats(dat,n)
         groups={}
         for i,(count,objs,writes,rx,plan,seal) in enumerate(hist):
