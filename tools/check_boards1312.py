@@ -65,7 +65,7 @@ def debug_first_data(root,raw,board,expected,trace_spi=None):
             if board!=0x9e and raw[6]&1:begin+=16
     elif expected=='/sd2snes/nes-x5u.bi3':
         family=0xdc
-        begin={(0x90,0x200010):2,(0x90,0x180010):6,(0x9c,0x60010):70,(0xb7,0x100010):66}[board,len(raw)]
+        begin={(0x90,0x200010):2,(0x90,0x180010):6,(0x9c,0x40010):78,(0x9c,0x60010):70,(0xb7,0x100010):66}[board,len(raw)]
     elif expected=='/sd2snes/nes-bnd.bi3':
         family=0xdb
         begin={(0xa9,0x60010):86,(0xa9,0x80010):82,(0xaa,0x80010):74,
@@ -101,7 +101,7 @@ def debug_first_data(root,raw,board,expected,trace_spi=None):
         assert board in (0x81,0xaf) or (family==0xd1 and board==0x9b)
         direct=(raw[7]&12)==8 and raw[8]>>4==1
         vertical=bool(raw[6]&1 or crc32(raw) in (0x6118313f,0xd6aa21b6))
-        begin=74 if board==0x9b else 130 if board==0xaf else 2 | ((raw[4]==1)<<2) | (vertical<<3) | (direct<<4) | ((raw[5]-1)<<5)
+        begin=74 if board==0x9b else 214 if board==0xaf and len(raw)==0x28010 else 130 if board==0xaf else 2 | ((raw[4]==1)<<2) | (vertical<<3) | (direct<<4) | ((raw[5]-1)<<5)
     elif expected in ('/sd2snes/nes-axu.bi3','/sd2snes/nes-axd.bi3'):
         assert board in (0xa4,0x82)
         sub=raw[8]>>4 if (raw[7]&12)==8 else 0
@@ -140,6 +140,9 @@ def debug_first_data(root,raw,board,expected,trace_spi=None):
     elif expected=='/sd2snes/nes-f7u.bi3':
         assert (board,len(raw)) in ((0xa6,0x40010),(0x93,0x60010))
         family,begin=0xc8,70 if board==0xa6 else 66
+    elif expected=='/sd2snes/nes-m5d.bi3':
+        assert board==0xb6
+        family,begin=board,2
     elif expected=='/sd2snes/nes-m5w.bi3':
         assert len(raw)==0x100010 and board in (0xb8,0xb9)
         family,begin=0xd7,70 if board==0xb8 else 66

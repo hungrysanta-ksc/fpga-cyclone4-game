@@ -20,6 +20,14 @@ static uint32_t digest(const void *data,unsigned size)
     while(size--) c=crc32_update(c,*p++);
     return crc32_finalize(c);
 }
+/* Slot zero can be copied to a new ROM's filename. Checkpoints must still
+ * match that ROM exactly. Both paths verify the complete header and data. */
+static bool matches_header(const struct header *h,struct nes_save_id id,unsigned bytes)
+{
+    return h->magic==0x5353454e && h->schema==1 && h->slot==id.slot &&
+           (id.slot==0 || h->rom_crc==id.rom_crc) && h->rom_bytes==id.rom_bytes &&
+           h->bytes==bytes && h->head_crc==digest(h,sizeof *h-4);
+}
 static int valid(struct nes_save_id id, unsigned bytes)
 {
     return (id.rom_bytes==0x80000u || id.rom_bytes==0xc0000u) &&
@@ -48,9 +56,7 @@ static int inspect(struct nes_save_id id,unsigned bytes,int bank,uint32_t *seria
     int result=DAMAGED;
     if(f_size(&file)!=sizeof h+bytes) goto close;
     if(f_read(&file,&h,sizeof h,&n)!=FR_OK || n!=sizeof h){result=NES_SAVE_IO;goto close;}
-    if(h.magic!=0x5353454e || h.schema!=1 || h.rom_crc!=id.rom_crc ||
-       h.rom_bytes!=id.rom_bytes || h.slot!=id.slot || h.bytes!=bytes ||
-       h.head_crc!=digest(&h,sizeof h-4)) goto close;
+    if(!matches_header(&h,id,bytes)) goto close;
     uint32_t crc=crc32_init();
     for(unsigned offset=0;offset<bytes;){
         unsigned take=bytes-offset;
@@ -90,9 +96,7 @@ static __attribute__((noinline)) bool transfer_file(struct nes_save_id id,unsign
     bool ok;
     if(load){
         ok=f_size(&file)==sizeof h+bytes && f_read(&file,&h,sizeof h,&n)==FR_OK &&
-           n==sizeof h && h.head_crc==digest(&h,sizeof h-4) && h.magic==0x5353454e &&
-           h.schema==1 && h.rom_crc==id.rom_crc && h.rom_bytes==id.rom_bytes &&
-           h.slot==id.slot && h.serial==serial && h.bytes==bytes;
+           n==sizeof h && matches_header(&h,id,bytes) && h.serial==serial;
     }else{
         /* A partial file is ineligible even when its payload is complete. */
         ok=f_write(&file,&h,sizeof h,&n)==FR_OK && n==sizeof h;
